@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Thẻ nhúng · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls the/</span></p>
+<h1>Thẻ nhúng</h1>
+<p class="lead">Ảnh nhỏ tự cập nhật theo số liệu của trang. Gắn một lần vào README trên GitHub, trang cá nhân hay blog của bạn, rồi mỗi lần có người mở, ảnh hiện số mới nhất mà không phải sửa gì.</p>
+
+<nav class="tnh-muc" aria-label="Các thẻ">
+  {% for card in cards %}<a href="#{{ card.key }}">{{ card.name }}</a>{% endfor %}
+  <a href="#tuy-chon">Tuỳ chọn</a>
+</nav>
+
+{% for card in cards %}
+<section class="tnh-the" id="{{ card.key }}" aria-labelledby="{{ card.key }}-ten">
+  <h2 id="{{ card.key }}-ten">{{ card.name }}</h2>
+  <p>{{ card.about }}</p>
+  <div class="tnh-xem">
+    <figure class="tnh-anh tnh-anh-toi">
+      <img src="{{ card.path }}?giao-dien=toi" width="{{ widths['vua'] }}" alt="Thẻ {{ card.name }}, nền tối">
+      <figcaption>Nền tối: <code>?giao-dien=toi</code></figcaption>
+    </figure>
+    <figure class="tnh-anh tnh-anh-sang">
+      <img src="{{ card.path }}?giao-dien=sang" width="{{ widths['vua'] }}" alt="Thẻ {{ card.name }}, nền sáng">
+      <figcaption>Nền sáng: <code>?giao-dien=sang</code></figcaption>
+    </figure>
+  </div>
+  <h3 class="tnh-nhan">Markdown, cho README trên GitHub</h3>
+  <pre class="snippet tnh-ma"><code>{{ card.markdown }}</code></pre>
+  <h3 class="tnh-nhan">HTML, cho trang web</h3>
+  <pre class="snippet tnh-ma"><code>{{ card.html }}</code></pre>
+  <p class="meta">Mở ảnh: <a href="{{ card.path }}">{{ card.path }}</a></p>
+</section>
+{% endfor %}
+
+<section class="tnh-tuy-chon" id="tuy-chon" aria-labelledby="tuy-chon-ten">
+  <h2 id="tuy-chon-ten">Tuỳ chọn</h2>
+  <p>Thêm vào cuối địa chỉ ảnh, ví dụ <code>/the/thi-truong.svg?giao-dien=toi&amp;rong=nho</code>. Giá trị lạ thì thẻ dùng mặc định, nên ảnh đã gắn không bao giờ vỡ.</p>
+  <div class="tnh-bang-cuon" tabindex="0" role="region" aria-label="Bảng tham số, cuộn ngang được">
+    <table class="tnh-bang">
+      <thead><tr><th scope="col">Tham số</th><th scope="col">Giá trị</th><th scope="col">Nghĩa là</th></tr></thead>
+      <tbody>
+        <tr><td class="tnh-ten" rowspan="3"><code>giao-dien</code></td><td class="tnh-gia-tri"><code>tu-dong</code></td><td>Mặc định. Theo giao diện sáng hay tối của máy người xem.</td></tr>
+        <tr><td class="tnh-gia-tri"><code>toi</code></td><td>Luôn nền đen, chữ xanh như giao diện Terminal của trang.</td></tr>
+        <tr><td class="tnh-gia-tri"><code>sang</code></td><td>Luôn nền giấy kem, viền mực như giao diện Studio.</td></tr>
+        <tr><td class="tnh-ten" rowspan="3"><code>rong</code></td><td class="tnh-gia-tri"><code>nho</code> ({{ widths['nho'] }}px)</td><td>Cột hẹp, chữ ký email.</td></tr>
+        <tr><td class="tnh-gia-tri"><code>vua</code> ({{ widths['vua'] }}px)</td><td>Mặc định, vừa một cột README.</td></tr>
+        <tr><td class="tnh-gia-tri"><code>lon</code> ({{ widths['lon'] }}px)</td><td>Biểu đồ dài hơn, tiêu đề ít phải cắt hơn.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 class="tnh-nhan">README trên GitHub theo đúng giao diện người xem chọn ở GitHub</h3>
+  <p class="meta">Giao diện tự động theo máy người xem. Người dùng GitHub có thể chọn giao diện khác với máy, khi đó dùng đoạn này: GitHub tự chọn ảnh nền tối hay nền sáng.</p>
+  <pre class="snippet tnh-ma"><code>{{ picture }}</code></pre>
+</section>
+
+<section class="tnh-luu-y" aria-labelledby="luu-y-ten">
+  <h2 id="luu-y-ten">Nên biết</h2>
+  <ul>
+    <li>Số trong thẻ là số trang đang có, cập nhật cùng lúc với trang <a href="{{ url_for('market_page') }}">Thị trường</a> và <a href="{{ url_for('phan_tich_page') }}">Phân tích</a>. GitHub và trình duyệt giữ ảnh tối đa 10 phút rồi mới hỏi lại.</li>
+    <li>Chưa có số (máy chủ vừa khởi động, nguồn VNDirect chưa trả lời) thì thẻ ghi "Đang cập nhật", vài phút sau tự có số.</li>
+    <li>Thẻ là ảnh: không chạy script, không đặt cookie, không tải gì từ nơi khác, và không tính vào số lượt xem trang. Chữ dùng font sẵn có trên máy người xem.</li>
+    <li>Gmail và Outlook chưa hiện ảnh SVG, nên trong chữ ký email thẻ chỉ hiện ở ứng dụng thư đọc được SVG như Apple Mail hay Thunderbird.</li>
+    <li>Thẻ Tổng hợp lấy mục Đang đọc và Đang làm của trang <a href="{{ url_for('now') }}">Đang diễn ra</a>. Bài đang nghe không có trong thẻ, vì Spotify yêu cầu tên bài luôn đi kèm logo và link bấm được về bài đó.</li>
+    <li>Số VN-Index chỉ để tham khảo, không phải lời khuyên đầu tư.</li>
+  </ul>
+</section>
+{% endblock %}

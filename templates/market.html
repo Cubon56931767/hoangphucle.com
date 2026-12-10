@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Thị trường · Hoàng Phúc{% endblock %}
+{% macro updated(key, source) %}<p class="meta board-meta">Nguồn: {{ source }}{% if view.cells['m:' ~ key] %} · <span data-k="m:{{ key }}">{{ view.cells['m:' ~ key] }}</span>{% endif %}</p>{% endmacro %}
+{% macro missing() %}<p class="empty empty-box">Chưa lấy được số liệu. Trang sẽ thử lại sau ít phút.</p>{% endmacro %}
+{% macro cell(key, extra='') %}<td data-k="{{ key }}"{% if extra %} class="{{ extra }}"{% endif %}>{{ view.cells[key] }}</td>{% endmacro %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">watch market</span></p>
+<h1>Thị trường</h1>
+<p class="lead">Chỉ số, bản đồ nhiệt cả thị trường, VN30, giá vàng, tỷ giá và tiền điện tử. Máy chủ lấy số liệu {% if view.live %}15 giây{% else %}vài phút{% endif %} một lần, nên có thể trễ hơn sàn một chút.</p>
+{% if cards %}
+<section class="cs" aria-label="Các chỉ số chính">
+  <ul class="cs-the">
+    {% for c in cards %}
+    <li class="cs-o">
+      <p class="cs-ten">{{ c.name }}</p>
+      <p class="cs-gia" data-k="{{ c.key }}:value">{{ view.cells[c.key ~ ':value'] }}</p>
+      <p class="cs-doi board-{{ view.states[c.key] }}" data-row="{{ c.key }}"><span data-k="{{ c.key }}:change">{{ view.cells[c.key ~ ':change'] }}</span> <span data-k="{{ c.key }}:pct">{{ view.cells[c.key ~ ':pct'] }}</span></p>
+      {% if c.chart %}
+      <div class="cs-bieu-do" data-cs-chart data-ten="{{ c.name }}" data-ngay="{{ c.chart.days }}" data-gia="{{ c.chart.closes }}" data-truoc="{{ c.chart.before }}">
+        <svg class="cs-svg cs-{{ c.chart.dir }}" viewBox="0 0 {{ c.chart.w }} {{ c.chart.h }}" preserveAspectRatio="none" role="img" aria-label="{{ c.chart.title }}"><title>{{ c.chart.title }}</title><path class="cs-vung" d="{{ c.chart.area }}"/><line class="cs-goc" x1="0" x2="{{ c.chart.w }}" y1="{{ c.chart.base }}" y2="{{ c.chart.base }}" vector-effect="non-scaling-stroke"/><polyline class="cs-duong" points="{{ c.chart.line }}" vector-effect="non-scaling-stroke"/></svg>
+        <p class="cs-ngay" aria-hidden="true"><span>{{ c.chart.first }}</span><span>{{ c.chart.last }}</span></p>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="meta cs-chu">30 phiên gần nhất: đường nhỏ trong mỗi thẻ là giá đóng cửa từng phiên, xanh khi phiên cuối cao hơn phiên đầu, đỏ khi thấp hơn, nét đứt là mức của phiên đầu. Rê chuột hay chạm vào đường để xem từng phiên.</p>
+  {{ updated('chi-so', "VNDirect") }}
+</section>
+{% endif %}
+<div class="board-live" data-board-live="{{ url_for('market_live') }}" data-refresh="{{ view.refresh }}" data-shape="{{ view.shape }}">
+  <p class="meta board-refresh">{% if view.live %}<span class="live-tag">đang giao dịch</span>{% else %}<span class="live-tag live-tag-past">ngoài giờ giao dịch</span>{% endif %} <span data-live-status>Số liệu cập nhật khi bạn tải lại trang.</span> <a href="{{ url_for('market_page') }}">Tải lại</a></p>
+</div>
+{# Trang liên quan: chip ngắn sau đoạn giới thiệu, mô tả đầy đủ nằm trong title (hiện khi rê chuột). #}
+<nav class="tt-xem-them" aria-label="Xem thêm">
+  <span class="tt-xem-them-ten" aria-hidden="true">Xem thêm:</span>
+  <a class="pt-chip pt-chip-nho" href="{{ url_for('macro_page') }}" title="Bảng vĩ mô: tỷ giá trung tâm, lãi suất Mỹ, dầu, vàng">Bảng vĩ mô</a>
+  <a class="pt-chip pt-chip-nho" href="{{ url_for('lich_page') }}" title="Lịch sự kiện: cổ tức, đại hội cổ đông, Fed họp">Lịch sự kiện</a>
+  <a class="pt-chip pt-chip-nho" href="{{ url_for('stock_compare') }}" title="So sánh 2 đến 3 mã cổ phiếu: giá cùng mốc 100 và chỉ số cạnh nhau">So sánh cổ phiếu</a>
+  <a class="pt-chip pt-chip-nho" href="{{ url_for('stock_screen') }}" title="Lọc mọi mã theo P/E, P/B, ROE, cổ tức, vốn hoá">Bộ lọc cổ phiếu</a>
+</nav>
+{% if moc_vi_mo %}{% include "_moc_vi_mo.html" %}{% endif %}
+<section id="theo-doi" class="board-section td-khung" data-gia="{{ url_for('watchlist_json') }}" hidden>
+  <h2>Mã bạn theo dõi</h2>
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Mã bạn theo dõi, cuộn ngang được">
+  <table class="board">
+    <thead><tr><th scope="col">Mã</th><th scope="col">Giá</th><th scope="col">%</th><th scope="col" class="board-hide-sm">Sàn</th><th scope="col"><span class="sr-only">Bỏ theo dõi</span></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <p class="meta" data-theo-doi-phien></p>
+</section>
+{% if latest_analysis %}
+<a class="pt-o-thi-truong pt-loai-{{ latest_analysis.kind }}" href="{{ url_for('phan_tich_post', slug=latest_analysis.slug) }}">
+  <span class="pt-o-nhan">Bài phân tích mới nhất</span>
+  <span class="pt-o-tieu-de">{{ latest_analysis.title }}</span>
+  <span class="meta">{{ latest_analysis.kind_name }} · {{ latest_analysis.date.strftime('%d/%m/%Y') }} · Đọc khoảng {{ latest_analysis.minutes }} phút</span>
+</a>
+{% endif %}
+
+<nav class="board-tabs" aria-label="Các bảng trên trang">
+  {% if heat %}<a href="#ban-do-nhiet">Bản đồ nhiệt</a>{% endif %}<a href="#vn30">VN30</a>{% if whole %}<a href="#do-rong">Độ rộng</a><a href="#nganh">Nhóm ngành</a><a href="#khoi-ngoai">Khối ngoại</a>{% endif %}<a href="#vang">Vàng</a><a href="#ty-gia">Tỷ giá</a><a href="#tien-so">Tiền điện tử</a>
+</nav>
+
+{% if heat %}{% include "_ban_do_nhiet.html" %}{% endif %}
+
+<section id="vn30" class="board-section">
+  <h2>VN30</h2>
+  {% if board.stocks %}
+  {% if heat %}<p class="meta">Bản đồ nhiệt của riêng rổ VN30: chọn <a href="{{ url_for('market_page', san='vn30') }}#ban-do-nhiet">VN30</a> ở phần Bản đồ nhiệt bên trên.</p>{% endif %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Bảng giá VN30, cuộn ngang được">
+  <table class="board">
+    <thead><tr><th scope="col">Mã</th><th scope="col">Giá</th><th scope="col">+/-</th><th scope="col">%</th><th scope="col">Tham chiếu</th><th scope="col" class="board-hide-sm">Trần</th><th scope="col" class="board-hide-sm">Sàn</th><th scope="col">Khối lượng</th></tr></thead>
+    <tbody>
+      {% for row in board.stocks.data %}
+      {% set key = 's:' ~ row.code %}
+      <tr class="board-{{ view.states[key] }}" data-row="{{ key }}">
+        <th scope="row"><a href="{{ url_for('stock_page', code=row.code) }}">{{ row.code }}</a></th>
+        {{ cell(key ~ ':price') }}{{ cell(key ~ ':change') }}{{ cell(key ~ ':percent') }}
+        {{ cell(key ~ ':ref', 'board-ref') }}{{ cell(key ~ ':ceil', 'board-hide-sm board-ceil-text') }}{{ cell(key ~ ':floor', 'board-hide-sm board-floor-text') }}
+        {{ cell(key ~ ':volume') }}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="meta">Bấm vào mã để xem biểu đồ giá, chỉ số cơ bản (EPS, P/E, ROE...) và báo cáo tài chính. Giá tính bằng nghìn đồng. Màu theo bảng giá Việt Nam: <span class="board-ceil-text">tím là giá trần</span>, <span class="board-up-text">xanh là tăng</span>, <span class="board-ref-text">vàng là đứng giá</span>, <span class="board-down-text">đỏ là giảm</span>, <span class="board-floor-text">xanh lơ là giá sàn</span>.</p>
+  {% elif not board.index %}
+  {{ missing() }}
+  {% else %}
+  <p class="empty">Chưa lấy được giá từng mã.</p>
+  {% endif %}
+  {{ updated('vn30', "VPS (giá từng mã), VNDirect (chỉ số)") }}
+</section>
+
+{% if whole %}
+<section id="do-rong" class="board-section">
+  <h2>Độ rộng thị trường</h2>
+  <ul class="tt-do-rong">
+    {% for b in whole.breadth %}
+    <li>
+      <p class="tt-san"><strong>{{ b.floor }}</strong> <span class="meta">{{ b.total }} mã có khớp lệnh · {{ b.value }} tỷ đồng</span></p>
+      <svg class="tt-thanh tt-thanh-rong" viewBox="0 0 {{ whole.bar_w }} 6" preserveAspectRatio="none" role="img" aria-label="{{ b.floor }}: {{ b.up }} mã tăng, {{ b.flat }} mã đứng giá, {{ b.down }} mã giảm">
+        <rect class="tt-tang" x="0" y="0" width="{{ b.up_w }}" height="6"/>
+        <rect class="tt-dung" x="{{ b.up_w }}" y="0" width="{{ b.flat_w }}" height="6"/>
+        <rect class="tt-giam" x="{{ b.up_w + b.flat_w }}" y="0" width="{{ (whole.bar_w - b.up_w - b.flat_w)|round(1) }}" height="6"/>
+      </svg>
+      <p class="meta tt-dem"><span class="board-up-text">{{ b.up }} tăng{% if b.ceil %}, {{ b.ceil }} trần{% endif %}</span> · <span class="board-ref-text">{{ b.flat }} đứng giá</span> · <span class="board-down-text">{{ b.down }} giảm{% if b.bottom %}, {{ b.bottom }} sàn{% endif %}</span></p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="meta">Phiên {{ whole.day }}. Chỉ tính mã có khớp lệnh trong phiên. Nguồn: VNDirect.</p>
+</section>
+
+{% if whole.sectors %}
+<section id="nganh" class="board-section">
+  <h2>Nhóm ngành</h2>
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Bảng nhóm ngành, cuộn ngang được">
+  <table class="board tt-nganh">
+    <thead><tr><th scope="col">Nhóm ngành</th><th scope="col">Thay đổi</th><th scope="col" class="tt-cot-thanh"><span class="sr-only">Biểu đồ thay đổi</span></th><th scope="col">Tăng · giảm</th><th scope="col">Khối ngoại ròng</th><th scope="col" class="board-hide-sm">Khớp lệnh</th></tr></thead>
+    <tbody>
+      {% for g in whole.sectors %}
+      <tr>
+        <th scope="row" class="board-name">{{ g.name }}</th>
+        <td class="board-{{ g.bar.dir if g.bar.dir != 'flat' else 'ref' }}-text">{{ g.change_text }}</td>
+        <td class="tt-cot-thanh"><svg class="tt-thanh tt-{{ g.bar.dir }}" viewBox="0 0 {{ whole.bar_w }} 8" preserveAspectRatio="none" aria-hidden="true"><line class="tt-truc" x1="{{ whole.bar_w / 2 }}" y1="0" x2="{{ whole.bar_w / 2 }}" y2="8" vector-effect="non-scaling-stroke"/><rect x="{{ g.bar.x }}" y="1" width="{{ g.bar.w }}" height="6"/></svg></td>
+        <td><span class="board-up-text">{{ g.up }}</span> · <span class="board-down-text">{{ g.down }}</span></td>
+        <td class="{{ 'board-up-text' if g.net > 0 else 'board-down-text' if g.net < 0 else '' }}">{{ g.net_text }}</td>
+        <td class="board-hide-sm">{{ g.value_text }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="meta">Thay đổi của cả nhóm là bình quân % tăng giảm của các mã, mã khớp lệnh nhiều thì nặng ký hơn. Khối ngoại và khớp lệnh tính bằng tỷ đồng. Nhóm ngành theo cách chia của VNDirect.</p>
+</section>
+{% endif %}
+
+<section id="khoi-ngoai" class="board-section">
+  <h2>Khối ngoại</h2>
+  {% if whole.foreign_totals %}
+  <p class="tt-ngoai-tong">{% for t in whole.foreign_totals %}<span><span class="meta">{{ t.floor }}</span> <strong class="board-{{ t.dir if t.dir != 'flat' else 'ref' }}-text">{{ t.net }}</strong></span>{% endfor %}</p>
+  {% endif %}
+  <div class="tt-ngoai-cot">
+    {% for title, rows in (("Mua ròng nhiều nhất", whole.buy), ("Bán ròng nhiều nhất", whole.sell)) %}
+    <div>
+      <h3>{{ title }}</h3>
+      {% if rows %}
+      <ol class="tt-ngoai-ds">
+        {% for r in rows %}
+        <li>
+          <a class="tt-ma" href="{{ url_for('stock_page', code=r.code) }}">{{ r.code }}</a>
+          <svg class="tt-thanh tt-{{ r.bar.dir }}" viewBox="0 0 {{ whole.bar_w }} 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="{{ r.w }}" height="6"/></svg>
+          <span class="board-{{ r.bar.dir }}-text">{{ r.net }}</span>
+          {% if r.pct %}<span class="meta">{{ r.pct }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}<p class="empty">Không có mã nào.</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="meta">Giá trị mua trừ bán của nhà đầu tư nước ngoài trong phiên {{ whole.day }}, tính bằng tỷ đồng, cả ba sàn. Số % bên cạnh là giá cổ phiếu tăng hay giảm trong phiên.</p>
+</section>
+{% endif %}
+{% set lich_su = market_history_box() %}
+{% if lich_su %}
+<a class="ls-o" href="{{ url_for('market_history_page') }}">
+  <span class="ls-o-nhan">Thị trường theo ngày</span>
+  <span class="ls-o-tieu-de">Khối ngoại, độ rộng và nhóm ngành qua 20 hay 60 phiên</span>
+  <span class="meta">Khối ngoại gom mã nào, ngành nào đang mạnh lên, tuần qua bằng số. Đã lưu {{ lich_su.count }} phiên, gần nhất {{ lich_su.last.strftime('%d/%m/%Y') }}.</span>
+</a>
+{% endif %}
+
+<section id="vang" class="board-section">
+  <h2>Giá vàng</h2>
+  {% if board.gold %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Bảng giá vàng">
+  <table class="board">
+    <thead><tr><th scope="col">Loại vàng</th><th scope="col">Mua vào</th><th scope="col">Bán ra</th></tr></thead>
+    <tbody>
+      {% for row in board.gold.data.rows %}
+      <tr><th scope="row" class="board-name">{{ row.name }}</th>{{ cell('g:' ~ loop.index0 ~ ':buy') }}{{ cell('g:' ~ loop.index0 ~ ':sell') }}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="meta">Đồng một lượng (10 chỉ), giá PNJ niêm yết ở TP.HCM.{% if view.cells['g:time'] %} PNJ cập nhật: <span data-k="g:time">{{ view.cells['g:time'] }}</span>.{% endif %}</p>
+  {% else %}{{ missing() }}{% endif %}
+  {{ updated('gold', "PNJ") }}
+</section>
+
+<section id="ty-gia" class="board-section">
+  <h2>Tỷ giá Vietcombank</h2>
+  {% if board.fx %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Bảng tỷ giá">
+  <table class="board">
+    <thead><tr><th scope="col">Ngoại tệ</th><th scope="col">Mua tiền mặt</th><th scope="col">Mua chuyển khoản</th><th scope="col">Bán</th></tr></thead>
+    <tbody>
+      {% for rate in board.fx.data.rates %}
+      {% set key = 'f:' ~ rate.code %}
+      <tr><th scope="row">{{ rate.code }} <span class="meta board-hide-sm">{{ rate.name }}</span></th>{{ cell(key ~ ':buy') }}{{ cell(key ~ ':transfer') }}{{ cell(key ~ ':sell') }}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="meta">Đồng cho một đơn vị ngoại tệ. Dấu "-" là Vietcombank không mua loại đó.{% if view.cells['f:time'] %} Vietcombank cập nhật: <span data-k="f:time">{{ view.cells['f:time'] }}</span>.{% endif %}</p>
+  {% else %}{{ missing() }}{% endif %}
+  {{ updated('fx', "Vietcombank") }}
+</section>
+
+<section id="tien-so" class="board-section">
+  <h2>Tiền điện tử</h2>
+  {% if board.crypto %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Bảng giá tiền điện tử">
+  <table class="board">
+    <thead><tr><th scope="col">Đồng</th><th scope="col">Giá USD</th><th scope="col">Giá VND</th><th scope="col">24 giờ</th></tr></thead>
+    <tbody>
+      {% for coin in board.crypto.data %}
+      {% set key = 'c:' ~ coin.symbol %}
+      <tr class="board-{{ view.states[key] }}" data-row="{{ key }}"><th scope="row">{{ coin.symbol }} <span class="meta board-hide-sm">{{ coin.name }}</span></th>{{ cell(key ~ ':usd') }}{{ cell(key ~ ':vnd') }}{{ cell(key ~ ':change') }}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}{{ missing() }}{% endif %}
+  {{ updated('crypto', "CoinGecko") }}
+</section>
+
+<p class="meta">Số liệu chỉ để tham khảo, lấy từ các nguồn công khai và có thể trễ hoặc sai. Không phải lời khuyên đầu tư.</p>
+<script src="{{ url_for('static', filename='ban-do-nhiet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='theo-doi.js') }}" defer></script>
+{% endblock %}

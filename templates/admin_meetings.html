@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Quản trị lịch hẹn · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Lịch hẹn</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="lead">Khách tự chọn ngày giờ ở <a href="{{ url_for('meeting_page') }}">/hen</a>. {% if telegram_on %}Có yêu cầu mới thì bot nhắn bạn kèm hai nút <strong>Nhận</strong> và <strong>Từ chối</strong>. Hoặc gõ /nhan 5, /tuchoi 5 (có thể thêm lời nhắn phía sau).{% else %}Chưa nối Telegram, nên xem và duyệt ở trang này.{% endif %}</p>
+
+<h2>Yêu cầu</h2>
+{% for item in requests %}
+<article class="admin-item">
+  <p class="book-title">Số {{ item.id }} · {{ item.when }} {% if item.status == 'pending' %}<span class="live-tag live-tag-past">chờ bạn</span>{% elif item.status == 'accepted' %}<span class="live-tag">đã nhận</span>{% else %}<span class="live-tag live-tag-miss">đã từ chối</span>{% endif %}</p>
+  <p class="meta"><strong>{{ item.name }}</strong> · {{ item.contact }}{% if item.place %} · {{ item.place }}{% endif %}</p>
+  <p class="entry-body">{{ item.topic }}</p>
+  {% if item.status == 'pending' %}
+  <form class="stack" method="post" action="{{ url_for('admin_decide_meeting', request_id=item.id) }}">
+    {{ hidden_csrf() }}
+    <div class="field"><label for="r{{ item.id }}">Lời nhắn cho khách, ví dụ link Google Meet (không bắt buộc)</label><input id="r{{ item.id }}" name="reply" type="text" maxlength="{{ reply_max }}"></div>
+    <div class="admin-actions">
+      <button class="btn" type="submit" name="doi" value="nhan">Nhận</button>
+      <button class="btn btn-quiet" type="submit" name="doi" value="tuchoi">Từ chối</button>
+    </div>
+  </form>
+  {% elif item.reply %}<p class="meta">Đã nhắn: {{ item.reply }}</p>{% endif %}
+</article>
+{% else %}
+<p class="empty">Chưa có yêu cầu nào.</p>
+{% endfor %}
+
+<h2>Giờ nhận hẹn</h2>
+<form class="stack" method="post" action="{{ url_for('admin_meeting_settings') }}">
+  {{ hidden_csrf() }}
+  <div class="field-row">
+    <div class="field"><label for="s-from">Từ (giờ)</label><input id="s-from" name="from" type="number" min="0" max="23" value="{{ settings['from'] }}"></div>
+    <div class="field"><label for="s-to">Tới (giờ)</label><input id="s-to" name="to" type="number" min="1" max="24" value="{{ settings.to }}"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label for="s-days">Cho đặt trước tối đa (ngày)</label><input id="s-days" name="days" type="number" min="1" max="90" value="{{ settings.days }}"></div>
+    <div class="field"><label for="s-notice">Báo trước ít nhất (giờ)</label><input id="s-notice" name="notice" type="number" min="0" max="168" value="{{ settings.notice }}"></div>
+  </div>
+  <div class="field"><label for="s-place">Gặp ở đâu</label><input id="s-place" name="place" type="text" maxlength="{{ place_max }}" value="{{ settings.place }}"></div>
+  <button class="btn" type="submit">Lưu</button>
+</form>
+{% endblock %}

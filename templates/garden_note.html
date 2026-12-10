@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} · Hoàng Phúc{% endblock %}
+{% block description %}{{ note.body|replace("[[", "")|replace("]]", "")|replace("#", "")|replace("*", "")|striptags|truncate(160, killwords=False, end="…") }}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat vuon/{{ note.slug }}.txt</span></p>
+<div class="garden-stack" data-garden-stack>
+  <article class="garden-col" data-note-col="{{ note.slug }}">
+    <h1>{{ note.title }}</h1>
+    <p class="meta garden-meta"><span class="stage stage-{{ note.stage }}" title="{{ stage_hint }}">{{ stage }}</span> Gieo ngày {{ note.created_at|vn_date }}{% if note.updated_at[:10] != note.created_at[:10] %} · Sửa lần cuối {{ note.updated_at|vn_date }}{% endif %} · Đọc khoảng {{ minutes }} phút</p>
+    {% if toc|length >= 2 %}
+    <nav class="toc" aria-label="Mục lục" data-toc>
+      <p class="toc-title">Mục lục</p>
+      <ol>{% for key, text in toc %}<li><a href="#{{ key }}">{{ text }}</a></li>{% endfor %}</ol>
+    </nav>
+    {% endif %}
+    <div class="garden-body" data-resume="{{ note.slug }}">{{ body }}</div>
+    <p class="share-row"><button class="btn btn-quiet" type="button" data-share data-share-title="{{ note.title }}" hidden>Chia sẻ ghi chú này</button></p>
+    {% if backlinks %}
+    <aside class="garden-backlinks">
+      <h2>Ghi chú trỏ về đây</h2>
+      <ul>{% for link in backlinks %}<li><a class="wiki-link" href="{{ link.url }}" data-note="{{ link.slug }}">{{ link.title }}</a></li>{% endfor %}</ul>
+    </aside>
+    {% endif %}
+    {% if mentions %}
+    <aside class="garden-backlinks">
+      <h2>Trang khác nhắc tới bài này</h2>
+      <ul>{% for mention in mentions %}<li><a href="{{ mention.source }}" rel="noopener nofollow ugc">{{ mention.title or host_of(mention.source) }}</a> <span class="meta">{{ host_of(mention.source) }}</span></li>{% endfor %}</ul>
+    </aside>
+    {% endif %}
+    {% if graph.nodes|length >= 2 %}
+    <aside class="garden-map garden-map-local" data-garden-map='{{ graph|tojson }}' hidden aria-label="Bản đồ liên kết quanh bài này">
+      <div class="garden-map-head">
+        <h2>Liên kết quanh bài này</h2>
+        <span class="meta">Bấm vào nốt để mở ghi chú</span>
+      </div>
+      <canvas class="garden-canvas" height="220"></canvas>
+    </aside>
+    {% endif %}
+    <p class="meta"><a href="{{ url_for('garden_page') }}">Về Vườn ghi chú</a></p>
+  </article>
+</div>
+{% for item in stacked %}
+<template data-note-template="{{ item.slug }}">
+  <article class="garden-col" data-note-col="{{ item.slug }}">
+    <p class="garden-col-bar"><a href="{{ item.url }}">Mở riêng</a><button type="button" data-close-col>Đóng</button></p>
+    <h2 class="garden-col-title">{{ item.title }}</h2>
+    <div class="garden-body">{{ item.html }}</div>
+  </article>
+</template>
+{% endfor %}
+{% endblock %}

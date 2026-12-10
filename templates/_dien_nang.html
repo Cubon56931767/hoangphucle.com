@@ -1,0 +1,53 @@
+{# Thẻ "Tiền điện" ở /may-chu (dien_nang.card). Không có style hay script trong trang: màu và cỡ chữ ở frontend/styles/pages/dien-nang.css. #}
+<section class="dien-nang" aria-labelledby="tien-dien">
+<h2 id="tien-dien">Tiền điện</h2>
+{% if power %}
+<p class="dien-mo-dau">Mac Mini ăn điện ít lắm. Mình không gắn đồng hồ đo riêng, nên đây là số <strong>ước tính</strong> từ độ bận của máy, cách tính ở cuối mục.</p>
+<dl class="stat-grid dien-so">
+  <div><dt>Hôm nay tới giờ</dt><dd>{{ power.today.kwh }}</dd><dd class="dien-tien">{{ power.today.cost }}</dd></div>
+  <div><dt>{{ power.month.name }} tới giờ</dt><dd>{{ power.month.kwh }}</dd><dd class="dien-tien">{{ power.month.cost }}</dd></div>
+  {% if power.projected %}
+  <div><dt>Dự kiến cả tháng</dt><dd>{{ power.projected.kwh }}</dd><dd class="dien-tien">{{ power.projected.cost }}</dd>
+    <dd class="dien-khoang">từ {{ power.projected.low }} tới {{ power.projected.high }}, tuỳ bậc giá</dd></div>
+  {% endif %}
+</dl>
+{% if power.per_views %}
+<p class="dien-vui">Mỗi 1.000 lượt xem trang tốn <strong>{{ power.per_views }}</strong> tiền điện.</p>
+<p class="meta">Lấy điện cả máy dùng trong {{ power.views_days }} ngày qua chia cho số lượt xem cùng khoảng đó.{% if power.projected %} Cả tháng này máy thải ra chừng {{ power.projected.co2 }} CO2.{% endif %}</p>
+{% elif power.projected %}
+<p class="meta">Cả tháng này máy thải ra chừng {{ power.projected.co2 }} CO2.</p>
+{% endif %}
+{% set chart = power.chart %}
+<figure class="dien-bieu-do">
+  <svg class="dien-svg" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="dien-bieu-do-ten">
+    <title id="dien-bieu-do-ten">Điện dùng mỗi tháng, 12 tháng gần nhất. {{ chart.summary }}</title>
+    <line class="dien-truc" x1="0" x2="{{ chart.width }}" y1="{{ chart.base }}" y2="{{ chart.base }}"></line>
+    {% for bar in chart.bars %}
+    <g class="dien-thang{% if bar.current %} dien-thang-nay{% endif %}{% if bar.empty %} dien-chua-ghi{% endif %}">
+      <title>{{ bar.title }}</title>
+      <rect class="dien-vung" x="{{ bar.x }}" y="0" width="{{ bar.w }}" height="{{ chart.base }}"></rect>
+      {% if bar.ghost_h %}<rect class="dien-du-kien" x="{{ bar.x }}" y="{{ bar.ghost_y }}" width="{{ bar.w }}" height="{{ bar.ghost_h }}" rx="3"></rect>{% endif %}
+      {% if not bar.empty %}<rect class="dien-cot" x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.w }}" height="{{ bar.h }}" rx="3"></rect>
+      <text class="dien-so-cot" x="{{ bar.mid }}" y="{{ bar.value_y }}" text-anchor="middle">{{ bar.value }}</text>{% endif %}
+      <text class="dien-nhan" x="{{ bar.mid }}" y="{{ chart.label_y }}" text-anchor="middle">{{ bar.label }}</text>
+    </g>
+    {% endfor %}
+  </svg>
+  <figcaption class="meta">Số kWh mỗi tháng. Cột tháng này mới tính tới hôm nay{% if power.projected %}, khung nét đứt là số dự kiến cả tháng{% endif %}. Tháng chưa ghi thì để trống.</figcaption>
+</figure>
+{% set m = power.model %}{% set p = power.price %}
+<details class="dien-cach-tinh">
+  <summary>Mình tính thế nào</summary>
+  <ul class="legal-list">
+    <li><strong>Công suất = {{ m.idle }} W + {{ m.range }} W × độ bận.</strong> Apple công bố Mac mini M4 (2024) ăn {{ m.apple_idle }} W lúc nghỉ và {{ m.apple_max }} W lúc chạy hết sức, đo ở ổ cắm. Mình cộng thêm {{ m.extra }} W cho phần luôn bật: cổng mạng cắm dây, máy không bao giờ ngủ.{% if power.avg_watts %} 24 giờ qua, lúc chạy máy ăn trung bình {{ power.avg_watts }}.{% endif %}</li>
+    <li>Độ bận là tải trung bình 5 phút chia cho số nhân. Máy tự ghi 5 phút một lần, bắt đầu từ {{ power.since }}, và mỗi lần ghi tính là 5 phút chạy ở công suất đó. Lúc máy tắt hay trang không chạy thì không có số, khoảng đó không tính. Tải trung bình của macOS thường cao hơn mức CPU thật sự làm việc, nên số ở đây có phần cao hơn thực tế.</li>
+    <li>Giá điện sinh hoạt theo {{ p.decision }}, áp dụng từ {{ p.since_text }}. Mac Mini dùng chung đồng hồ với cả nhà, nên mỗi kWh nó dùng thêm được tính ở bậc cao nhất mà nhà đã dùng tới trong tháng. Mình tính ở bậc {{ p.tier }} ({{ p.tier_label }}): {{ p.before_vat_text }}, cộng thuế GTGT {{ p.vat }}% thành {{ p.per_kwh_text }}. Rẻ nhất là bậc 1, {{ p.low_text }}; đắt nhất là bậc {{ p.tiers }}, {{ p.high_text }}.</li>
+    <li>Thuế GTGT {{ p.vat }}% theo {{ p.vat_basis }}.{% if p.vat < 10 %} Hết đợt giảm thì trang tự tính lại 10%.{% endif %}</li>
+    <li>CO2: {{ power.co2.factor }} kg mỗi kWh, hệ số phát thải của lưới điện Việt Nam năm 2024 theo {{ power.co2.source }}.</li>
+    <li>Tháng cũ cũng tính theo giá hôm nay để các cột so được với nhau. Số dự kiến lấy mức dùng trung bình {{ power.projection_days }} ngày gần nhất kéo tới cuối tháng. Mỗi ngày máy cũng tự kể nó tốn bao nhiêu điện trong <a href="{{ url_for('diary_page') }}">Nhật ký máy</a>.</li>
+  </ul>
+</details>
+{% else %}
+<p class="empty empty-box">Chưa có số để tính tiền điện: máy cần tự ghi độ bận ít nhất một lần (5 phút một lần). Bạn quay lại sau nhé.</p>
+{% endif %}
+</section>

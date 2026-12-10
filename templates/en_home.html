@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Hoàng Phúc{% endblock %}
+{% block content %}
+{# Bản dịch các câu ở trang chủ tiếng Việt. Không thêm thông tin nào khác. #}
+<section class="hero">
+  <p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">whoami --lang=en</span></p>
+  <h1>Hoàng Phúc</h1>
+  <p class="tagline">Studying business, interested in finance and markets, and enjoy building small things that run on a Mac Mini at home.</p>
+  <p class="lead">Hi, I'm Hoàng Phúc, a Business Administration student (High-Quality Programme) at the Ho Chi Minh City Campus of Foreign Trade University in Vietnam. This site is my small corner of the Internet for keeping track of those things.</p>
+  <div class="hero-actions">
+    {% if has_cv %}<a class="btn" href="{{ url_for('en_cv') }}">Read my CV</a>{% endif %}
+    {% if has_papers %}<a class="btn btn-quiet" href="{{ url_for('en_research') }}">Research</a>{% endif %}
+  </div>
+</section>
+<section class="about">
+  <h2>About me</h2>
+  <ul class="facts">
+    <li><span class="fact-key">Research</span><span>Lead author of a working paper on green economic development in South Korea and lessons for Vietnam.{% if has_papers %} <a href="{{ url_for('en_research') }}">See the paper</a>{% endif %}</span></li>
+    <li><span class="fact-key">07/2027</span><span>Expected to graduate.{% if countdown.graduate %} <span class="fact-count">{{ countdown.graduate }}</span>{% endif %}</span></li>
+    <li><span class="fact-key">09/2027</span><span>Preparing to start an MSc in Finance in the United Kingdom.{% if countdown.enrol %} <span class="fact-count">{{ countdown.enrol }}</span>{% endif %}</span></li>
+  </ul>
+</section>
+{% if contact_links %}
+<section>
+  <h2>Contact</h2>
+  <p class="social-row">
+    {% for link in contact_links %}
+    <a class="social-btn{% if link.social %} social-{{ link.social }}{% endif %}" href="{{ link.url }}"{% if not link.mail %} target="_blank" rel="me noopener"{% endif %}>{% if link.social %}<img src="{{ url_for('static', filename='icons/' ~ link.social ~ '.svg') }}" alt="" width="20" height="20">{% endif %}{{ link.label }}</a>
+    {% endfor %}
+  </p>
+</section>
+{% endif %}
+<p class="meta">Most of this site is in Vietnamese. <a href="{{ url_for('home') }}" lang="vi" hreflang="vi">Xem bản tiếng Việt</a>.</p>
+{% endblock %}

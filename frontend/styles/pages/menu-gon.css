@@ -1,0 +1,391 @@
+/* ==========================================================================
+   Thanh trên cùng gọn trên điện thoại, và nút dòng lệnh "›_" trên thanh (17/11/2026)
+
+   Trước đây ở khổ 390 px thanh trên cùng cao khoảng 240 px: 7 mục menu xếp hai cột, rồi nút "☰ Danh mục" và ⚙
+   nằm riêng một hàng, rồi thêm viên "›_ Dòng lệnh" trên tiêu đề mỗi trang. Giờ, từ 720 px trở xuống:
+   - Thanh chỉ một hàng (khoảng 54 px): tên trang bên trái; bên phải là các nút tròn ⌕ tìm nhanh, ›_ dòng lệnh,
+     ☾ đổi giao diện, ⚙ tuỳ chỉnh và ☰ Menu. Các mục menu không hiện trên thanh nữa.
+   - Nút ☰ Menu (vẫn là <details>, nên không có JavaScript vẫn mở được) thả xuống một bảng kính mờ ngay dưới thanh:
+     mỗi mục cao ít nhất 44 px, trang đang xem được tô màu. Esc, bấm ra ngoài hay bấm một mục là đóng (static/site.js).
+   - Nút ›_ do static/terminal.js tạo, có ở mọi khổ màn hình; không có JavaScript thì không có nút.
+   Máy tính (từ 721 px) giữ nguyên bố cục cũ, chỉ thêm nút ›_ cạnh nút ☾.
+   Luật có [data-theme="light"] được frontend/dem.mjs chép sang Studio Đêm; màu chỉ dùng biến --s-*, nên bản tối
+   tự lấy bảng màu của dem-a.css.
+   ========================================================================== */
+
+/* --- Nút ›_ trên thanh trên cùng: cùng cỡ, cùng kiểu với ⌕, ☾ và ⚙ --- */
+
+.site-header .tty-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 36px;
+  min-width: 36px;
+  margin: 0;
+  padding: 0 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  cursor: pointer;
+}
+
+.site-header .tty-header-icon {
+  /* "›_" nằm hơi thấp vì dấu gạch dưới: nhích lên cho cân trong vòng tròn. */
+  transform: translateY(-1px);
+}
+
+.site-header .tty-header-btn:hover,
+.site-header .tty-header-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+html[data-theme="light"][data-sang] .site-header .tty-header-btn {
+  border: 1px solid var(--s-border-strong);
+  background: var(--s-surface);
+  color: var(--ink);
+  box-shadow: none;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+html[data-theme="light"][data-sang] .site-header .tty-header-btn:hover,
+html[data-theme="light"][data-sang] .site-header .tty-header-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--s-surface-2);
+  color: var(--accent-deep, var(--accent));
+}
+
+/* Máy tính: thanh hai hàng (tên trang và các nút ở trên, menu ở dưới). Nút ☾ từng tự đẩy sang phải
+   (components.css); giờ nút ›_ đứng trước nó nên nhận việc đó, để ba nút đứng sát nhau. */
+@media (min-width: 721px) and (max-width: 1079px) {
+  .site-header .tty-header-btn {
+    margin-left: auto;
+  }
+
+  .site-header .tty-header-btn + .theme-toggle {
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 1080px) {
+  .site-header.site-header-hai-hang .tty-header-btn {
+    margin-left: auto;
+  }
+
+  .site-header.site-header-hai-hang .tty-header-btn + .theme-toggle {
+    margin-left: 0;
+  }
+}
+
+/* Khung dòng lệnh mở ở đầu trang: khi cuộn tới nó, chừa chỗ cho thanh trên cùng dính ở máy tính. */
+.tty {
+  scroll-margin-top: 7rem;
+}
+
+/* --- Điện thoại: thanh một hàng --- */
+
+/* Dưới 640 px thanh không dính (legacy.css), nhưng vẫn cần làm mốc cho bảng menu thả xuống. */
+@media (max-width: 39.99rem) {
+  .site-header {
+    position: relative;
+  }
+}
+
+@media (max-width: 720px) {
+  .site-header {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    z-index: 30;
+    box-sizing: border-box;
+    min-height: 54px;
+    padding: 8px 8px 8px 14px;
+  }
+
+  /* Tên trang co lại được (và cắt bớt mép) nếu máy còn hẹp hơn dự tính, để các nút không bị đẩy ra ngoài thanh. */
+  .site-header .brand {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0 auto 0 0;
+    padding-right: 6px;
+    overflow: hidden;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .site-header .site-nav {
+    display: none;
+  }
+
+  .site-header .theme-toggle,
+  .site-header .palette-open:not([hidden]) {
+    position: static;
+    margin: 0;
+  }
+
+  .site-header .palette-open:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Nút ☰ Menu đứng cuối hàng, như thói quen trên điện thoại. */
+  .site-header .mobile-nav {
+    display: block;
+    position: static;
+    flex: none;
+    order: 1;
+  }
+
+  .site-header .mobile-nav-summary {
+    box-sizing: border-box;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0 12px;
+    font-size: var(--fs-xs);
+    line-height: 1;
+  }
+
+  .site-header .mobile-nav-summary > [aria-hidden="true"] {
+    font-size: var(--fs-base);
+  }
+
+  .site-header .mobile-nav[open] > .mobile-nav-summary {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Bảng thả xuống: rộng bằng thanh, nằm ngay dưới thanh, chồng lên nội dung (không đẩy trang xuống). */
+  .site-header .mobile-nav-sheet {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: -1px;
+    bottom: auto;
+    left: -1px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
+    padding: 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .site-header .mobile-nav-sheet a {
+    box-sizing: border-box;
+    min-height: 46px;
+    padding: 8px 14px;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  /* Trang đang xem: chấm màu nhấn bên phải, thêm vào màu nền đã có. */
+  .site-header .mobile-nav-sheet a[aria-current="page"]::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* Mọi trang, Đi dạo ngẫu nhiên, Lưu trữ giao diện: nhóm phụ dưới một đường kẻ mảnh, chữ nhạt hơn, không khung. */
+  .site-header .mobile-nav-them {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 6px;
+    margin-top: 2px;
+    padding-top: 6px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .site-header .mobile-nav-them a {
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .site-header .mobile-nav-them a:hover {
+    color: var(--ink);
+  }
+
+  /* Số mục lẻ thì mục cuối chiếm cả hàng, để khỏi có ô trống. */
+  .site-header .mobile-nav-sheet > a:last-of-type:nth-of-type(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* Kính mờ của thanh chuyển sang lớp ::after nằm dưới chữ. Lý do: phần tử có backdrop-filter thì mọi phần tử con
+     có backdrop-filter chỉ làm mờ được những gì nằm trong nó, nên bảng menu (con của thanh) không mờ được nội dung
+     trang phía sau và chữ phía sau lộ qua. Nhìn thì thanh vẫn y như cũ. */
+  html[data-theme="light"][data-sang] .page > .site-header {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html[data-theme="light"][data-sang] .page > .site-header::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--s-header-bg);
+    -webkit-backdrop-filter: var(--s-header-blur);
+    backdrop-filter: var(--s-header-blur);
+    pointer-events: none;
+  }
+
+  /* Studio sáng (và Studio Đêm, tự chép): kính mờ như thanh trên cùng, cùng viền, cùng bo góc. */
+  html[data-theme="light"][data-sang] .site-header .mobile-nav-sheet {
+    border: 1px solid var(--s-header-border);
+    border-radius: calc(var(--s-radius) + 4px);
+    background: color-mix(in srgb, var(--s-surface-pop) 90%, transparent);
+    box-shadow: var(--s-shadow-pop);
+    -webkit-backdrop-filter: var(--s-header-blur);
+    backdrop-filter: var(--s-header-blur);
+  }
+
+  html[data-theme="light"][data-sang] .site-header .mobile-nav-sheet a {
+    border: 1px solid var(--s-border);
+    background: var(--s-surface);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  html[data-theme="light"][data-sang] .site-header .mobile-nav-sheet a:hover {
+    border-color: var(--accent);
+  }
+
+  html[data-theme="light"][data-sang] .site-header .mobile-nav-sheet a[aria-current="page"] {
+    border-color: var(--accent);
+    background: var(--s-nav-active-bg);
+    color: var(--s-nav-active-ink);
+  }
+
+  html[data-theme="light"][data-sang] .site-header .mobile-nav-them {
+    border-top-color: var(--s-border);
+  }
+
+  html[data-theme="light"][data-sang] .site-header .mobile-nav-them a {
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  html[data-theme="light"][data-sang] .site-header .mobile-nav-them a:hover {
+    border-color: transparent;
+    background: var(--s-nav-hover-bg);
+    color: var(--bright);
+  }
+
+  html[data-theme="light"][data-sang] .site-header .mobile-nav[open] > .mobile-nav-summary {
+    border-color: var(--accent);
+    background: var(--s-surface-2);
+    color: var(--accent-deep, var(--accent));
+  }
+}
+
+/* Chữ "Menu" cạnh ☰ chỉ hiện khi đủ chỗ; hẹp hơn thì máy đọc màn hình vẫn đọc "Menu". */
+@media (max-width: 479px) {
+  .site-header .mobile-nav-chu {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Năm nút tròn 34 px, tên trang nhỏ dần theo bề ngang máy (16 px ở 390 px, 14 px ở 375 px). */
+  .site-header {
+    gap: 3px;
+    padding-right: 6px;
+    padding-left: 12px;
+  }
+
+  .site-header .tty-header-btn,
+  .site-header .theme-toggle,
+  .site-header .settings-btn,
+  .site-header .palette-open,
+  .site-header .mobile-nav-summary {
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .site-header .mobile-nav-summary {
+    width: 34px;
+    padding: 0;
+  }
+
+  .site-header .brand {
+    font-size: clamp(13px, calc((100vw - 250px) / 9.1), 16px);
+  }
+}
+
+/* Máy rất hẹp (dưới 366 px, như 360 px hay 320 px): bỏ ".com", nút 32 px, để năm nút vẫn vừa một hàng. */
+@media (max-width: 365px) {
+  .site-header {
+    gap: 2px;
+  }
+
+  .site-header .tty-header-btn,
+  .site-header .theme-toggle,
+  .site-header .settings-btn,
+  .site-header .palette-open,
+  .site-header .mobile-nav-summary {
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .site-header .mobile-nav-summary {
+    width: 32px;
+  }
+
+  .site-header .brand {
+    font-size: clamp(12px, calc((100vw - 236px) / 6.8), 16px);
+  }
+
+  .site-header .brand span {
+    display: none;
+  }
+
+  .site-header .mobile-nav-them {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Bảng menu hiện ra nhẹ nhàng; tắt khi máy hay khách chọn giảm chuyển động. */
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .site-header .mobile-nav[open] > .mobile-nav-sheet {
+    animation: menu-gon-in var(--dur-fast) var(--ease-out, ease-out) both;
+  }
+}
+
+@keyframes menu-gon-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

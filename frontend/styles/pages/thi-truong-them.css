@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Thêm ngày 10/12/2026: mã theo dõi của khách (static/theo-doi.js), Bộ lọc cổ phiếu (/thi-truong/loc),
+   dải Mốc vĩ mô sắp tới (_moc_vi_mo.html), Mốc vĩ mô vừa qua và Thêm vào lịch ở /lich.
+   Màu lấy từ biến chung nên tự đổi theo giao diện sáng, tối và Studio Đêm.
+   ========================================================================== */
+
+/* --- Nút ngôi sao theo dõi --- */
+
+.td-sao,
+.td-bo {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.td-sao[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.td-sao:hover,
+.td-bo:hover { color: var(--fg); }
+
+.td-hang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* --- Bộ lọc cổ phiếu --- */
+
+.loc-mau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.loc-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+  margin: var(--space-4) 0;
+}
+
+.loc-nut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 40rem) {
+  .loc-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.loc-sap {
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.loc-sap:hover { text-decoration: underline; }
+
+.loc-ten {
+  display: block;
+  max-width: 11rem;
+  overflow: hidden;
+  color: var(--dim);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Mốc vĩ mô sắp tới (Thị trường, Bảng vĩ mô) --- */
+
+.mvm {
+  margin: var(--space-5) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--lich-vi-mo);
+  border-radius: var(--radius-m);
+}
+
+.mvm-ten {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-md);
+}
+
+.mvm-ds {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.mvm-o { padding: var(--space-1) 0; }
+
+.mvm-con {
+  display: inline-block;
+  min-width: 6.5rem;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.mvm-gan .mvm-con {
+  color: var(--lich-vi-mo);
+  font-weight: 700;
+}
+
+/* --- /lich: vừa qua, thêm vào lịch --- */
+
+.lich-qua,
+.lich-them { margin: var(--space-6) 0; }
+
+.lich-qua-ds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lich-qua-ds > li {
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  border-left: 3px solid var(--lich-vi-mo);
+}
+
+.lich-qua-ds > li + li { margin-top: var(--space-2); }
+
+.lich-qua-bai { margin: var(--space-1) 0 0; }
+
+.lich-them-o {
+  max-width: 36rem;
+  margin: var(--space-3) 0;
+}
+
+.lich-them-o input {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+/* --- Nhận bài qua email (_nhan_bai_form.html, /nhan-bai) --- */
+
+.nb-o {
+  margin: var(--space-6) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+}
+
+.nb-ten {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-lg);
+}
+
+.nb-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.nb-email {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 24rem;
+  margin: 0;
+}
+
+.nb-bay {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

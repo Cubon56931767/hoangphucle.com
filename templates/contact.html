@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Liên hệ · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">mail phuc</span></p>
+<h1>Liên hệ</h1>
+<p class="lead">Có điều muốn hỏi riêng thì gửi ở đây. Lời nhắn này chỉ mình đọc, không đăng công khai. Muốn để lại vài dòng cho mọi người cùng thấy thì dùng <a href="{{ url_for('guestbook') }}">Sổ lưu bút</a>.</p>
+<p class="meta">Cần hỏi nhanh, xem mình đang rảnh hay bận? Nhắn <a href="{{ url_for('tro_ly_page') }}">trợ lý AI của mình</a>, trả lời ngay.</p>
+
+{% set socials = contact_links|selectattr('social')|list %}
+{% if socials %}
+<p class="social-row">
+  {% for link in socials %}
+  <a class="social-btn social-{{ link.social }}" href="{{ link.url }}" target="_blank" rel="me noopener"><img src="{{ url_for('static', filename='icons/' ~ link.social ~ '.svg') }}" alt="" width="20" height="20">{{ link.label }}</a>
+  {% endfor %}
+</p>
+{% endif %}
+{% set others = contact_links|rejectattr('social')|list %}
+{% if others %}
+<ul class="facts">
+  {% for link in others %}
+  <li><span class="fact-key">{{ link.label }}</span><a href="{{ link.url }}" target="_blank" rel="me noopener">{{ link.text }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if errors %}
+<div class="notice notice-error" role="alert">
+  {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+</div>
+{% endif %}
+
+<form class="stack" method="post" action="{{ url_for('contact') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="name">Tên của bạn</label>
+    <input id="name" name="name" type="text" required maxlength="{{ NAME_MAX }}" autocomplete="name" value="{{ form.name }}">
+  </div>
+  <div class="field">
+    <label for="reply_to">Cách liên hệ lại (không bắt buộc)</label>
+    <input id="reply_to" name="reply_to" type="text" maxlength="{{ reply_max }}" autocomplete="email" value="{{ form.reply_to }}">
+    <p class="meta field-hint"><span>Email, số điện thoại hoặc link. Không điền thì mình không trả lời được.</span></p>
+  </div>
+  <div class="field">
+    <label for="message">Lời nhắn</label>
+    <textarea id="message" name="message" rows="6" required maxlength="{{ message_max }}">{{ form.message }}</textarea>
+    <p class="meta field-hint">
+      <span>Xem cách mình giữ dữ liệu ở <a href="{{ url_for('privacy') }}">Quyền riêng tư</a>.</span>
+      <span data-counter-for="message"></span>
+    </p>
+  </div>
+  <div class="hp" aria-hidden="true">
+    <label for="website">Đừng điền ô này</label>
+    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+  </div>
+  <button class="btn" type="submit">Gửi riêng cho mình</button>
+</form>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Tường pixel · Hoàng Phúc{% endblock %}
+{% block content %}
+{#- Tường pixel (tuong_pixel.py). Có JavaScript thì static/tuong-pixel.js vẽ tường lên <canvas> từ data-tp-luoi rồi hỏi
+    /tuong-pixel.json mỗi vài giây. Không có JavaScript thì chỉ thấy ảnh PNG trong <noscript> và câu giải thích.
+    Bảng màu chỉ định nghĩa trong tuong_pixel.PALETTE: trang nhận qua data-tp-bang-mau, JS tự tô các nút màu. -#}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">tuong-pixel --to</span></p>
+<h1>Tường pixel</h1>
+<p class="lead">Một tấm tường {{ view.size }} x {{ view.size }} ô cho mọi người cùng vẽ. Mỗi người tô một ô mỗi {{ view.cooldown }} giây, nên muốn vẽ gì lớn thì rủ thêm bạn bè nhé.</p>
+
+<section class="tp" aria-labelledby="tp-dau" data-tp
+  data-tp-api="{{ url_for('tuong_pixel_json') }}"
+  data-tp-size="{{ view.size }}"
+  data-tp-luoi="{{ view.grid }}"
+  data-tp-phien="{{ view.version }}"
+  data-tp-cho="{{ view.wait }}"
+  data-tp-nghi="{{ view.cooldown }}"
+  data-tp-bang-mau="{{ view.palette_json }}">
+  <h2 id="tp-dau" class="sr-only">Tấm tường</h2>
+  <p class="meta tp-dem"><span data-tp-dem>{{ view.stats.painted }}</span> trên {{ view.stats.cells }} ô đã có màu. Hôm nay {{ view.stats.today_painters }} người đã tô {{ view.stats.today_paints }} lượt.</p>
+  <noscript>
+    <img class="tp-anh" src="{{ url_for('tuong_pixel_png', phien=view.version) }}" width="480" height="480" alt="Tường pixel lúc này, {{ view.stats.painted }} trên {{ view.stats.cells }} ô đã có màu.">
+    <p class="notice tp-khong-js">Cần bật JavaScript để tô màu. Không có JavaScript thì bạn vẫn xem được tường qua ảnh trên, tải lại trang là thấy ảnh mới nhất.</p>
+  </noscript>
+  <div class="tp-ve" data-tp-ve hidden>
+    <div class="tp-chinh">
+      <div class="tp-thanh">
+        <div class="tp-zoom" role="group" aria-label="Phóng to và thu nhỏ">
+          <button class="btn btn-quiet tp-nut" type="button" data-tp-zoom="thu" aria-label="Thu nhỏ">&minus;</button>
+          <button class="btn btn-quiet tp-nut" type="button" data-tp-zoom="phong" aria-label="Phóng to">+</button>
+          <button class="btn btn-quiet tp-nut tp-nut-chu" type="button" data-tp-zoom="vua">Vừa khung</button>
+        </div>
+        <div class="tp-cho">
+          <p class="tp-cho-chu" data-tp-trang-thai>Bạn tô được ngay bây giờ.</p>
+          <span class="tp-dong-ho" aria-hidden="true"><span data-tp-thanh-cho></span></span>
+        </div>
+      </div>
+      <div class="tp-vung" data-tp-vung tabindex="0" role="application" aria-roledescription="tường pixel"
+        aria-label="Tường pixel {{ view.size }} x {{ view.size }} ô" aria-describedby="tp-huong-dan">
+        <canvas class="tp-canvas" data-tp-canvas width="{{ view.size * 10 }}" height="{{ view.size * 10 }}" aria-hidden="true"></canvas>
+      </div>
+      <p id="tp-huong-dan" class="meta tp-huong-dan">Bấm hoặc chạm vào một ô để chọn, chọn màu, rồi bấm <strong>Tô ô này</strong>. Trên máy tính, bấm thêm lần nữa vào ô đang chọn cũng là tô. Chụm hai ngón hay bấm + và &minus; để phóng to, thu nhỏ. Bàn phím: phím mũi tên để đi (giữ Shift để đi 5 ô), Enter để tô, [ và ] để đổi màu, Esc để bỏ chọn.</p>
+    </div>
+    <div class="tp-ben">
+      <div class="tp-bang-mau" role="radiogroup" aria-label="Chọn màu" data-tp-mau-nhom>
+        {% for item in view.palette %}<button class="tp-mau" type="button" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-tp-mau="{{ item.ma }}" title="{{ item.ten }}"><span class="sr-only">{{ item.ten }}</span></button>{% endfor %}
+      </div>
+      <form class="tp-to" method="post" action="{{ url_for('tuong_pixel_json') }}" data-tp-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p class="tp-chon"><span class="tp-chon-mau" data-tp-chon-mau aria-hidden="true"></span><span data-tp-chon aria-live="polite">Chưa chọn ô nào.</span></p>
+        <button class="btn tp-nut-to" type="submit" data-tp-to aria-disabled="true">Tô ô này</button>
+      </form>
+      <p class="tp-thong-bao" data-tp-thong-bao role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="cach-choi" class="board-section tp-luat" aria-labelledby="cach-choi-dau">
+  <h2 id="cach-choi-dau">Cách chơi</h2>
+  <ul>
+    <li>Mỗi người tô một ô mỗi {{ view.cooldown }} giây. Đồng hồ cạnh tường cho biết bạn còn phải chờ bao lâu.</li>
+    <li>Tô đè lên ô người khác đã tô cũng được. Tường là của chung, nên vẽ gì cũng nghĩ tới người xem sau một chút nhé.</li>
+    <li>Chỗ nào bị tô bậy hay có chữ khiếm nhã thì mình sẽ đưa vùng đó về như cũ.</li>
+    <li>Tường tự cập nhật vài giây một lần khi bạn đang mở trang, nên thấy được người khác đang vẽ gì.</li>
+    <li>Trong Terminal: <code>curl hoangphucle.com/tuong-pixel</code> để xem tường bằng chữ.</li>
+  </ul>
+  <p class="meta">Để giữ nhịp mỗi người một ô và để hoàn tác khi có người phá, trang lưu ô bạn tô, màu và thời điểm, kèm hai mã không đọc ngược được (một từ cookie, một từ địa chỉ IP), giữ 90 ngày. Xem thêm ở trang <a href="{{ url_for('privacy') }}">Quyền riêng tư</a>.</p>
+</section>
+
+<section id="tua-nhanh" class="board-section" aria-labelledby="tua-nhanh-dau">
+  <h2 id="tua-nhanh-dau">Tua nhanh từng ngày</h2>
+  <p class="meta">Sau nửa đêm, máy chủ dựng lại cả ngày hôm trước thành một đoạn ảnh động vài giây. Thanh xanh dưới ảnh chạy theo giờ trong ngày. Nếu bạn chọn giảm chuyển động, trang hiện ảnh tĩnh lúc cuối ngày.</p>
+  {% if view.gallery %}
+  <ul class="tp-tua">
+    {% for item in view.gallery %}
+    {% set still = url_for('tuong_pixel_day', day=item.day, kind='png') %}
+    <li>
+      <figure class="tp-tua-o">
+        <picture>
+          <source srcset="{{ still }}" media="(prefers-reduced-motion: reduce)">
+          <img src="{{ url_for('tuong_pixel_day', day=item.day, kind='gif') }}" data-tp-tinh="{{ still }}" width="288" height="294" loading="lazy" alt="Tường pixel {{ item.label }}, tua nhanh cả ngày">
+        </picture>
+        <figcaption><strong>{{ item.label }}</strong> <span class="meta">{{ item.painters }} người, {{ item.paints }} lượt tô</span></figcaption>
+      </figure>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty empty-box">Chưa có ngày nào để tua lại. Qua nửa đêm, đoạn tua nhanh của hôm trước sẽ hiện ở đây.</p>
+  {% endif %}
+</section>
+<script src="{{ url_for('static', filename='tuong-pixel.js') }}" defer></script>
+{% endblock %}

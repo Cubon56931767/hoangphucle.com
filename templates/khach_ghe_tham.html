@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_ban_do.html" import ban_do %}
+{% block title %}Khách ghé thăm · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="bd-trang">
+{% include "_chu_quyen.html" %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">khach --24-gio --7-ngay</span></p>
+<h1>Khách ghé thăm</h1>
+<p class="lead">Bạn đang đọc trang này từ đâu? Bản đồ gom những người ghé trang trong 24 giờ và 7 ngày qua, chỉ tới cấp thành phố. Không có tên, không có địa chỉ IP của ai.</p>
+
+{% if not view.ready %}
+<p class="notice bd-ghi-chu">Bản đồ đang trống: máy chủ chưa có file tra IP của DB-IP nên chưa biết khách ở đâu. Khi có file, chấm sẽ tự hiện.</p>
+{% else %}
+<p class="bd-hom-nay">{{ view.today_line }}</p>
+{% endif %}
+
+<dl class="bd-so">
+  <div><dt>Khách 24 giờ qua</dt><dd>{{ view.total_day }}</dd></div>
+  <div><dt>Khách 7 ngày qua</dt><dd>{{ view.total_week }}</dd></div>
+  <div><dt>Thành phố</dt><dd>{{ view.city_count }}</dd></div>
+  <div><dt>Nước</dt><dd>{{ view.countries|length }}</dd></div>
+</dl>
+
+{{ ban_do(maps, 'Bản đồ khách ghé thăm', 'khach', (view.city_count ~ ' thành phố có khách, danh sách theo nước ở bên dưới') if view.city_count else 'chưa có chấm nào') }}
+
+<ul class="bd-chu-giai" aria-label="Chú thích bản đồ">
+  <li><span class="bd-mau bd-mau-hom-nay" aria-hidden="true"></span>Có khách trong 24 giờ qua</li>
+  <li><span class="bd-mau bd-mau-tuan" aria-hidden="true"></span>Có khách trong 7 ngày qua</li>
+  <li><span class="bd-co bd-co-1" aria-hidden="true"></span>1-2 khách</li>
+  <li><span class="bd-co bd-co-2" aria-hidden="true"></span>3-9 khách</li>
+  <li><span class="bd-co bd-co-3" aria-hidden="true"></span>10 khách trở lên</li>
+</ul>
+
+{% if view.places_today %}
+<section class="bd-phan" aria-labelledby="bd-hom-nay-dau">
+  <h2 id="bd-hom-nay-dau">Thành phố có khách trong 24 giờ qua</h2>
+  <ul class="bd-the-list">
+    {% for item in view.places_today %}<li><span class="bd-noi">{{ item.label }}</span> <span class="bd-nuoc">{{ item.country }}</span> <span class="bd-nhom">{{ item.group }} khách</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="bd-phan" aria-labelledby="bd-nuoc-dau">
+  <h2 id="bd-nuoc-dau">Khách theo nước</h2>
+  {% if view.countries %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Khách theo nước">
+  <table class="board bd-bang">
+    <thead><tr><th scope="col">Nước</th><th scope="col">24 giờ qua</th><th scope="col">7 ngày qua</th></tr></thead>
+    <tbody>
+      {% for item in view.countries %}<tr><th scope="row" class="board-name">{{ item.name }}</th><td>{{ item.day }}</td><td>{{ item.week }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if view.unknown_week %}<p class="meta">Thêm {{ view.unknown_week }} khách trong 7 ngày qua mà máy chưa biết ở nước nào.</p>{% endif %}
+  {% else %}
+  <p class="empty empty-box">Chưa có số khách theo nước.</p>
+  {% endif %}
+</section>
+
+<section class="bd-phan bd-luu-y" aria-labelledby="bd-luu-y-dau">
+  <h2 id="bd-luu-y-dau">Về bản đồ này</h2>
+  <ul>
+    <li>Mỗi địa chỉ IP tính là một khách. Nhiều người dùng chung một mạng có thể chỉ tính là một, còn một người đổi mạng thì thành hai.</li>
+    <li>Số nhỏ chỉ ghi theo nhóm: 1-2, 3-9, 10 trở lên. Số đúng chỉ hiện khi từ 10 khách trở lên. Trang không bao giờ hiện IP và không có gì nhỏ hơn thành phố.</li>
+    <li>Vị trí theo IP chỉ gần đúng, thường là nơi đặt máy của nhà mạng chứ không phải nhà của khách. Máy chủ tự tra bằng file dữ liệu đặt ngay trên máy, không gửi IP của ai đi đâu.</li>
+    <li>Không tính máy tìm kiếm, trang quản trị và lượt xem của mình khi đã đăng nhập. Số liệu tính lại khoảng 10 phút một lần.</li>
+  </ul>
+  <p class="meta">Dữ liệu vị trí: <a href="https://db-ip.com">IP Geolocation by DB-IP</a> (giấy phép CC BY 4.0). Bản đồ nền: Natural Earth. Trong Terminal: <code>curl hoangphucle.com/khach-ghe-tham</code>. Xem thêm ở trang <a href="{{ url_for('privacy') }}">Quyền riêng tư</a>{% if places_shown %} và bản đồ <a href="{{ url_for('places_page') }}">những nơi mình đã đến</a>{% endif %}.</p>
+</section>
+</div>
+<script src="{{ url_for('static', filename='ban-do.js') }}" defer></script>
+{% endblock %}

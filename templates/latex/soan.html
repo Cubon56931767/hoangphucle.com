@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ du_an.ten }} · {{ ten }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='latex/soan.css') }}">
+  <script type="module" src="{{ url_for('static', filename='latex/soan.js') }}"></script>
+</head>
+<body class="lx" data-du-an="{{ du_an.id }}" data-quyen="{{ quyen }}" data-csrf="{{ csrf_token() }}"
+      data-api="/latex/api/{{ du_an.id }}" data-worker="{{ url_for('static', filename='latex/pdf.worker.min.mjs') }}"
+      data-ve="{{ url_for('latex_trang_chu') }}" data-zip="{{ url_for('latex_tai_zip', du_an_id=du_an.id) }}" data-overleaf="{{ url_for('latex_mo_overleaf', du_an_id=du_an.id) }}"
+      data-dang-nhap="{{ '1' if nguoi else '' }}" data-nonce="{{ nonce }}">
+<header class="lx-thanh">
+  <a class="lx-ve" href="{{ url_for('latex_trang_chu') }}" title="Về danh sách dự án" aria-label="Về danh sách dự án">◂</a>
+  <span class="lx-ten-du-an" data-ten-du-an>{{ du_an.ten }}</span>
+  {% if quyen == 'xem' %}<span class="lx-the">Chỉ xem</span>{% endif %}
+  <div class="lx-nguoi" data-nguoi aria-label="Đang mở dự án"></div>
+  <span class="lx-trang-thai" data-trang-thai aria-live="polite"></span>
+  <nav class="lx-nut-thanh">
+    <button type="button" data-mo="xuat" title="Tải cả dự án về, hay mở tiếp trên Overleaf">Tải về</button>
+    <button type="button" data-mo="lich-su" title="Lịch sử">Lịch sử</button>
+    <button type="button" data-mo="binh-luan" title="Bình luận">Bình luận <span class="lx-dem" data-dem-bl hidden></span></button>
+    <button type="button" data-mo="tro-chuyen" title="Trò chuyện">Trò chuyện <span class="lx-dem" data-dem-tc hidden></span></button>
+    {% if quyen == 'chu' %}<button type="button" data-mo="chia-se">Chia sẻ</button>{% endif %}
+  </nav>
+  <button type="button" class="lx-nut-menu lx-nut-nen" data-viec="doi-nen" aria-label="Đổi nền sáng tối" title="Đổi nền sáng tối">☾</button>
+  <button type="button" class="lx-nut-menu" data-mo="menu" aria-label="Thêm" title="Cài đặt, tải về, phím tắt">☰</button>
+</header>
+
+<main class="lx-khung" data-khung>
+  <aside class="lx-trai" data-trai>
+    <div class="lx-trai-dau">
+      <strong>File</strong>
+      {% if quyen != 'xem' %}
+      <span class="lx-trai-nut">
+        <button type="button" data-viec="tep-moi" title="File mới" aria-label="File mới">＋</button>
+        <button type="button" data-viec="thu-muc-moi" title="Thư mục mới" aria-label="Thư mục mới">▱＋</button>
+        <button type="button" data-viec="tai-len" title="Tải file lên (ảnh, .bib, .tex)" aria-label="Tải file lên">⇪</button>
+      </span>
+      <input type="file" multiple hidden data-chon-tep>
+      {% endif %}
+    </div>
+    <div class="lx-cay" data-cay role="tree" aria-label="Các file trong dự án"></div>
+    <div class="lx-trai-dau"><strong>Mục lục</strong></div>
+    <ol class="lx-muc-luc" data-muc-luc></ol>
+  </aside>
+  <div class="lx-keo" data-keo="trai" aria-hidden="true"></div>
+
+  <section class="lx-giua" data-giua>
+    <div class="lx-cong-cu" data-cong-cu>
+      <span class="lx-duong-tep" data-duong-tep></span>
+      <span class="lx-cong-cu-nut">
+        <button type="button" data-chen="dam" title="Chữ đậm (Ctrl+B)"><b>B</b></button>
+        <button type="button" data-chen="nghieng" title="Chữ nghiêng (Ctrl+I)"><i>I</i></button>
+        <button type="button" data-chen="muc" title="Mục">§</button>
+        <button type="button" data-chen="ds" title="Danh sách">•≡</button>
+        <span class="lx-tach" aria-hidden="true"></span>
+        <button type="button" data-chen="pt" title="Phương trình">∑</button>
+        <button type="button" data-chen="hinh" title="Hình">▣</button>
+        <button type="button" data-chen="bang" title="Bảng">▦</button>
+        <span class="lx-tach" aria-hidden="true"></span>
+        <button type="button" data-chen="cite" title="Trích dẫn">❝</button>
+        {% if quyen != 'xem' %}<button type="button" data-viec="doi" title="Thêm tài liệu tham khảo có thật: dán DOI hay tìm theo tên bài">+Nguồn</button>{% endif %}
+        <button type="button" data-chen="ref" title="Tham chiếu">↗</button>
+        <span class="lx-tach" aria-hidden="true"></span>
+        <button type="button" data-mo="ky-hieu" title="Bảng ký hiệu">Ω</button>
+        <button type="button" data-mo="tim" title="Tìm trong cả dự án (Ctrl+Shift+F)">⌕</button>
+        <button type="button" data-viec="xuoi" title="Tìm dòng này trên PDF (Ctrl+Alt+→)">→PDF</button>
+      </span>
+    </div>
+    <div class="lx-soan" data-soan></div>
+    <div class="lx-xem-anh" data-xem-anh hidden></div>
+    <div class="lx-ky-hieu" data-ky-hieu hidden></div>
+  </section>
+  <div class="lx-keo" data-keo="phai" aria-hidden="true"></div>
+
+  <section class="lx-phai" data-phai>
+    <div class="lx-pdf-thanh">
+      <span class="lx-dich-nhom">
+        <button type="button" class="lx-nut-dich" data-viec="dich" title="Dịch (Ctrl+S hay Ctrl+Enter)">Dịch</button>
+        <button type="button" class="lx-nut-dung" data-viec="dung" hidden>Dừng</button>
+      </span>
+      <label class="lx-tu-dich" title="Dịch lại mỗi khi bạn ngừng gõ chưa tới một giây, PDF luôn khớp với chữ"><input type="checkbox" data-tu-dich> Dịch liên tục</label>
+      <button type="button" class="lx-nut-loi" data-mo="loi" title="Lỗi và cảnh báo"><span data-dem-loi>Nhật ký</span></button>
+      <span class="lx-pdf-nut">
+        <button type="button" data-viec="thu-nho" aria-label="Thu nhỏ">−</button>
+        <button type="button" data-viec="vua-rong" title="Vừa chiều rộng" data-ty-le>100%</button>
+        <button type="button" data-viec="phong-to" aria-label="Phóng to">＋</button>
+        <a data-tai-pdf href="#" title="Tải PDF" aria-label="Tải PDF">⤓</a>
+      </span>
+    </div>
+    <div class="lx-pdf" data-pdf tabindex="0" aria-label="Bản xem PDF. Bấm đúp để nhảy tới dòng mã."></div>
+    <div class="lx-loi" data-loi hidden></div>
+  </section>
+
+  <aside class="lx-ben" data-ben hidden>
+    <div class="lx-ben-dau"><strong data-ben-tieu-de></strong><button type="button" data-dong-ben aria-label="Đóng">✕</button></div>
+    <div class="lx-ben-than" data-ben-than></div>
+  </aside>
+</main>
+
+<nav class="lx-tab-dien-thoai" aria-label="Chuyển khung">
+  <button type="button" data-tab="trai">File</button>
+  <button type="button" data-tab="giua" aria-pressed="true">Mã</button>
+  <button type="button" data-tab="phai">PDF</button>
+</nav>
+
+<dialog class="lx-hop" data-hop>
+  <form method="dialog" class="lx-hop-than" data-hop-than></form>
+</dialog>
+<noscript><p class="lx-noscript">Trình soạn cần JavaScript.</p></noscript>
+</body>
+</html>

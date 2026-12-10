@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_san_ve_form.html" import watch_form, level_badge with context %}
+{% block title %}Săn vé số {{ item.id }} · Quản trị · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1>Săn vé số {{ item.id }}</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin_san_ve') }}">Tất cả chặng</a>
+</div>
+{% if not engine_on %}
+<div class="notice sv-chua-bat" role="status">
+  <p><strong>Chưa bật nguồn giá vé.</strong> Thêm dòng <code>TRAVELPAYOUTS_TOKEN</code> vào file <code>.env</code> trên Mac Mini rồi khởi động lại trang, trang mới kiểm giá được.</p>
+</div>
+{% endif %}
+
+<section class="sv-tom admin-item" aria-label="Tóm tắt">
+  <p class="sv-tom-chang">{{ item.route }}</p>
+  <p class="sv-tom-ngay">{{ item.dates }}</p>
+  <ul class="sv-the">
+    <li class="sv-tt sv-tt-{{ item.status }}">{{ item.status_text }}</li>
+    {% if item.max_price %}<li>Dưới {{ item.max_price }}</li>{% endif %}
+    {% if item.transfers %}<li>{{ item.transfers|capitalize }}</li>{% endif %}
+    {% if item.note %}<li>{{ item.note }}</li>{% endif %}
+  </ul>
+  {% if item.best %}
+  <p class="sv-tom-gia"><span class="sv-phu">Rẻ nhất lần kiểm {{ item.checked }}</span> <strong>{{ item.best.price }}</strong> {{ level_badge(item) }}</p>
+  {% if item.reason %}<p class="sv-ly-do">{{ item.reason }}</p>{% endif %}
+  {% elif item.checked %}
+  <p class="meta">Lần kiểm {{ item.checked }} chưa thấy vé nào đúng điều kiện.</p>
+  {% else %}
+  <p class="meta">Chưa kiểm giá lần nào{% if item.status == 'chay' and engine_on %}, trang sẽ kiểm trong vài phút tới{% endif %}.</p>
+  {% endif %}
+  {% if item.alerted %}<p class="meta">Đã báo Telegram lần gần nhất: {{ item.alerted }}.</p>{% endif %}
+  <div class="admin-actions">
+    {% if item.status != 'het' %}
+    <form method="post" action="{{ url_for('admin_toggle_san_ve', watch_id=item.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="back" value="chi-tiet">
+      <input type="hidden" name="active" value="{{ '0' if item.status == 'chay' else '1' }}">
+      <button class="btn btn-quiet" type="submit">{{ 'Tạm dừng' if item.status == 'chay' else 'Chạy lại' }}</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin_delete_san_ve', watch_id=item.id) }}" data-confirm="Xoá theo dõi số {{ item.id }} và lịch sử giá của nó?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-quiet" type="submit">Xoá theo dõi</button>
+    </form>
+  </div>
+</section>
+
+<h2>Giá theo ngày</h2>
+{% if chart %}
+<div class="sv-bieu-do">{{ chart }}</div>
+{% else %}
+<p class="empty">Cần ít nhất hai ngày có giá thì mới vẽ được biểu đồ.</p>
+{% endif %}
+
+<h2>Vé rẻ nhất lần kiểm gần nhất</h2>
+{% if item.offers %}
+<div class="sv-bang-khung">
+<table class="sv-bang sv-bang-ve">
+  <thead>
+    <tr><th scope="col">Giá</th><th scope="col">Ngày đi</th>{% if item.row.return_from %}<th scope="col">Ngày về</th>{% endif %}<th scope="col">Hãng</th><th scope="col">Điểm dừng</th><th scope="col"><span class="sr-only">Đặt vé</span></th></tr>
+  </thead>
+  <tbody>
+    {% for offer in item.offers %}
+    <tr>
+      <td class="sv-gia" data-nhan="Giá"><div><strong>{{ offer.price }}</strong></div></td>
+      <td data-nhan="Ngày đi"><div>{{ offer.depart }}</div></td>
+      {% if item.row.return_from %}<td data-nhan="Ngày về"><div>{{ offer['return'] }}</div></td>{% endif %}
+      <td data-nhan="Hãng"><div>{{ offer.airline or 'Chưa rõ' }}</div></td>
+      <td data-nhan="Điểm dừng"><div>{{ offer.transfers or 'Chưa rõ' }}</div></td>
+      <td class="sv-viec" data-nhan="Đặt vé"><div>{% if offer.link %}<a class="btn" href="{{ offer.link }}" target="_blank" rel="noopener noreferrer nofollow">Mở trang đặt vé</a>{% else %}<span class="sv-phu">Không có link</span>{% endif %}</div></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="meta">Giá lưu sẵn của nguồn vé, lúc đặt có thể đã khác. Mỗi ngày bay giữ một vé rẻ nhất.</p>
+{% elif item.checked %}
+<p class="empty">Lần kiểm gần nhất chưa thấy vé nào.</p>
+{% else %}
+<p class="empty">Chưa kiểm lần nào.</p>
+{% endif %}
+
+<h2 id="sua">Sửa chặng này</h2>
+<p class="meta">Đổi chặng, ngày hay số điểm dừng thì lịch sử giá cũ của theo dõi này được xoá, vì không còn so được. Lưu xong, trang kiểm lại ngay ở vòng sau và có thể báo lại.</p>
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+{{ watch_form(url_for('admin_save_san_ve', watch_id=item.id), values, 'sua', 'Lưu', airports, transfer_choices, today, note_max) }}
+{% endblock %}

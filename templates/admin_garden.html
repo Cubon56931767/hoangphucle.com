@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Quản trị Vườn ghi chú · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro delete_form(kind, item_id, question) %}
+<form method="post" action="{{ url_for('admin_delete_note', kind=kind, item_id=item_id) }}" data-confirm="{{ question }}">
+  {{ hidden_csrf() }}
+  <button class="btn btn-quiet" type="submit">Xoá</button>
+</form>
+{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Vườn ghi chú</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+
+<h2>{% if editing %}Sửa ghi chú{% else %}Viết ghi chú mới{% endif %}</h2>
+<details class="admin-more"{% if not editing %} open{% endif %}>
+  <summary>Cách viết</summary>
+  <ul class="legal-list">
+    <li>Dòng trống ngăn các đoạn. Dòng bắt đầu bằng <code>## </code> là tiêu đề nhỏ, <code>- </code> là gạch đầu dòng.</li>
+    <li><code>[[Tên ghi chú khác]]</code> để trỏ sang ghi chú khác. Muốn hiện chữ khác thì <code>[[Tên ghi chú|chữ hiện ra]]</code>. Ghi chú đó chưa có thì chữ hiện mờ, không thành link.</li>
+    <li><code>((chú thích))</code> để thêm chú thích. Màn hình rộng thì nằm bên lề, điện thoại thì bấm số để mở. Đặt chú thích sau dấu chấm, dấu phẩy thì trên điện thoại đọc liền mạch hơn.</li>
+    <li><code>[chữ](https://...)</code> để chèn link ra ngoài.</li>
+    <li>Địa chỉ bài lấy từ tiêu đề, bỏ dấu. Đổi tiêu đề thì địa chỉ cũng đổi, và link <code>[[...]]</code> ở bài khác phải sửa theo.</li>
+  </ul>
+</details>
+<form class="stack" method="post" action="{{ url_for('admin_save_garden') }}">
+  {{ hidden_csrf() }}
+  {% if editing %}<input type="hidden" name="note_id" value="{{ editing.id }}">{% endif %}
+  <div class="field"><label for="note-title">Tiêu đề</label><input id="note-title" name="title" type="text" required maxlength="{{ limits.title }}" value="{{ editing.title if editing else '' }}"></div>
+  <div class="field"><label for="note-body">Nội dung</label><textarea id="note-body" name="body" rows="14" required maxlength="{{ limits.body }}">{{ editing.body if editing else '' }}</textarea></div>
+  <fieldset class="field">
+    <legend>Độ chín</legend>
+    {% for key, label in stages.items() %}
+    <label class="check"><input type="radio" name="stage" value="{{ key }}"{% if (editing and editing.stage == key) or (not editing and loop.first) %} checked{% endif %}> {{ label }}: {{ hints[key] }}</label>
+    {% endfor %}
+  </fieldset>
+  <button class="btn" type="submit">Lưu và xem bài</button>
+</form>
+{% if editing %}<p class="meta"><a href="{{ url_for('admin_garden') }}">Thôi, không sửa nữa</a></p>{% endif %}
+
+{% if notes %}
+<h2>Các ghi chú</h2>
+{% for note in notes %}
+<article class="admin-item">
+  <p class="book-title"><a href="{{ url_for('garden_note', slug=note.slug) }}">{{ note.title }}</a> <span class="stage stage-{{ note.stage }}">{{ stages[note.stage] }}</span></p>
+  <p class="meta">/vuon/{{ note.slug }} · Sửa lần cuối {{ note.updated_at|vn_time }}</p>
+  <div class="admin-actions">
+    <a class="btn btn-quiet" href="{{ url_for('admin_edit_garden', note_id=note.id) }}">Sửa</a>
+    {{ delete_form('vuon', note.id, 'Xoá ghi chú này? Các lời nhắc từ trang khác cũng mất theo.') }}
+  </div>
+</article>
+{% endfor %}
+{% endif %}
+
+{% if not editing %}
+<h2>Webmention</h2>
+<p class="meta">Trang khác báo đã nhắc tới bài của bạn. Bấm Kiểm tra: máy chủ tải trang đó, thấy đúng có link tới bài thì mới hiện dưới bài. Link trỏ vào mạng trong nhà bị chặn.</p>
+{% for mention in mentions %}
+<article class="admin-item">
+  <p class="book-title">{{ mention.title or mention.source }} {% if mention.status == 'approved' %}<span class="live-tag">đang hiện</span>{% else %}<span class="live-tag live-tag-past">chờ kiểm tra</span>{% endif %}</p>
+  <p class="meta"><a href="{{ mention.source }}" target="_blank" rel="noopener nofollow">{{ mention.source }}</a> · nhắc tới <a href="{{ url_for('garden_note', slug=mention.note_slug) }}">{{ mention.note_title }}</a> · {{ mention.created_at|vn_time }}</p>
+  <div class="admin-actions">
+    <form method="post" action="{{ url_for('admin_check_webmention', mention_id=mention.id) }}">
+      {{ hidden_csrf() }}
+      {% if mention.status == 'approved' %}<input type="hidden" name="doi" value="an"><button class="btn btn-quiet" type="submit">Ẩn khỏi bài</button>
+      {% else %}<button class="btn" type="submit">Kiểm tra và duyệt</button>{% endif %}
+    </form>
+    {{ delete_form('webmention', mention.id, 'Xoá lời nhắc này?') }}
+  </div>
+</article>
+{% else %}
+<p class="empty">Chưa có webmention nào.</p>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Tương phản chữ theo WCAG AA (4.5:1, chữ lớn 3:1), cả Studio sáng lẫn Studio Đêm.
+   Mấy chỗ dưới đây làm mờ cả ô bằng opacity nên chữ chỉ còn 1.7 đến 2.9:1: ngày đã qua ở Lịch sự kiện và
+   lịch giá vé, nhãn tháng chưa ghi ở biểu đồ điện năng, mã sân bay trên nút đang chọn.
+   Ô vẫn "lùi lại" nhờ chữ màu phụ (--dim) và viền trong suốt, nhưng chữ đọc được.
+   Màu từng bộ giao diện (giá tăng giảm, bản đồ nhiệt...) nằm ở themes/sang-a.css và themes/dem-a.css.
+   ========================================================================== */
+
+:root .lich-o.lich-o-ngoai,
+:root .ve-o.ve-o-qua {
+  border-color: transparent;
+  color: var(--dim);
+  opacity: 1;
+}
+
+.dien-chua-ghi .dien-nhan {
+  opacity: 1;
+}
+
+.ve-tab a[aria-current] .ve-tab-ma {
+  opacity: 1;
+}
+
+/* Hôm nay trong lịch giá: số ngày màu nhấn không đọc được trên nền màu mức giá, nên dùng màu chữ của ô và gạch chân. */
+.ve-o-nay:is(.ve-muc-1, .ve-muc-2, .ve-muc-3, .ve-muc-4) .ve-o-so {
+  color: inherit;
+  text-decoration: underline 2px;
+  text-underline-offset: 2px;
+}

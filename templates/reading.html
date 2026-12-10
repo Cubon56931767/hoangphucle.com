@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Đọc tin · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">tail -f doc-tin.log</span></p>
+<h1>Đọc tin</h1>
+<p class="lead">Những bài mình đang theo dõi, tin Việt Nam lên trước, trong mỗi nhóm thì mới nhất ở trên. Tin lấy từ <a href="{{ url_for('sources_page') }}">các nguồn này</a>.</p>
+{% if quote %}
+<p class="market-line"><a class="market-link" href="{{ url_for('market_page') }}"><span class="market-name">VN-Index</span> <strong>{{ quote.value }}</strong> <span class="market-{{ quote.direction }}">{{ quote.change }}</span> <span class="market-xem">Xem chỉ số và bản đồ nhiệt</span></a> <span class="meta">Phiên {{ quote.date }}. Nguồn: VNDirect. Không phải lời khuyên đầu tư.</span></p>
+{% endif %}
+{% if world %}
+<section class="world-news" aria-labelledby="world-news-title">
+  <div class="fresh-head"><h2 id="world-news-title">Báo quốc tế</h2><a href="{{ url_for('reading', **{'chu-de': world_topic}) }}">Xem tất cả tin quốc tế</a></div>
+  <p class="meta">Tin mới nhất của từng tờ báo nước ngoài mình theo dõi. Tin viết bằng tiếng Anh, bấm vào là sang trang của báo.</p>
+  <ol class="world-grid">
+    {% for item in world %}
+    <li class="world-card">
+      <p class="world-source">{{ item.source }}</p>
+      <a class="world-title" href="{{ item.link }}" target="_blank" rel="noopener nofollow" lang="en">{{ item.title }}</a>
+      <p class="meta">{{ item.date|vn_time }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% if topics|length > 1 %}
+<nav class="chips" aria-label="Lọc theo chủ đề">
+  <a href="{{ url_for('reading') }}"{% if not topic %} aria-current="page"{% endif %}>Tất cả</a>
+  {% for name in topics %}
+  <a href="{{ url_for('reading', **{'chu-de': name}) }}"{% if topic == name %} aria-current="page"{% endif %}>{{ name }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% if items %}
+<ol class="reading-list">
+  {% for item in items %}
+  <li{% if not item.thumb %} class="no-thumb"{% endif %}>
+    <a class="reading-title" href="{{ item.link }}" target="_blank" rel="noopener nofollow"{% if item.topic == world_topic %} lang="en"{% endif %}>{{ item.title }}</a>
+    {% if item.thumb %}
+    <a class="reading-thumb" href="{{ item.link }}" target="_blank" rel="noopener nofollow" tabindex="-1" aria-hidden="true">
+      <img src="{{ url_for('reading_thumb', name=item.thumb) }}" alt="" width="240" height="160" loading="lazy">
+    </a>
+    {% endif %}
+    {% if item.snippet %}
+    <p class="reading-snippet"{% if item.topic == world_topic %} lang="en"{% endif %}>{{ item.snippet }}</p>
+    {% endif %}
+    <p class="meta">{% if item.source %}<strong>{{ item.source }}</strong> · {% endif %}{% if item.topic %}{{ item.topic }} · {% endif %}{{ item.date|vn_time }}</p>
+  </li>
+  {% endfor %}
+</ol>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Chuyển trang">
+  {% if page > 1 %}
+  <a class="btn btn-quiet" href="{{ url_for('reading', trang=page - 1, **page_args) }}" rel="prev">Trang trước</a>
+  {% else %}
+  <span></span>
+  {% endif %}
+  <span class="meta">Trang {{ page }}/{{ pages }}</span>
+  {% if page < pages %}
+  <a class="btn btn-quiet" href="{{ url_for('reading', trang=page + 1, **page_args) }}" rel="next">Trang sau</a>
+  {% else %}
+  <span></span>
+  {% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="empty">Chưa có tin nào.</p>
+{% endif %}
+{% if generated_at %}
+<p class="meta reading-updated">Cập nhật lần cuối: {{ generated_at|vn_time }}</p>
+{% endif %}
+{% endblock %}

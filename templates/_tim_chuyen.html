@@ -1,0 +1,31 @@
+{# Mảnh dùng chung cho /ve-re/tim và /ve-re/noi-ban. Nút tìm là biểu mẫu POST có mã CSRF: máy đi theo link không làm tốn lượt. #}
+{% macro search_button(origin, dest, day_iso, label, cls='tv-nut-nho') %}<form class="inline-form tv-nut-form" method="post" action="{{ url_for('tim_ve_search') }}#ket-qua"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tu" value="{{ origin }}"><input type="hidden" name="den" value="{{ dest }}"><input type="hidden" name="ngay" value="{{ day_iso }}"><button class="{{ cls }}" type="submit">{{ label }}</button></form>{% endmacro %}
+
+{% macro why_notice(why) %}
+{% if why == 'het' %}<p class="notice" role="status">Hôm nay trang đã dùng hết {{ daily }} lượt tìm trực tiếp cho mọi người. Dưới đây là giá lưu sẵn, hoặc bạn mở thẳng Google Flights. Ngày mai lại có lượt mới.</p>
+{% elif why == 'nhieu' %}<p class="notice" role="status">Bạn đã tìm khá nhiều lần hôm nay. Để còn lượt cho người khác, dưới đây là giá lưu sẵn; bạn vẫn mở thẳng được Google Flights.</p>
+{% elif why == 'loi' %}<p class="notice" role="status">Google Flights chưa trả lời. Dưới đây là giá lưu sẵn, bạn thử lại sau ít phút nhé.</p>
+{% else %}<p class="notice" role="status">Lượt này chưa tìm trực tiếp được. Dưới đây là giá lưu sẵn, hoặc bạn mở thẳng Google Flights.</p>
+{% endif %}
+{% endmacro %}
+
+{% macro flight_card(flight, route) %}
+<li class="tv-chuyen">
+  <div class="tv-chuyen-chinh">
+    <p class="tv-gio"><strong>{{ flight.leave }} → {{ flight.land }}</strong>{% if flight.later %} <span class="sv-phu">{{ flight.later }}</span>{% endif %}{% if flight.total %} <span class="sv-phu">{{ flight.total }}</span>{% endif %}</p>
+    <p class="tv-hang">{{ flight.airlines }}{% if flight.numbers %} <span class="sv-phu">{{ flight.numbers }}</span>{% endif %}{% if flight.best %} <span class="tv-goi-y-google">Google gợi ý</span>{% endif %}</p>
+    <p class="sv-phu">{{ flight.stops_text }}{% for stop in flight.stops %} · dừng ở {{ stop.place }}{% if stop.duration %} {{ stop.duration }}{% endif %}{% if stop.overnight %} (qua đêm){% endif %}{% endfor %}</p>
+  </div>
+  <div class="tv-chuyen-gia">
+    <p class="tv-gia">{{ flight.price_text }}</p>
+    {% if flight.token %}
+    <form class="inline-form" method="post" action="{{ url_for('tim_ve_sellers') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="tu" value="{{ route.origin }}"><input type="hidden" name="den" value="{{ route.dest }}"><input type="hidden" name="ngay" value="{{ route.day_iso }}">
+      <input type="hidden" name="chuyen" value="{{ flight.token }}">
+      <button class="btn" type="submit">Xem nơi bán<span class="sr-only">: {{ flight.airlines }} {{ flight.numbers }} lúc {{ flight.leave }}</span></button>
+    </form>
+    {% endif %}
+  </div>
+</li>
+{% endmacro %}

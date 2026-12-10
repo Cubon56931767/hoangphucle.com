@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Lịch sự kiện · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cal --{{ days }}-ngay</span></p>
+<h1>Lịch sự kiện</h1>
+<p class="lead">Những ngày đáng để ý trong {{ days }} ngày tới: chốt quyền cổ tức, đại hội cổ đông của các mã mình theo dõi (VN30 và danh mục mô phỏng), cùng các mốc vĩ mô như Fed họp hay Việt Nam công bố CPI.</p>
+<p class="meta"><a href="{{ url_for('market_page') }}">Bảng giá thị trường</a> · <a href="{{ url_for('macro_page') }}">Bảng vĩ mô</a> · <a href="{{ url_for('phan_ung_page') }}">Thị trường phản ứng với sự kiện</a>{% if admin %} · <a href="{{ url_for('admin_lich') }}">Sửa lịch vĩ mô</a>{% endif %}</p>
+
+{% if admin %}<p class="notice notice-ok">Bạn đang đăng nhập nên thấy cả các mã đặt báo giá. Khách chỉ thấy VN30 và mã trong danh mục mô phỏng.</p>{% endif %}
+{% if not corporate_ok %}<p class="empty empty-box">Chưa lấy được lịch doanh nghiệp từ VNDirect, trang đang hiện lịch vĩ mô. Trang sẽ thử lại sau ít phút.</p>{% endif %}
+
+<div class="lich-tom">
+  <p class="lich-tong"><strong>{{ total }}</strong> sự kiện{% if codes %} của <strong>{{ codes }}</strong> mã và lịch vĩ mô{% endif %}</p>
+  <ul class="lich-chu-giai" aria-label="Màu theo nhóm sự kiện">
+    {% for key, name in group_names.items() %}<li><span class="lich-cham lich-{{ key }}" aria-hidden="true"></span>{{ name }}</li>{% endfor %}
+  </ul>
+</div>
+
+<nav class="lich-luoi" aria-label="Lịch {{ days }} ngày tới, bấm ngày có sự kiện để xem">
+  <div class="lich-hang lich-hang-thu" aria-hidden="true">{% for name in weekdays %}<span>{{ name }}</span>{% endfor %}</div>
+  {% for week in weeks %}
+  <div class="lich-hang">
+    {% for cell in week %}
+    {% set look = 'lich-o' ~ (' lich-o-ngoai' if not cell.in_range else '') ~ (' lich-o-nay' if cell.today else '') ~ (' lich-o-co' if cell.count else '') %}
+    {% if cell.count %}
+    <a class="{{ look }}" href="#ngay-{{ cell.iso }}" aria-label="{{ cell.label }}{% if cell.moon %}, {{ cell.moon.label }}{% endif %}">
+      <span class="lich-o-so">{% if cell.month %}<span class="lich-o-thang">{{ cell.month }}</span>{% endif %}{{ cell.number }}</span>
+      {% if cell.moon %}<span class="lich-o-am">{{ cell.moon.text }}</span>{% endif %}
+      <span class="lich-o-cham" aria-hidden="true">{% for key in cell.groups %}<span class="lich-cham lich-{{ key }}"></span>{% endfor %}</span>
+    </a>
+    {% else %}
+    <span class="{{ look }}"><span class="lich-o-so">{% if cell.month %}<span class="lich-o-thang">{{ cell.month }}</span>{% endif %}{{ cell.number }}</span>{% if cell.moon %}<span class="lich-o-am" aria-hidden="true">{{ cell.moon.text }}</span><span class="sr-only">{{ cell.moon.label }}</span>{% endif %}</span>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endfor %}
+</nav>
+
+{% if recent %}
+<section class="lich-qua" aria-labelledby="lich-qua-ten">
+  <h2 id="lich-qua-ten">Mốc vĩ mô vừa qua</h2>
+  <ul class="lich-qua-ds">
+    {% for m in recent %}
+    <li>
+      <p class="lich-dong"><span class="lich-ten">{{ m.title }}</span> <span class="lich-vai">{{ m.when }}</span> <span class="meta">{{ m.ago }}</span></p>
+      {% if m.posts %}<p class="lich-qua-bai">Mình viết: {% for post in m.posts %}<a href="{{ url_for('phan_tich_post', slug=post.slug) }}">{{ post.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+      {% if m.topic and reaction and reaction[m.topic] %}<p class="lich-phan-ung"><a href="{{ url_for('phan_ung_page') }}#{{ m.topic }}">{{ reaction[m.topic] }}</a></p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if groups %}
+<ol class="lich-ds">
+  {% for group in groups %}
+  <li class="lich-ngay{% if group.today %} lich-ngay-nay{% endif %}" id="ngay-{{ group.iso }}">
+    <h2 class="lich-ngay-dau"><time datetime="{{ group.iso }}"><span class="lich-thu">{{ group.weekday }}</span> {{ group.date }}</time> <span class="lich-con">{{ group.relative }}</span></h2>
+    <ul class="lich-muc">
+      {% for item in group.events %}
+      <li class="lich-su lich-{{ item.group }}">
+        <p class="lich-dong">{% if item.code %}<a class="lich-ma" href="{{ url_for('stock_page', code=item.code) }}">{{ item.code }}</a> {% endif %}<span class="lich-ten">{{ item.title }}</span>{% if item.role %} <span class="lich-vai">{{ item.role }}</span>{% endif %}</p>
+        {% if item.detail %}<p class="lich-chi-tiet">{{ item.detail }}</p>{% endif %}
+        {% set pu_key = 'fomc' if 'FOMC' in item.title else 'cpi' if 'CPI' in item.title else '' %}
+        {% if item.group == 'vi-mo' and pu_key and reaction and reaction[pu_key] %}<p class="lich-phan-ung"><a href="{{ url_for('phan_ung_page') }}#{{ pu_key }}">{{ reaction[pu_key] }}</a></p>{% endif %}
+        {% if item.source %}<p class="lich-nguon">Nguồn: {% if item.link %}<a href="{{ item.link }}" rel="noopener nofollow">{{ item.source }}</a>{% else %}{{ item.source }}{% endif %}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty empty-box">{{ days }} ngày tới chưa có sự kiện nào{% if not corporate_ok %} (lịch doanh nghiệp chưa lấy được){% endif %}.</p>
+{% endif %}
+
+<section class="lich-ghi-chu" aria-label="Cách đọc lịch và nguồn">
+  <h2>Cách đọc</h2>
+  <dl>
+    <dt>GDKHQ</dt>
+    <dd>Ngày giao dịch không hưởng quyền. Mua cổ phiếu từ ngày này trở đi thì không có tên nhận cổ tức hay quyền của đợt đó. Ngày đăng ký cuối cùng là ngày làm việc liền sau.</dd>
+    <dt>Ngày trả tiền</dt>
+    <dd>Ngày doanh nghiệp chuyển tiền cổ tức cho cổ đông có tên trong danh sách.</dd>
+    <dt>Tỷ lệ 100:10</dt>
+    <dd>Có 100 cổ phiếu thì được nhận thêm 10 cổ phiếu.</dd>
+  </dl>
+  <p class="meta">Sự kiện doanh nghiệp lấy từ VNDirect, máy chủ lấy lại khoảng 12 tiếng một lần. Doanh nghiệp có thể đổi ngày, nên trước khi giao dịch hãy xem thông báo chính thức của doanh nghiệp. Lịch Fed họp theo <a href="{{ fed_page }}" rel="noopener nofollow">trang chính thức của Fed</a>; ngày công bố CPI theo <a href="{{ cpi_rule }}" rel="noopener nofollow">Nghị định 13/2026/NĐ-CP</a> (ngày 03 của tháng sau tháng báo cáo). Số liệu để tự học, không phải lời khuyên đầu tư.</p>
+</section>
+
+<section class="lich-them" id="them-lich" aria-labelledby="them-lich-ten">
+  <h2 id="them-lich-ten">Thêm lịch vĩ mô vào lịch của bạn</h2>
+  <p>Các mốc vĩ mô trên trang này (Fed họp, Việt Nam công bố CPI...) có sẵn dạng file lịch. Thêm bằng địa chỉ (không tải file về) thì lịch của bạn tự cập nhật khi mình sửa ngày.</p>
+  <div class="field lich-them-o"><input type="text" readonly value="{{ ics_url }}" aria-label="Địa chỉ lịch vĩ mô"></div>
+  <ul class="meta">
+    <li>Google Calendar trên máy tính: Cài đặt, Thêm lịch, Từ URL, dán địa chỉ trên.</li>
+    <li>iPhone, iPad: Cài đặt, Lịch, Tài khoản, Thêm tài khoản, Khác, Thêm lịch đã đăng ký.</li>
+    <li>Mac: ứng dụng Lịch, Tệp, Đăng ký lịch mới.</li>
+  </ul>
+  <p class="meta">Chỉ có các mốc vĩ mô, không có lịch cổ tức của từng mã. <a href="{{ url_for('lich_ics') }}">Mở file lịch</a></p>
+</section>
+{% endblock %}

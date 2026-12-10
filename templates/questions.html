@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_notes.html" import question_item %}
+{% block title %}Câu hỏi · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat cau-hoi.txt</span></p>
+<h1>Câu hỏi mình đang tìm lời giải</h1>
+{% if questions %}
+<p class="lead">Những câu mình chưa trả lời được. Bạn có ý kiến, hoặc biết bài nào nên đọc, thì <a href="{{ url_for('contact') }}">gửi cho mình</a> nhé.</p>
+<ol class="entries">{% for question in questions %}{{ question_item(question) }}{% endfor %}</ol>
+{% else %}
+<p class="empty empty-box">Mình đang viết những câu đầu tiên. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,509 @@
+/* ==========================================================================
+   Bản đồ: Khách ghé thăm (/khach-ghe-tham) và Nơi mình đã đến (/noi-da-di), đi cùng ban_do.py.
+   - Bản đồ là SVG vẽ sẵn ở máy chủ (templates/_ban_do.html), không có style viết trong thẻ: mọi màu ở đây,
+     qua các biến --bd-*, mỗi giao diện một bộ.
+   - Hai khung: thế giới (rộng) và Việt Nam cùng Biển Đông (cao). Không có JavaScript thì hai khung hiện lần lượt;
+     có static/ban-do.js thì hai nút chọn khung.
+   - Điện thoại: bản đồ co theo bề ngang, nên chấm và chữ trên bản đồ được phóng to để vẫn nhìn và chạm được.
+   ========================================================================== */
+
+.bd-trang {
+  --bd-bien: #06100a;
+  --bd-dat: #183324;
+  --bd-vien: #34704a;
+  --bd-to: rgba(61, 255, 122, 0.2);
+  --bd-to-vien: rgba(61, 255, 122, 0.75);
+  --bd-hom-nay: #3dff7a;
+  --bd-tuan: #5ad8ff;
+  --bd-da-den: #fbbf24;
+  --bd-cham-vien: #050805;
+  --bd-chu: #8fb59a;
+  --bd-chu-dao: #d7f5df;
+  --bd-khung-vien: var(--line-2);
+}
+
+html[data-theme="light"] .bd-trang {
+  --bd-bien: #e9f0f6;
+  --bd-dat: #f7f5f0;
+  --bd-vien: #b9b7ae;
+  --bd-to: #a9b6fb;
+  --bd-to-vien: #4f46e5;
+  --bd-hom-nay: #4338ca;
+  --bd-tuan: #0284c7;
+  --bd-da-den: #c2410c;
+  --bd-cham-vien: #ffffff;
+  --bd-chu: #5d5d6a;
+  --bd-chu-dao: #16161a;
+  --bd-khung-vien: rgba(22, 22, 26, 0.14);
+}
+
+/* --- Số tổng --- */
+
+.bd-hom-nay,
+.bd-tong {
+  max-width: 46rem;
+  margin: 1.2rem 0 0;
+  color: var(--bright);
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.bd-so {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  max-width: 46rem;
+  margin: 1.2rem 0 0;
+}
+
+.bd-so div {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--bg-2);
+}
+
+.bd-so dt {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.bd-so dd {
+  margin: 0.1rem 0 0;
+  color: var(--bright);
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Khung bản đồ --- */
+
+.bd-khung {
+  margin: 1.5rem 0 0;
+}
+
+.bd-chon {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin: 0 0 0.6rem;
+  padding: 0.2rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+}
+
+.bd-chon[hidden] { display: none; }
+
+.bd-nut {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.95rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.bd-nut[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink, #050805);
+  font-weight: 600;
+}
+
+.bd-nut:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bd-hinh {
+  margin: 0 0 1rem;
+}
+
+.bd-hinh[hidden] { display: none; }
+
+.bd-ten {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* Có nút chọn khung thì tên khung đã nằm trên nút. */
+.bd-co-nut .bd-ten {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bd-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--bd-khung-vien);
+  border-radius: var(--radius-l);
+  background: var(--bd-bien);
+}
+
+.bd-hinh-viet-nam {
+  max-width: 34rem;
+}
+
+.bd-bien { fill: var(--bd-bien); }
+
+.bd-dat {
+  fill: var(--bd-dat);
+  fill-rule: evenodd;
+  stroke: var(--bd-vien);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.bd-dat-to {
+  fill: var(--bd-to);
+  stroke: var(--bd-to-vien);
+  stroke-width: 0.9px;
+}
+
+.bd-dao circle {
+  fill: var(--bd-dat);
+  stroke: var(--bd-vien);
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+}
+
+.bd-dao-to circle {
+  fill: var(--bd-to-vien);
+  stroke: var(--bd-to-vien);
+}
+
+.bd-nhan {
+  fill: var(--bd-chu);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bd-bien);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.bd-nhan-vn {
+  fill: var(--bd-chu-dao);
+  font-size: 15px;
+  font-weight: 700;
+  stroke: var(--bd-dat);
+}
+
+.bd-nhan-dao {
+  fill: var(--bd-chu-dao);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.bd-nhan-dao-phu { font-size: 12px; }
+
+.bd-nhan-bien {
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: 0.12em;
+}
+
+.bd-nhan-nuoc {
+  stroke: var(--bd-dat);
+  letter-spacing: 0.04em;
+}
+
+/* --- Chấm --- */
+
+.bd-cham {
+  stroke: var(--bd-cham-vien);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bd-cham-hom-nay { fill: var(--bd-hom-nay); }
+
+.bd-cham-tuan {
+  fill: var(--bd-tuan);
+  fill-opacity: 0.6;
+}
+
+.bd-cham-da-den {
+  fill: var(--bd-da-den);
+  fill-opacity: 0.88;
+}
+
+.bd-cham:hover,
+.bd-cham-chon {
+  stroke: var(--bright);
+  stroke-width: 2px;
+  fill-opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bd-cham-hom-nay { animation: bd-nhip 2.6s ease-in-out infinite; }
+}
+
+html[data-motion="reduce"] .bd-cham-hom-nay { animation: none; }
+
+@keyframes bd-nhip {
+  0%, 100% { fill-opacity: 1; }
+  50% { fill-opacity: 0.55; }
+}
+
+.bd-tip {
+  min-height: 1.5em;
+  margin: -0.4rem 0 0;
+}
+
+.bd-tip[hidden] { display: none; }
+
+/* --- Chú thích --- */
+
+.bd-chu-giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.2rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+
+.bd-chu-giai li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.bd-mau,
+.bd-co {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+}
+
+.bd-mau {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.bd-mau-hom-nay { background: var(--bd-hom-nay); }
+.bd-mau-tuan { background: color-mix(in srgb, var(--bd-tuan) 60%, transparent); }
+
+.bd-mau-nuoc {
+  border: 1px solid var(--bd-to-vien);
+  border-radius: 3px;
+  background: var(--bd-to);
+}
+
+.bd-co {
+  border: 1.5px solid var(--muted);
+}
+
+.bd-co-1 { width: 0.45rem; height: 0.45rem; }
+.bd-co-2 { width: 0.7rem; height: 0.7rem; }
+.bd-co-3 { width: 1rem; height: 1rem; }
+
+.bd-co-da-den {
+  border-color: var(--bd-da-den);
+  background: color-mix(in srgb, var(--bd-da-den) 70%, transparent);
+}
+
+/* --- Danh sách, bảng --- */
+
+.bd-phan {
+  margin: 2.4rem 0 0;
+}
+
+.bd-the-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.5rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bd-the-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--bg-2);
+  overflow-wrap: anywhere;
+}
+
+.bd-noi {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.bd-nuoc,
+.bd-ghi {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.bd-ghi { flex-basis: 100%; }
+
+.bd-nam,
+.bd-nhom {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-ve {
+  flex-basis: 100%;
+  font-size: 0.82rem;
+}
+
+.bd-nhom-nuoc {
+  margin: 1.4rem 0 0;
+}
+
+.bd-nhom-nuoc h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.bd-dem {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+
+.bd-bang td {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.bd-luu-y ul {
+  max-width: 46rem;
+}
+
+.bd-chua-co { margin: 1rem 0 0; }
+
+/* --- Trang quản trị --- */
+
+.bd-ket-qua {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+}
+
+.bd-admin-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bd-admin-noi {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  overflow-wrap: anywhere;
+}
+
+.bd-admin-noi p { margin: 0.15rem 0; }
+
+.bd-admin-nut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+}
+
+.bd-an { opacity: 0.6; }
+
+/* --- Giao diện sáng Studio --- */
+
+html[data-theme="light"][data-sang] .bd-so div,
+html[data-theme="light"][data-sang] .bd-the-list li,
+html[data-theme="light"][data-sang] .bd-admin-noi {
+  border-color: var(--s-border);
+  border-radius: var(--s-radius-s);
+  background: var(--s-surface);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .bd-svg {
+  border-color: var(--s-border-strong);
+  border-radius: var(--s-radius);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .bd-chon {
+  border-color: var(--s-border-strong);
+  background: var(--s-surface);
+}
+
+html[data-theme="light"][data-sang] .bd-nut[aria-pressed="true"] {
+  background: var(--s-chip-active-bg);
+  color: var(--s-chip-active-ink);
+}
+
+html[data-theme="light"] .bd-nam,
+html[data-theme="light"] .bd-nhom { color: var(--accent-deep); }
+
+/* --- Điện thoại: bản đồ co lại nên chấm, đảo và chữ trên bản đồ phóng to cho dễ nhìn, dễ chạm --- */
+
+@media (max-width: 40rem) {
+  .bd-hinh-the-gioi .bd-cham { transform: scale(2.2); }
+  .bd-hinh-viet-nam .bd-cham { transform: scale(1.5); }
+  .bd-hinh-the-gioi .bd-dao circle { transform: scale(1.8); transform-box: fill-box; transform-origin: center; }
+  .bd-nhan { font-size: 19px; stroke-width: 4px; }
+  .bd-nhan-vn { font-size: 22px; }
+  .bd-nhan-dao,
+  .bd-nhan-dao-phu { font-size: 17px; }
+  .bd-svg { border-radius: var(--radius-m); }
+}
+
+/* Dòng chủ quyền ở trên cùng mọi trang có bản đồ (_chu_quyen.html): vạch đỏ, sao vàng, chữ to và đậm. Màu đỏ và vàng
+   trong suốt nên hợp cả nền sáng lẫn nền tối, chữ dùng màu chữ chính của giao diện. */
+.bd-chu-quyen {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 1.25rem;
+  padding: 0.8rem 1.2rem;
+  font-size: clamp(1.1rem, 0.95rem + 0.9vw, 1.45rem);
+  border-left: 4px solid #da251d;
+  border-radius: 10px;
+  background: rgba(218, 37, 29, 0.12);
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.bd-chu-quyen-sao {
+  flex: none;
+  color: #f5c518;
+  font-size: 1.2em;
+  line-height: 1;
+}

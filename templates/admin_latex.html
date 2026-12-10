@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}LaTeX Editor · Quản trị · Hoàng Phúc{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='latex/latex.css') }}">{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1>LaTeX Editor</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="meta">Bộ dịch: {% if trinh %}<strong>{{ trinh }}</strong> ở <code>{{ duong }}</code>{% else %}<strong>chưa cài</strong> (xem README, mục LaTeX Editor){% endif %}.
+  24 giờ qua: {{ dich.so }} lần dịch, {{ dich.ok }} ra PDF, trung bình {{ '%.1f'|format(dich.tb) }} giây, lâu nhất {{ '%.1f'|format(dich.lau) }} giây.
+  <a href="{{ url_for('latex_trang_chu') }}">Mở LaTeX Editor</a>.</p>
+
+<h2>Tài khoản ({{ nguoi|length }})</h2>
+<table class="lx-bang">
+  <thead><tr><th>Người</th><th>Mức</th><th>Dự án</th><th>Dung lượng</th><th>Dịch 7 ngày</th><th>Lần cuối</th><th>Việc</th></tr></thead>
+  <tbody>
+  {% for n in nguoi %}
+  <tr>
+    <td><strong>{{ n.ten_hien }}</strong><br><span class="meta">@{{ n.ten_dang_nhap }}{% if n.khoa %} · đang khoá{% endif %}</span></td>
+    <td>{{ cac_muc[n.muc_that].ten }}{% if n.nhan %}<br><span class="meta">mã {{ 'tự phát' if n.nhan.startswith('muc:') else 'nhãn ' ~ n.nhan }}{% if n.ten_nhan %} ({{ n.ten_nhan }}){% endif %}{% if n.thu_hoi %}, đã thu hồi{% endif %}</span>{% endif %}</td>
+    <td>{{ n.so_du_an }}</td>
+    <td>{{ '%.1f'|format(n.dung / 1048576) }} MB</td>
+    <td>{{ n.dich_tuan }}</td>
+    <td>{{ n.lan_cuoi|vn_time if n.lan_cuoi else '' }}</td>
+    <td>{% if n.muc != 'chu' %}
+      <form method="post" action="{{ url_for('admin_latex_nguoi', nguoi_id=n.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="viec" value="muc">
+        <select name="muc" aria-label="Mức">{% for k, m in cac_muc.items() if k != 'chu' %}<option value="{{ k }}" {% if k == n.muc %}selected{% endif %}>{{ m.ten }}</option>{% endfor %}</select>
+        <button class="btn btn-quiet" type="submit">Đặt</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_latex_nguoi', nguoi_id=n.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="viec" value="khoa">
+        <button class="btn btn-quiet" type="submit">{{ 'Mở khoá' if n.khoa else 'Khoá' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_latex_nguoi', nguoi_id=n.id) }}" data-confirm="Đặt mật khẩu mới cho {{ n.ten_dang_nhap }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="viec" value="mat-khau">
+        <button class="btn btn-quiet" type="submit">Mật khẩu mới</button>
+      </form>
+    {% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Phát mã</h2>
+<p class="meta">Tự tạo một mã để đưa cho ai đó (hay cho chính bạn). Người nhận nhập ở trang Tài khoản của LaTeX Editor. Mã dùng một lần.</p>
+<form method="post" action="{{ url_for('admin_latex_tao_ma') }}" class="lx-tao-ma">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Mức <select name="muc">{% for k in muc_phat %}<option value="{{ k }}" {% if k == 'khong-gioi-han' %}selected{% endif %}>{{ cac_muc[k].ten }}</option>{% endfor %}</select></label>
+  <label>Hạn nhập (ngày) <input type="number" name="ngay" value="30" min="1" max="365"></label>
+  <label>Cho ai <input name="ten" maxlength="60" placeholder="Ví dụ: Minh Anh"></label>
+  <button class="btn" type="submit">Tạo mã</button>
+</form>
+
+<h2>Mã đã phát</h2>
+<p class="meta">Mã lễ tân phát cho người có nhãn than, tin-cay, gia-dinh (hạn 7 ngày) và mã bạn tự tạo. Thu hồi thì người đã dùng mã trở về mức của tài khoản.</p>
+<table class="lx-bang">
+  <thead><tr><th>Cho ai</th><th>Mức</th><th>Phát lúc</th><th>Đã dùng</th><th></th></tr></thead>
+  <tbody>
+  {% for m in ma %}
+  <tr>
+    <td>{{ m.ten or '?' }}<br><span class="meta">{{ m.kenh }}</span></td>
+    <td>{{ cac_muc[muc_cua_ma(m.nhan)].ten }}<br><span class="meta">{{ 'bạn tự phát' if m.nhan.startswith('muc:') else 'nhãn ' ~ m.nhan }}</span></td>
+    <td>{{ m.tao|vn_time }}{% if m.het_han < now and not m.dung_cho %}<br><span class="meta">hết hạn</span>{% endif %}</td>
+    <td>{{ m.dung_cho or 'chưa' }}{% if m.thu_hoi %}<br><span class="meta">đã thu hồi</span>{% endif %}</td>
+    <td>{% if not m.thu_hoi %}<form method="post" action="{{ url_for('admin_latex_thu_hoi', ma_bam=m.ma_bam) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-quiet" type="submit">Thu hồi</button></form>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="meta">Chưa phát mã nào.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

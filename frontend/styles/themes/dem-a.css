@@ -1,0 +1,500 @@
+/* ==========================================================================
+   Studio Đêm: bản tối của giao diện "Studio". Nạp SAU CÙNG.
+   Bố cục, phông chữ, thẻ kính mờ, bo góc, hiệu ứng đều chép tự động từ bản sáng (frontend/dem.mjs).
+   File này chỉ đặt bảng màu cho đẹp và chỉnh những chỗ máy đổi màu chưa khéo.
+   Nền gần đen ngả xanh tím, cực quang chàm, tím, hồng, xanh ngọc loang rất nhẹ phía sau đầu trang,
+   thẻ kính tối có viền sáng mảnh, màu nhấn chàm sáng.
+   ========================================================================== */
+
+/* Bộ chọn có thêm [data-sang] để nặng ngang luật tự tạo từ sang-a.css (html[data-theme="light"][data-sang="a"]),
+   nạp sau nên thắng. */
+html[data-dem]:not([data-theme="light"])[data-sang] {
+  --bg: #0b0b10;
+  --bg-2: #111118;
+  --bg-3: #16161f;
+  --panel: rgba(20, 20, 28, 0.72);
+  --ink: #ececf1;
+  --bright: #f7f7fa;
+  --fg: #ececf1;
+  --fg-2: #bdbdca;
+  --ink-soft: #bdbdca;
+  --soft: #bdbdca;
+  --muted: #9d9dab;
+  --dim: #8e8e9c;
+  --rule: rgba(255, 255, 255, 0.08);
+  --rule-soft: rgba(255, 255, 255, 0.05);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --field-rule: rgba(255, 255, 255, 0.2);
+  --accent: #8f89ff;
+  --accent-deep: #b3afff;
+  /* Chữ trên nền màu nhấn: màu nhấn của bản tối sáng (#8f89ff và các màu khách chọn), chữ trắng chỉ đạt 2.9:1. */
+  --accent-ink: #0b0b10;
+  --accent-soft: rgba(143, 137, 255, 0.15);
+  --accent-wash: rgba(143, 137, 255, 0.08);
+  --accent-line: rgba(143, 137, 255, 0.45);
+  --glow: rgba(143, 137, 255, 0.28);
+  --grad-hero: linear-gradient(100deg, #8f89ff 0%, #b794ff 28%, #f472b6 56%, #fb923c 78%, #b794ff 100%);
+
+  --sec-now: #4ade80;
+  --sec-market: #38bdf8;
+  --sec-garden: #a3e635;
+  --sec-library: #fbbf24;
+  --sec-meet: #c084fc;
+  --sec-server: #fb7185;
+
+  --pt-tuan: #b3afff;
+  --pt-nhanh: #fbbf24;
+  --pt-kien-thuc: #38bdf8;
+  --pt-nen-bang: rgba(20, 20, 28, 0.82);
+
+  --s-bg: #0b0b10;
+  --s-surface: rgba(22, 22, 32, 0.62);
+  --s-surface-2: #15151d;
+  --s-surface-pop: rgba(26, 26, 38, 0.94);
+  --s-border: rgba(255, 255, 255, 0.075);
+  --s-border-strong: rgba(255, 255, 255, 0.15);
+  --s-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.3),
+    0 8px 24px rgba(0, 0, 0, 0.32),
+    0 24px 56px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --s-shadow-hover:
+    0 1px 1px rgba(0, 0, 0, 0.3),
+    0 16px 36px rgba(0, 0, 0, 0.42),
+    0 32px 72px rgba(70, 60, 180, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --s-shadow-pop: 0 30px 80px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+  /* Hai đầu dải màu của nút chính đều đạt 4.5:1 với chữ trắng (trước là 4.2:1 ở đầu tím). */
+  --s-btn-bg: linear-gradient(135deg, #5b5ef0 0%, #7c4dea 100%);
+  --s-btn-hover-bg: linear-gradient(135deg, #6a5af0 0%, #7c4dea 100%);
+  --s-btn-ink: #ffffff;
+  --s-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 28px -8px rgba(124, 108, 255, 0.75);
+  --s-btn2-bg: rgba(255, 255, 255, 0.05);
+  --s-btn2-ink: #cfccff;
+  --s-btn2-border: rgba(143, 137, 255, 0.35);
+  --s-header-bg: rgba(16, 16, 24, 0.62);
+  --s-header-border: rgba(255, 255, 255, 0.08);
+  --s-header-shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --s-nav-ink: #d8d8e0;
+  --s-nav-hover-bg: rgba(255, 255, 255, 0.06);
+  --s-nav-active-bg: rgba(143, 137, 255, 0.16);
+  --s-nav-active-ink: #e4e2ff;
+  --s-nav-glow: rgba(143, 137, 255, 0.14);
+  --s-footer-bg: rgba(16, 16, 24, 0.6);
+  --s-footer-ink: #bdbdca;
+  --s-footer-border: rgba(255, 255, 255, 0.07);
+  --s-th-bg: rgba(143, 137, 255, 0.08);
+  --s-th-ink: #cbcbd6;
+  --s-row-hover: rgba(143, 137, 255, 0.07);
+  --s-chip-bg: rgba(255, 255, 255, 0.05);
+  --s-chip-border: rgba(255, 255, 255, 0.12);
+  --s-chip-ink: #dcdce4;
+  --s-chip-active-bg: #5f59e6;
+  --s-chip-active-ink: #ffffff;
+  --s-tag-bg: rgba(74, 222, 128, 0.14);
+  --s-tag-ink: #86efac;
+  --s-field-bg: rgba(255, 255, 255, 0.04);
+  --s-field-border: rgba(255, 255, 255, 0.2);
+  --s-term-bg: rgba(14, 14, 20, 0.86);
+  --s-term-bar: linear-gradient(180deg, #1c1c26 0%, #15151d 100%);
+  --s-term-ink: #e4e4ea;
+  --s-term-muted: #9d9dab;
+  --s-term-accent: #b3afff;
+  /* Bản đồ nhiệt VN30 trên nền tối: biến động càng lớn ô càng sáng. Đứng giá là ô vàng ô liu tối, êm nhất;
+     tăng và giảm sáng dần đối xứng (OKLCH L 0.40, 0.46, 0.53, cách nhau ít nhất 0.06), chữ gần trắng.
+     Trần và sàn sáng nhất, chữ tối. Xanh ngả ngọc, đỏ ngả son như bản sáng. */
+  --s-heat-ink: #fafafc;
+  --s-heat-ink-strong: #0b0b10;
+  --s-heat-ceil: #ab73e4;
+  --s-heat-up-3: #007f58;
+  --s-heat-up-2: #046a49;
+  --s-heat-up-1: #00563a;
+  --s-heat-flat: #393115;
+  --s-heat-down-1: #762c26;
+  --s-heat-down-2: #96332b;
+  --s-heat-down-3: #b53b32;
+  --s-heat-floor: #24a0cc;
+
+  /* Màu bảng giá Việt Nam (trần tím, tăng xanh, tham chiếu vàng, giảm đỏ, sàn xanh lơ). Máy đổi từ bản sáng ra màu
+     tầm trung (đỏ #dc2936 chỉ 3.9:1), nên đặt tay: mọi màu đạt ít nhất 4.5:1 trên nền trang, dòng bảng, ô tiêu đề
+     bảng trong bài (tới #22222c) và dải giá chạy đầu trang. */
+  --board-ceil: #d58cff;
+  --board-up: #4ade80;
+  --board-ref: #facc15;
+  --board-down: #ff7b7b;
+  --board-floor: #22d3ee;
+
+  /* Màu từng nhóm sự kiện ở Lịch sự kiện, và màu ngày lễ ở Lịch âm: dùng lại bộ màu sáng vốn làm cho nền tối,
+     thay cho màu tầm trung máy đổi từ bản sáng (chữ chỉ 3 đến 4.5:1). */
+  --lich-vi-mo: #fbbf24;
+  --lich-co-tuc: #4ade80;
+  --lich-dai-hoi: #c084fc;
+  --lich-phat-hanh: #5ad8ff;
+  --lich-canh-bao: #fb7185;
+  --la-do: #fb7185;
+  --la-vang: #fbbf24;
+  --la-trang: #fde68a;
+  --la-tiet: #5ad8ff;
+  --la-dau-to: rgba(251, 113, 133, 0.16);
+  --la-chu-dau-to: #fb7185;
+
+  /* Lịch giá vé: bốn mức giá là nền pha màu trong suốt, chữ sáng đọc được (máy đổi thành nền màu sáng, chữ cũng sáng). */
+  --ve-muc-1: rgba(61, 255, 122, 0.22);
+  --ve-muc-2: rgba(190, 242, 100, 0.18);
+  --ve-muc-3: rgba(251, 191, 36, 0.2);
+  --ve-muc-4: rgba(251, 113, 133, 0.24);
+  --ve-vien-1: rgba(61, 255, 122, 0.7);
+  --ve-vien-2: rgba(190, 242, 100, 0.55);
+  --ve-vien-3: rgba(251, 191, 36, 0.6);
+  --ve-vien-4: rgba(251, 113, 133, 0.65);
+}
+
+/* Màu riêng từng ô ở trang chủ (nhãn và liên kết "xem thêm"): bản sáng hơn để đạt 4.5:1 trên nền ô tối. */
+html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-market { --t: #38bdf8; }
+html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-garden { --t: #a3e635; }
+html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-cv { --t: #fbbf24; }
+html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-library { --t: #fb923c; }
+html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-meet { --t: #c084fc; }
+html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-search { --t: #a5b4fc; }
+
+/* Nhãn và nút nền màu "pop" của bản sáng (vàng, bạc hà, cam) ở trang vé, mô hình: máy giữ nền
+   sáng chói nhưng đổi chữ sang màu sáng, chữ chỉ còn 1.2:1. Ở Studio Đêm dùng nền pha nhẹ và chữ cùng tông, như --s-tag. */
+html[data-dem]:not([data-theme="light"])[data-sang] .ve-hang,
+html[data-dem]:not([data-theme="light"])[data-sang] .mh-luu-y {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+}
+
+html[data-dem]:not([data-theme="light"])[data-sang] .mh-stt {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.14);
+  color: #a7f3d0;
+}
+
+html[data-dem]:not([data-theme="light"])[data-sang] .mh-nhan {
+  border-color: rgba(251, 146, 60, 0.55);
+  background: rgba(251, 146, 60, 0.14);
+  color: #fed7aa;
+}
+
+/* Màu nhấn khách tự chọn trong Tuỳ chỉnh hiển thị: bản sáng hơn để đọc rõ trên nền tối. */
+html[data-dem]:not([data-theme="light"])[data-sang][data-accent="emerald"] {
+  --accent: #34d399;
+  --accent-deep: #6ee7b7;
+  --accent-soft: rgba(52, 211, 153, 0.15);
+  --grad-hero: linear-gradient(110deg, #34d399 0%, #22d3ee 50%, #a3e635 100%);
+}
+html[data-dem]:not([data-theme="light"])[data-sang][data-accent="cyan"] {
+  --accent: #22d3ee;
+  --accent-deep: #67e8f9;
+  --accent-soft: rgba(34, 211, 238, 0.15);
+  --grad-hero: linear-gradient(110deg, #22d3ee 0%, #60a5fa 50%, #a78bfa 100%);
+}
+html[data-dem]:not([data-theme="light"])[data-sang][data-accent="amber"] {
+  --accent: #fbbf24;
+  --accent-deep: #fcd34d;
+  --accent-soft: rgba(251, 191, 36, 0.15);
+  --grad-hero: linear-gradient(110deg, #fbbf24 0%, #fb923c 50%, #f472b6 100%);
+}
+html[data-dem]:not([data-theme="light"])[data-sang][data-accent="rose"] {
+  --accent: #fb7185;
+  --accent-deep: #fda4af;
+  --accent-soft: rgba(251, 113, 133, 0.15);
+  --grad-hero: linear-gradient(110deg, #fb7185 0%, #f472b6 50%, #c084fc 100%);
+}
+
+/* --- Nền: cực quang chàm, tím, hồng, xanh ngọc rất nhẹ trên nền gần đen --- */
+html[data-dem]:not([data-theme="light"])[data-sang="a"] body::before {
+  background:
+    radial-gradient(38% 46% at 18% 40%, rgba(34, 211, 238, 0.16), transparent 72%),
+    radial-gradient(34% 44% at 46% 22%, rgba(99, 102, 241, 0.3), transparent 72%),
+    radial-gradient(36% 42% at 76% 34%, rgba(192, 132, 252, 0.22), transparent 72%),
+    radial-gradient(30% 38% at 92% 64%, rgba(244, 114, 182, 0.14), transparent 72%);
+}
+
+html[data-dem]:not([data-theme="light"])[data-sang="a"] body::after {
+  opacity: 0.35;
+}
+
+/* Hình minh hoạ nhỏ trong ô trang chủ: "tờ giấy" của bản sáng là màu trắng, sang nền tối thành giấy than. */
+html[data-dem]:not([data-theme="light"])[data-sang="a"] .sang-art-giay {
+  fill: #1d1d2a;
+  stroke-opacity: 0.55;
+}
+
+/* ==========================================================================
+   Lớp hiệu ứng Studio Đêm (JS ở frontend/src/motion/dem.ts).
+   Bầu trời sống phía sau trang, viền thẻ sáng theo chuột, tia sáng chạy quanh viền,
+   tên phát sáng, thanh menu viền chuyển màu. Giảm chuyển động thì mọi thứ đứng yên.
+   ========================================================================== */
+
+@property --dem-goc {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* JS đã dựng bầu trời thì bỏ dải cực quang tĩnh chép từ bản sáng. Không có JS thì dải đó vẫn còn. */
+html.dem-co-troi[data-dem]:not([data-theme="light"])[data-sang] body::before {
+  display: none;
+}
+
+.dem-troi {
+  --dem-cuon: 0;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dem-cq {
+  position: absolute;
+  border-radius: 50%;
+  opacity: calc(1 - var(--dem-cuon) * 0.45);
+  translate: 0 calc(var(--dem-cuon) * -10vh);
+  will-change: transform;
+}
+
+.dem-cq-1 {
+  top: -40vmax;
+  left: -24vmax;
+  width: 72vmax;
+  height: 72vmax;
+  background: radial-gradient(closest-side, rgba(79, 70, 229, 0.55), rgba(79, 70, 229, 0) 72%);
+  animation: dem-troi-1 38s ease-in-out infinite alternate;
+}
+
+.dem-cq-2 {
+  top: -36vmax;
+  left: 28vw;
+  width: 62vmax;
+  height: 62vmax;
+  background: radial-gradient(closest-side, rgba(168, 85, 247, 0.42), rgba(168, 85, 247, 0) 72%);
+  animation: dem-troi-2 47s ease-in-out infinite alternate;
+}
+
+.dem-cq-3 {
+  top: -14vmax;
+  right: -18vmax;
+  width: 50vmax;
+  height: 50vmax;
+  background: radial-gradient(closest-side, rgba(34, 211, 238, 0.24), rgba(34, 211, 238, 0) 72%);
+  animation: dem-troi-3 56s ease-in-out infinite alternate;
+}
+
+@keyframes dem-troi-1 {
+  to { transform: translate3d(11vw, 9vh, 0) scale(1.14); }
+}
+
+@keyframes dem-troi-2 {
+  to { transform: translate3d(-13vw, 11vh, 0) scale(0.9); }
+}
+
+@keyframes dem-troi-3 {
+  to { transform: translate3d(-9vw, 15vh, 0) scale(1.2); }
+}
+
+/* Lưới chấm rất mờ, chỉ hiện quanh đầu trang: một chút "kỹ thuật" gợi lại chất Terminal. */
+.dem-luoi {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.6px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 52% at 50% 0%, #000 22%, transparent 78%);
+  mask-image: radial-gradient(ellipse 72% 52% at 50% 0%, #000 22%, transparent 78%);
+  opacity: calc(1 - var(--dem-cuon) * 0.75);
+}
+
+/* Vệt sáng chiếu từ trên xuống, đung đưa rất chậm. */
+.dem-den {
+  position: absolute;
+  top: -22vh;
+  left: 50%;
+  width: 150vmax;
+  height: 125vh;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  background: conic-gradient(from 180deg at 50% 0%,
+    transparent 0deg 156deg,
+    rgba(143, 137, 255, 0.11) 169deg,
+    rgba(255, 255, 255, 0.08) 180deg,
+    rgba(143, 137, 255, 0.11) 191deg,
+    transparent 204deg 360deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 8%, transparent 72%);
+  mask-image: linear-gradient(180deg, #000 8%, transparent 72%);
+  opacity: calc(0.95 - var(--dem-cuon) * 0.6);
+  animation: dem-den 19s ease-in-out infinite alternate;
+}
+
+@keyframes dem-den {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+.dem-sao {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Tên lớn ở trang chủ: quầng sáng chàm và hồng --- */
+html[data-dem]:not([data-theme="light"])[data-sang="a"] .banner .sr-only {
+  filter: drop-shadow(0 0 28px rgba(143, 137, 255, 0.38)) drop-shadow(0 0 72px rgba(244, 114, 182, 0.2));
+}
+
+/* --- Thanh menu: viền chuyển màu mảnh, sáng hơn khi đã cuộn --- */
+html[data-dem]:not([data-theme="light"])[data-sang] .site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(143, 137, 255, 0.55), rgba(255, 255, 255, 0.05) 32%,
+    rgba(255, 255, 255, 0.04) 66%, rgba(244, 114, 182, 0.42));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+html.dem-da-cuon[data-dem]:not([data-theme="light"])[data-sang] .site-header::before {
+  opacity: 1;
+}
+
+html.dem-da-cuon[data-dem]:not([data-theme="light"])[data-sang] .site-header {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 48px -12px rgba(124, 108, 255, 0.4);
+}
+
+/* --- Thẻ: viền sáng lên ở chỗ con trỏ đang chỉ (biến --mx, --my do wow.ts đặt), viền trên luôn có ánh nhẹ --- */
+html[data-dem]:not([data-theme="light"])[data-sang] :is(.tile, .hub-card, .admin-card, .gb-card, .garden-card) {
+  position: relative;
+}
+
+html[data-dem]:not([data-theme="light"])[data-sang] :is(.tile, .hub-card, .admin-card, .gb-card, .garden-card)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background:
+    radial-gradient(300px circle at var(--mx, 50%) var(--my, -30%), rgba(185, 180, 255, 0.75), rgba(185, 180, 255, 0) 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 42%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+html[data-dem]:not([data-theme="light"])[data-sang] :is(.tile, .hub-card, .admin-card, .gb-card, .garden-card):hover::after {
+  opacity: 1;
+}
+
+/* --- Tia sáng chạy quanh viền: cửa sổ dòng lệnh ở trang chủ và bài phân tích mới nhất --- */
+html[data-dem]:not([data-theme="light"])[data-sang] :is(.term, .pt-noi-bat) {
+  position: relative;
+}
+
+html[data-dem]:not([data-theme="light"])[data-sang] :is(.term, .pt-noi-bat)::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--dem-goc),
+    transparent 0turn 0.62turn,
+    rgba(143, 137, 255, 0) 0.64turn,
+    rgba(143, 137, 255, 0.85) 0.78turn,
+    rgba(244, 114, 182, 0.9) 0.86turn,
+    rgba(255, 255, 255, 0.95) 0.885turn,
+    transparent 0.9turn);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: dem-quay 7s linear infinite;
+}
+
+@keyframes dem-quay {
+  to { --dem-goc: 360deg; }
+}
+
+/* --- Nút chính: phát sáng khi rê chuột --- */
+html[data-dem]:not([data-theme="light"])[data-sang] .btn:not(.btn-quiet):hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 40px -10px rgba(139, 92, 246, 0.95),
+    0 0 0 1px rgba(196, 181, 253, 0.35);
+}
+
+/* --- Bôi đen chữ và thanh cuộn hợp màu --- */
+html[data-dem]:not([data-theme="light"]) ::selection {
+  background: rgba(143, 137, 255, 0.4);
+  color: #ffffff;
+}
+
+html[data-dem]:not([data-theme="light"]) {
+  scrollbar-color: #3a3960 #0b0b10;
+}
+
+/* --- Giảm chuyển động: bầu trời và tia sáng đứng yên --- */
+@media (prefers-reduced-motion: reduce) {
+  .dem-cq,
+  .dem-den,
+  html[data-dem]:not([data-theme="light"])[data-sang] :is(.term, .pt-noi-bat)::after {
+    animation: none;
+  }
+}
+
+html[data-motion="reduce"] .dem-cq,
+html[data-motion="reduce"] .dem-den,
+html[data-motion="reduce"][data-dem]:not([data-theme="light"])[data-sang] :is(.term, .pt-noi-bat)::after {
+  animation: none;
+}
+
+/* Bản đồ (ban-do.css): bản sáng có đất màu be, máy đổi thành nâu ô liu. Bản tối dùng đất than, biển xanh đêm,
+   nước đã đến tô chàm, chấm cam và xanh sáng như bản sáng nhưng tươi hơn. */
+html[data-dem]:not([data-theme="light"]) .bd-trang {
+  --bd-bien: #0c1220;
+  --bd-dat: #1b1d2b;
+  --bd-vien: #343850;
+  --bd-to: rgba(143, 137, 255, 0.34);
+  --bd-to-vien: #a5a0ff;
+  --bd-hom-nay: #b3afff;
+  --bd-tuan: #38bdf8;
+  --bd-da-den: #fb923c;
+  --bd-cham-vien: #0b0b10;
+  --bd-chu: #9d9dab;
+  --bd-chu-dao: #ececf1;
+  --bd-khung-vien: rgba(255, 255, 255, 0.1);
+}
+
+/* Biểu đồ từ API ngoài (pages/bau-troi.css) trên nền tối: đảo chiều, càng mạnh càng sáng. Đã kiểm bằng validate_palette.js. */
+html[data-dem]:not([data-theme="light"])[data-sang] {
+  --bt-len: #199e70;
+  --bt-ha: #d95926;
+  --bt-bay: #3987e5;
+  --bt-dat: #7c7c8a;
+  --bt-radar-nen: rgba(165, 160, 255, 0.05);
+  --bt-bao-1: #b8434d;
+  --bt-bao-2: #ef5d68;
+  --bt-bao-3: #ffb0b6;
+  --fed-giam-50: #8fb8ff;
+  --fed-giam-25: #3f6fc4;
+  --fed-giu: #4a4a57;
+  --fed-tang-25: #c26a32;
+  --fed-tang-50: #ffb27a;
+  --fed-chu-giam-50: #0b0b10;
+  --fed-chu-giam-25: #f5f5f8;
+  --fed-chu-giu: #f5f5f8;
+  --fed-chu-tang-25: #0b0b10;
+  --fed-chu-tang-50: #0b0b10;
+}

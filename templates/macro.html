@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Bảng vĩ mô · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat vi-mo.tsv</span></p>
+<h1>Bảng vĩ mô</h1>
+<p class="lead">Những con số mình hay nhìn khi viết phân tích: tỷ giá, lãi suất, hàng hoá. Số nào cũng ghi ngày và nguồn. Phần lớn do máy chủ tự lấy, vài số của Việt Nam chưa có nguồn tự động thì mình nhập tay.</p>
+<p class="meta">Đem các số này vào mô hình: <a href="{{ url_for('mo_hinh_page') }}">Phòng mô hình</a> (ngang giá lãi suất, lãi suất thực, trái phiếu).</p>
+<p class="meta"><a href="{{ url_for('asean_page') }}">So sánh ASEAN</a>: tăng trưởng, lạm phát, nợ công, FDI của Việt Nam đặt cạnh Thái Lan, Indonesia, Malaysia, Philippines, kèm dự báo của IMF.</p>
+{% if latest_analysis %}<p class="meta">Đọc kèm: <a href="{{ url_for('phan_tich_post', slug=latest_analysis.slug) }}">{{ latest_analysis.title }}</a> · <a href="{{ url_for('market_page') }}">Bảng giá thị trường</a></p>{% endif %}
+<p class="meta"><a href="{{ url_for('lich_page') }}">Lịch sự kiện</a> · <a href="{{ url_for('phan_ung_page') }}">Thị trường phản ứng thế nào sau khi Fed họp, công bố CPI</a></p>
+{% if moc_vi_mo %}{% include "_moc_vi_mo.html" %}{% endif %}
+
+{% for section in sections %}
+<section class="vm-phan" id="{{ section.key }}" aria-label="{{ section.title }}">
+  <h2>{{ section.title }}{% if section.manual %} <span class="live-tag live-tag-past">nhập tay</span>{% endif %}</h2>
+  <div class="bang-cuon" tabindex="0" role="region" aria-label="{{ section.title }}, cuộn ngang được">
+  <table class="du-doan-bang vm-bang">
+    <thead><tr><th>Chỉ tiêu</th><th>Mức</th><th>Thay đổi</th><th>Ngày</th><th>Nguồn</th></tr></thead>
+    <tbody>
+      {% for row in section.rows %}
+      <tr{% if row.stale %} class="vm-cu"{% endif %}>
+        <td>{{ row.name }}</td>
+        <td class="vm-muc">{{ row.value }}</td>
+        <td class="vm-doi {{ row.direction }}">{{ row.change or '' }}</td>
+        <td>{{ row.day }}{% if row.stale %} <span class="live-tag live-tag-miss">số cũ</span>{% endif %}</td>
+        <td class="vm-nguon">{% if row.link %}<a href="{{ row.link }}" rel="noopener nofollow">{{ row.note }}</a>{% else %}{{ row.note }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if section.sources %}<p class="meta">Nguồn: {% for name, link in section.sources %}<a href="{{ link }}" rel="noopener nofollow">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+</section>
+{% else %}
+<p class="empty empty-box">Chưa lấy được số liệu. Trang sẽ thử lại sau ít phút.</p>
+{% endfor %}
+
+{% include "_cuoc_fed.html" %}
+
+<p class="meta">Số quá {{ stale_days }} ngày chưa có bản mới thì ghi "số cũ". Thay đổi là so với phiên trước. Trang của Ngân hàng Nhà nước có lúc chậm, khi đó tỷ giá trung tâm giữ số lần lấy gần nhất. Trong Terminal: <code>curl hoangphucle.com/vi-mo</code>. Số liệu để tự học, không phải lời khuyên đầu tư.</p>
+{% endblock %}

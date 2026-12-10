@@ -1,0 +1,533 @@
+/* ==========================================================================
+   Hộp thư thời gian (/hop-thu-thoi-gian và link riêng /hop-thu-thoi-gian/thu/<mã>)
+   - Phong bì vẽ bằng SVG ngay trong trang (templates/_hop_thu.html). Màu lấy từ biến --ht-*, đổi theo giao diện.
+   - Chuyển động chỉ bằng CSS, một lần khi trang mở: lá đang niêm thì nắp gập xuống rồi dấu sáp đóng vào,
+     lá đã mở thì tờ thư trượt lên khỏi phong bì. Máy xin giảm chuyển động thì đứng yên hoàn toàn
+     (mọi luật chuyển động nằm trong khối prefers-reduced-motion: no-preference ở cuối file).
+   - Chọn ngày mở là nút radio thật bọc trong nhãn: phím Tab, phím mũi tên đi được, không cần JavaScript.
+   - Giao diện sáng kiểu sticker (viền mực, bóng cứng), và bản Studio (data-sang) viền mảnh, bóng mềm.
+   ========================================================================== */
+
+:root {
+  --ht-pb-vien: var(--accent);
+  --ht-pb-nen: #08130c;
+  --ht-pb-nap: #10261a;
+  --ht-pb-sap: #ff6b6b;
+  --ht-pb-sap-vien: #ffd4cc;
+  --ht-pb-giay: #eafff0;
+  --ht-pb-dong: rgba(5, 8, 5, 0.32);
+}
+
+html[data-theme="light"][data-sang] {
+  --ht-pb-vien: var(--accent);
+  --ht-pb-nen: #ffffff;
+  --ht-pb-nap: var(--accent-soft);
+  --ht-pb-sap: #e11d48;
+  --ht-pb-sap-vien: #ffe4ea;
+  --ht-pb-giay: #ffffff;
+  --ht-pb-dong: rgba(79, 70, 229, 0.3);
+}
+
+/* --- Phong bì --- */
+
+.hop-thu-pb {
+  display: block;
+  flex: none;
+  width: 5.5rem;
+  height: auto;
+  overflow: visible;
+  color: var(--ht-pb-vien);
+}
+
+.hop-thu-pb-lon {
+  width: min(10rem, 38vw);
+}
+
+.hop-thu-pb-than,
+.hop-thu-pb-tui {
+  fill: var(--ht-pb-nen);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.hop-thu-pb-gap {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.hop-thu-pb-nap {
+  fill: var(--ht-pb-nap);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.hop-thu-pb-sap circle {
+  fill: var(--ht-pb-sap);
+}
+
+.hop-thu-pb-sap .hop-thu-pb-sap-vong {
+  fill: none;
+  stroke: var(--ht-pb-sap-vien);
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+
+.hop-thu-pb-giay rect {
+  fill: var(--ht-pb-giay);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.hop-thu-pb-giay path {
+  fill: none;
+  stroke: var(--ht-pb-dong);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* --- Đầu trang: số lá, form, cách hoạt động --- */
+
+.hop-thu-dau {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 60rem) {
+  .hop-thu-dau {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.hop-thu-viet h2,
+.hop-thu-cach h2 {
+  margin-top: 0;
+}
+
+.hop-thu-form {
+  max-width: 40rem;
+}
+
+.field label .hop-thu-tuy {
+  color: var(--muted);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.hop-thu-moc legend {
+  margin-bottom: 0.4rem;
+}
+
+.hop-thu-chon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+}
+
+.hop-thu-moc .hop-thu-chip {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.55rem;
+  min-height: 2.9rem;
+  margin: 0;
+  padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.95rem;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.hop-thu-chip input {
+  grid-row: span 2;
+}
+
+.hop-thu-chip-chu {
+  color: var(--bright);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.hop-thu-chip-ngay {
+  grid-column: 2;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xs);
+  line-height: 1.3;
+}
+
+.hop-thu-moc .hop-thu-chip:hover {
+  border-color: var(--accent);
+}
+
+.hop-thu-moc .hop-thu-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.hop-thu-moc .hop-thu-chip:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Đang chọn một mốc có sẵn thì ô ngày nhạt đi, cho thấy nó chưa được dùng. Trình duyệt cũ vẫn thấy ô bình thường. */
+.hop-thu-moc:has(.hop-thu-chip input[value="ngay-khac"]:not(:checked)) .hop-thu-ngay-khac input {
+  opacity: 0.6;
+}
+
+.hop-thu-ngay-khac input {
+  max-width: 16rem;
+}
+
+.hop-thu-cach {
+  padding: 1.25rem 1.25rem 0.75rem;
+  border: 1px dashed var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+}
+
+.hop-thu-cach .hop-thu-pb {
+  margin: 0.25rem auto 1rem;
+}
+
+.hop-thu-buoc {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  color: var(--soft);
+}
+
+.hop-thu-buoc li {
+  margin: 0 0 0.5rem;
+}
+
+.hop-thu-cach code {
+  overflow-wrap: anywhere;
+}
+
+/* --- Danh sách thư --- */
+
+.hop-thu-phan {
+  margin-top: 2.75rem;
+}
+
+.hop-thu-phan h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hop-thu-dem {
+  display: inline-block;
+  min-width: 1.9rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.hop-thu-luoi,
+.hop-thu-mo {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hop-thu-luoi {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+.hop-thu-mo {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+}
+
+.hop-thu-the {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+}
+
+.hop-thu-the-niem {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hop-thu-the-mo .hop-thu-pb {
+  width: 4.25rem;
+}
+
+/* Điện thoại: phong bì niêm nằm bên trái, chữ bên phải, để danh sách dài không chiếm cả màn hình. */
+@media (max-width: 40rem) {
+  .hop-thu-the-niem {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+  }
+
+  .hop-thu-the-niem .hop-thu-pb {
+    width: 4.25rem;
+  }
+
+  .hop-thu-the-niem .hop-thu-truoc {
+    text-align: left;
+  }
+}
+
+@media (max-width: 22rem) {
+  .hop-thu-the-mo {
+    flex-direction: column;
+  }
+}
+
+.hop-thu-than {
+  width: 100%;
+  min-width: 0;
+}
+
+.hop-thu-ten {
+  margin: 0;
+  color: var(--bright);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hop-thu-ngay {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.hop-thu-con {
+  margin: 0.55rem 0 0.45rem;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.hop-thu-tien {
+  display: block;
+  width: 100%;
+  height: 0.4rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--rule-soft);
+  overflow: hidden;
+  appearance: none;
+}
+
+.hop-thu-tien::-webkit-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--rule-soft);
+}
+
+.hop-thu-tien::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.hop-thu-tien::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.hop-thu-tien-lon {
+  max-width: 30rem;
+  height: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.hop-thu-loi {
+  margin: 0.65rem 0 0;
+  color: var(--ink);
+}
+
+.hop-thu-rieng {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.hop-thu-truoc {
+  margin-top: 0.65rem;
+  text-align: left;
+}
+
+.hop-thu-truoc summary {
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.hop-thu-truoc .entry-body {
+  margin-top: 0.5rem;
+}
+
+/* --- Trang link riêng --- */
+
+.hop-thu-rieng-dau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+}
+
+.hop-thu-rieng-dau > div {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.hop-thu-rieng-dau h1 {
+  margin-top: 0;
+}
+
+.hop-thu-mot {
+  display: block;
+  margin-top: 1.25rem;
+}
+
+.hop-thu-link {
+  margin: 1.5rem 0;
+}
+
+.hop-thu-link p {
+  margin: 0 0 0.5rem;
+}
+
+.hop-thu-link code {
+  word-break: break-all;
+}
+
+/* --- Giao diện sáng kiểu sticker: viền mực, nền trắng, bóng cứng --- */
+
+/* Chữ mono của giao diện tối giãn khoảng trắng rất rộng ("còn  45  ngày"), giao diện sáng dùng chữ thường. */
+html[data-theme="light"] .hop-thu-con {
+  color: var(--accent-deep);
+  font-family: var(--font-sans);
+}
+
+/* --- Studio (data-sang): viền mảnh, bo lớn, bóng mềm như các thẻ khác của bản sáng --- */
+
+html[data-theme="light"][data-sang] .hop-thu-the,
+html[data-theme="light"][data-sang] .hop-thu-cach {
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius);
+  background: var(--s-surface);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .hop-thu-moc .hop-thu-chip {
+  border: 1px solid var(--s-border-strong);
+  border-radius: var(--s-radius-s);
+  background: var(--s-surface);
+}
+
+html[data-theme="light"][data-sang] .hop-thu-moc .hop-thu-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+html[data-theme="light"][data-sang] .hop-thu-dem {
+  border-color: var(--s-border-strong);
+  color: var(--muted);
+}
+
+/* --- Chuyển động: chỉ khi máy không xin giảm chuyển động, và khách chưa tự tắt trong Tuỳ chỉnh hiển thị --- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .hop-thu-pb-niem .hop-thu-pb-nap {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: hop-thu-gap-nap 700ms var(--ease-out) var(--ht-tre, 0ms) both;
+  }
+
+  html:not([data-motion="reduce"]) .hop-thu-pb-niem .hop-thu-pb-sap {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: hop-thu-dong-dau 520ms var(--ease-spring) calc(var(--ht-tre, 0ms) + 640ms) both;
+  }
+
+  /* Lá sắp mở nhất: vòng trên dấu sáp sáng lên chậm rãi. */
+  html:not([data-motion="reduce"]) .hop-thu-luoi > li:first-child .hop-thu-pb-sap-vong {
+    animation: hop-thu-nhip 2.6s ease-in-out 1.4s infinite;
+  }
+
+  html:not([data-motion="reduce"]) .hop-thu-pb-mo .hop-thu-pb-nap {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hop-thu-mo-nap var(--dur-slow) var(--ease-out) var(--ht-tre, 0ms) both;
+  }
+
+  html:not([data-motion="reduce"]) .hop-thu-pb-mo .hop-thu-pb-giay {
+    animation: hop-thu-rut-thu 800ms var(--ease-out) calc(var(--ht-tre, 0ms) + 250ms) both;
+  }
+
+  /* Các phong bì đầu tiên lần lượt niêm, cách nhau một chút. */
+  .hop-thu-luoi > li:nth-child(2),
+  .hop-thu-mo > li:nth-child(2) { --ht-tre: 90ms; }
+  .hop-thu-luoi > li:nth-child(3),
+  .hop-thu-mo > li:nth-child(3) { --ht-tre: 180ms; }
+  .hop-thu-luoi > li:nth-child(4),
+  .hop-thu-mo > li:nth-child(4) { --ht-tre: 270ms; }
+  .hop-thu-luoi > li:nth-child(n + 5),
+  .hop-thu-mo > li:nth-child(n + 5) { --ht-tre: 360ms; }
+
+  html:not([data-motion="reduce"]) .hop-thu-the .hop-thu-pb {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  html:not([data-motion="reduce"]) .hop-thu-the:hover .hop-thu-pb {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+}
+
+@keyframes hop-thu-gap-nap {
+  from { transform: scaleY(-1); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes hop-thu-dong-dau {
+  0% { opacity: 0; transform: scale(0); }
+  60% { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes hop-thu-nhip {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.2; }
+}
+
+@keyframes hop-thu-mo-nap {
+  from { transform: scaleY(-1); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes hop-thu-rut-thu {
+  from { transform: translateY(26px); }
+  to { transform: translateY(0); }
+}

@@ -1,0 +1,30 @@
+.env
+.env.*
+!.env.example
+.venv/
+.claude/
+bin/
+tunnel/
+data/
+backups/
+logs/
+tmp/
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+.DS_Store
+frontend/node_modules/
+# Hộp chờ bài phân tích: bài chưa đăng, không đưa vào git.
+content/phan-tich-cho/
+
+# Hộp chờ, bài lỗi, bài đã đăng và bản cũ của bài phân tích: chỉ nằm trên Mac Mini, không vào git.
+content/phan-tich-loi/
+content/phan-tich-da-dang/
+content/phan-tich-cu/
+
+# Ảnh số liệu đã vẽ của bài phân tích (the_so_lieu.py): vẽ lại được bất cứ lúc nào, không vào git.
+content/phan-tich-the/
+# Tua nhanh từng ngày của tường pixel (tuong_pixel.py): Mac Mini tự dựng, không vào git; dua-len-that.sh cần --exclude thư mục này.
+content/tuong-pixel/

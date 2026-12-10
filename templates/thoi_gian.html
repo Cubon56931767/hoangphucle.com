@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_choi.html" import head, back %}
+{% block title %}Cỗ máy thời gian đầu tư · Hoàng Phúc{% endblock %}
+{% block head_extra %}{{ head() }}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">co-may-thoi-gian --ma {{ code }} --nam {{ year }}</span></p>
+<h1>Cỗ máy thời gian đầu tư</h1>
+<p class="lead">Nếu đầu năm đó bạn bỏ một khoản tiền vào một mã VN30, vào VN-Index hay gửi tiết kiệm, thì hôm nay nó thành bao nhiêu? Chọn rồi bấm Quay về.</p>
+{{ back() }}
+<form class="choi-khung choi-form choi-form-ngang" method="get" action="{{ url_for('thoi_gian_page') }}#ket-qua">
+  <div class="field"><label for="tg-ma">Mã cổ phiếu</label><select id="tg-ma" name="ma">{% for item in codes %}<option value="{{ item }}"{% if item == code %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="tg-nam">Bỏ tiền từ đầu năm</label><select id="tg-nam" name="nam">{% for item in years %}<option value="{{ item }}"{% if item == year %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="tg-tien">Số tiền (triệu đồng)</label><input id="tg-tien" name="tien" type="number" min="1" max="100000" step="1" value="{{ money|int }}" required></div>
+  <button class="btn" type="submit">Quay về</button>
+</form>
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+{% if result %}
+<section id="ket-qua" class="choi-phan" aria-labelledby="tg-ket">
+  <h2 id="tg-ket">{{ money|int }} triệu đồng từ {{ result.first.strftime('%d/%m/%Y') }}, sau khoảng {{ '%.1f'|format(result.years)|replace('.', ',') }} năm</h2>
+  <ol class="tg-ds">
+    {% for item in result.summary %}
+    <li><span class="tg-ten">{{ item.name }}</span><span class="tg-cuoi">{{ item.end_text }} triệu</span><span class="meta">{{ '+' if item.gain >= 0 else '' }}{{ item.gain_text }}% · {{ item.cagr_text }}%/năm{% if item.drawdown < -0.5 %} · lúc tệ nhất giảm {{ item.drawdown_text }}%{% endif %}</span></li>
+    {% endfor %}
+  </ol>
+  {% if chart %}<div class="sv-bieu-do">{{ chart }}</div>{% endif %}
+  <p class="meta">Giá cổ phiếu và VN-Index từ VNDirect, chỉ tính giá, chưa cộng cổ tức tiền mặt, và có thể chưa điều chỉnh đủ theo cổ tức bằng cổ phiếu hay cổ phiếu thưởng; mã trả cổ tức đều hay chia thưởng nhiều sẽ bị tính thấp hơn thực tế, mức giảm sâu nhất có thể bị tính quá tay. Lãi tiết kiệm giả định 6%/năm ghép lãi hằng năm. Không tính thuế, phí, lạm phát. Không phải lời khuyên đầu tư.</p>
+</section>
+{% endif %}
+{% endblock %}

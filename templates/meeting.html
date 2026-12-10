@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Đặt lịch gặp · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cal</span></p>
+<h1>Đặt lịch gặp</h1>
+<p class="lead">Muốn nói chuyện với mình về học tập, nghiên cứu hay chuyện gì đó? Chọn ngày và giờ bạn tiện. Mình xác nhận rồi bạn xem kết quả ở link riêng.</p>
+{% if errors %}
+<div class="notice notice-error" role="alert">{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>
+{% endif %}
+<form class="stack" method="post" action="{{ url_for('meeting_page') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset class="field cal">
+    <legend>1. Chọn ngày</legend>
+    <div class="cal-grid" role="presentation">
+      {% for name in weekdays %}<span class="cal-head" aria-hidden="true">{{ name }}</span>{% endfor %}
+      {% for week in weeks %}{% for cell in week %}
+      {% if cell.open %}
+      <label class="cal-day{% if cell.busy %} cal-busy{% endif %}"><input type="radio" name="day" value="{{ cell.iso }}" required{% if form.day == cell.iso %} checked{% endif %}><span class="cal-num" aria-hidden="true">{{ cell.day }}{% if cell.day == 1 or loop.first %}<small>/{{ cell.month }}</small>{% endif %}</span><span class="sr-only">{{ cell.label }}{% if cell.busy %}, đã có {{ cell.busy }} lịch hẹn{% endif %}</span></label>
+      {% else %}
+      <span class="cal-day cal-off" aria-hidden="true"><span class="cal-num">{{ cell.day }}</span></span>
+      {% endif %}
+      {% endfor %}{% endfor %}
+    </div>
+    <p class="meta">Đặt trước ít nhất {{ settings.notice }} giờ, trong {{ settings.days }} ngày tới. Ngày có chấm là đã có lịch, bạn vẫn chọn được giờ khác trong ngày đó.</p>
+  </fieldset>
+  <div class="field-row">
+    <div class="field"><label for="m-time">2. Giờ bắt đầu (giờ Việt Nam)</label>
+      <select id="m-time" name="time" required><option value="">Chọn giờ</option>{% for time in times %}<option{% if form.time == time %} selected{% endif %}>{{ time }}</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label for="m-min">Thời lượng</label>
+      <select id="m-min" name="minutes">{% for minutes in durations %}<option value="{{ minutes }}"{% if form.minutes == minutes|string %} selected{% endif %}>{{ minutes }} phút</option>{% endfor %}</select>
+    </div>
+  </div>
+  {% if busy %}
+  <details class="admin-more">
+    <summary>Giờ đã có lịch ({{ busy|length }})</summary>
+    <ul class="legal-list">{% for item in busy %}<li>{{ item.when }}{% if item.status == 'pending' %} (đang chờ duyệt){% endif %}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+  <p class="meta">Nơi gặp: {{ settings.place }}.</p>
+  <div class="field"><label for="m-name">3. Tên của bạn</label><input id="m-name" name="name" type="text" required maxlength="{{ NAME_MAX }}" value="{{ form.name }}" autocomplete="name"></div>
+  <div class="field"><label for="m-contact">Email hoặc số điện thoại</label><input id="m-contact" name="contact" type="text" required maxlength="{{ contact_max }}" value="{{ form.contact }}" autocomplete="email"></div>
+  <div class="field"><label for="m-topic">Bạn muốn trao đổi về gì</label><textarea id="m-topic" name="topic" rows="4" required maxlength="{{ topic_max }}">{{ form.topic }}</textarea></div>
+  <div class="hp" aria-hidden="true"><label for="m-website">Đừng điền ô này</label><input id="m-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+  <p class="meta">Chỉ mình đọc được những gì bạn gửi. Tên và nội dung được gửi cho mình qua Telegram để mình duyệt nhanh, cách liên lạc thì không. Xem thêm ở <a href="{{ url_for('privacy') }}">Quyền riêng tư</a>.</p>
+  <button class="btn" type="submit">Gửi yêu cầu</button>
+</form>
+{% endblock %}

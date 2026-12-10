@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Góc trò chơi (/choi/*, /tet): file riêng, chỉ tải ở các trang trò chơi (block head_extra), không làm nặng style.css.
+   Chỉ dùng token của trang (--panel, --rule, --ink, --bright, --muted, --accent, --accent-ink, --board-up, --board-down,
+   --font-mono, --radius-*), nên tự khớp Studio sáng và Studio Đêm; Studio sáng thêm viền mực, bóng cứng như các trang khác.
+   ========================================================================== */
+
+.choi-ve { margin: 0 0 1rem; }
+.choi-khung { margin: 1rem 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--panel); }
+.choi-phan { margin-top: 2rem; }
+.choi-so { color: var(--bright); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.choi-form { display: grid; gap: 0.6rem; max-width: 34rem; }
+.choi-form-ngang { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem 1rem; max-width: none; }
+.choi-form-ngang .field { flex: 1 1 10rem; min-width: min(100%, 10rem); margin: 0; }
+.choi-ds { padding-left: 1.2rem; }
+
+/* Lưới các trò ở /choi */
+.choi-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0.9rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.choi-luoi a { display: flex; flex-direction: column; gap: 0.35rem; height: 100%; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--panel); color: var(--ink); text-decoration: none; }
+.choi-luoi a:hover, .choi-luoi a:focus-visible { border-color: var(--accent); }
+.choi-the-ten { color: var(--bright); font-size: 1.08rem; font-weight: 700; }
+.choi-the-mo { color: var(--muted); font-size: var(--fs-sm); }
+
+/* Bảng xếp hạng */
+.choi-bang { display: grid; gap: 0.35rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.choi-bang li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; padding: 0.45rem 0.7rem; border: 1px solid var(--rule); border-radius: var(--radius-s); }
+.choi-bang .choi-cua-ban { border-color: var(--accent); background: var(--accent-soft); }
+.choi-hang { color: var(--muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.choi-ten { overflow-wrap: anywhere; }
+.choi-diem { color: var(--bright); font-family: var(--font-mono); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; text-align: right; }
+.choi-ban { padding: 0 0.4rem; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-ink); font-size: var(--fs-2xs); }
+
+/* Đoán chữ */
+.dc-goi-y { font-size: 1.05rem; }
+.dc-nhan { margin-right: 0.4rem; padding: 0.1rem 0.5rem; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-ink); font-size: var(--fs-xs); font-weight: 700; }
+.dc-luoi { display: grid; gap: 0.35rem; margin: 1rem 0; }
+.dc-hang { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; }
+.dc-tu { display: flex; gap: 0.25rem; }
+.dc-o-chu { display: inline-grid; place-items: center; width: clamp(1.7rem, 7.5vw, 2.4rem); aspect-ratio: 1; border: 1.5px solid var(--rule); border-radius: 6px; color: var(--bright); font-family: var(--font-mono); font-size: clamp(0.95rem, 3.6vw, 1.25rem); font-weight: 700; }
+.dc-dung { border-color: var(--board-up); background: var(--board-up); color: #0b0b10; }
+.dc-co { border-color: #d4a017; background: #d4a017; color: #0b0b10; border-style: dashed; }
+.dc-khong { border-color: transparent; background: color-mix(in srgb, var(--muted) 35%, transparent); color: var(--bright); }
+.dc-form { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.dc-o { flex: 1 1 14rem; padding: 0.55rem 0.75rem; border: 1px solid var(--field-rule); border-radius: var(--radius-s); background: var(--bg); color: var(--bright); font: inherit; text-transform: lowercase; }
+.dc-bao { min-height: 1.5em; color: var(--soft); }
+.dc-dap-an strong { color: var(--bright); font-size: 1.2rem; }
+
+/* Đánh bại thị trường */
+.db-so { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.db-so p { display: flex; flex-direction: column; margin: 0; }
+.db-so strong { color: var(--bright); font-family: var(--font-mono); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.db-hinh { display: block; width: 100%; height: auto; margin: 0.75rem 0; }
+.db-duong { fill: none; stroke: var(--accent); stroke-width: 2; }
+.db-moc { stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1; }
+.db-giu { fill: var(--board-up); }
+.db-dang { color: var(--soft); }
+.db-nut { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.db-ket h2 { margin-top: 1rem; }
+
+/* Cỗ máy thời gian */
+.tg-ds { display: grid; gap: 0.5rem; margin: 0.75rem 0; padding: 0; list-style: none; }
+.tg-ds li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--rule); border-radius: var(--radius-s); }
+.tg-ds li:first-child { border-color: var(--board-up); }
+.tg-ten { color: var(--bright); font-weight: 700; }
+.tg-cuoi { color: var(--bright); font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.tg-ds .meta { grid-column: 1 / -1; }
+
+/* Thống đốc */
+.td-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 0.5rem; }
+.td-quy { grid-column: 1 / -1; margin: 0; color: var(--soft); font-weight: 700; }
+.td-o { display: flex; flex-direction: column; gap: 0.1rem; margin: 0; padding: 0.6rem 0.75rem; border: 1px solid var(--rule); border-left: 4px solid var(--muted); border-radius: var(--radius-s); }
+.td-o strong { color: var(--bright); font-family: var(--font-mono); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.td-dat { border-left-color: var(--board-up); }
+.td-truot { border-left-color: var(--board-down); }
+.td-ten, .td-muc { color: var(--muted); font-size: var(--fs-xs); }
+.td-tin { margin: 0.9rem 0; color: var(--bright); font-weight: 600; }
+.td-chon { display: grid; gap: 0.75rem; }
+.td-chon fieldset { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin: 0; padding: 0.6rem 0.75rem; border: 1px solid var(--rule); border-radius: var(--radius-s); }
+.td-chon legend { padding: 0 0.3rem; color: var(--soft); font-weight: 700; }
+.td-chon label { display: inline-flex; gap: 0.35rem; align-items: center; min-height: 2rem; }
+.td-chon input { accent-color: var(--accent); }
+.td-nhat-ky { margin-top: 1rem; padding-left: 1.4rem; color: var(--soft); font-size: var(--fs-sm); }
+
+/* Gõ phím */
+.gp-cau { padding: 0.8rem 0.9rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--panel) 70%, var(--bg)); color: var(--bright); font-size: 1.15rem; line-height: 1.7; }
+.gp-o { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--field-rule); border-radius: var(--radius-s); background: var(--bg); color: var(--bright); font: inherit; font-size: 1.1rem; line-height: 1.6; }
+.gp-so { color: var(--muted); }
+
+/* Tết */
+.tet-dem { margin: 0 0 0.75rem; color: var(--bright); font-family: var(--font-mono); font-size: clamp(1.05rem, 0.9rem + 1vw, 1.5rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tet-troi { overflow: hidden; border-radius: var(--radius-m); background: radial-gradient(ellipse at 50% 120%, #3b0a12 0%, #0b0716 60%, #05040b 100%); }
+.tet-canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+
+@media (max-width: 520px) {
+  .db-so { grid-template-columns: 1fr 1fr; }
+}
+
+html[data-theme="light"] .choi-khung,
+html[data-theme="light"] .choi-luoi a { border: 1.5px solid var(--ink); background: #ffffff; box-shadow: var(--hard-sm); }
+html[data-theme="light"] .choi-bang li { border: 1.5px solid var(--ink); background: #ffffff; }
+html[data-theme="light"] .dc-co { background: #f5c542; }

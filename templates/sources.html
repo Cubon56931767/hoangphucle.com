@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Nguồn tin · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat nguon-tin.opml</span></p>
+<h1>Nguồn tin</h1>
+<p class="lead">Những nguồn mình theo dõi mỗi ngày. Trang <a href="{{ url_for('reading') }}">Đọc tin</a> lấy tin từ đây.</p>
+{% if groups %}
+<p><a class="btn btn-quiet" href="{{ url_for('sources_opml') }}">Tải file OPML</a></p>
+<p class="meta">OPML là file danh sách nguồn. Nhập nó vào app đọc RSS của bạn để theo dõi cùng lúc tất cả các nguồn này.</p>
+{% for topic, feeds in groups.items() %}
+<h2>{{ topic }}</h2>
+<ul class="entries">
+  {% for feed in feeds %}
+  <li>
+    <p class="book-title">{% if feed.site_url %}<a href="{{ feed.site_url }}" target="_blank" rel="noopener nofollow">{{ feed.title }}</a>{% else %}{{ feed.title }}{% endif %}{% if feed.priority %} <span class="live-tag live-tag-past">ưu tiên</span>{% endif %}</p>
+    <p class="meta"><a href="{{ feed.url }}" target="_blank" rel="noopener nofollow">Link RSS</a></p>
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+{% else %}
+<p class="empty empty-box">Chưa có danh sách nguồn. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

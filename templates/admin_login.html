@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Quản trị · Hoàng Phúc{% endblock %}
+{% block content %}
+<h1>Quản trị</h1>
+{% if error %}
+<p class="notice notice-error" role="alert">{{ error }}</p>
+{% endif %}
+<form class="stack" method="post" action="{{ url_for('admin_login') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="password">Mật khẩu</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+  </div>
+  <button class="btn" type="submit">Đăng nhập</button>
+</form>
+{% endblock %}

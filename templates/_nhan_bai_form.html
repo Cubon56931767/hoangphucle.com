@@ -1,0 +1,15 @@
+{# Ô "Nhận bài qua email" ở cuối mỗi bài phân tích và trang /phan-tich. Chỉ hiện khi nhan_bai_mo(). #}
+{% if nhan_bai_mo() %}
+<aside class="nb-o" aria-labelledby="nb-ten">
+  <h2 class="nb-ten" id="nb-ten">Nhận bài qua email</h2>
+  <p class="meta">Mỗi sáng Chủ nhật một thư tóm tắt các bài mới trong tuần. Không quảng cáo, huỷ một chạm.</p>
+  <form class="nb-form" method="post" action="{{ url_for('nhan_bai_dang_ky') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="sr-only" for="nb-email">Email của bạn</label>
+    <div class="field nb-email"><input id="nb-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="email@cua-ban.com"></div>
+    <span class="nb-bay" aria-hidden="true"><label>Để trống ô này <input name="web" type="text" tabindex="-1" autocomplete="off"></label></span>
+    <button class="btn" type="submit">Nhận bài</button>
+  </form>
+  <p class="meta"><a href="{{ url_for('privacy') }}#nhan-bai">Mình lưu gì khi bạn đăng ký</a></p>
+</aside>
+{% endif %}

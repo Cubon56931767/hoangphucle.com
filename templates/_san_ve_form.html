@@ -1,0 +1,54 @@
+{# Biểu mẫu thêm hoặc sửa một chặng săn vé (/admin/san-ve). Dùng ô chọn, ô ngày có sẵn của trình duyệt, không cần JavaScript. #}
+{% macro watch_form(action, values, key, submit, airports, transfer_choices, today, note_max) %}
+<form class="stack admin-item sv-form" method="post" action="{{ action }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset class="sv-nhom">
+    <legend>Chặng bay</legend>
+    <div class="sv-hai">
+      {% for field, label, example in [('origin', 'Điểm đi', 'HAN'), ('destination', 'Điểm đến', 'BKK')] %}
+      <div class="field">
+        {% if airports %}
+        <label for="{{ key }}-{{ field }}">{{ label }}</label>
+        <select id="{{ key }}-{{ field }}" name="{{ field }}">
+          <option value="">Chọn sân bay</option>
+          {% for code, name in airports %}<option value="{{ code }}"{% if values[field] == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+        <label class="sv-phu" for="{{ key }}-{{ field }}-text">Hoặc gõ mã sân bay (nước ngoài) hay tên thành phố</label>
+        {% else %}
+        <label for="{{ key }}-{{ field }}-text">{{ label }}: mã sân bay hay tên thành phố</label>
+        {% endif %}
+        <input id="{{ key }}-{{ field }}-text" name="{{ field }}_text" type="text" maxlength="60" autocomplete="off" value="{{ values[field ~ '_text'] }}" placeholder="ví dụ {{ example }}">
+      </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <fieldset class="sv-nhom">
+    <legend>Ngày bay</legend>
+    <p class="meta sv-goi-y">Bay một ngày cố định thì chọn hai ô giống nhau. Bỏ trống ngày về nếu đi một chiều.</p>
+    <div class="sv-hai">
+      <div class="field"><label for="{{ key }}-date_from">Đi sớm nhất</label><input id="{{ key }}-date_from" name="date_from" type="date" required min="{{ [values.date_from or today, today]|min }}" value="{{ values.date_from }}"></div>
+      <div class="field"><label for="{{ key }}-date_to">Đi muộn nhất</label><input id="{{ key }}-date_to" name="date_to" type="date" required min="{{ today }}" value="{{ values.date_to }}"></div>
+      <div class="field"><label for="{{ key }}-return_from">Về sớm nhất (khứ hồi)</label><input id="{{ key }}-return_from" name="return_from" type="date" value="{{ values.return_from }}"></div>
+      <div class="field"><label for="{{ key }}-return_to">Về muộn nhất (khứ hồi)</label><input id="{{ key }}-return_to" name="return_to" type="date" value="{{ values.return_to }}"></div>
+    </div>
+  </fieldset>
+  <fieldset class="sv-nhom">
+    <legend>Điều kiện</legend>
+    <div class="sv-hai">
+      <div class="field"><label for="{{ key }}-max_price">Giá tối đa (không bắt buộc)</label><input id="{{ key }}-max_price" name="max_price" type="text" inputmode="text" maxlength="30" autocomplete="off" value="{{ values.max_price }}" placeholder="1tr5 hay 1.500.000"></div>
+      <div class="field"><label for="{{ key }}-max_transfers">Điểm dừng</label>
+        <select id="{{ key }}-max_transfers" name="max_transfers">
+          {% for choice, label in transfer_choices %}<option value="{{ choice }}"{% if values.max_transfers == choice %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="field"><label for="{{ key }}-note">Ghi chú (không bắt buộc)</label><input id="{{ key }}-note" name="note" type="text" maxlength="{{ note_max }}" value="{{ values.note }}" placeholder="Về quê ăn Tết, đi Phú Quốc với nhóm..."></div>
+  </fieldset>
+  <button class="btn" type="submit">{{ submit }}</button>
+</form>
+{% endmacro %}
+
+{# Nhãn mức giá do san_ve.score chấm. #}
+{% macro level_badge(item) %}
+{% if item.level %}<span class="sv-muc sv-muc-{{ item.level }}">{{ item.level_text }}</span>{% endif %}
+{% endmacro %}

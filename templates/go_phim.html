@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_choi.html" import head, back, board as board_list %}
+{% block title %}Gõ tiếng Việt nhanh · Hoàng Phúc{% endblock %}
+{% block head_extra %}{{ head() }}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">go-phim --cau 5</span></p>
+<h1>Gõ tiếng Việt nhanh</h1>
+<p class="lead">Gõ lại 5 câu trong bài phân tích của mình, có dấu đầy đủ (Telex hay VNI đều được, dùng bộ gõ trên máy bạn). Đồng hồ chạy từ chữ đầu tiên.</p>
+{{ back() }}
+<div class="choi-khung gp" data-gp data-csrf="{{ csrf_token() }}" data-save="{{ url_for('go_phim_save') }}" data-sentences="{{ sentences|tojson|forceescape }}">
+  <p class="gp-cau" data-gp-target aria-live="polite"></p>
+  <label class="sr-only" for="gp-o">Gõ câu ở trên</label>
+  <textarea id="gp-o" class="gp-o" data-gp-input rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+  <p class="gp-so" data-gp-stats aria-live="polite">Câu 1/5</p>
+  <div class="gp-xong" data-gp-done hidden>
+    <h2 data-gp-result></h2>
+    <form class="choi-form choi-form-ngang" data-gp-save-form>
+      <div class="field"><label for="gp-ten">Tên trên bảng</label><input id="gp-ten" name="ten" type="text" maxlength="24" value="{{ name }}" placeholder="Khách ẩn danh"></div>
+      <button class="btn" type="submit">Lưu điểm</button> <button class="btn btn-quiet" type="button" data-gp-again>Chơi lại</button>
+    </form>
+    <p class="dc-bao" data-gp-msg role="status"></p>
+  </div>
+  <noscript><p class="notice">Trò này cần JavaScript.</p></noscript>
+</div>
+<section class="choi-phan" aria-labelledby="gp-bang">
+  <h2 id="gp-bang">Bảng tuần này</h2>
+  <p class="meta">Điểm là số từ mỗi phút nhân với tỉ lệ gõ đúng. Mỗi người giữ lần tốt nhất trong tuần.</p>
+  {{ board_list(board, unit='từ/phút') }}
+</section>
+<script src="{{ url_for('static', filename='choi/chung.js') }}" defer></script>
+<script src="{{ url_for('static', filename='choi/go-phim.js') }}" defer></script>
+{% endblock %}

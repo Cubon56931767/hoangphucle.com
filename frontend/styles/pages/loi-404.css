@@ -1,0 +1,436 @@
+/* ==========================================================================
+   Trang 404 (templates/loi_404.html, loi_404.py, static/loi-404.js): gợi ý trang gần giống địa chỉ khách gõ,
+   và trò chơi nhỏ "nhặt lại đường dẫn". Không có JS thì phần trò chơi ẩn (thuộc tính hidden), còn lại vẫn đủ.
+   Màu của bàn chơi đặt bằng biến --l404-*, ghi đè cho giao diện sáng và bản Studio ở cuối file.
+   ========================================================================== */
+
+.l404-shell {
+  margin: -0.5rem 0 1rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.l404-shell samp {
+  font-family: var(--font-mono);
+}
+
+/* --- Gợi ý chắc chắn: hiện to ngay dưới tiêu đề --- */
+
+.l404-best {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--accent-line);
+  border-left-width: 4px;
+  border-radius: var(--radius-m);
+  background: var(--accent-soft);
+}
+
+.l404-nhan {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.02em;
+}
+
+.l404-best .meta {
+  margin-top: 0.35rem;
+}
+
+.l404-best-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+  text-decoration: none;
+}
+
+.l404-best-title {
+  color: var(--accent);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: var(--lh-heading);
+}
+
+.l404-best-link:hover .l404-best-title {
+  text-decoration: underline;
+}
+
+.l404-url {
+  min-width: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+/* --- Các gợi ý khác --- */
+
+.l404-goi-y h2 {
+  margin: 1.5rem 0 0.6rem;
+  font-size: var(--fs-base);
+}
+
+.l404-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+}
+
+.l404-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.l404-list li:last-child {
+  border-bottom: 0;
+}
+
+.l404-list a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.l404-item-title {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.l404-list a:hover .l404-item-title {
+  text-decoration: underline;
+}
+
+.l404-kind {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.l404-chua-doan {
+  max-width: 40rem;
+  color: var(--soft);
+}
+
+/* --- Trò chơi --- */
+
+.l404-tro {
+  --l404-nen: #020502;
+  --l404-chu: var(--ink);
+  --l404-vien: var(--rule);
+  --l404-dat: var(--line-2);
+  --l404-can: var(--accent);
+  --l404-can-chu: var(--accent-ink);
+  --l404-nhieu: var(--muted);
+  --l404-xoa: #ffd75e;
+  --l404-sai: #ff8a7a;
+  --l404-may: var(--bright);
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.l404-tro[hidden] {
+  display: none;
+}
+
+.l404-gioi-thieu {
+  max-width: 42rem;
+  color: var(--soft);
+}
+
+.l404-may-nho,
+.l404-xoa-nho {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.l404-xoa-nho {
+  color: var(--l404-xoa);
+}
+
+.l404-khung {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.l404-so {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.5rem;
+  margin: 0;
+}
+
+.l404-so div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.l404-so dt {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.l404-so dd {
+  min-width: 3ch;
+  margin: 0;
+  color: var(--bright);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.l404-muc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.3rem 0.6rem;
+  min-height: 1.8rem;
+  margin: 0;
+}
+
+.l404-muc-ten {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.l404-muc-chu {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.l404-da {
+  color: var(--l404-can);
+  font-weight: 700;
+}
+
+.l404-sai {
+  color: var(--l404-sai);
+  text-decoration: line-through;
+}
+
+.l404-ke,
+.l404-can-xoa {
+  padding: 0 0.15em;
+  border-radius: 3px;
+  background: var(--l404-can);
+  color: var(--l404-can-chu);
+  font-weight: 700;
+}
+
+.l404-can-xoa {
+  background: var(--l404-xoa);
+  color: #1a1400;
+}
+
+.l404-con-lai {
+  color: var(--l404-nhieu);
+}
+
+.l404-nhay {
+  min-width: 7ch;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.l404-nhay-dung,
+.l404-nhay-xong {
+  color: var(--l404-can);
+}
+
+.l404-nhay-sai {
+  color: var(--l404-sai);
+}
+
+.l404-nhay-xoa {
+  color: var(--l404-xoa);
+}
+
+.l404-nhay-lo {
+  color: var(--muted);
+}
+
+/* Bàn chơi: lưới chữ cố định 21 cột, chữ mono. Cỡ chữ theo bề ngang màn hình để vừa điện thoại 360px. */
+.l404-ban {
+  position: relative;
+  max-width: 100%;
+  padding: 0.6rem 0.8rem 0.45rem;
+  border: 1px solid var(--l404-vien);
+  border-radius: var(--radius-m);
+  background: var(--l404-nen);
+  color: var(--l404-chu);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.l404-ban:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.l404-luoi {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 4.6vw, 1.45rem);
+  line-height: 1.12;
+  white-space: pre;
+}
+
+.l404-o-can {
+  color: var(--l404-can);
+  font-weight: 700;
+}
+
+.l404-o-nhieu {
+  color: var(--l404-nhieu);
+}
+
+.l404-o-xoa {
+  color: var(--l404-xoa);
+  font-weight: 700;
+}
+
+.l404-o-may {
+  color: var(--l404-may);
+  font-weight: 700;
+}
+
+.l404-dat {
+  color: var(--l404-dat);
+}
+
+/* Tạm dừng: phủ mờ bàn chơi, chữ báo nằm ở dòng trạng thái bên dưới. */
+.l404-tam-dung .l404-ban::after {
+  content: "Tạm dừng";
+  content: "Tạm dừng" / "";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--l404-nen) 72%, transparent);
+  color: var(--l404-chu);
+  font-weight: 700;
+}
+
+.l404-nut,
+.l404-lenh {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.l404-di {
+  min-width: 3.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.l404-di:hover {
+  background: var(--accent-soft);
+}
+
+.l404-di[hidden] {
+  display: none;
+}
+
+.l404-lenh .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.l404-tin {
+  max-width: 34rem;
+  min-height: 1.7em;
+  margin: 0;
+  color: var(--soft);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .l404-nhay-xong {
+    animation: l404-bat 0.5s var(--ease-spring);
+  }
+}
+
+@keyframes l404-bat {
+  from {
+    transform: scale(1.6);
+  }
+}
+
+/* --- Giao diện sáng --- */
+
+html[data-theme="light"] .l404-tro {
+  --l404-dat: rgba(22, 22, 26, 0.25);
+  --l404-can: var(--accent-deep, var(--accent));
+  --l404-can-chu: #ffffff;
+  --l404-xoa: #8a5a00;
+  --l404-sai: #c0262d;
+  --l404-may: #16161a;
+}
+
+html[data-theme="light"] .l404-can-xoa {
+  color: #ffffff;
+}
+
+html[data-theme="light"][data-sang] .l404-tro {
+  --l404-nen: var(--s-term-bg);
+  --l404-chu: var(--s-term-ink);
+  --l404-vien: var(--s-border-strong);
+  --l404-nhieu: var(--s-term-muted);
+}
+
+html[data-theme="light"][data-sang] .l404-best {
+  border-radius: var(--s-radius-s);
+  background: var(--accent-soft);
+}
+
+html[data-theme="light"][data-sang] .l404-list {
+  border-color: var(--s-border);
+  border-radius: var(--s-radius-s);
+  background: var(--s-surface);
+}
+
+html[data-theme="light"][data-sang] .l404-ban {
+  border-radius: var(--s-radius-s);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .l404-di {
+  border-radius: var(--s-radius-btn);
+}

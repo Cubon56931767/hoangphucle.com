@@ -1,0 +1,419 @@
+/* ==========================================================================
+   Phòng mô hình (/mo-hinh), đi cùng mo_hinh.py, templates/mo_hinh.html và static/mo-hinh.js.
+   - Mỗi mô hình là một thẻ (.mh-mo-hinh): ô nhập xếp lưới, dưới mỗi ô là dòng ghi nguồn và ngày (.mh-nguon).
+   - Số khách tự nhập, số để thử (chưa có nguồn) và lỗi có màu riêng để không nhầm với số thật.
+   - Biểu đồ dùng chung lớp .pt-bieu-do của bieu_do.py (màu chuỗi trong phan-tich-them.css).
+   - Giao diện sáng theo kiểu sticker của Studio: viền mực đen, nền trắng, bóng cứng.
+   ========================================================================== */
+
+.mh {
+  --mh-the: var(--panel);
+  --mh-vien: var(--rule);
+  --mh-mac-dinh: #fbbf24;
+  --mh-tu-nhap: var(--accent);
+  --mh-loi: var(--error-ink);
+  --mh-khop: var(--ok-ink);
+}
+
+html[data-theme="light"] .mh {
+  --mh-the: #ffffff;
+  --mh-vien: var(--ink);
+  --mh-mac-dinh: #9a5b00;
+  --mh-tu-nhap: var(--accent-deep);
+  --mh-loi: #b42318;
+  --mh-khop: #1a7f37;
+}
+
+.mh-luu-y {
+  max-width: 40rem;
+  margin: 0 0 1.5rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--mh-mac-dinh);
+  background: var(--panel);
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+
+html[data-theme="light"] .mh-luu-y {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-m);
+  background: var(--pop-yellow);
+  box-shadow: var(--hard-sm);
+  color: var(--ink);
+}
+
+/* --- Mục lục --- */
+
+.mh-muc-luc ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: mh;
+}
+
+.mh-muc-luc li {
+  counter-increment: mh;
+}
+
+.mh-muc-luc a {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--mh-vien);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.mh-muc-luc a::before {
+  content: counter(mh) ". ";
+  color: var(--muted);
+}
+
+html[data-theme="light"] .mh-muc-luc a {
+  border-width: 2px;
+  background: #ffffff;
+  box-shadow: var(--hard-sm);
+  color: var(--ink);
+}
+
+/* --- Thẻ mô hình --- */
+
+.mh-mo-hinh {
+  margin: 2rem 0;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--mh-vien);
+  border-radius: var(--radius-l);
+  background: var(--mh-the);
+  scroll-margin-top: 5rem;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="light"] .mh-mo-hinh {
+  border-width: 2px;
+  border-radius: 14px;
+  box-shadow: var(--hard);
+}
+
+.mh-mo-hinh h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.mh-mo-hinh h2::before { content: none; }
+
+.mh-stt {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+}
+
+html[data-theme="light"] .mh-stt {
+  border: 2px solid var(--ink);
+  background: var(--pop-mint);
+  color: var(--ink);
+}
+
+.mh-mo-hinh > p:not([class]) {
+  max-width: 44rem;
+  color: var(--soft);
+}
+
+a.mh-ten-link {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+
+a.mh-ten-link:hover,
+a.mh-ten-link:focus-visible {
+  color: var(--accent);
+  text-decoration-style: solid;
+}
+
+.mh-thuat-ngu {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.mh-nhan {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--mh-mac-dinh);
+  border-radius: var(--radius-pill);
+  color: var(--mh-mac-dinh);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+html[data-theme="light"] .mh-nhan {
+  border: 2px solid var(--ink);
+  background: var(--pop-orange);
+  color: var(--ink);
+}
+
+/* --- Ô nhập --- */
+
+.mh-form {
+  margin: 1rem 0 0;
+}
+
+/* Hai cột: ô chọn nguồn bên trái, ô số của nó bên phải. Điện thoại thì một cột. */
+.mh-luoi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  max-width: 50rem;
+  margin: 0 0 1rem;
+}
+
+.mh-form + .meta {
+  margin: 0.75rem 0 0;
+}
+
+.mh-o {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Nhãn dài ngắn khác nhau thì ô nhập vẫn thẳng hàng. */
+.mh-o label {
+  min-height: 2.4em;
+  display: flex;
+  align-items: flex-end;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.mh-o input,
+.mh-o select {
+  font-variant-numeric: tabular-nums;
+  min-height: 2.75rem;
+}
+
+.mh-o-loi input {
+  border-color: var(--mh-loi);
+}
+
+.mh-nguon {
+  min-height: 1.3em;
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.mh-nguon a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.mh-ngay {
+  white-space: nowrap;
+}
+
+.mh-mac-dinh {
+  color: var(--mh-mac-dinh);
+}
+
+.mh-tu-nhap {
+  color: var(--mh-tu-nhap);
+  font-weight: 700;
+}
+
+.mh-loi {
+  display: block;
+  color: var(--mh-loi);
+  font-weight: 700;
+}
+
+/* --- Kết quả --- */
+
+.mh-ket-qua {
+  margin-top: 1.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px dashed var(--rule);
+}
+
+html[data-theme="light"] .mh-ket-qua {
+  border-top: 2px dashed var(--ink);
+}
+
+.mh-so {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+.mh-so dt {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.mh-so dd {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mh-so dd small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.mh-h3 {
+  margin: 1.25rem 0 0.5rem;
+  color: var(--bright);
+  font-size: var(--fs-base);
+}
+
+.mh-buoc,
+.mh-dong {
+  max-width: 46rem;
+  margin: 0 0 1rem;
+  padding-left: 1.4rem;
+}
+
+.mh-buoc li,
+.mh-dong li {
+  margin: 0 0 0.45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mh-buoc li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.mh-so-sanh {
+  margin: 1.25rem 0 0.5rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border: 1px solid var(--mh-vien);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-m);
+}
+
+.mh-so-sanh-khop { border-left-color: var(--mh-khop); }
+.mh-so-sanh-thap { border-left-color: var(--mh-mac-dinh); }
+
+html[data-theme="light"] .mh-so-sanh {
+  border: 2px solid var(--ink);
+  border-left-width: 8px;
+  background: var(--accent-wash);
+}
+
+html[data-theme="light"] .mh-so-sanh-khop { border-left-color: var(--mh-khop); background: #e9fbf1; }
+html[data-theme="light"] .mh-so-sanh-cao { border-left-color: var(--accent); }
+html[data-theme="light"] .mh-so-sanh-thap { border-left-color: var(--mh-mac-dinh); background: #fff4e0; }
+
+.mh-so-sanh .mh-h3 { margin-top: 0; }
+
+.mh-canh-bao {
+  margin: 0 0 1rem;
+  color: var(--mh-mac-dinh);
+  font-weight: 700;
+}
+
+.mh-dung-lai {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Bảng rộng hơn màn hình điện thoại thì cuộn trong khung, không đẩy cả trang rộng ra. */
+.mh .bang-cuon {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.mh-bang {
+  font-size: 0.88rem;
+}
+
+.mh-bang th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+.mh-bang td:first-child {
+  min-width: 8.5rem;
+  white-space: normal;
+}
+
+.mh-bang-hep {
+  width: auto;
+  min-width: min(100%, 24rem);
+}
+
+.mh-bang small {
+  color: var(--muted);
+}
+
+/* --- Biểu đồ (bieu_do.figure) --- */
+
+.mh .pt-bieu-do {
+  margin: 1.25rem 0 0.5rem;
+}
+
+.mh .pt-hinh figcaption::before { content: none; }
+
+.mh .pt-bd-chu-giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.mh .pt-bd-chu-giai li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+}
+
+.mh .pt-bd-so-lieu .bang-cuon {
+  margin-top: 0.5rem;
+}
+
+/* --- Quy ước --- */
+
+.mh-quy-uoc h2 { margin-top: 2.5rem; }
+
+@media (max-width: 40rem) {
+  .mh-luoi { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 34rem) {
+  .mh-mo-hinh {
+    margin: 1.5rem 0;
+    padding: 1rem 0.85rem 0.85rem;
+  }
+
+  .mh-mo-hinh h2 { font-size: 1.1rem; }
+
+  .mh-o label { min-height: 0; }
+
+  .mh-so dd { font-size: var(--fs-lg); }
+}

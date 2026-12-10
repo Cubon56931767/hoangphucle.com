@@ -1,0 +1,24 @@
+{# Bản đồ vẽ sẵn ở máy chủ (ban_do.map_view), dùng chung cho /khach-ghe-tham và /noi-da-di.
+   Không có JavaScript: hai khung (thế giới, Việt Nam) hiện lần lượt. Có static/ban-do.js: hai nút chọn khung,
+   rê chuột hay chạm vào chấm thì dòng chú thích dưới bản đồ ghi tên nơi. Màu nằm hết trong ban-do.css. #}
+{% macro ban_do(maps, label, id, summary) %}
+<div class="bd-khung" data-ban-do>
+  <div class="bd-chon" role="group" aria-label="Chọn bản đồ" data-bd-chon hidden>
+    {% for m in maps %}<button type="button" class="bd-nut" data-bd-nut="{{ m.name }}" aria-controls="{{ id }}-{{ m.name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ m.title }}</button>{% endfor %}
+  </div>
+  {% for m in maps %}
+  <figure class="bd-hinh bd-hinh-{{ m.name }}" id="{{ id }}-{{ m.name }}" data-bd-hinh="{{ m.name }}">
+    <figcaption class="bd-ten">{{ m.title }}</figcaption>
+    <svg class="bd-svg" viewBox="0 0 {{ m.w }} {{ m.h }}" role="img" aria-label="{{ label }}, khung {{ m.title }}: {{ summary }}" focusable="false">
+      <rect class="bd-bien" width="{{ m.w }}" height="{{ m.h }}"/>
+      <path class="bd-dat" d="{{ m.land }}"/>
+      {% if m.marked %}<path class="bd-dat bd-dat-to" d="{{ m.marked }}"/>{% endif %}
+      <g class="bd-dao{% if m.vn_marked %} bd-dao-to{% endif %}">{% for x, y in m.islands %}<circle cx="{{ x }}" cy="{{ y }}" r="{{ 1.6 if m.name == 'viet-nam' else 0.9 }}"/>{% endfor %}</g>
+      {% for item in m.labels %}<text class="bd-nhan {{ item.kind }}" x="{{ item.x }}" y="{{ item.y }}">{{ item.text }}</text>{% endfor %}
+      <g class="bd-cac-cham">{% for dot in m.dots %}<circle class="bd-cham {{ dot.kind }}" cx="{{ dot.x }}" cy="{{ dot.y }}" r="{{ dot.r }}" data-bd-tip="{{ dot.label }}"><title>{{ dot.label }}</title></circle>{% endfor %}</g>
+    </svg>
+  </figure>
+  {% endfor %}
+  <p class="bd-tip meta" data-bd-tip-box aria-live="polite" hidden>Rê chuột hay chạm vào một chấm để xem tên nơi.</p>
+</div>
+{% endmacro %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_notes.html" import prediction_item with context %}
+{% block title %}Dự đoán · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat du-doan.csv</span></p>
+<h1>Dự đoán</h1>
+<p class="lead">Mình ghi trước dự đoán và độ tin, đến hạn thì tự chấm công khai. Đã đăng thì không sửa nội dung. Bạn cũng đoán cùng được: đặt xác suất của bạn, tới hạn xem ai sát hơn.</p>
+<p class="notice notice-warn">Đây là dự đoán cá nhân để mình tự rèn cách suy nghĩ, không phải lời khuyên đầu tư.</p>
+{% if score %}
+<dl class="stat-grid">
+  <div><dt>Đã chấm</dt><dd>{{ score.count }}</dd></div>
+  <div><dt>Đúng</dt><dd>{{ score.hits }}</dd></div>
+  <div><dt>Điểm Brier</dt><dd>{{ score.brier }}</dd></div>
+</dl>
+<p class="meta">Điểm Brier đo độ tin có khớp kết quả không. Càng gần 0 càng tốt, luôn đoán 50% thì được 0,25.</p>
+{% endif %}
+{% if duel %}
+<h2>Mình đấu với khách</h2>
+<dl class="stat-grid">
+  <div><dt>Mình</dt><dd>{{ duel.owner }}</dd></div>
+  <div><dt>Trung bình khách</dt><dd>{{ duel.crowd }}</dd></div>
+  {% if duel.you %}<div><dt>Riêng bạn ({{ duel.you_count }} câu)</dt><dd>{{ duel.you }}</dd></div>{% endif %}
+</dl>
+<p class="meta">Điểm Brier trên {{ duel.count }} câu đã chấm mà có khách đoán. Ai thấp hơn thì đoán sát hơn.</p>
+{% endif %}
+{% if calibration %}
+<h2>Độ tin có khớp không</h2>
+<div class="bang-cuon" tabindex="0" role="region" aria-label="Bảng độ khớp, cuộn ngang được">
+<table class="du-doan-bang">
+  <thead><tr><th>Mình nói chắc</th><th>Số câu</th><th>Đúng</th><th>Tỷ lệ đúng</th></tr></thead>
+  <tbody>{% for row in calibration %}<tr><td>{{ row.range }}</td><td>{{ row.count }}</td><td>{{ row.hits }}</td><td>{{ row.rate }}%</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+<p class="meta">Đoán giỏi là khi nhóm "chắc 70%" đúng khoảng 70% số câu. Đúng nhiều hơn là mình rụt rè, ít hơn là mình tự tin quá.</p>
+{% endif %}
+{% if open_items %}
+<h2>Đang chờ kết quả</h2>
+<ol class="entries">{% for item in open_items %}{{ prediction_item(item, vote=true) }}{% endfor %}</ol>
+{% endif %}
+{% if done %}
+<h2>Đã chấm</h2>
+<ol class="entries">{% for item in done %}{{ prediction_item(item, vote=true) }}{% endfor %}</ol>
+{% endif %}
+{% if not open_items and not done %}
+<p class="empty empty-box">Chưa có dự đoán nào. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

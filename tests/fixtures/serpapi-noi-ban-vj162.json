@@ -1,0 +1,97 @@
+{
+ "search_metadata": {
+  "status": "Success"
+ },
+ "selected_flights": [
+  {
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Cảng hàng không quốc tế Tân Sơn Nhất",
+      "id": "SGN",
+      "time": "2027-02-03 16:55"
+     },
+     "arrival_airport": {
+      "name": "Cảng hàng không Quốc tế Nội Bài",
+      "id": "HAN",
+      "time": "2027-02-03 19:05"
+     },
+     "duration": 130,
+     "airplane": "Airbus A321",
+     "airline": "Vietjet",
+     "travel_class": "Economy",
+     "flight_number": "VJ 162",
+     "legroom": "71 cm",
+     "extensions": [
+      "Below average legroom (71 cm)",
+      "Carbon emissions estimate: 111 kg"
+     ],
+     "often_delayed_by_over_30_min": true
+    }
+   ],
+   "total_duration": 130,
+   "carbon_emissions": {
+    "this_flight": 111000,
+    "typical_for_this_route": 111000,
+    "difference_percent": 0
+   },
+   "type": "One way"
+  }
+ ],
+ "baggage_prices": {
+  "together": [
+   "1 free carry-on",
+   "1st checked bag: 216000-680000"
+  ]
+ },
+ "booking_options": [
+  {
+   "together": {
+    "book_with": "Vietjet",
+    "airline": true,
+    "airline_logos": [
+     "https://www.gstatic.com/flights/airline_logos/70px/VJ.png"
+    ],
+    "marketed_as": [
+     "VJ 162"
+    ],
+    "price": 3435581,
+    "baggage_prices": [
+     "1 free carry-on",
+     "1st checked bag: 216000-680000"
+    ],
+    "booking_request": {
+     "url": "https://www.google.com/travel/clk/f",
+     "post_data": "u=AAcRjHJqqNRkHrPLHmNaxZXVRj0rpRg9wJ9hvColhFWQW9mm8Ju2BIoTAZjULR3PimW2MstlHNmFiZRAzUr-TTUPnWTsxbO2eb1aWa6Tu3mcc3U2aJOYmHIGmZOApoQMUgmJoCgfVtIQB_U6FGs1QpTtbQAb7oXzzcmXpQw4aipC96Ir_cp_UQkzVWVx4sYMMI0XdgPUxZAQy82pxY1aP89DTDISKyPI9Q7mtlCHZB27KG5uEvug9jMx4qViQjrjYL7hAlWam6l0zAcOjwT2KVcV81PozrgOUZwkhs7kbdySBi4U4WMx8pMQOX5MagS8gGSCKXX6csY1bLC0kEB5_EIO9FEyvA6SRW0WQsZeUPNovahcRk8dvk07VoZXFVyvJ5vn_-2M4qhyhLZJMqxmP5tDf6Is7kTrpI9LYXbmgGbceaJjMIs3jS0QwYTLPRjCQedSwhlKCKbya4Vv8v2-76UjWu6MA4aI1FKe77urhjNVyjB6UFUksHqRSGV8BGTKcFfSzTzAuwdajYMrli-HvT__a2Mlvll-EzvL0ZyxaHeBV1t8B_ezlctntd60l6NmrPNu9Rb8AYpdxamdzAu5KP2dnXypDPj4wqwrXQ0Nym8mHgk2Pcp3mhEC-8NvBWM2rs5Lu8u98WOKd-pnhqzJFf0Uj4U_voEZ-Zd8LRU5oHC8VOBd3TEGrIHQLLPkaEKWV8b_UHLsvySKOTy1jB5_9Hww8DmzjRReVx7iDMDhKmWNq0l58fM5ThPOB8roytfGdE0f318TOxNprILHcLvdPwntLSZG4dbvo8JZvHs_v1U7FOMaGcrKK3ASkYjiHXdRHbcetuMrV6Bse5TPvkZLujaji13wS76U3sB7Ra-byWlQ5kunamM_K4xLowsXRLrLvQLFx25dBRxozQHoSOc5MHARuw5bDv7SzgSpXxltbL7W1FPICN4bR9WBs-UfDmgsL3SxOhT15TSBjmR3dVgx9mkiXkCiTNRNQlcpn36qgRyDNAduAw4LEmIWqJYnxqkSXKyJJj2f-rO9HIv2RdR4QCnM8R5yknGHAiWvSacur143Mw_pmHV8Z70LvGFMLmZbhvK6yoZ0SEsfnS8qWzfQ1P_WHJQ4U5ecY4v2EgxAagSS3vFiBIGdVY2VKG7rGKHQF_lQuJF_-HGkcMf9YfooGYMRn6C9IeKeRIUDMd7zHhT6SGKRAt5WCJqw7uhf07rChDt-XuqBmNmp195BWCiQqLDZ1I8--j0J2MvAEza0uIGDv0inLepxG5Djyxg7gOMOrt3_YuHpib2XtYtM6VILXwZPdDYEifojMDK7g7iQS2EszgTvljMSoK7eW0FFwfPX3XiLCucBuf0LP2jvlbbHLOB-fzf519vNlRIFRdkaoiJjNR1eUaBPLOQr6WV1lEKSJTXx44ND8zFssDNk08MZIlKsu7xLca0rjsMeTVS6AQTJ5MMsbbq0Obegbjl_r6sTO6IadbF8UBq_2e8Q2t1cXRV12EUgQ6hCIbF7eoDWBNEjQy8B6R91NVFYJ3GhJnquH_ycL3-Fy7C_a1cGKpxzYQequg5PzIXn-6cvIFJlOBWXC0PuE3U5mTNzkYl40V52w_mXFyNpe28_EZpkDTBH7IhFTnebxAVezmjMqwB531b3WJccvq2uHxZqZy1EoBdsFzSgAHEhYpCw3lRxn5mMuv20Sa7voev5RLbC6eHH4QDz3aSkHIG7u9BlOg5aU-Hfij6_x35EDQSAzW7HHL6NcD4zmQPThxDU6cpzveW_WNQwZQSfWsuE2w2xSEx4DKocnHP2QTiIWBVXvLhmU-g6v7myeKWVvRz3WYi4RYSFdoeo0u14eqnlV5mdP6cUL58333NBBCqBRTv3Dx1gIm8q_J5YhCsYG-INJNapvTVweChEPav_xohO-WZzzFCEyzu28yEPjWr0y83dISVz-99QiVejwmo1eGZRXTFk7nRr_CTSs7jF4fPxAxIS59hkpD57fg7bnMIFEweDXa4LfzOV-pBWhA"
+    }
+   }
+  },
+  {
+   "together": {
+    "book_with": "Jettzy",
+    "airline_logos": [
+     "https://www.gstatic.com/flights/partner_logos/70px/JETTZY.png"
+    ],
+    "marketed_as": [
+     "VJ 162"
+    ],
+    "price": 3529045,
+    "baggage_prices": [
+     "1 free carry-on"
+    ],
+    "booking_request": {
+     "url": "https://www.google.com/travel/clk/f",
+     "post_data": "u=AAcRjHIafMWRVHWNE6efyOB9lCPJRvTlWYzUEwAxLM-2J4HyYEjGMORYW2EFXX27MlEbYg40jyN-DuEnIySWtboNlJ4_NL54GeZ-uYogZEoG7ltJzWHrpXtoCy_KNmQgDLIAS1U4zo8BtBt9ID-CBUNgBWmS1AoGP0uL5ttMvNDI3AwZLXJNVUzeROIR8X5Xg_aAkeSD4YwwU_w42gbWzJyUyWfaf96rMBBxPaPb_HJJ2rJIz0h8y8keORvvTibpfPEgoI5iN9gyThVW-sl2PC64_YHo6BVZp8t2jUyg3KoLCB3OT-2JMb_AesqPbBtyuhGzN6VsycnWZWReNf-zeVWbeFDi5B-InIv3NJEmbAMdkYynhT0x90o_o8jp_6BNSEWiuuhb_lP7S10ojc7n79r4s6cOS45iMDKLb6u8fS44AbiaTSfmcgivHHXfLxAemIMHyGCX16pMbNq25bN4snpELZ-EaU0N5w68FbPW5rMjFEVHkzbdYI8_nXsGox8wa207DZ0av9K-rWpvBS6WBgYobCgq0t5PRQDJNtAQAB76E5KNWYFFbNfZPk0qignse4sI9sNs1YkC3pkybFO1zJgwLGK_M4z56zx70p430UyN0hDHB818QYgtOjb6rc9yL7tz0n1MP3LB3r8yg6QIdJOFHedgBhLUZgCNtARquYS88zRTszf1WY6hB0UVA5E_xVbNRFLHOL4S6TCj7505Ut1p9FuK_QC2fr5xjAM2rjqCXGZiG_3SIvlNtGBhTlcE-XTLMzFW1qRDkRefp7clKB_ENLADuHigzdEGTkO1vitSF4Ot7ZiogjomZSoKIPYqdwiOf3oL4k3uVYum27GJLHBvSiVQBmzNgL68LhOCb2p_bilz86ZNlw-B4n_-y5TJIhRS_KESqBEaPMjLYyDz3J-BAhnzf3Uos_gtfjt6-M7NTcydufqwJpHqvrxah3CH5SUXTE-zJAf27-YiSox4Aiq7gyBj27kbz8LFLLqP3aOzegwU_Bv2hMXjRuFM10xoryNZMQSux6f9FAMXUNE9G8J1EakG0dLGCmnyHGO25IJ6EPkixqWzQfwVIYPebAhpIwyo9DWN__R3ZW0VqFo5KscxP9tvuUhugTx4c276KGdmBCPZRzU3QqQCflHanU67kcx8FaI3BgL72E9dyU5rT37d7e7iN297Yx8Jea2_q-DJ0i5u5qRet02kuoW1xHd71NRWyLIqk3pP_j-4mNOEdYtF70AgYmYQzLdLq05oOnbT5ZjI3tuO6eeM-jJ4djzwrrlBheopdIoxBoEwpi-ojF3B3rBw3it9KQYTeNPNU06CvAWYfLs2I1hNTnMLXjJMxEHom5W3U7G0UWXl8e5TuvRONUbnyfBX25xq4qosGTClE_Srg5tP8pfgsi3flWYdyvnYtuzlD9MnnVMBNCAtzIGGmqFSH5PrmbvmCiUfzmlSLawL8npxsXDsksmaQ5h0Tw8hniJ5kq3-kbJTPW9VkHTKWTB44jzZJ6949NW5ieM0MkYC2UtiLoatSpT65KbH8jzpABVYeWvhvV3jO4EPetUOHR39YWi54YDAB8JQofA239L-xfHC7IOp_tGI6HIwvk07MooEaXkUHhErM48cZh-cW0bptrX6qgB6gNI362FAJLH1O9-F-rxFA3k66Up43Pmx8Nex5DL4PVl4eNncEmsx6fKQOFe4YZOh7rz2H96voHJIEwM1IjhNEswJ1lgvrE_2_XrruopELPtsy0o69qVPkfEW3Ny3gYaTJftFeJjRPp8sLNeCnya4cdbm5cFSFKxIFE5SSLxVEpAUotz2vSbvThIjcZG8I_2yOfIvx6EXgAQN9EPsaDr0VZwcqZ1sePAbFklXmriBm7Wh2uRihdMocFi6QuFc5HJ3PgWf1hrVlLpgx8TesHrX8wyMGt4Q0vit-GB4fvurRD5KnZVsjcY15bWavQ7BXaml4mHlhgaIY6Kf4if7Ea6lmw"
+    }
+   }
+  }
+ ],
+ "price_insights": {
+  "lowest_price": 3435581,
+  "price_level": "typical",
+  "typical_price_range": [
+   1500000,
+   3600000
+  ]
+ }
+}

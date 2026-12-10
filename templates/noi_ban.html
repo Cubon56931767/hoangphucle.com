@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Nơi bán vé · Hoàng Phúc{% endblock %}
+{% from "_tim_chuyen.html" import search_button, why_notice with context %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">noi-ban{% if route %} --tu {{ route.origin }} --den {{ route.dest }} --ngay {{ route.day_iso }}{% endif %}</span></p>
+<h1>Nơi bán vé</h1>
+{% if route %}
+<p class="tv-noi-ban-chang"><strong>{{ route.title }}</strong> <span class="meta">{{ route.day }} · một chiều · 1 người lớn</span></p>
+<p class="tv-sau">{{ search_button(route.origin, route.dest, route.day_iso, 'Quay lại danh sách chuyến', 'btn btn-quiet') }}</p>
+{% else %}
+<p class="tv-sau"><a class="btn btn-quiet" href="{{ url_for('tim_ve_page') }}">Tìm chuyến bay</a></p>
+{% endif %}
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+
+{% if result %}
+{% set flight = result.flight %}
+{% if flight %}
+<div class="tv-chuyen tv-chuyen-chon">
+  <div class="tv-chuyen-chinh">
+    <p class="tv-gio"><strong>{{ flight.leave }} → {{ flight.land }}</strong>{% if flight.later %} <span class="sv-phu">{{ flight.later }}</span>{% endif %}{% if flight.total %} <span class="sv-phu">{{ flight.total }}</span>{% endif %}</p>
+    <p class="tv-hang">{{ flight.airlines }}{% if flight.numbers %} <span class="sv-phu">{{ flight.numbers }}</span>{% endif %}</p>
+    <p class="sv-phu">{{ flight.stops_text }}{% for leg in flight.legs %}{% if leg.plane %} · {{ leg.plane }}{% endif %}{% endfor %}{% for stop in flight.stops %} · dừng ở {{ stop.place }}{% if stop.duration %} {{ stop.duration }}{% endif %}{% endfor %}</p>
+  </div>
+</div>
+{% endif %}
+{% if result.bags %}<p class="meta">Hành lý: {{ result.bags|join('; ') }}.</p>{% endif %}
+
+<h2>{{ result.options|length }} nơi bán{% if cached %} <span class="sv-phu">vừa có người xem, không tốn thêm lượt</span>{% endif %}</h2>
+{% if result.options %}
+<ol class="tv-ds">
+  {% for item in result.options %}
+  <li class="tv-chuyen">
+    <div class="tv-chuyen-chinh">
+      <p class="tv-hang"><strong>{{ item.seller }}</strong>{% if item.airline %} <span class="tv-goi-y-google">Hãng bán trực tiếp</span>{% endif %}</p>
+      {% if item.title %}<p class="sv-phu">Hạng vé: {{ item.title }}</p>{% endif %}
+      {% if item.notes %}<p class="sv-phu">{{ item.notes|join(' · ') }}</p>{% endif %}
+      {% if item.bags %}<p class="sv-phu">Hành lý: {{ item.bags|join('; ') }}</p>{% endif %}
+    </div>
+    <div class="tv-chuyen-gia">
+      <p class="tv-gia">{{ item.price_text }}</p>
+      {% if item.link %}<a class="btn" href="{{ item.link }}" rel="nofollow noopener noreferrer" target="_blank">Mở trang {{ item.seller }}<span class="sr-only"> (mở trang mới)</span></a>
+      {% elif item.phone %}<p class="sv-phu">Đặt qua điện thoại: {{ item.phone }}</p>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty empty-box">Google Flights chưa có nơi bán cho chuyến này. Thử chuyến khác trong danh sách, hoặc mở Google Flights.</p>
+{% endif %}
+<ul class="meta tv-luu-y">
+  <li>Bấm "Mở trang" là sang trang của nơi bán, đã điền sẵn chặng và ngày. Bạn chọn chuyến, điền tên và trả tiền ở trang đó. Trang này không bán vé, không nhận tiền và không giữ thông tin thẻ của bạn.</li>
+  <li>Giá đã gồm thuế và phí bắt buộc cho 1 người lớn, chưa gồm hành lý ký gửi, chọn chỗ hay phí thanh toán của từng nơi. Lúc sang trang, giá có thể đổi chút vì vé bán theo từng hạng.</li>
+  <li>Nơi bán không phải hãng bay là đại lý trung gian; đổi vé, hoàn vé sẽ đi qua họ.</li>
+</ul>
+{% elif route %}
+{{ why_notice(why) }}
+{% endif %}
+{% if route %}<p class="tv-sau"><a class="btn{% if result %} btn-quiet{% endif %}" href="{{ route.google }}" rel="nofollow noopener" target="_blank">Mở trên Google Flights<span class="sr-only"> (mở trang mới)</span></a></p>{% endif %}
+{% endblock %}

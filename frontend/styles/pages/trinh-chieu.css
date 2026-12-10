@@ -1,0 +1,1106 @@
+/* ==========================================================================
+   Trình chiếu bài phân tích (/phan-tich/<slug>/trinh-chieu), đi cùng trinh_chieu.py, templates/trinh_chieu.html
+   và static/trinh-chieu.js.
+   - Mỗi trang là một khung 16:9. Mọi cỡ chữ tính theo bề ngang khung (đơn vị cqw), nên trang to hay nhỏ, chiếu
+     hay in, ô xem tất cả trang hay cửa sổ người trình bày đều giữ đúng bố cục. JS chỉ còn việc thu nhỏ chữ trang
+     nào lỡ tràn (biến --tc-fit), và vì mọi thứ tỷ lệ theo khung nên một lần đo đúng cho mọi cỡ.
+   - Không có JS: các trang xếp dọc, trang nào dài thì tự cao ra, ghi chú nằm dưới mỗi trang.
+   - Điện thoại dựng đứng: khung 16:9 quá nhỏ để đọc, nên trang thành một màn hình cuộn được, chữ theo cỡ thường.
+   - In (Lưu PDF): mỗi trang một tờ khổ 16:9 (13,333 x 7,5 inch, cỡ trang chiếu của PowerPoint).
+   Trang dùng chung style.css với cả trang web, nên mọi luật ở đây nằm dưới .tc-body.
+   ========================================================================== */
+
+.tc-body {
+  --tc-font: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --tc-ngoai: #000000;
+  --tc-nen: #050805;
+  --tc-the: #0c150f;
+  --tc-chu: #f2fff5;
+  --tc-phu: #cfe6d6;
+  --tc-mo: #9ec2a8;
+  --tc-vien: #24442f;
+  --tc-nhan: var(--pt-mau, var(--accent));
+  --tc-nhan-chu: var(--tc-nhan);
+}
+
+html[data-theme="light"] .tc-body {
+  --tc-ngoai: #e6e6ea;
+  --tc-nen: #ffffff;
+  --tc-the: #f6f6f8;
+  --tc-chu: #0f0f12;
+  --tc-phu: #26262c;
+  --tc-mo: #50505a;
+  --tc-vien: #d2d2d8;
+  /* Màu loại bài ở giao diện sáng hơi nhạt cho chữ nhỏ trên nền trắng: pha thêm đen. */
+  --tc-nhan-chu: color-mix(in srgb, var(--tc-nhan) 70%, #000000);
+}
+
+html body.tc-body {
+  margin: 0;
+  background: var(--tc-ngoai);
+  background-image: none;
+  color: var(--tc-phu);
+  font-family: var(--tc-font);
+  letter-spacing: normal;
+}
+
+/* Lớp quét CRT (giao diện tối) và các mảng màu loang (giao diện sáng) của trang web không hợp với trang chiếu. */
+html body.tc-body::before {
+  content: none;
+  display: none;
+}
+
+.tc-dau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 0;
+  font-size: 0.95rem;
+}
+
+.tc-ve {
+  color: var(--tc-nhan-chu);
+  font-weight: 600;
+}
+
+.tc-nojs {
+  margin: 0;
+  color: var(--tc-mo);
+}
+
+.tc-body .tc-san {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+
+.tc-trang {
+  scroll-margin-top: 1rem;
+}
+
+.tc-khung {
+  container-type: inline-size;
+}
+
+/* --- Một trang --- */
+
+.tc-trong {
+  --tc-co: 2.3cqw;
+  --tc-dem-y: 3.6cqw;
+  --tc-dem-x: 5cqw;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  padding: var(--tc-dem-y) var(--tc-dem-x) calc(var(--tc-dem-y) * 0.62);
+  background: var(--tc-nen);
+  color: var(--tc-phu);
+  font-family: var(--tc-font);
+  font-size: calc(var(--tc-co) * var(--tc-fit, 1));
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+
+.tc-thoang { --tc-co: 2.6cqw; }
+
+.tc-neo {
+  position: absolute;
+  top: 0;
+}
+
+.tc-body .tc-kicker {
+  margin: 0 0 0.3em;
+  color: var(--tc-nhan-chu);
+  font-size: 0.68em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
+.tc-body .tc-tieu-de {
+  margin: 0 0 0.5em;
+  color: var(--tc-chu);
+  font-family: var(--tc-font);
+  font-size: 1.62em;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-shadow: none;
+  text-wrap: balance;
+}
+
+html .tc-body h1::before,
+html .tc-body h2::before {
+  content: none;
+}
+
+.tc-tiep {
+  color: var(--tc-mo);
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.tc-than {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.tc-body .tc-than p,
+.tc-body .tc-dan p {
+  max-width: none;
+  margin: 0 0 0.6em;
+  text-wrap: pretty;
+}
+
+.tc-body .tc-than ul,
+.tc-body .tc-than ol {
+  margin: 0 0 0.6em;
+  padding-left: 1.3em;
+}
+
+.tc-body .tc-than li {
+  margin: 0 0 0.3em;
+  padding-left: 0.15em;
+}
+
+.tc-body .tc-than li::marker {
+  color: var(--tc-nhan);
+  font-weight: 700;
+}
+
+.tc-body .tc-than strong {
+  color: var(--tc-chu);
+  font-weight: 700;
+}
+
+.tc-body .tc-than a,
+.tc-body .tc-dan a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, var(--tc-nhan) 70%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+.tc-body .tc-than a.pt-thuat-ngu {
+  text-decoration-style: dotted;
+}
+
+.tc-body .tc-than blockquote {
+  margin: 0 0 0.6em;
+  padding: 0.45em 0.9em;
+  border-left: 0.22em solid var(--tc-nhan);
+  border-radius: 0 0.35em 0.35em 0;
+  background: color-mix(in srgb, var(--tc-nhan) 9%, transparent);
+  color: var(--tc-chu);
+}
+
+.tc-body .tc-than blockquote p:last-child { margin-bottom: 0; }
+
+.tc-body .tc-than code {
+  padding: 0.05em 0.3em;
+  border-radius: 0.2em;
+  background: color-mix(in srgb, var(--tc-chu) 10%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.tc-body .tc-than pre {
+  margin: 0 0 0.6em;
+  padding: 0.6em 0.8em;
+  border: 1px solid var(--tc-vien);
+  border-radius: 0.35em;
+  background: var(--tc-the);
+  font-size: 0.7em;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.tc-body .tc-than pre code {
+  padding: 0;
+  background: none;
+  font-size: 1em;
+}
+
+.tc-body .tc-than h4,
+.tc-body .tc-than h5,
+.tc-body .tc-than h6 {
+  margin: 0 0 0.3em;
+  color: var(--tc-chu);
+  font-size: 1em;
+}
+
+.tc-body .tc-than img {
+  max-width: 100%;
+  height: auto;
+}
+
+.tc-chan {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  margin-top: auto;
+  padding-top: 0.6em;
+  color: var(--tc-mo);
+  font-size: 0.5em;
+  line-height: 1.3;
+}
+
+.tc-so { font-variant-numeric: tabular-nums; }
+
+/* --- Trang bìa --- */
+
+.tc-trang-bia .tc-trong {
+  justify-content: safe center;
+  padding-left: calc(var(--tc-dem-x) * 1.2);
+  border-left: 0.9cqw solid var(--tc-nhan);
+}
+
+.tc-loai-dong {
+  margin: 0;
+  font-size: 0.72em;
+}
+
+.tc-loai,
+.tc-nhap {
+  display: inline-block;
+  padding: 0.15em 0.65em;
+  border: 0.1em solid currentColor;
+  border-radius: var(--radius-pill);
+  color: var(--tc-nhan-chu);
+  font-weight: 700;
+}
+
+.tc-nhap { color: var(--board-down); }
+
+.tc-body .tc-bia-tieu-de {
+  margin: 0.4em 0 0.45em;
+  background: none;
+  color: var(--tc-chu);
+  font-family: var(--tc-font);
+  font-size: 2.2em;
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  text-shadow: none;
+  text-wrap: balance;
+}
+
+.tc-body .tc-bia-dai { font-size: 1.85em; }
+.tc-body .tc-bia-rat-dai { font-size: 1.55em; }
+
+.tc-body .tc-bia-tom-tat {
+  max-width: 40em;
+  margin: 0;
+  color: var(--tc-phu);
+  font-size: 1.02em;
+  line-height: 1.45;
+}
+
+.tc-bia-thong-so {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em 1.6em;
+  margin: 1.7em 0 0;
+  padding: 0.9em 0 0;
+  border-top: 1px solid var(--tc-vien);
+  color: var(--tc-mo);
+  font-size: 0.68em;
+  list-style: none;
+}
+
+.tc-ten {
+  color: var(--tc-chu);
+  font-weight: 600;
+}
+
+/* --- Trang chuyển mục --- */
+
+.tc-trang-muc .tc-trong { justify-content: safe center; }
+
+.tc-body .tc-muc-tieu-de {
+  margin: auto 0 0;
+  font-size: 2.3em;
+}
+
+/* --- Bảng --- */
+
+.tc-dan {
+  color: var(--tc-phu);
+}
+
+.tc-body .tc-duoi { margin-top: 0.6em; }
+.tc-body .tc-duoi p { margin: 0; }
+
+.tc-body .tc-than-bang .bang-cuon {
+  overflow: visible;
+  border: 1px solid var(--tc-vien);
+  border-radius: 0.35em;
+  background: var(--tc-nen);
+}
+
+.tc-body .tc-than-bang table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(0.95em * var(--tc-bang, 1));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.tc-body .tc-than-bang th,
+.tc-body .tc-than-bang td {
+  padding: 0.34em 0.75em;
+  border-bottom: 1px solid var(--tc-vien);
+  background: none;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tc-body .tc-than-bang thead th {
+  background: color-mix(in srgb, var(--tc-nhan) 14%, var(--tc-nen));
+  color: var(--tc-chu);
+  font-size: 0.86em;
+  font-weight: 700;
+}
+
+.tc-body .tc-than-bang tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--tc-chu) 5%, var(--tc-nen));
+}
+
+.tc-body .tc-than-bang tbody tr:last-child td { border-bottom: 0; }
+
+.tc-body .tc-than-bang td:first-child {
+  color: var(--tc-chu);
+  font-weight: 600;
+}
+
+.tc-body .tc-than-bang .so { white-space: nowrap; text-align: right; }
+.tc-body .tc-than-bang .lien { white-space: nowrap; }
+.tc-body .tc-than-bang .can-phai { text-align: right; }
+.tc-body .tc-than-bang .can-giua { text-align: center; }
+.tc-body .tc-than-bang .tang { color: var(--board-up); font-weight: 700; }
+.tc-body .tc-than-bang .giam { color: var(--board-down); font-weight: 700; }
+/* Cỡ chữ bảng dày khi không có JS. Có JS thì trinh-chieu.js tự chọn cỡ lớn nhất còn vừa trang (biến --tc-bang). */
+.tc-body .tc-than-bang.tc-bang-day { --tc-bang: 0.84; }
+.tc-body .tc-than-bang.tc-bang-rat-day { --tc-bang: 0.72; }
+
+/* --- Biểu đồ và ảnh --- */
+
+.tc-body .tc-trong .pt-hinh {
+  max-width: none;
+  margin: 0;
+}
+
+.tc-body .tc-trang .pt-bieu-do {
+  display: flex;
+  flex-direction: column;
+  --bd-nen: var(--tc-the);
+}
+
+.tc-body .tc-trang .pt-bieu-do figcaption {
+  order: 2;
+  margin: 0.4em 0 0;
+  color: var(--tc-mo);
+  font-size: 0.6em;
+}
+
+.tc-body .tc-trang .pt-bd-tieu-de { display: none; }
+.tc-body .tc-trang .pt-bd-phu { display: inline; }
+
+.tc-body .tc-trang .pt-bd-khung {
+  padding: 0.5em 0.7em 0.3em;
+  border: 1px solid var(--tc-vien);
+  border-radius: 0.35em;
+  box-shadow: none;
+}
+
+.tc-body .tc-trang .pt-bd-chu-giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.2em;
+  margin: 0 0 0.3em;
+  padding: 0;
+  color: var(--tc-chu);
+  font-size: 0.68em;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.tc-body .tc-trang .pt-bd-chu-giai li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+/* Trang chiếu luôn đủ rộng cho bản vẽ rộng, kể cả khi cửa sổ hẹp (ô xem tất cả trang). Chiều cao tính theo bề
+   ngang trang (SVG có cỡ chữ riêng nên không dùng em được), nhân với --tc-fit để co theo chữ khi trang tràn. */
+.tc-body .tc-trang .pt-bd-rong {
+  display: block;
+  width: 100%;
+  height: calc(30.5cqw * var(--tc-fit, 1));
+}
+
+.tc-body .tc-trang .pt-bd-hep { display: none; }
+
+.tc-body .tc-trang .pt-bd-svg text { fill: var(--tc-phu); }
+.tc-body .tc-trang .pt-bd-svg .pt-bd-nhan { fill: var(--tc-chu); }
+
+.tc-body .tc-trang .pt-bd-so-lieu { display: none; }
+
+/* Số hình do trinh_chieu.py ghi sẵn (data-hinh): bộ đếm CSS không đi xuyên các trang vì mỗi trang là một container. */
+.tc-body .tc-trang .pt-hinh figcaption::before {
+  content: "Hình " attr(data-hinh) ". ";
+  color: var(--tc-chu);
+  font-weight: 700;
+}
+
+.tc-body .tc-trang:lang(en) .pt-hinh figcaption::before { content: "Figure " attr(data-hinh) ". "; }
+
+.tc-trang-hinh .tc-than {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tc-trang-hinh .pt-hinh {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-body .tc-trang-hinh .pt-hinh img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 17.5em;
+  padding: 0.35em;
+  border: 0;
+  border-radius: 0.3em;
+  background: #ffffff;
+  box-shadow: none;
+  filter: none;
+}
+
+.tc-body .tc-trang-hinh .pt-hinh figcaption {
+  margin: 0.55em 0 0;
+  color: var(--tc-phu);
+  font-size: 0.78em;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* --- Trang cuối: ý chính, địa chỉ bài và mã QR --- */
+
+.tc-ket-luoi {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2.4em;
+  min-height: 0;
+}
+
+.tc-ket-chu .tc-tieu-de { font-size: 1.5em; }
+
+.tc-ket-ma {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.tc-qr {
+  width: 10.5em;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 0.3em;
+  background: #ffffff;
+}
+
+.tc-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tc-body .tc-ket-doc {
+  margin: 0.6em 0 0.15em;
+  color: var(--tc-chu);
+  font-size: 0.82em;
+  font-weight: 700;
+}
+
+.tc-ket-quet {
+  display: block;
+  color: var(--tc-mo);
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
+.tc-body .tc-ket-link {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.56em;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.tc-body .tc-ket-link a {
+  color: var(--tc-nhan-chu);
+  text-decoration: none;
+}
+
+.tc-body .tc-ket-link-lon { font-size: 1em; }
+
+.tc-body .tc-ket-luu-y {
+  margin: 0.8em 0 0;
+  color: var(--tc-mo);
+  font-size: 0.55em;
+}
+
+.tc-ket-luu-y strong { color: var(--tc-chu); }
+
+/* --- Ghi chú dưới mỗi trang (khi không có JS) --- */
+
+.tc-ghi-chu-trang {
+  margin-top: 0.5rem;
+  color: var(--tc-phu);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+}
+
+.tc-ghi-chu-trang summary {
+  width: fit-content;
+  color: var(--tc-nhan-chu);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tc-ghi-chu-chu p { margin: 0.5rem 0; }
+
+/* ==========================================================================
+   Chế độ trình chiếu (static/trinh-chieu.js thêm lớp tc-js vào thẻ html)
+   ========================================================================== */
+
+html.tc-js {
+  --tc-day: 0px;
+  --tc-cao: 100vh;
+  --tc-w: min(100vw, calc((var(--tc-cao) - var(--tc-day)) * 16 / 9));
+}
+
+@supports (height: 100dvh) {
+  html.tc-js { --tc-cao: 100dvh; }
+}
+
+html.tc-js.tc-co-ghi-chu { --tc-day: 34vh; }
+
+html.tc-js:not(.tc-tong-quan),
+html.tc-js:not(.tc-tong-quan) body.tc-body {
+  height: 100%;
+  overflow: hidden;
+}
+
+.tc-js .tc-dau { display: none; }
+
+.tc-js .tc-body .tc-san {
+  position: fixed;
+  inset: 0 0 var(--tc-day) 0;
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tc-js .tc-trang {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--tc-w);
+  translate: -50% -50%;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.18s ease, visibility 0s linear 0.18s;
+}
+
+.tc-js .tc-trang.is-hien,
+.tc-js .tc-san:not([data-tc-san-sang]) .tc-trang:first-child {
+  z-index: 1;
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+
+.tc-js .tc-trong { overflow: hidden; }
+.tc-js .tc-ghi-chu-trang { display: none; }
+.tc-js.tc-yen:not(.tc-tong-quan) .tc-san { cursor: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-js .tc-trang,
+  .tc-js .tc-trang.is-hien { transition: none; }
+}
+
+html[data-motion="reduce"] .tc-trang { transition: none; }
+
+/* Thanh tiến độ mảnh ở đáy màn hình */
+.tc-tien-do {
+  position: fixed;
+  right: 0;
+  bottom: var(--tc-day);
+  left: 0;
+  z-index: 5;
+  height: 4px;
+  background: color-mix(in srgb, var(--tc-chu) 12%, transparent);
+}
+
+.tc-tien-do span {
+  display: block;
+  height: 100%;
+  background: var(--tc-nhan);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s ease;
+}
+
+/* Thanh điều khiển: hiện khi rê chuột hay chạm, tự mờ đi sau vài giây */
+.tc-thanh {
+  position: fixed;
+  right: 0.75rem;
+  bottom: calc(var(--tc-day) + 0.85rem);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border: 1px solid var(--tc-vien);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--tc-nen) 90%, transparent);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  color: var(--tc-chu);
+  font: 600 0.9rem/1 var(--tc-font);
+  transition: opacity 0.3s ease;
+}
+
+.tc-thanh.tc-an:not(:hover):not(:focus-within) { opacity: 0; }
+
+.tc-nut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.3rem;
+  height: 2.3rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--tc-chu);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-lg);
+  text-decoration: none;
+}
+
+.tc-nut:hover { background: color-mix(in srgb, var(--tc-chu) 13%, transparent); }
+
+.tc-nut[aria-pressed="true"] {
+  background: var(--tc-nhan);
+  color: var(--tc-nen);
+}
+
+.tc-nut:focus-visible {
+  outline: 2px solid var(--tc-nhan);
+  outline-offset: 1px;
+}
+
+.tc-nut-chu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tc-dem {
+  min-width: 4.6em;
+  padding: 0 0.2rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Ghi chú người trình bày (phím N) */
+.tc-ghi-chu {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  height: var(--tc-day);
+  overflow: auto;
+  padding: 0.8rem 1.25rem 4rem;
+  border-top: 2px solid var(--tc-nhan);
+  background: var(--tc-the);
+  color: var(--tc-chu);
+  font: 1.08rem/1.6 var(--tc-font);
+}
+
+.tc-ghi-chu-dau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+}
+
+.tc-body .tc-ghi-chu h2 {
+  margin: 0 0 0.4rem;
+  color: var(--tc-nhan-chu);
+  font-family: var(--tc-font);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tc-ghi-chu-so { color: var(--tc-mo); font-weight: 600; }
+
+.tc-ghi-chu-noi-dung:empty::before {
+  content: attr(data-tc-trong-rong);
+  color: var(--tc-mo);
+}
+
+.tc-ghi-chu-noi-dung p { max-width: 60rem; margin: 0 0 0.6rem; }
+.tc-ghi-chu-noi-dung a { color: inherit; }
+
+.tc-ghi-chu-noi-dung .pt-bd-so-lieu summary {
+  color: var(--tc-nhan-chu);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tc-ghi-chu-noi-dung table {
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-ghi-chu-noi-dung th,
+.tc-ghi-chu-noi-dung td {
+  padding: 0.2rem 0.7rem;
+  border-bottom: 1px solid var(--tc-vien);
+  text-align: left;
+}
+
+.tc-ghi-chu-noi-dung .so { text-align: right; }
+
+.tc-ke {
+  margin: 0.6rem 0 0;
+  color: var(--tc-mo);
+}
+
+.tc-ke strong { color: var(--tc-chu); }
+
+.tc-body .tc-nguoi-trinh-bay-gio {
+  margin: 0;
+  color: var(--tc-mo);
+  font-size: 0.95rem;
+}
+
+.tc-nguoi-trinh-bay-gio strong {
+  color: var(--tc-chu);
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bảng phím tắt (phím ?) */
+.tc-phim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.tc-phim-hop {
+  box-sizing: border-box;
+  width: min(36rem, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1.1rem 1.4rem 1.2rem;
+  border: 1px solid var(--tc-vien);
+  border-radius: 14px;
+  background: var(--tc-the);
+  color: var(--tc-chu);
+  font: 1rem/1.5 var(--tc-font);
+}
+
+.tc-phim-dau {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tc-body .tc-phim h2 {
+  margin: 0;
+  color: var(--tc-chu);
+  font-family: var(--tc-font);
+  font-size: 1.15rem;
+}
+
+.tc-phim-dau .tc-nut {
+  font-size: var(--fs-md);
+  border: 1px solid var(--tc-vien);
+}
+
+.tc-phim dl {
+  margin: 0.8rem 0 0;
+}
+
+.tc-phim dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--tc-vien);
+}
+
+.tc-phim dt { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.tc-phim dd { margin: 0; color: var(--tc-phu); }
+
+.tc-phim kbd {
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--tc-vien);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--tc-nen);
+  color: var(--tc-chu);
+  font-size: 0.85em;
+}
+
+.tc-phim-cham {
+  margin: 0.8rem 0 0;
+  color: var(--tc-mo);
+  font-size: 0.92rem;
+}
+
+/* --- Xem tất cả trang (phím O) --- */
+
+.tc-js.tc-tong-quan .tc-body .tc-san {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  align-content: start;
+  gap: 1rem;
+  overflow: auto;
+  padding: 1rem 1rem 5rem;
+}
+
+.tc-js.tc-tong-quan .tc-trang {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: auto;
+  translate: none;
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+  border-radius: 4px;
+  outline: 1px solid var(--tc-vien);
+  cursor: pointer;
+}
+
+.tc-js.tc-tong-quan .tc-trang * { pointer-events: none; }
+
+.tc-js.tc-tong-quan .tc-trang.is-hien,
+.tc-js.tc-tong-quan .tc-trang:focus-visible {
+  outline: 3px solid var(--tc-nhan);
+  outline-offset: 3px;
+}
+
+/* --- Cửa sổ người trình bày (phím P): trang đang chiếu bên trái, trang kế và ghi chú bên phải --- */
+
+html.tc-js.tc-nguoi-trinh-bay {
+  --tc-day: 0px;
+  --tc-cot: 34vw;
+  --tc-w: min(calc(100vw - var(--tc-cot) - 2rem), calc((var(--tc-cao) - 2rem) * 16 / 9));
+}
+
+.tc-js.tc-nguoi-trinh-bay .tc-body .tc-san { right: var(--tc-cot); }
+
+.tc-js.tc-nguoi-trinh-bay .tc-trang.is-ke {
+  top: 1rem;
+  right: calc(1rem - var(--tc-cot));
+  left: auto;
+  width: calc(var(--tc-cot) - 2rem);
+  translate: none;
+  visibility: visible;
+  opacity: 0.92;
+  transition: none;
+}
+
+.tc-js.tc-nguoi-trinh-bay .tc-ghi-chu {
+  top: calc(2rem + (var(--tc-cot) - 2rem) * 9 / 16 + 2rem);
+  left: calc(100vw - var(--tc-cot));
+  height: auto;
+  padding: 0.6rem 1rem 1rem;
+  border-top: 0;
+  border-left: 2px solid var(--tc-nhan);
+}
+
+.tc-js.tc-nguoi-trinh-bay .tc-thanh {
+  right: calc(var(--tc-cot) + 0.75rem);
+}
+
+.tc-js.tc-nguoi-trinh-bay [data-tc-lenh="nguoi-trinh-bay"],
+.tc-js.tc-nguoi-trinh-bay [data-tc-lenh="ghi-chu"] { display: none; }
+
+/* ==========================================================================
+   Điện thoại dựng đứng: mỗi trang là một màn hình cuộn được, chữ cỡ thường
+   ========================================================================== */
+
+@media (max-width: 40rem) and (orientation: portrait) {
+  .tc-trong {
+    --tc-co: 1.06rem;
+    --tc-dem-y: 1.4rem;
+    --tc-dem-x: 1.1rem;
+    aspect-ratio: auto;
+    min-height: 62vw;
+  }
+
+  .tc-thoang { --tc-co: 1.16rem; }
+  .tc-body .tc-bia-tieu-de { font-size: 1.75em; }
+  .tc-body .tc-bia-dai,
+  .tc-body .tc-bia-rat-dai { font-size: 1.5em; }
+  .tc-body .tc-tieu-de { font-size: 1.4em; }
+  .tc-trang-bia .tc-trong { border-left-width: 0.4rem; }
+
+  /* Bảng trên điện thoại: mỗi ô một dòng, bảng rộng thì vuốt ngang trong khung bảng. */
+  .tc-body .tc-than-bang .bang-cuon { overflow-x: auto; }
+  .tc-body .tc-than-bang th,
+  .tc-body .tc-than-bang td { white-space: nowrap; }
+  .tc-body .tc-than-bang table,
+  .tc-body .tc-than-bang.tc-bang-day table,
+  .tc-body .tc-than-bang.tc-bang-rat-day table { font-size: 0.86em; }
+
+  .tc-body .tc-trang .pt-bd-rong { display: none; }
+  .tc-body .tc-trang .pt-bd-hep { display: block; width: 100%; height: auto; }
+  .tc-body .tc-trang-hinh .pt-hinh img { max-height: none; }
+
+  .tc-ket-luoi { grid-template-columns: minmax(0, 1fr); gap: 1.5em; }
+  .tc-qr { width: min(15rem, 70%); }
+  .tc-chan { margin-top: 1.5rem; }
+
+  .tc-js .tc-trang {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 4px);
+    translate: none;
+  }
+
+  .tc-js .tc-khung { height: 100%; }
+
+  .tc-js .tc-trong {
+    height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: 4.5rem;
+    overscroll-behavior: contain;
+  }
+
+  .tc-thanh {
+    right: 50%;
+    translate: 50% 0;
+  }
+
+  .tc-js:not(.tc-tong-quan) .tc-thanh.tc-an:not(:hover):not(:focus-within) { opacity: 0.35; }
+
+  [data-tc-lenh="nguoi-trinh-bay"],
+  [data-tc-lenh="phim"],
+  [data-tc-lenh="toan-man-hinh"],
+  [data-tc-lenh="ghi-chu"] { display: none; }
+}
+
+/* Nút Trình chiếu ở cuối trang bài: chỉ máy tính và máy tính bảng (điện thoại thì đọc bài là đủ). */
+.pt-nut-trinh-chieu { margin-left: 0.4rem; }
+
+@media (max-width: 40rem) {
+  .pt-nut-trinh-chieu { display: none; }
+}
+
+/* ==========================================================================
+   In và Lưu PDF: mỗi trang chiếu một tờ khổ 16:9, đúng màu đang xem
+   ========================================================================== */
+
+@page trinh-chieu {
+  size: 13.333in 7.5in;
+  margin: 0;
+}
+
+@media print {
+  /* !important: luật in phải thắng mọi luật của chế độ trình chiếu (trang cố định, ẩn trang khác, khoá cuộn). */
+  html.tc-html,
+  html.tc-html body.tc-body {
+    height: auto !important;
+    overflow: visible !important;
+    background: var(--tc-nen) !important;
+  }
+
+  .tc-dau,
+  .tc-thanh,
+  .tc-tien-do,
+  .tc-ghi-chu,
+  .tc-phim,
+  .tc-ghi-chu-trang { display: none !important; }
+
+  html.tc-html .tc-body .tc-san {
+    position: static !important;
+    display: block !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  html.tc-html .tc-trang {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    translate: none !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    outline: 0 !important;
+    transition: none !important;
+    page: trinh-chieu;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  html.tc-html .tc-trang:last-child { break-after: auto; }
+
+  html.tc-html .tc-trong {
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    overflow: hidden !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .tc-trang * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

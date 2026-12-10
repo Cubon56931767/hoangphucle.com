@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký máy · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">tail nhat-ky-may.log</span></p>
+<h1>Nhật ký của Mac Mini</h1>
+<p class="lead">Chiếc máy chạy trang này tự kể mỗi ngày của nó: thức hay ngủ, bao nhiêu người ghé, thị trường và trời đất ra sao. Câu chữ ghép từ số liệu thật, không ai viết hộ.</p>
+<p class="meta">Bấm vào một ngày để lùi về đúng ngày đó. Trong Terminal: <code>curl hoangphucle.com/nhat-ky-may</code></p>
+<ol class="nhat-ky">
+  {% for item in days %}
+  <li class="nhat-ky-ngay">
+    <h2 class="nhat-ky-ten"><a href="{{ url_for('time_machine', day_text=item.day.isoformat()) }}"><time datetime="{{ item.day.isoformat() }}">{{ item.day|thu }}, {{ item.day.strftime('%d/%m/%Y') }}</time></a>{% if item.is_today %} <span class="live-tag">hôm nay</span>{% endif %}</h2>
+    {% if item.lines %}<p class="nhat-ky-loi">{{ item.lines|join(' ') }}</p>{% else %}<p class="meta">Chưa có gì để kể.</p>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+<p class="meta">Nhật ký hiện {{ days|length }} ngày gần nhất, bắt đầu ghi từ {{ first.strftime('%d/%m/%Y') }}. Ngày xa hơn xem ở <a href="{{ url_for('time_machine', day_text=first.isoformat()) }}">cỗ máy thời gian</a>. Tình trạng lúc này: <a href="{{ url_for('server_page') }}">Máy chủ</a>.</p>
+{% endblock %}

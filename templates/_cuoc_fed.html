@@ -1,0 +1,42 @@
+{# Thị trường dự đoán đang cược gì cho các kỳ họp tới của Fed (cuoc_fed.py), ở trang Vĩ mô.
+   Mỗi kỳ một thanh 100% vẽ bằng SVG theo phần trăm chiều rộng (không co giãn chữ), màu phân kỳ: xanh là giảm lãi suất,
+   xám là giữ nguyên, cam là tăng; càng đậm càng mạnh. Chỉ ghi số trên ô đủ rộng, bảng số đầy đủ ở dưới. #}
+{% macro pct(n) %}{{ ('%.1f' % n).replace('.', ',').replace(',0', '') }}%{% endmacro %}
+{% if fed and fed.meetings %}
+<section class="vm-phan fed-the" id="fed-cuoc" aria-labelledby="fed-cuoc-ten">
+  <h2 id="fed-cuoc-ten">Thị trường dự đoán đang cược gì cho Fed</h2>
+  {% set first = fed.meetings[0] %}
+  <p class="fed-tom-tat">Kỳ họp {{ first.label|lower }}: người cược nghiêng về <strong>{{ first.lead.name|lower }}</strong> với {{ pct(first.lead.pct) }}{% if first.lead.week is not none and first.lead.week|abs >= 1 %}, {{ 'tăng' if first.lead.week > 0 else 'giảm' }} {{ pct(first.lead.week|abs)|replace('%', '') }} điểm so với một tuần trước{% endif %}.</p>
+  <ul class="fed-chu-giai" aria-label="Chú thích màu">
+    {% for key, name in fed.names %}<li><span class="fed-o fed-{{ key }}" aria-hidden="true"></span>{{ name }}</li>{% endfor %}
+  </ul>
+  <ol class="fed-hang">
+    {% for m in fed.meetings %}
+    <li class="fed-ky">
+      <p class="fed-ky-ten"><strong>{{ m.label }}</strong> <span class="meta">{{ m.lead.name }} {{ pct(m.lead.pct) }}</span></p>
+      <svg class="fed-thanh" width="100%" height="30" role="img" focusable="false"
+           aria-label="{{ m.label }}: {% for p in m.parts %}{{ p.name }} {{ pct(p.pct) }}{% if not loop.last %}; {% endif %}{% endfor %}">
+        {% for p in m.parts %}
+        <rect class="fed-o fed-{{ p.key }}" x="{{ p.x }}%" y="1" width="{{ p.w }}%" height="28" rx="4"><title>{{ p.name }}: {{ pct(p.pct) }}{% if p.week is not none %} (một tuần trước {{ pct(p.pct - p.week) }}){% endif %}</title></rect>
+        {% if p.show %}<text class="fed-so fed-so-{{ p.key }}" x="{{ p.x + p.w / 2 }}%" y="20" text-anchor="middle">{{ pct(p.pct) }}</text>{% endif %}
+        {% endfor %}
+      </svg>
+    </li>
+    {% endfor %}
+  </ol>
+  <details class="fed-bang-mo">
+    <summary>Xem bảng số</summary>
+    <div class="bang-cuon" tabindex="0" role="region" aria-label="Tỉ lệ cược từng kỳ họp, cuộn ngang được">
+    <table class="du-doan-bang vm-bang">
+      <thead><tr><th>Kỳ họp</th>{% for key, name in fed.names %}<th>{{ name }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for m in fed.meetings %}{% set by = {} %}{% for p in m.options %}{% set _ = by.update({p.key: p}) %}{% endfor %}
+        <tr><td>{{ m.label }}</td>{% for key, name in fed.names %}<td class="vm-muc">{% if key in by %}{{ pct(by[key].pct) }}{% endif %}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </details>
+  <p class="meta">Tỉ lệ là giá cửa "Có" trên <a href="https://polymarket.com" rel="noopener nofollow">Polymarket</a>, một sàn cược dự đoán bằng tiền mã hoá. Mỗi kịch bản được cược riêng nên cộng lại có thể lệch 100% vài điểm; thanh màu đã chia lại cho đủ 100%. Đây là điều người cược đang nghĩ, không phải dự báo của mình và không phải lời khuyên đầu tư. Cập nhật 30 phút một lần{% if fed.updated %}, lần gần nhất lúc {{ fed.updated|gio_vn }}{% endif %}. Xem thêm <a href="{{ url_for('phan_ung_page') }}">thị trường phản ứng thế nào sau mỗi lần Fed họp</a>.</p>
+</section>
+{% endif %}

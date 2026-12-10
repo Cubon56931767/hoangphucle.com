@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Tìm chuyến bay · Hoàng Phúc{% endblock %}
+{% from "_tim_chuyen.html" import search_button, why_notice, flight_card with context %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">tim-chuyen{% if route %} --tu {{ route.origin }} --den {{ route.dest }} --ngay {{ route.day_iso }}{% endif %}</span></p>
+<h1>Tìm chuyến bay</h1>
+<p class="lead">Tìm vé một chiều trên Google Flights, giá đã gồm thuế và phí bắt buộc cho 1 người lớn, chưa gồm hành lý ký gửi. Bấm "Xem nơi bán" để thấy hãng và đại lý đang bán chuyến đó, rồi mở thẳng trang của họ để đặt vé.</p>
+<p class="meta">{% if on %}Hôm nay còn {{ quota_left }} trên {{ daily }} lượt tìm trực tiếp cho mọi người, vì trang dùng gói miễn phí. Chuyến ai đó vừa tìm trong 3 giờ qua thì xem lại không tốn lượt. Hết lượt, trang hiện giá lưu sẵn kèm link mở thẳng Google Flights.{% else %}Mục tìm trực tiếp đang tạm tắt, trang hiện giá lưu sẵn kèm link mở thẳng Google Flights.{% endif %} Xem thêm <a href="{{ url_for('ve_re_page') }}">vé rẻ và lịch giá theo tháng</a>.</p>
+
+<form class="tv-form" method="post" action="{{ url_for('tim_ve_search') }}#ket-qua">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <datalist id="tv-san-bay">{% for code, name in airports %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</datalist>
+  <div class="field tv-o"><label for="tv-tu">Từ</label><input id="tv-tu" name="tu" type="text" list="tv-san-bay" value="{{ values.tu }}" required maxlength="60" autocomplete="off" placeholder="SGN hay TP.HCM"></div>
+  <div class="field tv-o"><label for="tv-den">Đến</label><input id="tv-den" name="den" type="text" list="tv-san-bay" value="{{ values.den }}" required maxlength="60" autocomplete="off" placeholder="HAN, BKK hay Đà Lạt"></div>
+  <div class="field tv-o"><label for="tv-ngay">Ngày bay</label><input id="tv-ngay" name="ngay" type="date" min="{{ today }}" max="{{ last_day }}" value="{{ values.ngay }}" required></div>
+  <div class="tv-nut"><button class="btn" type="submit">Tìm chuyến</button></div>
+</form>
+<p class="meta">Gõ mã sân bay (SGN, HAN, BKK, ICN) hay tên thành phố trong nước. Muốn khứ hồi thì tìm thêm chiều về.</p>
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+
+{% if route %}
+<section id="ket-qua" class="tv-phan" aria-labelledby="ket-qua-dau">
+  <h2 id="ket-qua-dau">{{ route.title }}</h2>
+  <p class="meta">{{ route.day }} · một chiều · 1 người lớn{% if result %} · {{ result.flights|length }} chuyến · tìm lúc {{ route.at }}{% if cached %}, không tốn thêm lượt{% endif %}{% endif %}</p>
+  {% if result %}
+  {% set found = result.insights %}
+  {% if found %}
+  <div class="tv-nhan-xet{% if found.level %} tv-muc-{{ found.level }}{% endif %}">
+    {% if found.level_text %}<p class="tv-nhan-xet-dau">{{ found.level_text }}</p>{% endif %}
+    <p>{% if found.lowest %}Rẻ nhất hiện có {{ found.lowest }}.{% endif %}{% if found.typical %} Chặng này thường từ {{ found.typical }}.{% endif %}</p>
+  </div>
+  {% endif %}
+  {% if chart %}<div class="sv-bieu-do">{{ chart }}</div>{% endif %}
+  {% if result.flights %}
+  <ol class="tv-ds">{% for flight in result.flights %}{{ flight_card(flight, route) }}{% endfor %}</ol>
+  {% else %}
+  <p class="empty empty-box">Google Flights không có chuyến nào cho ngày này. Thử ngày khác hay sân bay gần đó.</p>
+  {% endif %}
+  {% else %}
+  {{ why_notice(why) }}
+  <div class="tv-nhan-xet">
+    {% if spare.google_price %}<p>Giá rẻ nhất ngày này trên Google Flights: <strong class="tv-gia-chu">{{ spare.google_price }}</strong>, đã gồm thuế và phí{% if spare.google_at %} (cập nhật lúc {{ spare.google_at }}){% endif %}.</p>{% endif %}
+    <p>Mở Google Flights để xem mọi chuyến và nơi bán của ngày này, không tốn lượt nào.</p>
+  </div>
+  {% if spare.offers %}
+  <h3>Vé lưu sẵn từ Aviasales</h3>
+  <ol class="tv-ds">
+    {% for item in spare.offers %}
+    <li class="tv-chuyen">
+      <div class="tv-chuyen-chinh">
+        <p class="tv-hang">{{ item.airline_name or item.airline }}{% if item.flight %} <span class="sv-phu">{{ item.flight }}</span>{% endif %}</p>
+        <p class="sv-phu">{{ item.stops }}{% if item.duration %} · {{ item.duration }}{% endif %}</p>
+      </div>
+      <div class="tv-chuyen-gia">
+        <p class="tv-gia">{{ item.price_text }}</p>
+        {% if item.link %}<a class="btn" href="{{ item.link }}" rel="nofollow sponsored noopener" target="_blank">Xem và đặt vé<span class="sr-only"> (mở trang mới)</span></a>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="meta">Giá Aviasales lưu từ lượt tìm của người khác trong vài ngày qua, có thể đã đổi.</p>
+  {% endif %}
+  {% endif %}
+  <p class="tv-sau"><a class="btn{% if result %} btn-quiet{% endif %}" href="{{ route.google }}" rel="nofollow noopener" target="_blank">Mở trên Google Flights<span class="sr-only"> (mở trang mới)</span></a> <a class="btn btn-quiet" href="{{ url_for('tim_ve_page') }}{{ route.back_href }}#tv-ngay">Tìm chiều về</a></p>
+</section>
+{% endif %}
+
+<section id="goi-y" class="tv-phan" aria-labelledby="goi-y-dau">
+  <h2 id="goi-y-dau">Gợi ý chặng bay</h2>
+  <p class="ve-tab"><span class="ve-tab-nhan">Bay từ</span>{% for item in cities %}<a href="{{ url_for('tim_ve_page') }}?goi-y={{ item.code }}#goi-y"{% if item.current %} aria-current="page"{% endif %}>{{ item.name }}</a>{% endfor %}</p>
+
+  {% if tet %}
+  <h3>Vé {{ tet.name }} <span class="sv-phu">mùng 1 là {{ tet.date }}</span></h3>
+  <ul class="tv-goi-y">
+    {% for item in tet.routes %}{% for row in item.rows %}
+    <li><span class="tv-goi-y-chang">Đi {{ item.city }} {{ row.name[0]|lower }}{{ row.name[1:] }}</span> <strong>{{ row.low }}</strong> <span class="sv-phu">{{ row.low_day }}, đắt nhất {{ row.high }}</span> {{ search_button(start, item.dest, row.low_iso, 'Xem chuyến') }}</li>
+    {% endfor %}{% endfor %}
+  </ul>
+  {% endif %}
+
+  <h3>Ngày rẻ trên chặng chính</h3>
+  {% if deals %}
+  <ul class="tv-goi-y">
+    {% for item in deals %}
+    <li><span class="tv-goi-y-chang">Đi {{ item.city }}</span> <span class="sv-phu">giá giữa 100 ngày tới {{ item.middle }}</span>
+      <ul>
+        {% for day in item.days %}<li><strong>{{ day.price }}</strong> {{ day.day }}{% if day.below > 0 %} <span class="tv-re-hon">rẻ hơn {{ day.below }}%</span>{% endif %} {{ search_button(start, item.dest, day.iso, 'Xem chuyến') }}</li>{% endfor %}
+      </ul>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="meta">Giá Google Flights đã gồm thuế và phí, máy chủ lấy lại khoảng 2 ngày một lần cho sáu chặng giữa Hà Nội, TP.HCM và Đà Nẵng, xét 60 ngày tới.</p>
+  {% else %}
+  <p class="empty">Chưa có giá Google cho các chặng chính từ đây.</p>
+  {% endif %}
+
+  <h3>Bay đâu rẻ</h3>
+  {% if places %}
+  <ul class="tv-goi-y">
+    {% for item in places %}
+    <li><span class="tv-goi-y-chang">{{ item.city }}</span>{% if not item.domestic %} <span class="sv-phu">nước ngoài</span>{% endif %} <strong>{{ item.price }}</strong> <span class="sv-phu">{{ item.day }}</span> {{ search_button(start, item.code, item.iso, 'Xem chuyến') }}</li>
+    {% endfor %}
+  </ul>
+  <p class="meta">Giá Aviasales lưu sẵn từ lượt tìm của người khác trong tháng này và tháng sau, có thể đã cũ. Bấm "Xem chuyến" để xem giá trên Google Flights.</p>
+  {% else %}
+  <p class="empty">Chưa có giá lưu sẵn từ đây.</p>
+  {% endif %}
+</section>
+<p class="meta">Máy chủ chỉ gửi nơi đi, nơi đến và ngày bay cho SerpApi, không gửi gì về bạn. Xem thêm ở trang <a href="{{ url_for('privacy') }}">Quyền riêng tư</a>.</p>
+{% endblock %}

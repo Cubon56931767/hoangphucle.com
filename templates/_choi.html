@@ -1,0 +1,14 @@
+{# Mảnh dùng chung cho Góc trò chơi. #}
+{% macro head() %}<link rel="stylesheet" href="{{ url_for('static', filename='choi/choi.css') }}">{% endmacro %}
+{% macro back() %}<p class="choi-ve"><a href="{{ url_for('choi_page') }}">Góc trò chơi</a></p>{% endmacro %}
+{% macro board(rows, unit='điểm', empty='Chưa có ai trong bảng. Bạn là người đầu tiên?') %}
+{% if rows %}
+<ol class="choi-bang">
+  {% for row in rows %}
+  <li{% if row.mine %} class="choi-cua-ban"{% endif %}><span class="choi-hang">{{ row.rank }}</span><span class="choi-ten">{{ row.name }}{% if row.mine %} <span class="choi-ban">bạn</span>{% endif %}</span><span class="choi-diem">{{ row.score_text if row.score_text is defined else row.score }} {{ unit }}</span></li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty">{{ empty }}</p>
+{% endif %}
+{% endmacro %}

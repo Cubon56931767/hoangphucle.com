@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Mất kết nối · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ping hoangphucle.com</span></p>
+<h1>Mất kết nối</h1>
+<p class="lead">Máy bạn đang không có mạng, hoặc chiếc Mac Mini chạy trang này đang nghỉ. Các trang bạn đã xem gần đây vẫn mở được.</p>
+<pre class="snippet">ping: cannot resolve hoangphucle.com: Unknown host
+Request timeout for icmp_seq 0
+Request timeout for icmp_seq 1</pre>
+<p><button class="btn" type="button" data-retry>Thử lại</button> <a class="btn btn-quiet" href="{{ url_for('home') }}">Về trang chủ</a></p>
+{% endblock %}

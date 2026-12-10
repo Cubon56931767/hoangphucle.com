@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% from "_choi.html" import head, back, board as board_list %}
+{% block title %}Sàn ảo · Hoàng Phúc{% endblock %}
+{% block head_extra %}{{ head() }}<link rel="stylesheet" href="{{ url_for('static', filename='choi/san-ao.css') }}">{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">san-ao --von 500tr</span></p>
+<h1>Sàn ảo</h1>
+<p class="lead">Bạn có 500 triệu đồng ảo để mua bán cổ phiếu, ETF, chứng chỉ quỹ, chứng quyền, trái phiếu và hợp đồng tương lai VN30. Giá là giá thật của HOSE, HNX, UPCoM và sàn phái sinh, cập nhật vài giây một lần. Lệnh khớp theo sổ lệnh thật, có phí, thuế và T+2 như ở công ty chứng khoán. Ai lãi nhiều nhất thì đứng đầu bảng.</p>
+{{ back() }}
+
+<div class="sa" data-sa data-csrf="{{ csrf_token() }}" data-account="{{ '1' if account else '0' }}" data-open="{{ '1' if is_open else '0' }}"
+     data-board="{{ url_for('san_ao_board') }}" data-search="{{ url_for('san_ao_search') }}" data-me="{{ url_for('san_ao_me') }}"
+     data-new="{{ url_for('san_ao_open') }}" data-restore="{{ url_for('san_ao_restore') }}" data-leave="{{ url_for('san_ao_leave') }}"
+     data-order="{{ url_for('san_ao_order') }}" data-cancel="{{ url_for('san_ao_cancel') }}">
+
+  <section class="sa-the sa-tk" aria-labelledby="sa-tk-tieu-de" data-sa-tk>
+    {% if account %}
+    <h2 id="sa-tk-tieu-de" class="sa-tieu-de">Tài khoản của {{ account.ten }}</h2>
+    <dl class="sa-so">
+      <div><dt>Tài sản ròng</dt><dd data-sa-nav>…</dd></div>
+      <div><dt>Lãi hay lỗ</dt><dd data-sa-gain>…</dd></div>
+      <div><dt>Tiền mặt</dt><dd data-sa-cash>…</dd></div>
+      <div><dt>Sức mua</dt><dd data-sa-power>…</dd></div>
+      <div><dt>Hạng</dt><dd data-sa-rank>…</dd></div>
+    </dl>
+    <p class="meta sa-tk-dong">
+      <button class="sa-chu-nut" type="button" data-sa-show-code aria-expanded="false" aria-controls="sa-ma-kp-hien">Xem mã khôi phục</button>
+      <span id="sa-ma-kp-hien" class="sa-ma-kp" data-sa-code hidden>{{ code }}</span>
+      <span aria-hidden="true">·</span>
+      <button class="sa-chu-nut" type="button" data-sa-leave>Thoát trên máy này</button>
+    </p>
+    {% else %}
+    <h2 id="sa-tk-tieu-de" class="sa-tieu-de">Mở tài khoản</h2>
+    <p>Không cần email hay mật khẩu. Gõ một cái tên để hiện trên bảng xếp hạng, trang cho bạn 500 triệu đồng ảo và một mã khôi phục để vào lại trên máy khác.</p>
+    <form class="choi-form choi-form-ngang" data-sa-new-form>
+      <div class="field"><label for="sa-ten">Tên trên bảng xếp hạng</label><input id="sa-ten" name="ten" type="text" maxlength="24" value="{{ name }}" placeholder="Khách ẩn danh" autocomplete="nickname"></div>
+      <button class="btn" type="submit">Mở tài khoản</button>
+    </form>
+    <details class="sa-khoi-phuc">
+      <summary>Đã có tài khoản trên máy khác?</summary>
+      <form class="choi-form choi-form-ngang" data-sa-restore-form>
+        <div class="field"><label for="sa-ma-kp">Mã khôi phục</label><input id="sa-ma-kp" name="ma" type="text" maxlength="20" placeholder="ABCD-EFGH-JKLM" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+        <button class="btn btn-quiet" type="submit">Vào tài khoản</button>
+      </form>
+    </details>
+    {% endif %}
+    <p class="dc-bao" data-sa-account-msg role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="sa-bang" aria-labelledby="sa-bang-tieu-de">
+    <div class="sa-bang-dau">
+      <h2 id="sa-bang-tieu-de" class="sa-tieu-de">Bảng giá</h2>
+      <p class="meta sa-trang-thai"><span class="live-tag{% if not is_open %} live-tag-past{% endif %}" data-sa-live>{{ 'đang giao dịch' if is_open else 'ngoài giờ' }}</span> <span data-sa-status>{{ status }}</span> <span data-sa-at></span></p>
+    </div>
+    <div class="sa-nhom" role="group" aria-label="Nhóm sản phẩm">
+      <button type="button" class="sa-nhom-nut" data-sa-group="vn30" aria-pressed="true">VN30</button>
+      <button type="button" class="sa-nhom-nut" data-sa-group="etf" aria-pressed="false">ETF và quỹ</button>
+      <button type="button" class="sa-nhom-nut" data-sa-group="cw" aria-pressed="false">Chứng quyền</button>
+      <button type="button" class="sa-nhom-nut" data-sa-group="ps" aria-pressed="false">Phái sinh</button>
+      <button type="button" class="sa-nhom-nut" data-sa-group="tp" aria-pressed="false">Trái phiếu</button>
+      <button type="button" class="sa-nhom-nut" data-sa-group="ma" aria-pressed="false">Của bạn</button>
+    </div>
+    <div class="field sa-co-so" data-sa-base-box hidden>
+      <label for="sa-co-so">Cổ phiếu cơ sở</label>
+      <select id="sa-co-so" data-sa-base><option value="">Tất cả, nhiều giao dịch nhất</option></select>
+    </div>
+    <div class="board-scroll sa-cuon" tabindex="0" role="region" aria-label="Bảng giá, cuộn ngang được">
+      <table class="board sa-gia">
+        <thead>
+          <tr data-sa-head>
+            <th scope="col">Mã</th>
+            <th scope="col" class="sa-tcs">TC</th><th scope="col" class="sa-tcs">Trần</th><th scope="col" class="sa-tcs">Sàn</th>
+            <th scope="col" class="sa-mua sa-c3">Mua 3</th><th scope="col" class="sa-mua sa-c3">KL 3</th>
+            <th scope="col" class="sa-mua sa-c2">Mua 2</th><th scope="col" class="sa-mua sa-c2">KL 2</th>
+            <th scope="col" class="sa-mua">Mua 1</th><th scope="col" class="sa-mua sa-c1v">KL 1</th>
+            <th scope="col" class="sa-khop">Khớp</th><th scope="col" class="sa-khop sa-chg">+/-</th><th scope="col" class="sa-khop">%</th>
+            <th scope="col" class="sa-ban">Bán 1</th><th scope="col" class="sa-ban sa-c1v">KL 1</th>
+            <th scope="col" class="sa-ban sa-c2">Bán 2</th><th scope="col" class="sa-ban sa-c2">KL 2</th>
+            <th scope="col" class="sa-ban sa-c3">Bán 3</th><th scope="col" class="sa-ban sa-c3">KL 3</th>
+            <th scope="col">Tổng KL</th>
+          </tr>
+        </thead>
+        <tbody data-sa-rows></tbody>
+      </table>
+    </div>
+    <p class="empty" data-sa-empty hidden></p>
+    <p class="meta sa-ghi-chu" data-sa-note hidden></p>
+    <p class="meta">Giá tính bằng nghìn đồng, phái sinh tính bằng điểm. Bấm vào mã để đặt lệnh. Màu theo bảng giá Việt Nam: <span class="board-ceil-text">tím là trần</span>, <span class="board-up-text">xanh là tăng</span>, <span class="board-ref-text">vàng là tham chiếu</span>, <span class="board-down-text">đỏ là giảm</span>, <span class="board-floor-text">xanh lơ là sàn</span>.</p>
+  </section>
+
+  <div class="sa-luoi">
+    <section class="sa-the sa-dat" aria-labelledby="sa-dat-tieu-de" data-sa-order-box>
+      <h2 id="sa-dat-tieu-de" class="sa-tieu-de">Đặt lệnh</h2>
+      {% if not account %}<p class="meta">Mở tài khoản ở trên để đặt lệnh. Bạn vẫn xem được bảng giá.</p>{% endif %}
+      <form class="sa-form" data-sa-order-form novalidate>
+        <div class="field">
+          <label for="sa-ma">Mã chứng khoán</label>
+          <input id="sa-ma" name="ma" type="text" list="sa-goi-y" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ví dụ HPG, E1VFVN30, VN30F2612" data-sa-code-input>
+          <datalist id="sa-goi-y" data-sa-suggest></datalist>
+        </div>
+        <div class="sa-ma-the" data-sa-info hidden>
+          <p class="sa-ma-ten"><strong data-sa-info-label></strong> <span data-sa-info-name></span></p>
+          <p class="meta" data-sa-info-meta></p>
+          <p class="sa-ma-gia"><span>TC <button type="button" class="sa-gia-nut board-ref-text" data-sa-fill="ref"></button></span> <span>Trần <button type="button" class="sa-gia-nut board-ceil-text" data-sa-fill="ceil"></button></span> <span>Sàn <button type="button" class="sa-gia-nut board-floor-text" data-sa-fill="floor"></button></span> <span>Khớp <strong data-sa-info-last></strong></span></p>
+          <table class="sa-so-lenh-nho">
+            <caption class="sr-only">Ba mức giá tốt nhất</caption>
+            <thead><tr><th scope="col">KL mua</th><th scope="col">Giá mua</th><th scope="col">Giá bán</th><th scope="col">KL bán</th></tr></thead>
+            <tbody data-sa-depth></tbody>
+          </table>
+          <dl class="sa-chi-tiet" data-sa-details hidden></dl>
+          <p class="meta sa-quyen" data-sa-rights hidden></p>
+        </div>
+        <fieldset class="sa-chieu">
+          <legend class="sr-only">Chiều lệnh</legend>
+          <label class="sa-chieu-mua"><input type="radio" name="chieu" value="mua" checked>Mua</label>
+          <label class="sa-chieu-ban"><input type="radio" name="chieu" value="ban">Bán</label>
+        </fieldset>
+        <div class="sa-hang">
+          <div class="field">
+            <label for="sa-kieu">Loại lệnh</label>
+            <select id="sa-kieu" name="kieu" data-sa-type>
+              <option value="LO">LO giới hạn</option>
+              <option value="MP">MP thị trường</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sa-gia">Giá <span data-sa-unit>(nghìn đồng)</span></label>
+            <input id="sa-gia" name="gia" type="text" inputmode="decimal" autocomplete="off" data-sa-price>
+          </div>
+          <div class="field">
+            <label for="sa-kl">Khối lượng</label>
+            <input id="sa-kl" name="kl" type="text" inputmode="numeric" autocomplete="off" data-sa-qty>
+            <button type="button" class="sa-chu-nut" data-sa-max>Tối đa</button>
+          </div>
+        </div>
+        <p class="meta" data-sa-estimate aria-live="polite"></p>
+        <button class="btn sa-gui" type="submit" data-sa-submit{% if not account %} disabled{% endif %}>Đặt lệnh mua</button>
+        <button class="sa-chu-nut" type="button" data-sa-watch hidden>Thêm vào danh sách Của bạn</button>
+        <p class="dc-bao" data-sa-order-msg role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <div class="sa-ben-phai">
+      <section class="sa-the" aria-labelledby="sa-vt-tieu-de">
+        <h2 id="sa-vt-tieu-de" class="sa-tieu-de">Danh mục đang giữ</h2>
+        <div class="board-scroll sa-cuon" tabindex="0" role="region" aria-label="Danh mục, cuộn ngang được" data-sa-positions-box hidden>
+          <table class="board sa-bang-nho">
+            <thead><tr><th scope="col">Mã</th><th scope="col">Khối lượng</th><th scope="col">Bán được</th><th scope="col">Giá vốn</th><th scope="col">Giá hiện tại</th><th scope="col">Lãi hay lỗ</th></tr></thead>
+            <tbody data-sa-positions></tbody>
+          </table>
+        </div>
+        <p class="empty" data-sa-positions-empty>{{ 'Chưa giữ mã nào. Chọn một mã trên bảng giá rồi đặt lệnh mua.' if account else 'Mở tài khoản để bắt đầu.' }}</p>
+      </section>
+      <section class="sa-the" aria-labelledby="sa-sl-tieu-de">
+        <h2 id="sa-sl-tieu-de" class="sa-tieu-de">Sổ lệnh</h2>
+        <div class="board-scroll sa-cuon" tabindex="0" role="region" aria-label="Sổ lệnh, cuộn ngang được" data-sa-orders-box hidden>
+          <table class="board sa-bang-nho">
+            <thead><tr><th scope="col">Lúc</th><th scope="col">Mã</th><th scope="col">Lệnh</th><th scope="col">Khớp</th><th scope="col">Giá khớp</th><th scope="col">Trạng thái</th></tr></thead>
+            <tbody data-sa-orders></tbody>
+          </table>
+        </div>
+        <p class="empty" data-sa-orders-empty>Chưa có lệnh nào.</p>
+      </section>
+    </div>
+  </div>
+  <noscript><p class="notice">Bảng giá và đặt lệnh cần JavaScript. Bảng xếp hạng ở dưới vẫn xem được.</p></noscript>
+</div>
+
+<section class="choi-phan" aria-labelledby="sa-xh">
+  <h2 id="sa-xh">Bảng xếp hạng</h2>
+  <p class="meta">Xếp theo phần trăm lãi so với 500 triệu đồng ban đầu, tính theo giá mới nhất, cập nhật 10 phút một lần. Chỉ tính tài khoản đã có ít nhất một lệnh khớp{% if players %}; hiện có {{ players }} người{% endif %}.{% if mine %} Bạn đang đứng thứ {{ mine.rank }}.{% endif %}</p>
+  {{ board_list(board, unit='', empty='Chưa có ai giao dịch. Mở tài khoản và đặt lệnh đầu tiên để lên bảng.') }}
+</section>
+
+<section class="choi-phan" aria-labelledby="sa-luat">
+  <h2 id="sa-luat">Luật chơi</h2>
+  <ul class="choi-ds sa-luat">
+    <li><strong>Giờ khớp lệnh:</strong> thứ Hai tới thứ Sáu, sáng 9:00 tới 11:30, chiều 13:00 tới 14:30 (HOSE khớp liên tục từ 9:15, UPCoM tới 15:00). Lệnh LO còn chờ ở HOSE, HNX và phái sinh được khớp theo giá đóng cửa sau 14:45, như phiên ATC. Lệnh chưa khớp hết hiệu lực lúc 15:00. Lệnh đặt ngoài giờ chờ phiên kế tiếp.</li>
+    <li><strong>Cách khớp:</strong> lệnh mua khớp khi giá đặt từ giá bán tốt nhất trở lên, lệnh bán khớp khi giá đặt từ giá mua tốt nhất trở xuống, trong ba mức giá và khối lượng đang chào trên sổ lệnh thật, nên có thể khớp từng phần. Lệnh MP khớp ngay phần có thể khớp, phần còn lại bị huỷ. UPCoM và trái phiếu chỉ nhận lệnh LO.</li>
+    <li><strong>Bước giá và lô:</strong> theo sàn thật. Cổ phiếu, ETF và trái phiếu lô 100, chứng quyền lô 10, phái sinh 1 hợp đồng. Giá phải nằm trong biên độ trần sàn.</li>
+    <li><strong>Thanh toán:</strong> cổ phiếu, ETF, chứng quyền mua về T+2 mới bán được, trái phiếu T+1. Tiền bán dùng mua tiếp được ngay. Không bán khống, không vay ký quỹ.</li>
+    <li><strong>Phí và thuế:</strong> phí 0,15% giá trị mỗi lần khớp, thuế 0,1% khi bán. Phái sinh 20.000 đồng một hợp đồng mỗi chiều.</li>
+    <li><strong>Phái sinh VN30:</strong> mỗi điểm 100.000 đồng, ký quỹ 17% giá trị hợp đồng, được mua hay bán trước. Ký quỹ cần chiếm tới 80% tài sản thì không mở thêm được, tới 90% thì bị đóng hết vị thế. Tới ngày đáo hạn, hợp đồng tự tất toán theo giá cuối ngày.</li>
+    <li><strong>Chứng quyền:</strong> đáo hạn thì được trả tiền bằng (giá cổ phiếu cơ sở trừ giá thực hiện) chia tỷ lệ chuyển đổi, nếu số đó dương.</li>
+    <li><strong>Chỗ khác sàn thật:</strong> không có lịch nghỉ lễ, chưa tính cổ tức, quyền mua và lãi trái phiếu. Trái phiếu ít người mua bán nên khi sổ lệnh trống, lệnh khớp ở giá tham chiếu. Lệnh ảo không làm đổi giá thật.</li>
+  </ul>
+  <p class="meta">Giá lấy từ bảng giá công khai của VPS, có thể chậm vài giây. Tiền ảo, trò chơi cho vui để tập giao dịch, không phải lời khuyên đầu tư.</p>
+</section>
+<script src="{{ url_for('static', filename='choi/chung.js') }}" defer></script>
+<script src="{{ url_for('static', filename='choi/san-ao.js') }}" defer></script>
+{% endblock %}

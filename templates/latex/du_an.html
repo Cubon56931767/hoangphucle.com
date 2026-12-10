@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Dự án · {{ ten }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='latex/latex.css') }}">
+<script src="{{ url_for('static', filename='latex/du-an.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="lx-dau">
+  <h1>{{ ten }}</h1>
+  <p class="meta">Chào {{ nguoi.ten_hien }} · mức {{ gioi_han.ten }} · {{ du_an|selectattr('quyen', 'equalto', 'chu')|list|length + thung_rac|length }}{% if not gioi_han.vo_han %}/{{ gioi_han.du_an }}{% endif %} dự án · {{ dung_mb }}{% if not gioi_han.vo_han %}/{{ gioi_han.mb }}{% endif %} MB ·
+    <a href="{{ url_for('latex_tai_khoan') }}">Tài khoản</a></p>
+  <form method="post" action="{{ url_for('latex_dang_xuat') }}" class="lx-dong"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-quiet btn-nho" type="submit">Đăng xuất</button></form>
+</div>
+
+<details class="lx-tao" {% if not du_an %}open{% endif %}>
+  <summary class="btn">Tạo dự án mới</summary>
+  <form method="post" action="{{ url_for('latex_tao_du_an') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="ten-moi">Tên dự án</label>
+    <input id="ten-moi" name="ten" maxlength="80" placeholder="Ví dụ: Tiểu luận Kinh tế lượng" required>
+    <fieldset class="lx-mau" data-thu-vien-mau>
+      <legend>Bắt đầu từ mẫu ({{ mau|length }} mẫu)</legend>
+      <div class="lx-loc-mau" data-loc-mau hidden>
+        <input type="search" placeholder="Tìm mẫu: khoá luận, CV, poster..." aria-label="Tìm mẫu" data-tim-mau>
+        <div class="lx-chip" role="group" aria-label="Nhóm mẫu">
+          <button type="button" data-nhom-mau="" aria-pressed="true">Tất cả</button>
+          {% for k, ten_nhom in nhom.items() %}<button type="button" data-nhom-mau="{{ k }}" aria-pressed="false">{{ ten_nhom }}</button>{% endfor %}
+        </div>
+      </div>
+      {% for k, m in mau.items() %}
+      <label class="lx-mau-o" data-nhom="{{ m.nhom }}"><input type="radio" name="mau" value="{{ k }}" {% if loop.first %}checked{% endif %}><strong>{{ m.ten }}</strong><span class="meta">{{ m.mo_ta }}</span><span class="lx-mau-nhom">{{ nhom.get(m.nhom, '') }} · {{ 'XeLaTeX' if m.trinh == 'xelatex' else ('LuaLaTeX' if m.trinh == 'lualatex' else 'pdfLaTeX') }}</span></label>
+      {% endfor %}
+      <p class="meta" data-khong-mau hidden>Không có mẫu nào khớp.</p>
+    </fieldset>
+    <button class="btn" type="submit">Tạo và mở</button>
+  </form>
+  <form method="post" action="{{ url_for('latex_nhap_zip') }}" enctype="multipart/form-data" class="lx-zip">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="zip">Hoặc nhập từ file zip (tải về từ trình soạn LaTeX khác)</label>
+    <input id="zip" name="zip" type="file" accept=".zip,application/zip" required>
+    <button class="btn btn-nho" type="submit">Nhập zip</button>
+  </form>
+</details>
+
+{% if du_an %}
+<div class="lx-loc-du-an" data-loc-du-an hidden>
+  <input type="search" placeholder="Tìm dự án" aria-label="Tìm dự án" data-tim-du-an>
+  <select aria-label="Xếp theo" data-xep-du-an>
+    <option value="sua">Sửa gần nhất</option>
+    <option value="ten">Tên A đến Z</option>
+  </select>
+  <select aria-label="Lọc" data-loai-du-an>
+    <option value="">Mọi dự án</option>
+    <option value="chu">Của tôi</option>
+    <option value="chia-se">Được chia sẻ</option>
+  </select>
+</div>
+<table class="lx-bang">
+  <thead><tr><th>Dự án</th><th>Chủ</th><th>Sửa lần cuối</th><th><span class="sr-only">Việc</span></th></tr></thead>
+  <tbody>
+  {% for d in du_an %}
+  <tr data-ten="{{ d.ten|lower }}" data-sua="{{ d.sua }}" data-quyen="{{ d.quyen }}">
+    <td><a href="{{ url_for('latex_soan', du_an_id=d.id) }}">{{ d.ten }}</a>{% if d.quyen == 'xem' %} <span class="lx-the">chỉ xem</span>{% elif d.quyen == 'sua' %} <span class="lx-the">được chia sẻ</span>{% endif %}</td>
+    <td>{{ 'Bạn' if d.quyen == 'chu' else d.chu_ten }}</td>
+    <td><time datetime="{{ d.sua }}" data-lx-gio>{{ d.sua[:10] }}</time></td>
+    <td class="lx-viec">
+      <a href="{{ url_for('latex_tai_zip', du_an_id=d.id, pdf=1) }}" title="Tải cả dự án (.zip, kèm PDF) để làm tiếp ở nơi khác">Tải về</a>
+      {% if d.quyen == 'chu' %}
+      <form method="post" action="{{ url_for('latex_viec_du_an', du_an_id=d.id, viec='nhan-ban') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="lx-nut-chu" type="submit">Nhân bản</button></form>
+      <form method="post" action="{{ url_for('latex_viec_du_an', du_an_id=d.id, viec='thung-rac') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="lx-nut-chu" type="submit">Bỏ vào thùng rác</button></form>
+      {% else %}
+      <form method="post" action="{{ url_for('latex_viec_du_an', du_an_id=d.id, viec='roi-khoi') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="lx-nut-chu" type="submit">Rời khỏi</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="meta">Bạn chưa có dự án nào. Tạo một dự án từ mẫu ở trên nhé.</p>
+{% endif %}
+
+{% if thung_rac %}
+<details class="lx-rac">
+  <summary>Thùng rác ({{ thung_rac|length }})</summary>
+  <ul>
+  {% for d in thung_rac %}
+    <li>{{ d.ten }}
+      <form method="post" action="{{ url_for('latex_viec_du_an', du_an_id=d.id, viec='khoi-phuc') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="lx-nut-chu" type="submit">Lấy lại</button></form>
+      <form method="post" action="{{ url_for('latex_viec_du_an', du_an_id=d.id, viec='xoa-han') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="lx-nut-chu lx-nguy" type="submit">Xoá hẳn</button></form>
+    </li>
+  {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% endblock %}

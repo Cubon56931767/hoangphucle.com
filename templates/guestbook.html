@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Sổ lưu bút · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">nano so-luu-but.txt</span></p>
+<h1>Sổ lưu bút</h1>
+<p class="lead">Ghé qua thì để lại vài dòng nhé. Lời nhắn sẽ hiện sau khi mình đọc và duyệt.</p>
+
+{% if errors %}
+<div class="notice notice-error" role="alert">
+  {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+</div>
+{% endif %}
+
+<div class="guest-grid">
+<form class="stack" method="post" action="{{ url_for('guestbook') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="name">Tên của bạn</label>
+    <input id="name" name="name" type="text" required maxlength="{{ NAME_MAX }}" autocomplete="name" value="{{ form.name }}">
+  </div>
+  <div class="field">
+    <label for="message">Lời nhắn</label>
+    <textarea id="message" name="message" rows="4" required maxlength="{{ MESSAGE_MAX }}">{{ form.message }}</textarea>
+    <p class="meta field-hint">
+      <span>Không gửi được đường link.</span>
+      <span data-counter-for="message"></span>
+    </p>
+  </div>
+  <div class="field">
+    <label for="open_on">Thư gửi tương lai <span class="meta">(không bắt buộc)</span></label>
+    <input id="open_on" name="open_on" type="date" min="{{ letter_min }}" max="{{ letter_max }}" value="{{ form.open_on }}">
+    <p class="meta field-hint"><span>Chọn một ngày thì lời nhắn được niêm lại, tới đúng ngày đó mới hiện ra cho mọi người. Mình vẫn đọc trước để duyệt.</span></p>
+  </div>
+  <div class="hp" aria-hidden="true">
+    <label for="website">Đừng điền ô này</label>
+    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+  </div>
+  <button class="btn" type="submit">Gửi lời nhắn</button>
+</form>
+
+<div class="guest-entries">
+<h2>Những lời đã để lại</h2>
+{% if letters %}
+<p class="notice thu-niem" role="status"><span aria-hidden="true">✉</span> Còn {{ letters.count }} lá thư chưa mở. Lá gần nhất mở {% if letters.days == 1 %}vào ngày mai{% else %}sau {{ letters.days }} ngày{% endif %} ({{ letters.next.strftime('%d/%m/%Y') }}).</p>
+{% endif %}
+{% if entries %}
+<ol class="entries">
+  {% for entry in entries %}
+  <li id="m{{ entry.id }}" class="gb-card tilt-{{ (loop.index0 % 5) + 1 }}">
+    <p class="entry-body">{{ entry.body }}</p>
+    <p class="meta"><strong>{{ entry.name }}</strong> · {{ entry.created_at|vn_time }}{% if entry.open_on %} · <span class="thu-da-mo">thư gửi tương lai, mở ngày {{ entry.open_on|vn_date }}</span>{% endif %}</p>
+    <div class="gb-reactions">
+      <form class="gb-react-form" method="post" action="{{ url_for('guestbook_like', message_id=entry.id) }}" data-gb-like="{{ entry.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="gb-react-btn" type="submit" aria-label="Thả tim cho lời nhắn của {{ entry.name }}">
+          <span aria-hidden="true">♥</span>
+          <span data-gb-count>{{ entry.likes or 0 }}</span>
+        </button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty empty-box">Chưa có lời nhắn nào. Bạn mở hàng nhé.</p>
+{% endif %}
+</div>
+</div>
+{% endblock %}

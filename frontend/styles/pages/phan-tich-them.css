@@ -1,0 +1,332 @@
+/* ==========================================================================
+   Phần thêm cho mục Phân tích (16/11/2026), đi cùng bieu_do.py và phan_tich_them.py.
+   - Mã cổ phiếu tự thành link (.pt-ma). Thuật ngữ có trong trang /thuat-ngu gạch chân chấm (.pt-thuat-ngu),
+     rê chuột thấy ý chính (thuộc tính title), bấm thì tới mục của nó ở trang Thuật ngữ.
+   - Biểu đồ vẽ từ khối ```bieu-do``` (.pt-bieu-do): SVG dựng sẵn trên máy chủ. Màu chuỗi số theo biến
+     --bd-1 đến --bd-4, mỗi giao diện một bộ (bảng màu của skill dataviz, đã chạy kiểm tra mù màu trên nền
+     #050805 và #ffffff). Chữ trên biểu đồ luôn dùng màu chữ, không dùng màu chuỗi.
+     Mỗi biểu đồ có hai bản vẽ: .pt-bd-rong cho màn hình rộng, .pt-bd-hep cho điện thoại; CSS chỉ hiện một bản,
+     để chữ trên trục không bị thu nhỏ quá mức đọc được.
+   - Trang Thuật ngữ (/thuat-ngu): danh sách theo chữ cái tiếng Việt, mỗi mục có neo riêng.
+   ========================================================================== */
+
+/* --- Link mã cổ phiếu và thuật ngữ trong thân bài --- */
+
+.pt-noi-dung a.pt-ma {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pt-noi-dung a.pt-thuat-ngu {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--pt-mau, var(--accent)) 80%, transparent);
+  text-underline-offset: 0.26em;
+}
+
+.pt-noi-dung a.pt-thuat-ngu:hover,
+.pt-noi-dung a.pt-thuat-ngu:focus-visible {
+  color: var(--pt-mau, var(--accent));
+  text-decoration-style: solid;
+}
+
+/* --- Biểu đồ --- */
+
+.pt-bieu-do {
+  --bd-1: #3987e5;
+  --bd-2: #d95926;
+  --bd-3: #199e70;
+  --bd-4: #c98500;
+  --bd-nen: var(--pt-nen-bang, var(--bg));
+  --bd-luoi: color-mix(in srgb, var(--ink) 13%, transparent);
+  --bd-goc: color-mix(in srgb, var(--ink) 40%, transparent);
+  max-width: 48rem;
+}
+
+html[data-theme="light"] .pt-bieu-do {
+  --bd-1: #2a78d6;
+  --bd-2: #eb6834;
+  --bd-3: #1baf7a;
+  --bd-4: #eda100;
+  --bd-luoi: #e6e5df;
+  --bd-goc: #a9a8a0;
+}
+
+.pt-bd-s1 { --bd: var(--bd-1); }
+.pt-bd-s2 { --bd: var(--bd-2); }
+.pt-bd-s3 { --bd: var(--bd-3); }
+.pt-bd-s4 { --bd: var(--bd-4); }
+
+/* Hình đánh số chung với ảnh ("Hình 2."); với biểu đồ, chú thích nằm trên đầu làm tiêu đề. */
+.pt-bieu-do figcaption {
+  margin: 0 0 0.6rem;
+}
+
+.pt-bd-tieu-de {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.pt-bd-phu {
+  display: block;
+}
+
+.pt-bd-khung {
+  padding: 0.85rem 0.9rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--bd-nen);
+}
+
+html[data-theme="light"] .pt-bd-khung {
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--hard-sm);
+}
+
+.pt-noi-dung .pt-bd-chu-giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.pt-noi-dung .pt-bd-chu-giai li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+}
+
+.pt-bd-mau {
+  flex: none;
+  width: 1.1rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--bd);
+}
+
+.pt-bd-loai-cot .pt-bd-mau {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 3px;
+}
+
+.pt-bd-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--pt-chu, inherit);
+}
+
+.pt-bd-hep { display: none; }
+
+@media (max-width: 40rem) {
+  .pt-bd-rong { display: none; }
+  .pt-bd-hep { display: block; }
+  .pt-bd-khung { padding: 0.7rem 0.55rem 0.45rem; }
+}
+
+.pt-bd-svg text {
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-bd-svg .pt-bd-nhan {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.pt-bd-luoi,
+.pt-bd-goc {
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.pt-bd-luoi { stroke: var(--bd-luoi); }
+.pt-bd-goc { stroke: var(--bd-goc); }
+
+.pt-bd-duong { stroke: var(--bd); }
+.pt-bd-cot { fill: var(--bd); }
+
+/* Chấm có vòng màu nền 2 điểm ảnh, để vẫn rõ khi nằm đè lên đường khác. */
+.pt-bd-diem {
+  fill: var(--bd);
+  stroke: var(--bd-nen);
+  stroke-width: 2;
+}
+
+/* Rê chuột: mỗi mốc là một dải dọc trong suốt có title (trình duyệt tự hiện số); đường dọc mảnh hiện theo. */
+.pt-bd-vung rect {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.pt-bd-vung line {
+  stroke: var(--bd-goc);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+.pt-bd-vung:hover line { opacity: 1; }
+.pt-bd-loai-cot .pt-bd-vung:hover rect { fill: color-mix(in srgb, var(--ink) 7%, transparent); }
+
+.pt-bd-so-lieu {
+  margin-top: 0.55rem;
+}
+
+.pt-bd-so-lieu summary {
+  width: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.pt-noi-dung .pt-bd-so-lieu .bang-cuon {
+  margin: 0.6rem 0 0;
+}
+
+/* Khối bieu-do sai trong bản nháp: chỉ chủ trang thấy, kèm nguyên văn khối để sửa. */
+.pt-bd-loi {
+  margin: 1.6rem 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--board-down);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--board-down) 10%, transparent);
+  color: var(--ink);
+}
+
+.pt-bd-loi p { margin: 0 0 0.6rem; }
+
+.pt-bd-loi strong { color: var(--board-down); }
+
+.pt-bd-loi pre {
+  margin: 0;
+  overflow-x: auto;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* --- Trang Thuật ngữ (/thuat-ngu) --- */
+
+.tn-tim { max-width: 34rem; }
+
+.tn-dang-loc { margin-top: 0.25rem; }
+
+.tn-phan { margin: 1.5rem 0 0; }
+
+:root h2.tn-phan-ten { margin: 2.5rem 0 0.5rem; }
+
+.tn-chu-cai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.tn-chu-cai a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tn-chu-cai a:hover { border-color: var(--accent); }
+
+html[data-theme="light"] .tn-chu-cai a {
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.tn-nhom { margin: 1.5rem 0 0; }
+
+:root .tn-nhom-chu {
+  margin: 0 0 0.25rem;
+  scroll-margin-top: 6.5rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+.tn-danh-sach { margin: 0; }
+
+.tn-muc {
+  padding: 0.95rem 0 1.05rem;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 6.5rem;
+}
+
+.tn-muc:target {
+  margin: 0 -0.75rem;
+  padding-right: 0.75rem;
+  padding-left: 0.75rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.tn-muc dt {
+  color: var(--bright);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.tn-muc dfn { font-style: normal; }
+
+.tn-ten-khac {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tn-muc dd {
+  max-width: 44rem;
+  margin: 0.35rem 0 0;
+}
+
+.tn-y-chinh {
+  margin: 0 0 0.55rem;
+  line-height: 1.65;
+}
+
+.tn-nguon {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tn-nguon li {
+  margin: 0.45rem 0 0;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--rule);
+}
+
+.tn-vi-du { margin: 0; }
+
+.tn-vi-du-nhan {
+  margin-right: 0.35rem;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html[data-theme="light"] .tn-vi-du-nhan { color: var(--ink); font-weight: 700; }
+
+.tn-bai { margin: 0.15rem 0 0; }

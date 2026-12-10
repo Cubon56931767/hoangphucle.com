@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_notes.html" import book_item %}
+{% block title %}Tủ sách · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls tu-sach/</span></p>
+<h1>Tủ sách</h1>
+<p class="lead">Sách mình đang đọc và đã đọc. Con số như <span class="score-tag">8/10</span> là mức mình khuyên người khác đọc, từ 0 đến 10. Sách điểm cao đứng trước. Điểm có thể đổi khi ý tưởng trong sách còn theo mình lâu.</p>
+{% if reading_now %}
+<h2>Đang đọc</h2>
+<ol class="entries">{% for book in reading_now %}{{ book_item(book) }}{% endfor %}</ol>
+{% endif %}
+{% if finished %}
+<h2>Đã đọc</h2>
+<ol class="entries">{% for book in finished %}{{ book_item(book) }}{% endfor %}</ol>
+{% endif %}
+{% set all_books = reading_now + finished %}
+{% if all_books %}
+<h2>Kệ gáy sách</h2>
+<div class="bookshelf-rack" aria-label="Kệ gáy sách">
+  {% for book in all_books %}
+  <div class="book-spine spine-{{ (loop.index0 % 6) + 1 }}" title="{{ book.title }}{% if book.author %} · {{ book.author }}{% endif %}">
+    <span class="book-spine-title">{{ book.title }}</span>
+    {% if book.score is not none %}<span class="mono">{{ book.score }}</span>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if not reading_now and not finished %}
+<p class="empty empty-box">Tủ sách đang được sắp xếp. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

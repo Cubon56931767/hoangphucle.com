@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Việt Nam và ASEAN · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="as-trang">
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">so-sanh --asean</span></p>
+<h1>Việt Nam và ASEAN</h1>
+<p class="lead">Tám con số vĩ mô của Việt Nam đặt cạnh Thái Lan, Indonesia, Malaysia, Philippines và Singapore, thêm Trung Quốc để tham chiếu. Đường đậm là Việt Nam, nét đứt là dự báo của IMF.</p>
+<p class="meta"><a href="{{ url_for('macro_page') }}">Bảng vĩ mô</a> · <a href="{{ url_for('market_page') }}">Bảng giá thị trường</a>{% if page.checked %} · Máy chủ lấy số ngày {{ page.checked }}, mỗi tuần lấy lại một lần{% endif %}</p>
+
+{% if page.has_data %}
+<nav class="as-muc-luc" aria-label="Các chỉ tiêu trên trang">
+  <ol>{% for item in page.sections %}<li><a href="#{{ item.key }}">{{ item.title }}</a></li>{% endfor %}</ol>
+</nav>
+{% else %}
+<p class="empty empty-box">Chưa lấy được số liệu. Máy chủ sẽ thử lại sau ít giờ.</p>
+{% endif %}
+
+{% for item in page.sections %}
+<section class="as-phan" id="{{ item.key }}" aria-labelledby="{{ item.key }}-ten">
+  <h2 id="{{ item.key }}-ten">{{ item.title }}</h2>
+  <p class="as-giai-thich">{{ item.explain }}</p>
+  {% if item.empty %}
+  {% if page.has_data %}<p class="empty empty-box">Chưa có số liệu cho chỉ tiêu này, máy chủ sẽ lấy trong lần cập nhật tới.</p>{% endif %}
+  {% else %}
+  <figure class="as-hinh">
+    <figcaption>
+      <span class="as-tieu-de">{{ item.title }}, {{ item.first_year }} đến {{ item.last_year }}{% if item.forecast %} (từ {{ item.forecast }} là dự báo){% endif %}</span>
+      <span class="as-phu">Đơn vị: {{ item.unit }}. Nguồn: {{ item.source }}.</span>
+    </figcaption>
+    <ul class="as-chu-giai" aria-label="Chú giải">
+      {% for code, name in item.legend %}<li class="as-chu-giai-{{ code }}{% if code == 'VNM' %} as-chu-giai-vn{% endif %}"><span class="as-mau as-n-{{ code }}" aria-hidden="true"></span>{{ name }}</li>{% endfor %}
+      {% if item.forecast %}<li class="as-chu-giai-du-bao"><span class="as-mau as-mau-du-bao" aria-hidden="true"></span>Dự báo</li>{% endif %}
+    </ul>
+    <div class="as-khung">{{ item.svg }}</div>
+    {% for note in item.notes %}<p class="meta as-ghi-chu">{{ note }}</p>{% endfor %}
+    {{ item.data_table }}
+  </figure>
+
+  <h3 class="as-bang-ten">Xếp hạng năm {{ item.table.year }}</h3>
+  {% if item.rank_text %}<p class="as-hang">{{ item.rank_text }}</p>{% endif %}
+  <div class="bang-cuon" tabindex="0" role="region" aria-label="Xếp hạng {{ item.title|lower }} năm {{ item.table.year }}, cuộn ngang được">
+  <table class="du-doan-bang as-bang">
+    <thead><tr><th>Hạng</th><th>Nước</th><th>{{ item.table.year }} ({{ item.unit }})</th>{% if item.table.has_next %}<th>Dự báo {{ item.table.year + 1 }}</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for row in item.table.rows %}
+      <tr class="{% if row.home %}as-dong-vn{% endif %}{% if not row.member %} as-dong-tham-chieu{% endif %}">
+        <td>{% if row.rank %}{{ row.rank }}{% elif not row.member %}<span class="as-tham-chieu">tham chiếu</span>{% endif %}</td>
+        <td>{{ row.name }}</td>
+        <td>{% if row.value_text %}{{ row.value_text }}{% if row.estimate %} <span class="live-tag live-tag-past">ước tính</span>{% endif %}{% else %}<span class="as-thieu">chưa có số</span>{% endif %}</td>
+        {% if item.table.has_next %}<td>{{ row.next_text }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="meta">Nguồn: <a href="{{ item.source_link }}" rel="noopener nofollow">{{ item.source }}</a>, mã {{ item.code }}.</p>
+  {% endif %}
+</section>
+{% endfor %}
+
+<p class="meta">Năm nào IMF chưa có số thật của một nước thì số là dự báo (nét đứt trên biểu đồ, chữ "ước tính" trong bảng). Xếp hạng chỉ tính các nước ASEAN, xếp từ cao xuống thấp; cao hơn không có nghĩa là tốt hơn, ví dụ lạm phát hay nợ. Nguồn: {% for name, link in page.sources %}<a href="{{ link }}" rel="noopener nofollow">{{ name }}</a>{% if not loop.last %}; {% endif %}{% endfor %}. Trong Terminal: <code>curl hoangphucle.com/vi-mo/asean</code>. Số liệu để tự học, không phải lời khuyên đầu tư.</p>
+</div>
+{% endblock %}

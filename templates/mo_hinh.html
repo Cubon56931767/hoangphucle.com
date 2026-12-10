@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% import "mo_hinh_phan.html" as phan %}
+{% block title %}Phòng mô hình · Hoàng Phúc{% endblock %}
+
+{#- Một ô số: nhãn, ô nhập, và dòng ghi nguồn (ngày, nguồn, hay lỗi) ngay bên dưới. -#}
+{% macro o(m, name) -%}
+{%- set field = m.fields[name] -%}
+<div class="field mh-o{% if field.error %} mh-o-loi{% endif %}">
+  <label for="mh-{{ name }}">{{ field.label }}</label>
+  <input id="mh-{{ name }}" name="{{ name }}" type="number" inputmode="decimal" step="{{ '1' if field.integer else 'any' }}"{% if field.low %} min="{{ field.low }}"{% endif %} max="{{ field.high }}" value="{{ field.value }}" aria-describedby="mh-{{ name }}-nguon">
+  <p class="mh-nguon" id="mh-{{ name }}-nguon" data-mh-thay="nguon-{{ name }}">{{ phan.nguon(field) }}</p>
+</div>
+{%- endmacro %}
+
+{% macro chon(m, name, label) -%}
+{%- if m.options[name] -%}
+<div class="field mh-o">
+  <label for="mh-{{ name }}">{{ label }}</label>
+  <select id="mh-{{ name }}" name="{{ name }}">
+    {%- for key, text in m.options[name] %}
+    <option value="{{ key }}"{% if m["values"][name] == key %} selected{% endif %}>{{ text }}</option>
+    {%- endfor %}
+  </select>
+</div>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Mỗi mô hình là một form GET riêng. Số của các mô hình khác đi theo dạng ô ẩn (data-mh-ban-sao) để bấm
+    "Tính lại" ở mô hình này không làm mất số đã sửa ở mô hình kia. -#}
+{% macro an(m, model) -%}
+{%- for p in m.params if p.model == model and p.hidden %}
+<input type="hidden" name="{{ p.name }}" value="{{ p.value }}">
+{%- endfor %}
+{%- for p in m.params if p.model != model %}
+<input type="hidden" name="{{ p.name }}" value="{{ p.value }}" data-mh-ban-sao>
+{%- endfor %}
+{%- endmacro %}
+
+{% macro ten(item, text) -%}
+{%- if item %}<a class="mh-ten-link" href="{{ url_for('glossary_page') }}#{{ item.anchor }}" title="{{ item.short }}">{{ text }}</a>{% else %}{{ text }}{% endif -%}
+{%- endmacro %}
+
+{% macro lien_quan(glossary) -%}
+{%- if glossary.related %}<p class="mh-thuat-ngu">Thuật ngữ liên quan: {% for item in glossary.related %}<a href="{{ url_for('glossary_page') }}#{{ item.anchor }}" title="{{ item.short }}">{{ item.term }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif -%}
+{%- endmacro %}
+
+{% block content %}
+<div class="mh">
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">python mo-hinh.py</span></p>
+<h1>Phòng mô hình</h1>
+<p class="lead">Bốn mô hình tài chính nhỏ chạy bằng số thật: tỷ giá, lãi suất trong nước và lãi suất Mỹ mới nhất trên <a href="{{ url_for('macro_page') }}">Bảng vĩ mô</a>. Cạnh mỗi ô có nguồn và ngày của số điền sẵn. Ô nào bạn cũng sửa được, trang tính lại và giải thích từng bước.</p>
+<p class="mh-luu-y">Chỉ để học, không phải lời khuyên đầu tư. Mô hình nào cũng giản lược so với thị trường thật.</p>
+
+<nav class="mh-muc-luc" aria-label="Các mô hình trong trang">
+  <ol>
+    <li><a href="#cip">Ngang giá lãi suất có phòng ngừa</a></li>
+    <li><a href="#fisher">Lãi suất thực</a></li>
+    <li><a href="#trai-phieu">Định giá trái phiếu</a></li>
+    <li><a href="#uip">Tỷ giá kỳ vọng theo UIP</a></li>
+  </ol>
+</nav>
+
+<section class="mh-mo-hinh" id="cip" aria-labelledby="cip-ten">
+  <h2 id="cip-ten"><span class="mh-stt" aria-hidden="true">1</span> {{ ten(m.glossary.cip.title, "Ngang giá lãi suất có phòng ngừa") }} (CIP)</h2>
+  <p>Có 1 USD trong tay, bạn có thể gửi USD, hoặc đổi sang đồng, gửi đồng rồi chốt trước tỷ giá đổi lại USD lúc đáo hạn. Cả hai cách đều không rủi ro nên phải ra cùng một số tiền, và điều đó quyết định tỷ giá kỳ hạn hợp lý.</p>
+  {{ lien_quan(m.glossary.cip) }}
+  <form class="mh-form" method="get" action="{{ url_for('mo_hinh_page') }}#cip" data-mh-form>
+    <div class="mh-luoi">
+      {{ chon(m, "s_nguon", "Nguồn tỷ giá giao ngay") }}
+      {{ o(m, "s") }}
+      {{ chon(m, "ky_han", "Kỳ hạn") }}
+      {{ o(m, "i_vnd") }}
+      {{ chon(m, "usd_nguon", "Nguồn lãi suất USD") }}
+      {{ o(m, "i_usd") }}
+      {{ chon(m, "f_kieu", "Giá kỳ hạn bạn thấy là") }}
+      {{ o(m, "f") }}
+    </div>
+    {{ an(m, "cip") }}
+    <button class="btn" type="submit">Tính lại</button>
+  </form>
+  <p class="sr-only" aria-live="polite" data-mh-thay="noi-cip">{{ m.cip.say }}</p>
+  <div class="mh-ket-qua" data-mh-thay="kq-cip">{{ phan.ket_qua_cip(m) }}</div>
+</section>
+
+<section class="mh-mo-hinh" id="fisher" aria-labelledby="fisher-ten">
+  <h2 id="fisher-ten"><span class="mh-stt" aria-hidden="true">2</span> {{ ten(m.glossary.fisher.title, "Lãi suất thực") }} theo Fisher</h2>
+  <p>Lãi suất ngân hàng trả là lãi danh nghĩa. Trừ đi phần giá cả tăng lên mới biết tiền gửi thật sự mua thêm được bao nhiêu.</p>
+  {{ lien_quan(m.glossary.fisher) }}
+  <form class="mh-form" method="get" action="{{ url_for('mo_hinh_page') }}#fisher" data-mh-form>
+    <div class="mh-luoi">
+      {{ chon(m, "dn_nguon", "Nguồn lãi suất danh nghĩa") }}
+      {{ o(m, "dn") }}
+      {{ o(m, "cpi") }}
+    </div>
+    {{ an(m, "fisher") }}
+    <button class="btn" type="submit">Tính lại</button>
+  </form>
+  <p class="sr-only" aria-live="polite" data-mh-thay="noi-fisher">{{ m.fisher.say }}</p>
+  <div class="mh-ket-qua" data-mh-thay="kq-fisher">{{ phan.ket_qua_fisher(m) }}</div>
+</section>
+
+<section class="mh-mo-hinh" id="trai-phieu" aria-labelledby="trai-phieu-ten">
+  <h2 id="trai-phieu-ten"><span class="mh-stt" aria-hidden="true">3</span> {{ ten(m.glossary.trai_phieu.title, "Định giá trái phiếu") }}</h2>
+  <p>Giá trái phiếu là tổng các khoản coupon và mệnh giá, mỗi khoản quy về hôm nay theo lợi suất thị trường. Lợi suất lên thì giá xuống, và duration cho biết giá nhạy tới đâu.</p>
+  {{ lien_quan(m.glossary.trai_phieu) }}
+  <form class="mh-form" method="get" action="{{ url_for('mo_hinh_page') }}#trai-phieu" data-mh-form>
+    <div class="mh-luoi">
+      {{ o(m, "mg") }}
+      {{ o(m, "cp") }}
+      {{ chon(m, "tan_suat", "Trả coupon") }}
+      {{ o(m, "nam") }}
+      {{ o(m, "ls") }}
+    </div>
+    {{ an(m, "trai_phieu") }}
+    <button class="btn" type="submit">Tính lại</button>
+  </form>
+  <p class="meta">Số năm có phần lẻ (ví dụ 4,5 năm với coupon mỗi năm) thì kỳ đang chạy đã trôi qua một phần, trang tính thêm lãi dồn và giá yết.</p>
+  <p class="sr-only" aria-live="polite" data-mh-thay="noi-trai_phieu">{{ m.trai_phieu.say }}</p>
+  <div class="mh-ket-qua" data-mh-thay="kq-trai_phieu">{{ phan.ket_qua_trai_phieu(m) }}</div>
+</section>
+
+<section class="mh-mo-hinh" id="uip" aria-labelledby="uip-ten">
+  <h2 id="uip-ten"><span class="mh-stt" aria-hidden="true">4</span> Chênh lệch lợi suất và tỷ giá kỳ vọng ({{ ten(m.glossary.uip.title, "UIP") }}, tham khảo)</h2>
+  <p class="mh-nhan">Mốc tham khảo trong sách giáo khoa. Ngoài đời mô hình này thường sai.</p>
+  <p>Ngang giá lãi suất không phòng ngừa nói rằng đồng tiền có lãi suất cao hơn sẽ mất giá đúng bằng phần lãi trội, nên gửi đồng nào cuối cùng cũng như nhau.</p>
+  {{ lien_quan(m.glossary.uip) }}
+  <form class="mh-form" method="get" action="{{ url_for('mo_hinh_page') }}#uip" data-mh-form>
+    <div class="mh-luoi">
+      {{ o(m, "uip_nam") }}
+    </div>
+    {{ an(m, "uip") }}
+    <button class="btn" type="submit">Tính lại</button>
+  </form>
+  <p class="sr-only" aria-live="polite" data-mh-thay="noi-uip">{{ m.uip.say }}</p>
+  <div class="mh-ket-qua" data-mh-thay="kq-uip">{{ phan.ket_qua_uip(m) }}</div>
+  <h3 class="mh-h3">Vì sao UIP hay sai</h3>
+  <ul class="mh-dong">
+    <li>Nhiều nghiên cứu thấy đồng tiền lãi suất cao thường không mất giá nhiều như UIP nói, có lúc còn lên giá. Giới tài chính gọi đó là bí ẩn phần bù kỳ hạn (forward premium puzzle), và giao dịch kinh doanh chênh lệch lãi suất (carry trade) sống nhờ chỗ sai này, cho tới khi tỷ giá đổi chiều đột ngột.</li>
+    <li>Nhà đầu tư đòi thêm phần bù rủi ro khi giữ tiền của một nền kinh tế nhỏ, nên chênh lệch lãi suất không chỉ phản ánh kỳ vọng về tỷ giá.</li>
+    <li>USD/VND được NHNN điều hành quanh tỷ giá trung tâm với biên độ ±5%, và vốn ra vào Việt Nam còn bị kiểm soát, nên giả định vốn chảy tự do của UIP không khớp với thực tế.</li>
+  </ul>
+</section>
+
+<section class="mh-quy-uoc" aria-labelledby="quy-uoc-ten">
+  <h2 id="quy-uoc-ten">Quy ước tính</h2>
+  <ul class="legal-list">
+    <li>Lãi đồng tính ACT/365, lãi USD tính ACT/360 như SOFR và EFFR. Lợi suất tín phiếu của Bộ Tài chính Mỹ là lợi suất kiểu trái phiếu, trang nhân 360/365 để đổi sang ACT/360.</li>
+    <li>Kỳ hạn tính bằng số ngày thật từ hôm nay ({{ m.today }}). Thị trường thật tính từ ngày giá trị giao ngay, thường sau hai ngày làm việc.</li>
+    <li>Trái phiếu: lợi suất ghép theo số lần trả coupon mỗi năm, lãi dồn chia đều theo phần kỳ đã qua, độ lồi tính theo năm.</li>
+    <li>UIP dùng lãi suất ghép mỗi năm một lần và bỏ qua khác biệt về cách tính ngày.</li>
+    <li>Số tự động lấy từ Ngân hàng Nhà nước, Fed New York, Bộ Tài chính Mỹ, VNDirect và Vietcombank; số lãi suất trong nước và CPI do mình nhập tay ở <a href="{{ url_for('macro_page') }}">Bảng vĩ mô</a>.</li>
+  </ul>
+  <p class="meta">Chỉ để học, không phải lời khuyên đầu tư. Các phép tính chưa gồm phí, thuế và chênh lệch giá mua bán.</p>
+</section>
+</div>
+<script src="{{ url_for('static', filename='mo-hinh.js') }}" defer></script>
+{% endblock %}

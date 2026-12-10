@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Chi tiêu · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Chi tiêu tháng {{ month.strftime('%m/%Y') }}</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="meta"><a href="{{ url_for('admin_expenses', thang=previous) }}">← Tháng trước</a> · <a href="{{ url_for('admin_expenses', thang=following) }}">Tháng sau →</a> · Ghi nhanh qua Telegram: <code>/chi 45k ăn trưa</code>, <code>/thu 3tr lương</code>, <code>/chitieu</code>, <code>/xoachi</code>. Chỉ bạn xem được trang này.</p>
+<dl class="stat-grid">
+  <div><dt>Đã chi</dt><dd>{{ money(summary.spent) }}</dd></div>
+  <div><dt>Đã thu</dt><dd>{{ money(summary.earned) }}</dd></div>
+  <div><dt>Còn lại</dt><dd>{{ money(summary.earned - summary.spent) }}</dd></div>
+</dl>
+{% if summary.categories %}
+<h2>Theo loại</h2>
+<ul class="facts">
+  {% for item in summary.categories %}
+  <li><span class="fact-key">{{ item.name }}</span><span>{{ money(item.total) }} · {{ (item.total / summary.spent * 100)|round|int }}% · {{ item.count }} lần
+    <svg class="expense-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" height="6" width="{{ (item.total / summary.categories[0].total * 100)|round(1) }}"></rect></svg></span></li>
+  {% endfor %}
+</ul>
+{% endif %}
+<h2>Ghi thêm</h2>
+<form class="stack" method="post" action="{{ url_for('admin_add_expense') }}">
+  {{ hidden_csrf() }}
+  <input type="hidden" name="thang" value="{{ month.strftime('%Y-%m') }}">
+  <fieldset class="field"><legend>Loại</legend>
+    <label class="check"><input type="radio" name="kind" value="chi" checked> Chi</label>
+    <label class="check"><input type="radio" name="kind" value="thu"> Thu</label>
+  </fieldset>
+  <div class="field"><label for="ex-amount">Số tiền (45k, 1,2tr, 150000)</label><input id="ex-amount" name="amount" type="text" required inputmode="decimal"></div>
+  <div class="field"><label for="ex-note">Ghi chú</label><input id="ex-note" name="note" type="text" maxlength="200"></div>
+  <div class="field"><label for="ex-cat">Nhóm (bỏ trống thì tự đoán theo ghi chú)</label><select id="ex-cat" name="category"><option value="">Tự đoán</option>{% for name in categories %}<option>{{ name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="ex-day">Ngày</label><input id="ex-day" name="day" type="date" required max="{{ today }}" value="{{ today }}"></div>
+  <button class="btn" type="submit">Ghi</button>
+</form>
+<h2>Các khoản</h2>
+{% for row in rows %}
+<article class="admin-item">
+  <p class="book-title">{{ '+' if row.kind == 'thu' else '-' }}{{ money(row.amount) }} <span class="score-tag">{{ row.category }}</span></p>
+  <p class="meta">{{ row.spent_on|vn_date }}{% if row.note %} · {{ row.note }}{% endif %}</p>
+  <div class="admin-actions"><form method="post" action="{{ url_for('admin_delete_note', kind='chi-tieu', item_id=row.id) }}" data-confirm="Xoá khoản này?">{{ hidden_csrf() }}<button class="btn btn-quiet" type="submit">Xoá</button></form></div>
+</article>
+{% else %}
+<p class="empty">Tháng này chưa ghi khoản nào.</p>
+{% endfor %}
+{% endblock %}

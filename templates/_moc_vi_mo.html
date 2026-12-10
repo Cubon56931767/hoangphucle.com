@@ -1,0 +1,10 @@
+{# Dải "Mốc vĩ mô sắp tới" (lich.upcoming) ở trang Thị trường và Bảng vĩ mô. Cần biến moc_vi_mo. #}
+<aside class="mvm" aria-labelledby="mvm-ten">
+  <h2 class="mvm-ten" id="mvm-ten">Mốc vĩ mô sắp tới</h2>
+  <ul class="mvm-ds">
+    {% for m in moc_vi_mo %}
+    <li class="mvm-o{% if m.soon %} mvm-gan{% endif %}"><span class="mvm-con">{{ m.left }}</span> <span class="mvm-su">{{ m.title }}</span> <span class="meta">{{ m.when }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="meta"><a href="{{ url_for('lich_page') }}">Cả lịch sự kiện</a> · <a href="{{ url_for('lich_page') }}#them-lich">Thêm vào lịch của bạn</a></p>
+</aside>

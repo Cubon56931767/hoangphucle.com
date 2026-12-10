@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% import "_hop_thu.html" as ht %}
+{% block title %}Hộp thư thời gian · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">hop-thu --niem --mo-sau 1-nam</span></p>
+<h1>Hộp thư thời gian</h1>
+<p class="lead">Viết một lá thư rồi niêm lại. Tới ngày bạn chọn, thư mới mở ra cho mọi người đọc. Trước ngày đó, trang chỉ hiện tên người gửi và hai cái ngày, chữ trong thư không có cả trong mã nguồn trang.</p>
+
+{% if view.owner %}
+<p class="notice notice-warn hop-thu-chu-trang" role="status">Bạn đang đăng nhập nên thấy được nội dung cả những lá đang niêm và thư riêng. Khách chỉ thấy tên, ngày và thời gian còn lại.{% if view.pending_count %} Có {{ view.pending_count }} lá đang chờ duyệt ở <a href="{{ url_for('admin_hop_thu') }}">trang quản trị</a>.{% endif %}</p>
+{% endif %}
+
+<dl class="stat-grid hop-thu-so">
+  <div><dt>Đang niêm</dt><dd>{{ view.sealed_count }} lá</dd></div>
+  <div><dt>Đã mở</dt><dd>{{ view.opened_count }} lá</dd></div>
+  <div><dt>Lá sắp mở</dt><dd>{% if view.next %}{{ view.next.open_text }}, {{ view.next.countdown }}{% else %}chưa có{% endif %}</dd></div>
+</dl>
+
+<div class="hop-thu-dau">
+<section id="viet" class="hop-thu-viet" aria-labelledby="viet-dau">
+  <h2 id="viet-dau">Viết thư</h2>
+  {% if errors %}
+  <div class="notice notice-error" role="alert">
+    {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <form class="stack hop-thu-form" method="post" action="{{ url_for('hop_thu_page') }}#viet">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="ht-ten">Tên của bạn <span class="hop-thu-tuy">(không bắt buộc)</span></label>
+      <input id="ht-ten" name="name" type="text" maxlength="{{ limits.name }}" autocomplete="nickname" value="{{ form.name }}">
+      <p class="meta field-hint"><span>Để trống thì thư ký tên "{{ anonymous }}".</span></p>
+    </div>
+    <div class="field">
+      <label for="ht-thu">Lá thư</label>
+      <textarea id="ht-thu" name="body" rows="8" required maxlength="{{ limits.body }}">{{ form.body }}</textarea>
+      <p class="meta field-hint">
+        <span>Tối đa {{ limits.body }} ký tự, không gửi được đường link.</span>
+        <span data-counter-for="ht-thu"></span>
+      </p>
+    </div>
+    <fieldset class="field hop-thu-moc">
+      <legend>Mở sau</legend>
+      <div class="hop-thu-chon">
+        {% for option in options.presets %}
+        <label class="hop-thu-chip"><input type="radio" name="mo_sau" value="{{ option.value }}"{% if option.checked %} checked{% endif %}><span class="hop-thu-chip-chu">{{ option.label }}</span><span class="hop-thu-chip-ngay">{{ option.date }}</span></label>
+        {% endfor %}
+        <label class="hop-thu-chip"><input type="radio" name="mo_sau" value="ngay-khac"{% if options.custom_checked %} checked{% endif %}><span class="hop-thu-chip-chu">Ngày khác</span><span class="hop-thu-chip-ngay">tự chọn bên dưới</span></label>
+      </div>
+      <div class="hop-thu-ngay-khac">
+        <label for="ht-ngay">Ngày mở, khi chọn "Ngày khác"</label>
+        <input id="ht-ngay" name="ngay_mo" type="date" min="{{ options.min }}" max="{{ options.max }}" value="{{ form.custom }}">
+        <p class="meta field-hint"><span>Từ {{ options.min_text }} (một tháng nữa) tới {{ options.max_text }} (mười năm nữa).</span></p>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label class="check hop-thu-rieng-chon"><input type="checkbox" name="rieng" value="1"{% if form.private %} checked{% endif %}> Chỉ chủ trang được đọc</label>
+      <p class="meta field-hint"><span>Thư riêng gửi mình. Tới ngày mở, trang chỉ ghi "thư riêng cho chủ trang đã mở", không ai khác đọc được.</span></p>
+    </div>
+    <div class="hp" aria-hidden="true">
+      <label for="ht-website">Đừng điền ô này</label>
+      <input id="ht-website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <button class="btn" type="submit">Niêm thư</button>
+    <p class="meta">Trang không xin email. Gửi xong, bạn nhận một link riêng để xem lại thư đã được duyệt chưa và còn bao lâu nữa thì mở.</p>
+  </form>
+</section>
+
+<aside class="hop-thu-cach" aria-labelledby="cach-dau">
+  {{ ht.envelope(big=true) }}
+  <h2 id="cach-dau">Hộp thư hoạt động thế nào</h2>
+  <ol class="hop-thu-buoc">
+    <li>Bạn viết thư và chọn ngày mở, sớm nhất một tháng nữa, xa nhất mười năm.</li>
+    <li>Mình đọc rồi duyệt, để hộp thư không bị thư rác. Mình đọc xong là để đó, không kể cho ai.</li>
+    <li>Thư hiện thành một phong bì niêm, chỉ có tên, ngày gửi, ngày mở và thời gian còn lại.</li>
+    <li>Tới đúng ngày, phong bì mở ra cho mọi người đọc. Thư riêng thì chỉ mình đọc.</li>
+  </ol>
+  <p class="meta">Xem bằng dòng lệnh: <code>curl hoangphucle.com/hop-thu-thoi-gian</code></p>
+</aside>
+</div>
+
+<section id="dang-niem" class="hop-thu-phan" aria-labelledby="niem-dau">
+  <h2 id="niem-dau">Đang niêm <span class="hop-thu-dem">{{ view.sealed_count }}</span></h2>
+  <p class="meta">Lá nào sắp tới ngày thì đứng đầu.</p>
+  {% if view.sealed %}
+  <ol class="hop-thu-luoi">
+    {% for item in view.sealed %}
+    <li class="hop-thu-the hop-thu-the-niem" id="thu-{{ item.id }}">
+      {{ ht.envelope() }}
+      <div class="hop-thu-than">
+        <p class="hop-thu-ten">{{ item.name }}</p>
+        {{ ht.dates(item) }}
+        <p class="hop-thu-con">{{ item.countdown }}</p>
+        <progress class="hop-thu-tien" max="100" value="{{ item.progress }}" aria-label="Đã chờ được {{ item.progress }}% thời gian tới ngày mở">{{ item.progress }}%</progress>
+        {{ ht.owner_peek(item) }}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty empty-box">Chưa có lá nào đang niêm. Bạn viết lá đầu tiên nhé.</p>
+  {% endif %}
+</section>
+
+<section id="da-mo" class="hop-thu-phan" aria-labelledby="mo-dau">
+  <h2 id="mo-dau">Đã mở <span class="hop-thu-dem">{{ view.opened_count }}</span></h2>
+  <p class="meta">Lá vừa mở gần đây nhất đứng đầu.</p>
+  {% if view.opened %}
+  <ol class="hop-thu-mo">
+    {% for item in view.opened %}
+    <li class="hop-thu-the hop-thu-the-mo" id="thu-{{ item.id }}">
+      {{ ht.envelope(open=true) }}
+      <div class="hop-thu-than">
+        <p class="hop-thu-ten">{{ item.name }}</p>
+        {{ ht.dates(item) }}
+        {% if item.private %}
+        <p class="hop-thu-rieng">Thư riêng cho chủ trang đã mở.</p>
+        {{ ht.owner_peek(item, 'Đọc thư') }}
+        {% else %}
+        <p class="entry-body hop-thu-loi">{{ item.text }}</p>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty empty-box">Chưa có lá nào tới ngày mở.</p>
+  {% endif %}
+</section>
+{% endblock %}

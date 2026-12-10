@@ -1,0 +1,309 @@
+/* ==========================================================================
+   Thị trường theo ngày (/thi-truong/lich-su), đi cùng lich_su_view.py, và ô dẫn sang trang đó ở /thi-truong.
+   - Biểu đồ là SVG dựng sẵn ở máy chủ, mỗi biểu đồ hai bản vẽ: .ls-rong cho màn hình rộng, .ls-hep cho
+     điện thoại; CSS chỉ hiện một bản để chữ trên trục luôn đọc được.
+   - Cột khối ngoại theo màu bảng giá Việt Nam (--board-up xanh là mua ròng, --board-down đỏ là bán ròng),
+     vạch 50% của độ rộng màu --board-ref (vàng, như giá tham chiếu). Đường dùng màu xanh dương của bieu_do.py
+     (chuỗi 1, đã kiểm tra mù màu trên cả hai nền), không dùng --accent vì giao diện tối có --accent xanh lá
+     trùng màu "tăng". Chữ trên biểu đồ luôn là màu chữ, không dùng màu số liệu.
+   ========================================================================== */
+
+:root {
+  --ls-duong: #3987e5;
+  --ls-luoi: color-mix(in srgb, var(--ink) 13%, transparent);
+  --ls-goc: color-mix(in srgb, var(--ink) 40%, transparent);
+  --ls-nen: var(--panel);
+}
+
+html[data-theme="light"] {
+  --ls-duong: #2a78d6;
+  --ls-luoi: #e6e5df;
+  --ls-goc: #a9a8a0;
+  --ls-nen: #ffffff;
+}
+
+/* --- Ô dẫn sang trang ở /thi-truong --- */
+
+.ls-o {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 44rem;
+  margin: 1.5rem 0;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--ls-duong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ls-o:hover,
+.ls-o:focus-visible { border-color: var(--accent); }
+
+.ls-o-nhan {
+  color: var(--ls-duong);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ls-o-tieu-de {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+html[data-theme="light"] .ls-o {
+  border: 1.5px solid var(--ink);
+  border-left: 6px solid var(--ls-duong);
+  background: #ffffff;
+  box-shadow: var(--hard-sm);
+}
+
+html[data-theme="light"] .ls-o-nhan { color: var(--ink); }
+
+/* --- Chọn 20 hay 60 phiên --- */
+
+.ls-dau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1.25rem 0 0;
+}
+
+.ls-dau .meta { margin: 0; }
+
+.ls-chon {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.ls-chon a {
+  padding: 0.35rem 0.9rem;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  text-decoration: none;
+}
+
+.ls-chon a + a { border-left: 1px solid var(--rule); }
+
+.ls-chon a:hover { color: var(--bright); }
+
+.ls-chon a[aria-current="page"] {
+  background: var(--accent-wash);
+  color: var(--bright);
+  font-weight: 600;
+}
+
+html[data-theme="light"] .ls-chon { border: 1.5px solid var(--ink); }
+html[data-theme="light"] .ls-chon a + a { border-left: 1.5px solid var(--ink); }
+html[data-theme="light"] .ls-chon a[aria-current="page"] { background: var(--ink); color: var(--bg); }
+
+/* --- Tuần qua bằng số --- */
+
+.ls-tuan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-tuan li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--ls-nen);
+}
+
+html[data-theme="light"] .ls-tuan li {
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--hard-sm);
+}
+
+.ls-tuan-nhan {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.ls-tuan-so {
+  color: var(--bright);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.ls-tuan-so.board-up-text { color: var(--board-up); }
+.ls-tuan-so.board-down-text { color: var(--board-down); }
+
+.ls-tuan-ten { font-size: 1.02rem; }
+
+.ls-tuan-phu {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-chep summary,
+.ls-so-lieu summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
+
+.ls-chep pre {
+  margin: 0.6rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--ls-nen);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ls-so-lieu { margin: 0.75rem 0; }
+.ls-so-lieu .board-scroll { margin-top: 0.6rem; }
+
+/* --- Số tổng phía trên biểu đồ --- */
+
+.ls-tong {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 0 0 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Biểu đồ --- */
+
+.ls-hinh {
+  margin: 0 0 0.75rem;
+  max-width: 48rem;
+}
+
+.ls-hinh figcaption { margin-top: 0.5rem; }
+
+.ls-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0.85rem 0.9rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--ls-nen);
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+html[data-theme="light"] .ls-svg {
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--hard-sm);
+}
+
+.ls-hep { display: none; }
+
+@media (max-width: 40rem) {
+  .ls-rong { display: none; }
+  .ls-hep { display: block; padding: 0.6rem 0.5rem 0.4rem; }
+}
+
+.ls-svg text {
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-svg .ls-ten-khung { fill: var(--ink); font-weight: 600; }
+
+.ls-luoi { stroke: var(--ls-luoi); stroke-width: 1; }
+.ls-goc { stroke: var(--ls-goc); stroke-width: 1; }
+.ls-moc { stroke: var(--board-ref); stroke-width: 1.5; }
+.ls-cot.ls-tang { fill: var(--board-up); }
+.ls-cot.ls-giam { fill: var(--board-down); }
+.ls-duong { stroke: var(--ls-duong); }
+.ls-diem { fill: var(--ls-duong); stroke: var(--ls-nen); stroke-width: 2; }
+
+.ls-vung rect { fill: transparent; }
+.ls-vung line { stroke: var(--ls-goc); stroke-width: 1; opacity: 0; }
+.ls-vung:hover rect { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
+.ls-vung:hover line { opacity: 1; }
+
+/* --- Xoay vòng ngành --- */
+
+.ls-xu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-nhan {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ls-nhan-up { color: var(--board-up); }
+.ls-nhan-down { color: var(--board-down); }
+
+.ls-hang { display: inline-block; min-width: 1.6rem; color: var(--muted); font-weight: normal; font-variant-numeric: tabular-nums; }
+.ls-xu-up th[scope="row"] { box-shadow: inset 3px 0 0 var(--board-up); }
+.ls-xu-down th[scope="row"] { box-shadow: inset 3px 0 0 var(--board-down); }
+.ls-nganh .board-name { min-width: 11rem; }
+
+.ls-cot-spark { width: 5.5rem; }
+
+.ls-spark {
+  display: block;
+  width: 5rem;
+  height: 1.5rem;
+  margin-left: auto;
+}
+
+.ls-spark polyline { stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.ls-spark-tang polyline { stroke: var(--board-up); }
+.ls-spark-giam polyline { stroke: var(--board-down); }
+.ls-spark-dung polyline { stroke: var(--board-ref); }
+.ls-spark-goc { stroke: var(--ls-luoi); stroke-width: 1; }
+
+.ls-dam { color: var(--bright); font-weight: 600; }
+
+/* --- Mã gom, mã xả --- */
+
+.ls-ma-ds { margin: 0; padding: 0; list-style: none; }
+
+.ls-ma-ds li {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(2rem, 1fr) 4.4rem 6.4rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-ma-ds li > span { text-align: right; white-space: nowrap; }
+.ls-ma-ds li > .meta { font-size: var(--fs-xs); }
+
+@media (max-width: 24rem) {
+  .ls-ma-ds li { grid-template-columns: 3.2rem minmax(1.5rem, 1fr) 4rem 6rem; gap: 0.4rem; }
+}

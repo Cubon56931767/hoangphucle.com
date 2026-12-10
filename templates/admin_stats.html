@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Thống kê · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1>Thống kê lượt xem</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="lead">Đếm ngay trên Mac Mini, không cookie với khách. Nhật ký truy cập ghi lúc nào, IP, trang đã xem, trang dẫn tới và loại máy, giữ {{ keep_days }} ngày rồi tự xoá. Số lượt xem và số khách chỉ tính người thật: không tính máy (bot) và máy của bạn (đã đăng nhập quản trị một lần là máy đó không bị đếm nữa).</p>
+<dl class="stat-grid">
+  <div><dt>Lượt xem hôm nay</dt><dd>{{ today }}</dd></div>
+  <div><dt>Khách hôm nay</dt><dd>{{ visitors_today }}</dd></div>
+  <div><dt>Lượt xem 30 ngày</dt><dd>{{ total }}</dd></div>
+  <div><dt>Khách 30 ngày</dt><dd>{{ visitors_month }}</dd></div>
+</dl>
+<p class="meta">Khách tính theo IP: nhiều người dùng chung một mạng wifi hay nhà mạng di động có thể chung một IP, còn một người đổi mạng thì thành hai IP.</p>
+{% if not geo.ready %}
+<p class="notice">{% if not geo.library %}Chưa cài thư viện maxminddb, nên chưa tra được IP ra nơi chốn.{% else %}Chưa có file tra IP của DB-IP. Trang tự tải trong vài phút sau khi khởi động, hoặc chạy <code>.venv/bin/python ip_nguon.py</code> trên Mac Mini.{% endif %}</p>
+{% endif %}
+<figure class="pf-chart">
+  <svg viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Lượt xem mỗi ngày trong 30 ngày qua">
+    {% for x, y, w, h, value in bars %}<rect class="stat-bar" x="{{ x }}" y="{{ y }}" width="{{ w }}" height="{{ h }}"><title>{{ days[loop.index0]|vn_date }}: {{ value }} lượt</title></rect>{% endfor %}
+  </svg>
+  <figcaption class="meta">Mỗi cột là một ngày, từ {{ days[0]|vn_date }} tới hôm nay. Rê chuột vào cột để xem số.</figcaption>
+</figure>
+
+<h2>Khách đến từ đâu, {{ keep_days }} ngày</h2>
+{% if countries %}
+<div class="stats-split">
+  {% for title, rows, unit in [('Nước', countries, 'Khách'), ('Nhà mạng', networks, 'Khách')] %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="{{ title }}">
+  <table class="board">
+    <thead><tr><th scope="col">{{ title }}</th><th scope="col">{{ unit }}</th></tr></thead>
+    <tbody>{% for label, count in rows %}<tr><th scope="row" class="board-name">{{ label }}</th><td>{{ count }}</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% endfor %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Trang dẫn tới">
+  <table class="board">
+    <thead><tr><th scope="col">Trang dẫn tới</th><th scope="col">Lượt</th></tr></thead>
+    <tbody>
+      {% for row in referrers %}<tr><th scope="row" class="board-name">{{ row.referrer }}</th><td>{{ row.views }}</td></tr>
+      {% else %}<tr><td colspan="2" class="meta">Chưa có ai bấm link từ trang khác tới.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Thiết bị">
+  <table class="board">
+    <thead><tr><th scope="col">Thiết bị</th><th scope="col">Khách</th></tr></thead>
+    <tbody>{% for row in devices %}<tr><th scope="row" class="board-name">{{ row.device }}</th><td>{{ row.visitors }}</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+</div>
+{% else %}
+<p class="empty">Chưa có lượt truy cập nào trong nhật ký.</p>
+{% endif %}
+
+<h2 id="nguoi-va-may">Người thật và máy, {{ keep_days }} ngày</h2>
+<dl class="stat-grid">
+  <div><dt>Lượt của người thật</dt><dd>{{ bots.nguoi }}</dd></div>
+  <div><dt>Chưa chạy JavaScript</dt><dd>{{ bots.chua }}</dd></div>
+  <div><dt>Lượt của máy (bot)</dt><dd>{{ bots.may }}</dd></div>
+</dl>
+<p class="meta">Người thật: trang đã chạy JavaScript và báo về ngay khi mở, nên mới được cộng vào số lượt xem. "Chưa chạy JavaScript" thường là máy không tự xưng, hoặc người đóng trang quá nhanh, không được cộng. Máy bị loại vì:
+{% for key, label in bot_reasons.items() %}{{ label|lower }} {{ bots.ly_do[key] }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+{% if bot_networks %}
+<div class="board-scroll" tabindex="0" role="region" aria-label="Mạng có nhiều lượt máy nhất">
+<table class="board vs-mang">
+  <thead><tr><th scope="col">Mạng có nhiều lượt máy nhất</th><th scope="col">Lượt</th></tr></thead>
+  <tbody>{% for name, count in bot_networks %}<tr><th scope="row" class="board-name">{{ name }}</th><td>{{ count }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
+
+<h2 id="gan-day">{% if picked %}Các lượt của IP {{ picked }}{% else %}Lượt truy cập gần đây{% endif %}</h2>
+{% if picked %}
+<p><a href="{{ url_for('admin_stats') }}#gan-day">Xem lại mọi IP</a></p>
+<form method="post" action="{{ url_for('admin_forget_ip') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="ip" value="{{ picked }}">
+  <button class="btn btn-quiet" type="submit">Xoá nhật ký của IP này</button>
+  <span class="meta">Dùng khi khách xin xoá dữ liệu của họ.</span>
+</form>
+{% endif %}
+<p class="vs-loc" aria-label="Lọc nhật ký">{% for key, label in [('', 'Tất cả'), ('nguoi', 'Người thật'), ('chua', 'Chưa chạy JavaScript'), ('may', 'Máy (bot)')] %}<a class="pt-chip{% if kind == key %} is-active{% endif %}" href="{{ url_for('admin_stats', ip=picked or None, loai=key or None) }}#gan-day"{% if kind == key %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</p>
+{% if recent %}
+<div class="board-scroll" tabindex="0" role="region" aria-label="Lượt truy cập gần đây">
+<table class="board visits-table">
+  <thead><tr><th scope="col">Lúc</th><th scope="col">Loại</th><th scope="col">IP</th><th scope="col">Nơi</th><th scope="col">Nhà mạng</th><th scope="col">Trang</th><th scope="col">Dẫn tới</th><th scope="col">Thiết bị</th></tr></thead>
+  <tbody>
+    {% for row in recent %}
+    <tr>
+      <td>{{ row.at|vn_time }}</td>
+      <td class="vs-loai{% if row.bot %} vs-may{% endif %}">{{ row.kind }}</td>
+      <td><a href="{{ url_for('admin_stats', ip=row.ip) }}#gan-day" title="Xem mọi lượt của IP này">{{ row.ip }}</a></td>
+      <td>{{ row.place }}</td>
+      <td>{{ row.network }}</td>
+      <td><a href="{{ row.path }}">{{ row.path }}</a></td>
+      <td>{{ row.referrer or '' }}</td>
+      <td>{{ row.device }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="meta">Trang {{ page }} trên {{ pages }}: lượt {{ (page - 1) * shown_max + 1 }} tới {{ (page - 1) * shown_max + recent|length }} trong {{ found }} lượt còn trong nhật ký ({{ keep_days }} ngày), mới nhất trước.</p>
+{% if pages > 1 %}
+<nav class="vs-trang" aria-label="Chuyển trang nhật ký">
+  {% if page > 1 %}<a class="btn btn-quiet" href="{{ url_for('admin_stats', ip=picked or None, loai=kind or None, trang=page - 1) }}#gan-day">‹ Mới hơn</a>{% endif %}
+  {% if page < pages %}<a class="btn btn-quiet" href="{{ url_for('admin_stats', ip=picked or None, loai=kind or None, trang=page + 1) }}#gan-day">Cũ hơn ›</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="empty">Chưa có lượt truy cập nào{% if picked %} của IP này{% endif %}.</p>
+{% endif %}
+{% if geo.ready %}
+<p class="meta">Vị trí theo IP chỉ gần đúng: thường là nơi đặt máy của nhà mạng, không phải nhà của khách. Dữ liệu vị trí bản {{ geo.city }}: <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.</p>
+{% endif %}
+
+<h2>Trang được xem nhiều nhất, 30 ngày</h2>
+{% if top %}
+<div class="board-scroll" tabindex="0" role="region" aria-label="Trang xem nhiều nhất">
+<table class="board">
+  <thead><tr><th scope="col">Trang</th><th scope="col">Lượt xem</th></tr></thead>
+  <tbody>{% for row in top %}<tr><th scope="row" class="board-name"><a href="{{ row.path }}">{{ row.path }}</a></th><td>{{ row.total }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Chưa có lượt xem nào.</p>
+{% endif %}
+{% endblock %}

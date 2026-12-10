@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Ngày {{ item.day.strftime('%d/%m/%Y') }} · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">date -d {{ item.day.isoformat() }}</span></p>
+<h1>{{ item.day|thu }}, {{ item.day.strftime('%d/%m/%Y') }}{% if item.is_today %} <span class="live-tag">hôm nay</span>{% endif %}</h1>
+<p class="lead">Cỗ máy thời gian: trang này ngày hôm đó ra sao, theo những gì chiếc Mac Mini còn nhớ.</p>
+
+<form class="co-may" method="get" action="{{ url_for('time_machine', day_text=item.day.isoformat()) }}" data-time-machine data-first="{{ first.isoformat() }}" data-base="/ngay/">
+  <label for="co-may-truot">Kéo để đổi ngày <span class="meta" data-time-label>{{ item.day.strftime('%d/%m/%Y') }}</span></label>
+  <input id="co-may-truot" type="range" min="0" max="{{ total }}" value="{{ position }}" step="1"{% if not total %} disabled{% endif %}>
+  <p class="co-may-nut">
+    {% if older %}<a class="btn btn-quiet" href="{{ url_for('time_machine', day_text=older.isoformat()) }}" rel="prev">← {{ older.strftime('%d/%m') }}</a>{% endif %}
+    {% if newer %}<a class="btn btn-quiet" href="{{ url_for('time_machine', day_text=newer.isoformat()) }}" rel="next">{{ newer.strftime('%d/%m') }} →</a>{% endif %}
+    <a class="btn btn-quiet" href="{{ url_for('diary_page') }}">Cả nhật ký</a>
+  </p>
+</form>
+
+<dl class="stat-grid">
+  <div><dt>Máy thức</dt><dd>{% if item.uptime %}{{ item.uptime }}%{% else %}chưa ghi{% endif %}</dd></div>
+  <div><dt>Lượt xem trang</dt><dd>{{ item.facts.views }}</dd></div>
+  {% if item.live.index %}<div><dt>VN-Index</dt><dd>{{ item.live.index.value }} <span class="meta">{{ item.live.index.change }}</span></dd></div>{% endif %}
+  {% if item.live.temp_min is defined %}<div><dt>TP.HCM</dt><dd>{{ item.live.temp_min }} đến {{ item.live.temp_max }} °C</dd></div>{% endif %}
+  {% if item.facts.top %}<div><dt>Được ghé nhiều nhất</dt><dd>{{ item.facts.top[0] }}</dd></div>{% endif %}
+  {% if item.facts.notes %}<div><dt>Lời nhắn mới</dt><dd>{{ item.facts.notes }}</dd></div>{% endif %}
+</dl>
+
+<h2>Máy kể</h2>
+{% if item.lines %}<p class="nhat-ky-loi">{{ item.lines|join(' ') }}</p>{% else %}<p class="empty empty-box">Ngày này máy không nhớ được gì.</p>{% endif %}
+
+{% if item.naps %}
+<h2>Những lúc máy ngủ</h2>
+<ul class="legal-list">{% for nap in item.naps %}<li>Lúc {{ nap.at }}, khoảng {{ nap.length }}.</li>{% endfor %}</ul>
+{% endif %}
+
+{% if item.posts %}
+<h2>Bài đăng hôm đó</h2>
+<ul class="legal-list">{% for post in item.posts %}<li><a href="{{ url_for('phan_tich_post', slug=post.slug) }}">{{ post.title }}</a> <span class="meta">{{ post.kind_name }}</span></li>{% endfor %}</ul>
+{% endif %}
+<p class="meta">VN-Index, thời tiết và độ bận chỉ có từ ngày máy bắt đầu viết nhật ký. Trang không lưu gì về từng khách ở đây, chỉ có số tổng của cả ngày.</p>
+{% endblock %}

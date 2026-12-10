@@ -1,0 +1,29 @@
+/* Trang Thống kê (admin_stats.html): lọc nhật ký theo người thật hay máy, và chuyển trang (loc_bot.py). */
+.vs-loc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0 1rem;
+}
+
+.vs-loai {
+  white-space: nowrap;
+}
+
+/* Tên mạng dài ("Tencent Building, Kejizhongyi Avenue") được xuống dòng để cột số lượt vẫn nằm trong màn hình
+   điện thoại. .board th định nowrap nặng hơn .board-name nên phải nêu rõ bảng. */
+.board.vs-mang th[scope="row"] {
+  min-width: 0;
+  white-space: normal;
+}
+
+.vs-may {
+  color: var(--muted);
+}
+
+.vs-trang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.6rem 0 1.4rem;
+}

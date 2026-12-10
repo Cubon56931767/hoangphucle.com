@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Quản trị hồ sơ · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro delete_form(kind, item_id, question) %}
+<form method="post" action="{{ url_for('admin_delete_note', kind=kind, item_id=item_id) }}" data-confirm="{{ question }}">
+  {{ hidden_csrf() }}
+  <button class="btn btn-quiet" type="submit">Xoá</button>
+</form>
+{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Hồ sơ</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="lead">Những phần chỉ bạn mới điền được. Chưa điền thì phần đó tự ẩn khỏi trang. Điền xong là công khai ngay.</p>
+
+<h2>Facebook, GitHub, LinkedIn</h2>
+<p class="meta">Dán link trang cá nhân của bạn. Mỗi mạng có một nút kèm biểu tượng ở trang Liên hệ, nút Liên hệ ở góc màn hình và trang CV. Để trống ô nào thì bỏ nút đó.</p>
+<form class="stack" method="post" action="{{ url_for('admin_save_social') }}">
+  {{ hidden_csrf() }}
+  {% for key, label in social_names.items() %}
+  <div class="field"><label for="social-{{ key }}">{{ label }}</label><input id="social-{{ key }}" name="{{ key }}" type="url" value="{{ social.get(key, '') }}" placeholder="https://{{ 'www.facebook.com/ten-cua-ban' if key == 'facebook' else 'github.com/ten-cua-ban' if key == 'github' else 'www.linkedin.com/in/ten-cua-ban' }}"></div>
+  {% endfor %}
+  <button class="btn" type="submit">Lưu các nút</button>
+</form>
+
+<h2>Liên hệ</h2>
+<p class="meta">Link LinkedIn, GitHub hay email hiện ở <a href="{{ url_for('contact') }}">trang Liên hệ</a>. Email đăng công khai thì dễ bị gửi thư rác. Không điền gì thì trang vẫn có ô gửi lời nhắn riêng.</p>
+<form class="stack" method="post" action="{{ url_for('admin_add_contact_link') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="link-label">Tên hiện ra</label><input id="link-label" name="label" type="text" required maxlength="{{ limits.label }}"></div>
+  <div class="field"><label for="link-url">Link hoặc email</label><input id="link-url" name="url" type="text" required></div>
+  <button class="btn" type="submit">Thêm</button>
+</form>
+{% for link in contact_links %}
+<article class="admin-item">
+  <p class="book-title">{{ link.label }}</p>
+  <p class="meta">{{ link.url }}</p>
+  <div class="admin-actions">{{ delete_form('lien-he', link.id, 'Xoá link này?') }}</div>
+</article>
+{% endfor %}
+
+<h2>Bảng VN30</h2>
+<p class="meta">Các mã hiện ở <a href="{{ url_for('market_page') }}">trang Thị trường</a>. HOSE đổi rổ VN30 vào tháng 1 và tháng 7, khi đó dán danh sách mới vào đây. Xoá trống rồi lưu thì quay về danh sách mặc định.{% if not vn30_custom %} Đang dùng danh sách mặc định.{% endif %}</p>
+<form class="stack" method="post" action="{{ url_for('admin_save_vn30') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="vn30-codes">Mã cổ phiếu, cách nhau bằng dấu phẩy hoặc dấu cách</label><textarea id="vn30-codes" name="codes" rows="3">{{ vn30 }}</textarea></div>
+  <button class="btn" type="submit">Lưu danh sách</button>
+</form>
+
+<h2>Duolingo và YouTube</h2>
+<p class="meta">Điền vào thì trang chủ và <a href="{{ url_for('now') }}">trang Đang diễn ra</a> tự hiện chuỗi ngày học Duolingo, và video đứng đầu một danh sách phát YouTube của bạn. Trang chỉ đọc hồ sơ và danh sách công khai, và tên tài khoản hay danh sách sẽ hiện công khai qua link. Để trống rồi lưu thì ẩn ô đó.</p>
+<p class="meta">YouTube: tạo một danh sách phát, đặt chế độ Công khai, rồi dán link của nó (có đoạn <code>list=</code>). Danh sách Xem sau và Video đã thích luôn riêng tư nên không dùng được. Trang lấy video đứng đầu danh sách, nên hãy để video mới lưu lên đầu: trên YouTube bản web, vào cài đặt danh sách phát và bật "Thêm video mới vào đầu danh sách phát".</p>
+<form class="stack" method="post" action="{{ url_for('admin_save_app_accounts') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="app-duolingo">Tên trên Duolingo</label><input id="app-duolingo" name="duolingo" type="text" maxlength="200" value="{{ app_accounts.duolingo }}" autocomplete="off" spellcheck="false"></div>
+  <div class="field"><label for="app-youtube">Link danh sách phát YouTube</label><input id="app-youtube" name="youtube" type="text" maxlength="300" value="{% if app_accounts.youtube %}https://www.youtube.com/playlist?list={{ app_accounts.youtube }}{% endif %}" autocomplete="off" spellcheck="false"></div>
+  <button class="btn" type="submit">Lưu</button>
+</form>
+
+<h2>Mình dùng gì</h2>
+<p class="meta">Hiện ở <a href="{{ url_for('uses_page') }}">trang Mình dùng gì</a>. Mỗi món thuộc một nhóm, ví dụ Máy, Phần mềm, Học tập. Nhóm gõ giống nhau thì gom chung.</p>
+<form class="stack" method="post" action="{{ url_for('admin_add_uses') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="uses-section">Nhóm</label><input id="uses-section" name="section" type="text" required maxlength="{{ limits.uses_section }}" list="uses-sections"></div>
+  <datalist id="uses-sections">{% for name in uses|map(attribute='section')|unique %}<option value="{{ name }}">{% endfor %}</datalist>
+  <div class="field"><label for="uses-name">Tên món</label><input id="uses-name" name="name" type="text" required maxlength="{{ limits.uses_name }}"></div>
+  <div class="field"><label for="uses-note">Vì sao bạn dùng (không bắt buộc)</label><textarea id="uses-note" name="note" rows="2" maxlength="{{ limits.uses_note }}"></textarea></div>
+  <div class="field"><label for="uses-link">Link (không bắt buộc)</label><input id="uses-link" name="link" type="url"></div>
+  <button class="btn" type="submit">Thêm</button>
+</form>
+{% for item in uses %}
+<article class="admin-item">
+  <p class="book-title">{{ item.name }} <span class="meta">{{ item.section }}</span></p>
+  {% if item.note %}<p class="entry-body">{{ item.note }}</p>{% endif %}
+  <div class="admin-actions">{{ delete_form('dung-gi', item.id, 'Xoá món này?') }}</div>
+</article>
+{% endfor %}
+
+<h2>Webring</h2>
+<p class="meta">Khi bạn tham gia một webring, họ sẽ cho link trang chủ, link trang trước và trang sau. Điền vào đây thì webring hiện ở chân trang. Xoá hết các ô rồi lưu để bỏ.</p>
+<form class="stack" method="post" action="{{ url_for('admin_save_webring') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="ring-name">Tên webring</label><input id="ring-name" name="name" type="text" maxlength="{{ limits.webring }}" value="{{ ring.name }}"></div>
+  <div class="field"><label for="ring-home">Link trang chủ của webring</label><input id="ring-home" name="home" type="url" value="{{ ring.home }}"></div>
+  <div class="field"><label for="ring-prev">Link trang trước (không bắt buộc)</label><input id="ring-prev" name="prev" type="url" value="{{ ring.prev }}"></div>
+  <div class="field"><label for="ring-next">Link trang sau (không bắt buộc)</label><input id="ring-next" name="next" type="url" value="{{ ring.next }}"></div>
+  <button class="btn" type="submit">Lưu webring</button>
+</form>
+
+<h2>Nghiên cứu</h2>
+<p class="meta">Mục <a href="{{ url_for('research_page') }}">Nghiên cứu</a> tự hiện khi có bài đầu tiên. File PDF thì để ở nơi khác (ví dụ Google Drive, nhớ bật quyền xem) rồi dán link vào đây. Nhớ kiểm tra bạn có được phép đăng bài không.</p>
+<form class="stack" method="post" action="{{ url_for('admin_add_paper') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="paper-title">Tên bài</label><input id="paper-title" name="title" type="text" required maxlength="{{ limits.paper_title }}"></div>
+  <div class="field"><label for="paper-role">Vai trò, nơi đăng, năm (không bắt buộc)</label><input id="paper-role" name="role" type="text" maxlength="{{ limits.paper_role }}"></div>
+  <div class="field"><label for="paper-summary">Tóm tắt (không bắt buộc)</label><textarea id="paper-summary" name="summary" rows="5" maxlength="{{ limits.paper_summary }}"></textarea></div>
+  <div class="field"><label for="paper-link">Link tới bài (không bắt buộc)</label><input id="paper-link" name="link" type="url"></div>
+  <button class="btn" type="submit">Đăng</button>
+</form>
+{% for paper in papers %}
+<article class="admin-item">
+  <p class="book-title">{{ paper.title }}</p>
+  {% if paper.role %}<p class="meta">{{ paper.role }}</p>{% endif %}
+  <details class="admin-more"{% if not paper.title_en %} open{% endif %}>
+    <summary>Bản tiếng Anh cho trang /en/research</summary>
+    <form class="stack" method="post" action="{{ url_for('admin_paper_english', paper_id=paper.id) }}">
+      {{ hidden_csrf() }}
+      <div class="field"><label for="pt-en-{{ paper.id }}">Tên bài, tiếng Anh</label><input id="pt-en-{{ paper.id }}" name="title_en" type="text" maxlength="{{ limits.paper_title }}" value="{{ paper.title_en }}"></div>
+      <div class="field"><label for="pr-en-{{ paper.id }}">Vai trò, tiếng Anh (ví dụ: Lead author)</label><input id="pr-en-{{ paper.id }}" name="role_en" type="text" maxlength="{{ limits.paper_role }}" value="{{ paper.role_en }}"></div>
+      <div class="field"><label for="ps-en-{{ paper.id }}">Tóm tắt, tiếng Anh</label><textarea id="ps-en-{{ paper.id }}" name="summary_en" rows="3" maxlength="{{ limits.paper_summary }}">{{ paper.summary_en }}</textarea></div>
+      <button class="btn btn-quiet" type="submit">Lưu tiếng Anh</button>
+    </form>
+  </details>
+  <div class="admin-actions">{{ delete_form('nghien-cuu', paper.id, 'Xoá bài này?') }}</div>
+</article>
+{% endfor %}
+
+<h2>Đời theo tuần</h2>
+<p class="meta">Điền năm sinh thì trang <a href="{{ url_for('weeks_page') }}">Đời theo tuần</a> sẽ công khai, và ai cũng suy ra được năm sinh của bạn. Để trống rồi bấm Lưu thì trang ẩn đi.</p>
+<form class="stack" method="post" action="{{ url_for('admin_birth_year') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="birth-year">Năm sinh</label><input id="birth-year" name="birth_year" type="number" min="1900" step="1" value="{{ born or '' }}"></div>
+  <button class="btn" type="submit">Lưu</button>
+</form>
+<p class="meta">Bản đồ đã có sẵn 3 mốc: ngày trang lên mạng, tốt nghiệp và nhập học thạc sĩ. Bạn thêm mốc khác ở đây.</p>
+<form class="stack" method="post" action="{{ url_for('admin_add_life_mark') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="mark-date">Ngày</label><input id="mark-date" name="on_date" type="date" required></div>
+  <div class="field"><label for="mark-label">Tên mốc</label><input id="mark-label" name="label" type="text" required maxlength="{{ limits.mark }}"></div>
+  <button class="btn" type="submit">Thêm mốc</button>
+</form>
+{% for mark in marks %}
+<article class="admin-item">
+  <p class="book-title">{{ mark.label }}</p>
+  <p class="meta">{{ mark.on_date|vn_date }}</p>
+  <div class="admin-actions">{{ delete_form('moc-doi', mark.id, 'Xoá mốc này?') }}</div>
+</article>
+{% endfor %}
+
+<h2>Chân dung bằng chữ</h2>
+<p class="meta">Chọn một tấm ảnh, trình duyệt sẽ vẽ lại bằng ký tự ngay trên máy bạn. Ảnh không gửi lên máy chủ, chỉ phần chữ được lưu khi bạn bấm Lưu. Khách xem bằng lệnh <code>cat avatar.txt</code> ở trang chủ.</p>
+<form class="stack" method="post" action="{{ url_for('admin_save_avatar') }}" data-portrait>
+  {{ hidden_csrf() }}
+  <input type="hidden" name="avatar">
+  <div class="field"><label for="portrait-file">Chọn ảnh</label><input id="portrait-file" type="file" accept="image/*"></div>
+  <pre class="term-pre term-art portrait-preview" data-portrait-preview{% if not avatar %} hidden{% endif %}>{{ avatar }}</pre>
+  <button class="btn" type="submit" disabled>Lưu chân dung</button>
+</form>
+{% if avatar %}
+<form method="post" action="{{ url_for('admin_save_avatar') }}" data-confirm="Xoá chân dung?">
+  {{ hidden_csrf() }}
+  <div class="admin-actions"><button class="btn btn-quiet" type="submit" name="xoa" value="1">Xoá chân dung</button></div>
+</form>
+{% endif %}
+
+<h2>Báo qua Telegram</h2>
+{% if telegram_on %}
+<p class="meta">Đang bật. Có lời nhắn mới là bot báo cho bạn, không kèm tên hay nội dung của khách.</p>
+{% else %}
+<p class="meta">Chưa bật. Muốn bật thì chạy <code>python3 telegram_setup.py</code> trên MacBook, trong thư mục personal-site, rồi làm theo hướng dẫn.</p>
+{% endif %}
+{% endblock %}

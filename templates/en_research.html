@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Research · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls research/</span></p>
+<h1>Research</h1>
+{% if papers %}
+<ol class="entries">
+  {% for paper in papers %}
+  <li>
+    <p class="book-title"{% if not paper.title_en %} lang="vi"{% endif %}>{{ paper.title_en or paper.title }}</p>
+    {% if paper.role_en or paper.role %}<p class="meta"{% if not paper.role_en %} lang="vi"{% endif %}>{{ paper.role_en or paper.role }}</p>{% endif %}
+    {% if paper.summary_en %}<p class="entry-body book-note">{{ paper.summary_en }}</p>
+    {% elif paper.summary %}<p class="entry-body book-note" lang="vi">{{ paper.summary }} <span class="meta">(in Vietnamese)</span></p>{% endif %}
+    {% if paper.link %}<p class="meta"><a href="{{ paper.link }}" target="_blank" rel="noopener">Read the paper</a></p>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="lead">I am the lead author of a working paper on green economic development in South Korea and lessons for Vietnam.</p>
+{% endif %}
+{% endblock %}

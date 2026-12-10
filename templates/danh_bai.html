@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_choi.html" import head, back, board as board_list %}
+{% block title %}Đánh bại thị trường · Hoàng Phúc{% endblock %}
+{% block head_extra %}{{ head() }}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">danh-bai-thi-truong</span></p>
+<h1>Đánh bại thị trường</h1>
+<p class="lead">Trang chọn ngẫu nhiên một mã trong VN30 và một khúc giá thật, giấu tên mã và năm. Bạn xem 60 phiên trước, rồi qua {{ play_days }} phiên tiếp theo chọn giữ cổ phiếu hay giữ tiền. Hết ván mới biết đó là mã gì, năm nào, và bạn hơn hay thua việc cứ giữ nguyên.</p>
+{{ back() }}
+<div class="choi-khung db" data-db data-csrf="{{ csrf_token() }}" data-new="{{ url_for('danh_bai_new') }}" data-step="{{ url_for('danh_bai_step') }}" data-save="{{ url_for('danh_bai_save') }}">
+  <div class="db-so" aria-live="polite">
+    <p><span class="meta">Phiên</span> <strong data-db-step>0/{{ play_days }}</strong></p>
+    <p><span class="meta">Tài khoản của bạn</span> <strong data-db-value>100</strong></p>
+    <p><span class="meta">Nếu cứ giữ</span> <strong data-db-hold>100</strong></p>
+  </div>
+  <svg class="db-hinh" data-db-chart viewBox="0 0 600 240" role="img" aria-label="Biểu đồ giá, đã quy về 100 ở phiên đầu"></svg>
+  <p class="db-dang" data-db-position></p>
+  <div class="db-nut">
+    <button class="btn" type="button" data-db-hold-btn disabled>Giữ cổ phiếu</button>
+    <button class="btn btn-quiet" type="button" data-db-cash-btn disabled>Giữ tiền</button>
+    <button class="btn btn-quiet" type="button" data-db-start>Ván mới</button>
+  </div>
+  <p class="meta">Phím tắt: M là giữ cổ phiếu, B là giữ tiền.</p>
+  <p class="dc-bao" data-db-msg role="status" aria-live="polite"></p>
+  <div class="db-ket" data-db-done hidden>
+    <h2 data-db-title></h2>
+    <p data-db-summary></p>
+    <form class="choi-form choi-form-ngang" data-db-save-form>
+      <div class="field"><label for="db-ten">Tên trên bảng</label><input id="db-ten" name="ten" type="text" maxlength="24" value="{{ name }}" placeholder="Khách ẩn danh"></div>
+      <button class="btn" type="submit">Lưu điểm</button>
+    </form>
+  </div>
+  <noscript><p class="notice">Trò này cần JavaScript.</p></noscript>
+</div>
+<section class="choi-phan" aria-labelledby="db-bang">
+  <h2 id="db-bang">Bảng tuần này</h2>
+  <p class="meta">Điểm là số phần trăm bạn hơn (hay thua) việc cứ giữ cổ phiếu suốt {{ play_days }} phiên. Mỗi người giữ ván tốt nhất trong tuần.</p>
+  {{ board_list(board, unit='điểm %') }}
+</section>
+<p class="meta">Giá thật từ VNDirect, quy về 100 ở phiên đầu để bạn không đoán ra mã. Trang giữ ván trong bộ nhớ, không cho xem trước phiên chưa tới. Trò chơi cho vui, không phải lời khuyên đầu tư.</p>
+<script src="{{ url_for('static', filename='choi/chung.js') }}" defer></script>
+<script src="{{ url_for('static', filename='choi/danh-bai.js') }}" defer></script>
+{% endblock %}

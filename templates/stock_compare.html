@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{% if compare %}{{ compare.codes|join(', ') }} · {% endif %}So sánh cổ phiếu · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">market compare{% for value in fields if value %} {{ value }}{% endfor %}</span></p>
+<p class="meta"><a href="{{ url_for('market_page') }}">← Thị trường</a></p>
+<h1>So sánh cổ phiếu</h1>
+<p class="lead">Đặt 2 hoặc 3 mã cạnh nhau: giá đưa về cùng mốc 100 để thấy mã nào tăng nhanh hơn, và các chỉ số cơ bản xếp thành một bảng.</p>
+
+<form class="ss-form" method="get" action="{{ url_for('stock_compare') }}">
+  {%- for value in fields %}
+  <div class="field"><label for="ss-ma-{{ loop.index }}">Mã {{ loop.index }}{% if loop.index == 3 %} (không bắt buộc){% endif %}</label><input id="ss-ma-{{ loop.index }}" name="ma" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="{{ ['FPT', 'MWG', 'VNM'][loop.index0] }}" value="{{ value }}"></div>
+  {%- endfor %}
+  <div class="field"><label for="ss-khung">Khoảng thời gian</label><select id="ss-khung" name="khung">{% for key, label in spans %}<option value="{{ key }}"{% if key == span %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="ss-submit"><button class="btn" type="submit">So sánh</button></div>
+</form>
+
+{% if errors %}<div class="notice notice-error" role="alert">{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+{% for note in notes %}<p class="notice notice-warn">{{ note }}</p>{% endfor %}
+
+{% if compare %}
+{% set c = compare.chart %}
+<section id="bieu-do" class="board-section">
+  <h2>Giá đưa về cùng mốc 100</h2>
+  <nav class="board-tabs stock-tabs" aria-label="Khoảng thời gian">
+    {% for key, label in compare.spans %}<a href="{{ url_for('stock_compare') }}?ma={{ compare.codes|join(',') }}&amp;khung={{ key }}#bieu-do"{% if key == compare.span %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  {% if compare.missing %}<p class="notice notice-warn">Chưa lấy được giá của {{ compare.missing|join(', ') }}. Trang sẽ thử lại sau ít phút.</p>{% endif %}
+  {% if c %}
+  <figure class="ss-chart">
+    <svg viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="Giá {{ compare.codes|join(', ') }} đưa về 100 từ {{ c.first }} tới {{ c.last }}: {% for line in c.lines %}{{ line.code }} {{ line.change }}{% if not loop.last %}, {% endif %}{% endfor %}">
+      {%- for tick in c.ticks %}
+      <line class="ss-grid{% if tick.base %} ss-grid-base{% endif %}" x1="{{ c.plot_left }}" x2="{{ c.plot_right }}" y1="{{ tick.y }}" y2="{{ tick.y }}" vector-effect="non-scaling-stroke"/>
+      <text class="ss-tick" x="{{ c.tick_x }}" y="{{ tick.y }}" text-anchor="end" dominant-baseline="central">{{ tick.label }}</text>
+      {%- endfor %}
+      {%- for line in c.lines %}
+      <path class="ss-line ss-s{{ line.slot }}" d="{{ line.path }}" vector-effect="non-scaling-stroke"><title>{{ line.code }}: {{ line.change }}</title></path>
+      {%- endfor %}
+      {%- for line in c.lines %}
+      <circle class="ss-dot ss-s{{ line.slot }}" cx="{{ line.end[0] }}" cy="{{ line.end[1] }}" r="4"/>
+      <text class="ss-label ss-label-wide" x="{{ c.label_x }}" y="{{ line.label_y }}" dominant-baseline="central">{{ line.code }}</text>
+      <text class="ss-label ss-label-narrow" x="{{ c.label_x }}" y="{{ line.label_y_narrow }}" dominant-baseline="central" aria-hidden="true">{{ line.code }}</text>
+      {%- endfor %}
+    </svg>
+    <figcaption class="meta">Từ {{ c.first }} tới {{ c.last }}. Mỗi đường bắt đầu từ 100 ở phiên đầu tiên mà cả nhóm đều có giá, nên đường ở mức 120 nghĩa là giá đã tăng 20% kể từ đó. Đường kẻ đậm hơn là mốc 100.</figcaption>
+  </figure>
+  <ul class="ss-legend">
+    {%- for line in c.lines %}
+    {% set column = compare.columns[line.slot - 1] %}
+    <li><span class="ss-key ss-s{{ line.slot }}" aria-hidden="true"></span><a href="{{ url_for('stock_page', code=line.code) }}">{{ line.code }}</a> <span class="board-{{ line.direction }}-text">{{ line.change }}</span>{% if column.name %} <span class="meta">{{ column.name }}</span>{% endif %}</li>
+    {%- endfor %}
+  </ul>
+  {% else %}
+  <p class="empty empty-box">Chưa đủ giá của ít nhất hai mã để vẽ biểu đồ. Trang sẽ thử lại sau ít phút.</p>
+  {% endif %}
+</section>
+
+<section id="chi-so" class="board-section">
+  <h2>Chỉ số đặt cạnh nhau</h2>
+  {% if compare.rows %}
+  <div class="board-scroll ss-scroll" tabindex="0" role="region" aria-label="Bảng so sánh chỉ số, cuộn ngang được">
+  <table class="board ss-table">
+    <thead><tr><th scope="col">Chỉ số</th>{% for column in compare.columns %}<th scope="col"><span class="ss-key ss-s{{ loop.index }}" aria-hidden="true"></span><a href="{{ url_for('stock_page', code=column.code) }}">{{ column.code }}</a>{% if column.floor %} <span class="ss-floor">{{ column.floor }}</span>{% endif %}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {%- for row in compare.rows %}
+      <tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td{% if cell.best %} class="ss-best"{% endif %}>{% if cell.text %}{{ cell.text }}{% else %}<span class="ss-none">chưa có</span>{% endif %}{% if cell.best %}<span class="ss-mark" aria-hidden="true">◆</span><span class="sr-only"> (tốt nhất trong nhóm ở hàng này)</span>{% endif %}</td>{% endfor %}</tr>
+      {%- endfor %}
+      {%- if compare.any_year %}
+      <tr class="stock-ratio"><th scope="row">Năm báo cáo dùng cho tăng trưởng và biên lợi nhuận</th>{% for year in compare.years %}<td>{% if year %}{{ year }}{% else %}<span class="ss-none">chưa có</span>{% endif %}</td>{% endfor %}</tr>
+      {%- endif %}
+    </tbody>
+  </table>
+  </div>
+  <p class="meta ss-explain"><span class="ss-mark" aria-hidden="true">◆</span> đánh dấu số tốt nhất trong hàng theo một quy ước đơn giản: P/E và P/B thấp hơn (chỉ xét số dương), còn thay đổi giá, ROE, ROA, tỷ suất cổ tức, tăng trưởng và biên lợi nhuận thì cao hơn. Vốn hoá, EPS và beta không đánh dấu vì cao hay thấp không có nghĩa là tốt hơn. Dấu này không phải lời khuyên mua hay bán: công ty khác ngành thì chỉ số khác nhau là thường, số của một năm có thể do một khoản bất thường, và P/E thấp có khi chỉ vì thị trường đang lo về triển vọng của công ty.</p>
+  {% else %}
+  <p class="empty empty-box">Chưa lấy được chỉ số. Trang sẽ thử lại sau ít phút.</p>
+  {% endif %}
+</section>
+<p class="meta stock-source">Nguồn: VNDirect (giá lịch sử, chỉ số và báo cáo tài chính năm), VPS (giá trong phiên). Tăng trưởng so năm báo cáo gần nhất với năm trước đó, năm trước lỗ thì không tính. Số liệu có thể trễ hoặc chưa cập nhật kỳ báo cáo mới nhất. Đây chỉ là thông tin tham khảo, không phải lời khuyên đầu tư.</p>
+{% elif not errors %}
+<section class="board-section">
+  <h2>Thử nhanh</h2>
+  <ul class="legal-list">
+    <li><a rel="nofollow" href="{{ url_for('stock_compare') }}?ma=VCB,BID,CTG">VCB, BID, CTG</a>: ba ngân hàng lớn có vốn Nhà nước.</li>
+    <li><a rel="nofollow" href="{{ url_for('stock_compare') }}?ma=VNM,MSN,SAB">VNM, MSN, SAB</a>: hàng tiêu dùng.</li>
+    <li><a rel="nofollow" href="{{ url_for('stock_compare') }}?ma=FPT,MWG">FPT, MWG</a>: hai công ty khác ngành, để thấy chỉ số khác nhau thế nào.</li>
+  </ul>
+  <p class="meta">Mã nào có trong danh sách niêm yết của VNDirect cũng so được, không chỉ VN30. Bấm vào mã trong bảng giá ở trang <a href="{{ url_for('market_page') }}">Thị trường</a> để xem riêng từng mã.</p>
+</section>
+{% endif %}
+{% endblock %}

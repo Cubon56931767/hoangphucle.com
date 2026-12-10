@@ -1,0 +1,110 @@
+{#- Trình chiếu một bài phân tích (trinh_chieu.py dựng các trang). Không dùng base.html: không đầu trang, không chân trang.
+   Không có JavaScript thì các trang xếp dọc, đọc như một bài; static/trinh-chieu.js biến chúng thành từng trang chiếu. -#}
+{%- set tc = deck.ui -%}
+{%- set post_url = url_for('phan_tich_post', slug=post.slug) -%}
+<!doctype html>
+<html lang="{{ post.lang }}" class="tc-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ post.title }} · {{ tc.deck }} · Hoàng Phúc</title>
+  <meta name="description" content="{{ post.summary }}">
+  <link rel="canonical" href="https://hoangphucle.com{{ post_url }}">
+  <link rel="icon" href="{{ url_for('favicon_ico') }}" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta name="theme-color" content="#050805">
+  <script src="{{ url_for('static', filename='trinh-chieu.js') }}" data-ma="{{ visit_mark() }}"></script>
+</head>
+<body class="tc-body pt-loai-{{ post.kind }}" data-tc-kenh="{{ post.slug }}">
+  <nav class="tc-dau" aria-label="{{ tc.deck }}">
+    <a class="tc-ve" href="{{ post_url }}">← {{ tc.back }}</a>
+    <p class="tc-nojs">{{ tc.nojs }}</p>
+  </nav>
+  <main class="tc-san" id="trinh-chieu" aria-label="{{ tc.deck }}: {{ post.title }}">
+    {% for slide in deck.slides %}
+    <section class="tc-trang tc-trang-{{ slide.kind }}" id="{{ slide.number }}" data-tc-trang="{{ slide.number }}" aria-roledescription="{{ tc.slide|lower }}" aria-label="{{ tc.slide }} {{ slide.number }} / {{ deck.total }}">
+      <div class="tc-khung">
+        <div class="tc-trong{% if slide.roomy %} tc-thoang{% endif %}" data-tc-trong>
+          {% for key in slide.anchors %}<span class="tc-neo" id="{{ key }}"></span>{% endfor %}
+          {% if slide.kind == 'bia' %}
+          <div class="tc-bia-dau">
+            <p class="tc-loai-dong"><span class="tc-loai">{{ post.kind_name }}</span>{% if post.draft %} <span class="tc-nhap">{{ ui.draft }}</span>{% endif %}</p>
+            <h1 class="tc-bia-tieu-de{% if post.title|length > 100 %} tc-bia-rat-dai{% elif post.title|length > 60 %} tc-bia-dai{% endif %}">{{ post.title }}</h1>
+            <p class="tc-bia-tom-tat">{{ post.summary }}</p>
+          </div>
+          <ul class="tc-bia-thong-so">
+            <li><time datetime="{{ post.date.isoformat() }}">{{ post.date|ngay_bai(post.lang) }}</time></li>
+            {% if post.data_until %}<li><span class="tc-ten">{{ ui.data_until }}</span> {{ post.data_until }}</li>{% endif %}
+            {% if post.updated %}<li><span class="tc-ten">{{ ui.updated }}</span> <time datetime="{{ post.updated.isoformat() }}">{{ post.updated|ngay_bai(post.lang) }}</time></li>{% endif %}
+            <li>{{ tc.by }} · hoangphucle.com</li>
+          </ul>
+          {% elif slide.kind == 'ket' %}
+          <div class="tc-ket-luoi">
+            <div class="tc-ket-chu">
+              <h2 class="tc-tieu-de">{{ slide.title }}</h2>
+              <div class="tc-than">{{ slide.body }}</div>
+            </div>
+            <div class="tc-ket-ma">
+              {% if deck.qr %}<div class="tc-qr">{{ deck.qr }}</div>{% endif %}
+              <p class="tc-ket-doc">{{ tc.read_full }}{% if deck.qr %}<span class="tc-ket-quet">{{ tc.scan }}</span>{% endif %}</p>
+              <p class="tc-ket-link{% if not deck.qr %} tc-ket-link-lon{% endif %}"><a href="{{ post_url }}">{{ deck.short_url }}</a></p>
+            </div>
+          </div>
+          <p class="tc-ket-luu-y"><strong>{{ ui.note_title }}.</strong> {{ ui.note }}</p>
+          {% elif slide.kind == 'muc' %}
+          <h2 class="tc-tieu-de tc-muc-tieu-de">{{ slide.title }}</h2>
+          {% else %}
+          {% if slide.kicker %}<p class="tc-kicker">{{ slide.kicker }}</p>{% endif %}
+          {% if slide.title %}<h2 class="tc-tieu-de">{{ slide.title }}{% if slide.cont %} <span class="tc-tiep">({{ slide.cont }})</span>{% endif %}{% if slide.part %} <span class="tc-tiep">({{ slide.part }})</span>{% endif %}</h2>{% endif %}
+          {% if slide.lead %}<div class="tc-dan">{{ slide.lead }}</div>{% endif %}
+          <div class="tc-than{% if slide.kind == 'bang' %} tc-than-bang{% if slide.rows > 10 or slide.columns > 6 %} tc-bang-rat-day{% elif slide.rows > 6 or slide.columns > 4 %} tc-bang-day{% endif %}{% endif %}">{{ slide.body }}</div>
+          {% if slide.tail %}<div class="tc-dan tc-duoi">{{ slide.tail }}</div>{% endif %}
+          {% endif %}
+          {% if slide.kind != 'bia' %}<footer class="tc-chan"><span>hoangphucle.com</span><span class="tc-so">{{ slide.number }} / {{ deck.total }}</span></footer>{% endif %}
+        </div>
+      </div>
+      {% if slide.notes %}
+      <details class="tc-ghi-chu-trang" data-tc-ghi-chu-trang>
+        <summary>{{ tc.notes }} · {{ tc.slide|lower }} {{ slide.number }}</summary>
+        <div class="tc-ghi-chu-chu">{% for note in slide.notes %}{{ note }}{% endfor %}</div>
+      </details>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </main>
+
+  <div class="tc-tien-do" hidden data-tc-tien-do-khung role="progressbar" aria-label="{{ tc.progress }}" aria-valuemin="1" aria-valuemax="{{ deck.total }}" aria-valuenow="1"><span data-tc-tien-do></span></div>
+  <div class="tc-thanh" hidden data-tc-thanh role="toolbar" aria-label="{{ tc.controls }}">
+    <button class="tc-nut" type="button" data-tc-lenh="truoc" aria-label="{{ tc.prev }}" title="{{ tc.prev }}"><span aria-hidden="true">‹</span></button>
+    <span class="tc-dem" data-tc-dem aria-live="polite">1 / {{ deck.total }}</span>
+    <button class="tc-nut" type="button" data-tc-lenh="sau" aria-label="{{ tc.next }}" title="{{ tc.next }}"><span aria-hidden="true">›</span></button>
+    <button class="tc-nut" type="button" data-tc-lenh="tong-quan" aria-pressed="false" title="{{ tc.overview }} (O)"><span aria-hidden="true">▦</span><span class="tc-nut-chu">{{ tc.overview }}</span></button>
+    <button class="tc-nut" type="button" data-tc-lenh="ghi-chu" aria-pressed="false" title="{{ tc.notes_title }} (N)"><span aria-hidden="true">✎</span><span class="tc-nut-chu">{{ tc.notes }}</span></button>
+    <button class="tc-nut" type="button" data-tc-lenh="nguoi-trinh-bay" title="{{ tc.presenter }} (P)"><span aria-hidden="true">⧉</span><span class="tc-nut-chu">{{ tc.presenter }}</span></button>
+    <button class="tc-nut" type="button" data-tc-lenh="toan-man-hinh" aria-pressed="false" title="{{ tc.fullscreen }} (F)"><span aria-hidden="true">⛶</span><span class="tc-nut-chu">{{ tc.fullscreen }}</span></button>
+    <button class="tc-nut" type="button" data-tc-lenh="giao-dien" title="{{ tc.theme }} (T)"><span aria-hidden="true">◐</span><span class="tc-nut-chu">{{ tc.theme }}</span></button>
+    <button class="tc-nut" type="button" data-tc-lenh="phim" aria-pressed="false" title="{{ tc.help }} (?)"><span aria-hidden="true">?</span><span class="tc-nut-chu">{{ tc.help }}</span></button>
+    <a class="tc-nut" href="{{ post_url }}" title="{{ tc.back }}"><span aria-hidden="true">✕</span><span class="tc-nut-chu">{{ tc.back }}</span></a>
+  </div>
+
+  <aside class="tc-ghi-chu" hidden data-tc-ghi-chu aria-label="{{ tc.notes_title }}">
+    <div class="tc-ghi-chu-dau">
+      <h2>{{ tc.notes_title }} <span class="tc-ghi-chu-so" data-tc-ghi-chu-so></span></h2>
+      <p class="tc-nguoi-trinh-bay-gio" hidden data-tc-dong-ho><span>{{ tc.elapsed }}</span> <strong data-tc-gio>0:00</strong></p>
+    </div>
+    <div class="tc-ghi-chu-noi-dung" data-tc-ghi-chu-noi-dung data-tc-trong-rong="{{ tc.no_notes }}"></div>
+    <p class="tc-ke" hidden data-tc-ke><span>{{ tc.next_up }}:</span> <strong data-tc-ke-ten></strong></p>
+  </aside>
+
+  <div class="tc-phim" hidden data-tc-phim role="dialog" aria-modal="false" aria-labelledby="tc-phim-ten">
+    <div class="tc-phim-hop">
+      <div class="tc-phim-dau"><h2 id="tc-phim-ten">{{ tc.help }}</h2><button class="tc-nut" type="button" data-tc-lenh="phim">{{ tc.close }}</button></div>
+      <dl>
+        {% for keys, meaning in tc['keys'] %}<div><dt>{% for key in keys %}<kbd>{{ key }}</kbd>{% endfor %}</dt><dd>{{ meaning }}</dd></div>{% endfor %}
+      </dl>
+      <p class="tc-phim-cham">{{ tc.touch }}</p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,298 @@
+/* ==========================================================================
+   Trang Việt Nam và ASEAN (/vi-mo/asean), đi cùng asean.py.
+   Mỗi nước một màu cố định (bảng màu của skill dataviz, theo đúng thứ tự, mỗi giao diện một bộ đã kiểm tra trên
+   nền #050805 và #ffffff). Việt Nam nét đậm, đủ màu; các nước khác nét mảnh và nhạt đi. Nét đứt là dự báo.
+   Rê chuột lên tên một nước ở chú giải thì đường của nước đó rõ lên (chỉ CSS, không cần JavaScript).
+   Mỗi biểu đồ có hai bản vẽ: .as-rong cho màn hình rộng, .as-hep cho điện thoại; CSS chỉ hiện một bản.
+   ========================================================================== */
+
+.as-trang {
+  --as-VNM: #3987e5;
+  --as-THA: #d95926;
+  --as-IDN: #199e70;
+  --as-MYS: #c98500;
+  --as-PHL: #d55181;
+  --as-CHN: #0ca30c;
+  --as-SGP: #9085e9;
+  --as-nen: var(--bg);
+  --as-luoi: color-mix(in srgb, var(--ink) 13%, transparent);
+  --as-goc: color-mix(in srgb, var(--ink) 40%, transparent);
+  --as-du-bao: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+html[data-theme="light"] .as-trang {
+  --as-VNM: #2a78d6;
+  --as-THA: #eb6834;
+  --as-IDN: #1baf7a;
+  --as-MYS: #eda100;
+  --as-PHL: #e87ba4;
+  --as-CHN: #008300;
+  --as-SGP: #6250d6;
+  --as-luoi: #e6e5df;
+  --as-goc: #a9a8a0;
+  --as-du-bao: rgba(20, 20, 20, 0.045);
+}
+
+.as-n-VNM { --as: var(--as-VNM); }
+.as-n-THA { --as: var(--as-THA); }
+.as-n-IDN { --as: var(--as-IDN); }
+.as-n-MYS { --as: var(--as-MYS); }
+.as-n-PHL { --as: var(--as-PHL); }
+.as-n-CHN { --as: var(--as-CHN); }
+.as-n-SGP { --as: var(--as-SGP); }
+
+/* --- Mục lục --- */
+
+.as-muc-luc ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.as-muc-luc li { margin: 0; }
+
+.as-muc-luc a {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.as-muc-luc a:hover,
+.as-muc-luc a:focus-visible { border-color: var(--accent); }
+
+html[data-theme="light"] .as-muc-luc a { border: 1.5px solid var(--ink); }
+
+/* --- Từng chỉ tiêu --- */
+
+.as-phan {
+  margin: 2.6rem 0 0;
+  scroll-margin-top: 1rem;
+}
+
+.as-giai-thich {
+  max-width: 44rem;
+  margin: 0 0 1rem;
+}
+
+.as-hinh {
+  max-width: 48rem;
+  margin: 0;
+}
+
+.as-hinh figcaption { margin: 0 0 0.6rem; }
+
+.as-tieu-de {
+  display: block;
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.as-phu {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.as-khung {
+  padding: 0.85rem 0.9rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--as-nen);
+}
+
+html[data-theme="light"] .as-khung {
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  box-shadow: var(--hard-sm);
+}
+
+.as-chu-giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.as-chu-giai li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  cursor: default;
+}
+
+.as-chu-giai-vn { font-weight: 700; }
+
+.as-mau {
+  flex: none;
+  width: 1.1rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--as);
+  opacity: 0.8;
+}
+
+.as-chu-giai-vn .as-mau {
+  height: 4px;
+  opacity: 1;
+}
+
+.as-mau-du-bao {
+  width: 1.4rem;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 9px);
+  opacity: 0.8;
+}
+
+/* --- Bản vẽ --- */
+
+.as-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.as-hep { display: none; }
+
+@media (max-width: 40rem) {
+  .as-rong { display: none; }
+  .as-hep { display: block; }
+  .as-khung { padding: 0.7rem 0.55rem 0.45rem; }
+}
+
+.as-svg text {
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.as-svg .as-nhan {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.as-svg .as-chu-du-bao { font-style: italic; }
+
+.as-nen-du-bao { fill: var(--as-du-bao); fill-opacity: 1; }
+
+.as-luoi,
+.as-goc {
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.as-luoi { stroke: var(--as-luoi); }
+.as-goc { stroke: var(--as-goc); }
+
+.as-duong {
+  stroke: var(--as);
+  transition: opacity var(--dur-fast) ease, stroke-width var(--dur-fast) ease;
+}
+
+.as-duong.as-khac {
+  stroke-width: 1.5px;
+  opacity: 0.55;
+}
+
+.as-duong.as-vn { stroke-width: 3px; }
+
+.as-diem {
+  fill: var(--as);
+  stroke: var(--as-nen);
+  stroke-width: 2;
+}
+
+html[data-theme="light"] .as-diem { stroke: #ffffff; }
+
+/* Rê chuột: mỗi năm là một dải dọc trong suốt có title (trình duyệt tự hiện số); đường dọc mảnh hiện theo. */
+.as-vung rect {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.as-vung line {
+  stroke: var(--as-goc);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+.as-vung:hover line { opacity: 1; }
+
+/* Rê lên tên nước ở chú giải: đường nước đó rõ lên, các nước khác mờ thêm. */
+.as-hinh:has(.as-chu-giai li:hover) .as-duong.as-khac { opacity: 0.25; }
+.as-hinh:has(.as-chu-giai-THA:hover) .as-n-THA,
+.as-hinh:has(.as-chu-giai-IDN:hover) .as-n-IDN,
+.as-hinh:has(.as-chu-giai-MYS:hover) .as-n-MYS,
+.as-hinh:has(.as-chu-giai-PHL:hover) .as-n-PHL,
+.as-hinh:has(.as-chu-giai-CHN:hover) .as-n-CHN,
+.as-hinh:has(.as-chu-giai-SGP:hover) .as-n-SGP {
+  opacity: 1;
+  stroke-width: 2.5px;
+}
+
+.as-ghi-chu { margin: 0.5rem 0 0; }
+
+.as-hinh .pt-bd-so-lieu .bang-cuon { margin: 0.6rem 0 0; }
+
+/* --- Bảng xếp hạng --- */
+
+.as-bang-ten {
+  margin: 1.4rem 0 0.3rem;
+  font-size: var(--fs-base);
+}
+
+.as-hang {
+  max-width: 44rem;
+  margin: 0 0 0.6rem;
+}
+
+.as-trang .bang-cuon {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.as-bang { max-width: 34rem; }
+
+.as-phan .bang-cuon + .meta { margin-top: 0.6rem; }
+
+.as-bang td:nth-child(2) { text-align: left; }
+
+.as-bang th:nth-child(2) { text-align: left; }
+
+/* Tiêu đề cột được xuống dòng, để bảng vừa màn hình điện thoại mà không phải cuộn ngang. */
+.as-bang th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+@media (max-width: 40rem) {
+  .as-bang th,
+  .as-bang td { padding: 0.45rem 0.4rem; }
+}
+
+.as-dong-vn td {
+  color: var(--bright);
+  font-weight: 700;
+}
+
+.as-dong-vn td:first-child { box-shadow: inset 3px 0 0 var(--as-VNM); }
+
+.as-dong-tham-chieu td { color: var(--muted); }
+
+.as-tham-chieu,
+.as-thieu {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}

@@ -1,0 +1,932 @@
+/* ==========================================================================
+   Giao diện sáng "Studio": phần chung, nối từng thành phần (thanh menu, nút, thẻ, bảng, form,
+   chân trang...) vào các biến --s-*. Giá trị của các biến nằm ở sang-a.css (bản chủ trang chọn ngày
+   16/11/2026; hai bản B, C đã bỏ).
+
+   Chỉ có hiệu lực khi đang ở giao diện sáng VÀ thẻ html có data-sang (static/site.js luôn đặt "a"
+   trước khi bật nền sáng). Mọi luật ở đây cũng được chép sang Studio Đêm (frontend/dem.mjs).
+   Ngày 17/11/2026 đã gỡ các giá trị mặc định mà sang-a.css luôn ghi đè.
+   ========================================================================== */
+
+html[data-theme="light"][data-sang] {
+  /* Biến sang-a.css không đặt lại. */
+  --s-blur: none;
+  --s-head-font: var(--font-sans);
+  --s-header-blur: saturate(160%) blur(18px);
+  --s-nav-active-border: transparent;
+  --s-focus: var(--accent);
+  --s-link-line: color-mix(in srgb, var(--accent) 55%, transparent);
+  --s-sel: color-mix(in srgb, var(--accent) 22%, transparent);
+
+  /* Bản đồ nhiệt VN30: chữ màu mực, nền theo quy ước bảng giá Việt Nam. Ô trần và sàn dùng --s-heat-ink-strong
+     (bản A đặt chữ trắng trên ô trần, sàn đậm nhất). */
+  --s-heat-ink: #16161a;
+
+  /* Biến sticker cũ: các luật trong pages.css còn dùng, nên đổi sang giá trị nhẹ nhàng. */
+  --hard-sm: var(--s-shadow);
+  --hard: var(--s-shadow);
+  --shadow-sm: var(--s-shadow);
+  --shadow-md: var(--s-shadow-hover);
+  --shadow-lg: var(--s-shadow-pop);
+  --shadow: var(--s-shadow);
+  --accent-line: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* Màu nhấn khách chọn trong bảng Tuỳ chỉnh vẫn thắng màu nhấn mặc định của từng bản. */
+html[data-theme="light"][data-sang][data-accent="emerald"] {
+  --accent: #047857;
+  --accent-deep: #065f46;
+  --accent-soft: #e3f6ee;
+  --accent-wash: #effaf5;
+}
+html[data-theme="light"][data-sang][data-accent="cyan"] {
+  --accent: #0369a1;
+  --accent-deep: #075985;
+  --accent-soft: #e2f1fb;
+  --accent-wash: #f0f8fd;
+}
+html[data-theme="light"][data-sang][data-accent="amber"] {
+  --accent: #b45309;
+  --accent-deep: #92400e;
+  --accent-soft: #fdf0dc;
+  --accent-wash: #fff8ec;
+}
+html[data-theme="light"][data-sang][data-accent="rose"] {
+  --accent: #be123c;
+  --accent-deep: #9f1239;
+  --accent-soft: #fde6ec;
+  --accent-wash: #fff2f5;
+}
+
+/* --- Nền, chọn chữ, viền khi chọn bằng phím --- */
+
+html[data-theme="light"][data-sang] body {
+  background-color: var(--s-bg);
+  background-image: var(--s-bg-image);
+  color: var(--ink);
+}
+
+html[data-theme="light"][data-sang] body::before,
+html[data-theme="light"][data-sang] body::after {
+  animation: none;
+}
+
+html[data-theme="light"][data-sang] ::selection {
+  background: var(--s-sel);
+  color: var(--ink);
+}
+
+html[data-theme="light"][data-sang] :focus-visible {
+  outline: 2px solid var(--s-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* --- Chữ --- */
+
+html[data-theme="light"][data-sang] h1,
+html[data-theme="light"][data-sang] h2,
+html[data-theme="light"][data-sang] h3 {
+  color: var(--bright);
+  font-family: var(--s-head-font);
+}
+
+html[data-theme="light"][data-sang] main h1,
+html[data-theme="light"][data-sang] .hero h1 {
+  font-weight: var(--s-head-weight);
+  letter-spacing: var(--s-head-track);
+  text-shadow: none;
+}
+
+html[data-theme="light"][data-sang] h2::before {
+  content: none;
+}
+
+html[data-theme="light"][data-sang] main p a,
+html[data-theme="light"][data-sang] main li a:not(.btn),
+html[data-theme="light"][data-sang] main dd a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--s-link-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+html[data-theme="light"][data-sang] main p a:hover,
+html[data-theme="light"][data-sang] main li a:not(.btn):hover,
+html[data-theme="light"][data-sang] main dd a:hover {
+  background: none;
+  color: var(--accent-deep);
+  text-decoration-color: currentColor;
+}
+
+/* Tiêu đề bài trong danh sách: không gạch chân sẵn, rê chuột mới gạch. */
+html[data-theme="light"][data-sang] main .pt-muc-tieu-de a,
+html[data-theme="light"][data-sang] main .pt-noi-bat-tieu-de a {
+  color: var(--bright);
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] main .pt-muc-tieu-de a:hover,
+html[data-theme="light"][data-sang] main .pt-noi-bat-tieu-de a:hover {
+  color: var(--accent-deep);
+  text-decoration-line: underline;
+}
+
+html[data-theme="light"][data-sang] .more-link {
+  border-bottom: 0;
+  color: var(--accent-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html[data-theme="light"][data-sang] .more-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+html[data-theme="light"][data-sang] .eyebrow {
+  transform: none;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+html[data-theme="light"][data-sang] .meta {
+  color: var(--muted);
+}
+
+/* --- Thanh trên cùng: giữ nguyên chiều cao (viền 1px) như hai giao diện kia --- */
+
+html[data-theme="light"][data-sang] .site-header {
+  background: var(--s-header-bg);
+  border: 1px solid var(--s-header-border);
+  box-shadow: var(--s-header-shadow);
+  -webkit-backdrop-filter: var(--s-header-blur);
+  backdrop-filter: var(--s-header-blur);
+}
+
+html[data-theme="light"][data-sang] .brand {
+  color: var(--bright);
+}
+
+html[data-theme="light"][data-sang] .site-nav a {
+  border: 1px solid transparent;
+  color: var(--s-nav-ink);
+  font-weight: 500;
+}
+
+html[data-theme="light"][data-sang] .site-nav a:hover,
+html[data-theme="light"][data-sang] .site-nav-live a:hover,
+html[data-theme="light"][data-sang] .site-nav-live a[aria-current="page"]:hover {
+  background: var(--s-nav-hover-bg);
+  color: var(--bright);
+}
+
+html[data-theme="light"][data-sang] .site-nav-live a:hover {
+  background: transparent;
+}
+
+html[data-theme="light"][data-sang] .site-nav a[aria-current="page"],
+html[data-theme="light"][data-sang] .site-nav a.is-active {
+  background: var(--s-nav-active-bg);
+  border-color: var(--s-nav-active-border);
+  color: var(--s-nav-active-ink);
+  font-weight: 600;
+}
+
+html[data-theme="light"][data-sang] .nav-glow {
+  background: var(--s-nav-glow);
+  border: 0;
+  box-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .theme-toggle,
+html[data-theme="light"][data-sang] .settings-btn,
+html[data-theme="light"][data-sang] .palette-open,
+html[data-theme="light"][data-sang] .mobile-nav-summary {
+  background: var(--s-surface);
+  border: 1px solid var(--s-border-strong);
+  color: var(--ink);
+  box-shadow: none;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-1) var(--ease-out);
+}
+
+html[data-theme="light"][data-sang] .theme-toggle:hover,
+html[data-theme="light"][data-sang] .settings-btn:hover,
+html[data-theme="light"][data-sang] .palette-open:hover,
+html[data-theme="light"][data-sang] .mobile-nav-summary:hover {
+  background: var(--s-surface-2);
+  border-color: var(--accent);
+  color: var(--bright);
+}
+
+/* --- Nút --- */
+
+html[data-theme="light"][data-sang] .btn {
+  background: var(--s-btn-bg);
+  color: var(--s-btn-ink);
+  border: 1px solid var(--s-btn-border);
+  border-radius: var(--s-radius-btn);
+  box-shadow: var(--s-btn-shadow);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  transition:
+    transform var(--dur-1) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+html[data-theme="light"][data-sang] .btn:hover {
+  background: var(--s-btn-hover-bg);
+  color: var(--s-btn-ink);
+  transform: translateY(-1px);
+  box-shadow: var(--s-btn-shadow);
+}
+
+html[data-theme="light"][data-sang] .btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: var(--s-btn-shadow);
+}
+
+html[data-theme="light"][data-sang] .btn-quiet,
+html[data-theme="light"][data-sang] .btn-quiet:hover {
+  background: var(--s-btn2-bg);
+  border-color: var(--s-btn2-border);
+  color: var(--s-btn2-ink);
+  box-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .btn-quiet:hover {
+  border-color: var(--accent);
+}
+
+/* --- Thẻ: gỡ viền mực và bóng cứng, nối vào biến --- */
+
+html[data-theme="light"][data-sang] .tile,
+html[data-theme="light"][data-sang] .hub-card,
+html[data-theme="light"][data-sang] .board-news,
+html[data-theme="light"][data-sang] .about,
+html[data-theme="light"][data-sang] .fresh-col,
+html[data-theme="light"][data-sang] .gb-card,
+html[data-theme="light"][data-sang] .garden-card,
+html[data-theme="light"][data-sang] .market-card,
+html[data-theme="light"][data-sang] .year-card,
+html[data-theme="light"][data-sang] .stat-grid > div,
+html[data-theme="light"][data-sang] .now-row,
+html[data-theme="light"][data-sang] .admin-item,
+html[data-theme="light"][data-sang] .admin-card,
+html[data-theme="light"][data-sang] .cv-section,
+html[data-theme="light"][data-sang] .pf-chart,
+html[data-theme="light"][data-sang] .stack,
+html[data-theme="light"][data-sang] .world-card,
+html[data-theme="light"][data-sang] .co-may {
+  background: var(--s-surface);
+  -webkit-backdrop-filter: var(--s-blur);
+  backdrop-filter: var(--s-blur);
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius);
+  box-shadow: var(--s-shadow);
+}
+
+/* motion.css cho các thẻ này một hiệu ứng theo cuộn bằng animation. Animation luôn thắng transform
+   khi rê chuột, nên ở ba bản này tắt nó đi: sang.ts lo việc hiện dần. */
+html[data-theme="light"][data-sang] .tile,
+html[data-theme="light"][data-sang] .gb-card,
+html[data-theme="light"][data-sang] .garden-card {
+  animation: none;
+}
+
+html[data-theme="light"][data-sang] .tile,
+html[data-theme="light"][data-sang] .hub-card,
+html[data-theme="light"][data-sang] .gb-card,
+html[data-theme="light"][data-sang] .garden-card,
+html[data-theme="light"][data-sang] .stat-grid > div,
+html[data-theme="light"][data-sang] .now-row,
+html[data-theme="light"][data-sang] .fresh-col,
+html[data-theme="light"][data-sang] .cv-section {
+  transition:
+    transform var(--dur-normal) var(--ease-out),
+    box-shadow var(--dur-normal) var(--ease-out),
+    border-color var(--dur-fast) ease;
+}
+
+html[data-theme="light"][data-sang] .tile:hover,
+html[data-theme="light"][data-sang] .hub-card:hover,
+html[data-theme="light"][data-sang] .gb-card:hover,
+html[data-theme="light"][data-sang] .garden-card:hover,
+html[data-theme="light"][data-sang] .stat-grid > div:hover,
+html[data-theme="light"][data-sang] .now-row:hover {
+  border-color: var(--s-border-strong);
+  background-color: var(--s-surface);
+  transform: var(--s-lift);
+  box-shadow: var(--s-shadow-hover);
+}
+
+/* Ô lớn ở trang chủ: bỏ màu giấy dán theo thứ tự. */
+html[data-theme="light"][data-sang] .tiles > .tile {
+  background: var(--s-surface);
+}
+
+html[data-theme="light"][data-sang] .tile .tile-text {
+  color: var(--fg-2);
+}
+
+html[data-theme="light"][data-sang] .tile .meta {
+  color: var(--muted);
+}
+
+html[data-theme="light"][data-sang] .tile-title {
+  color: var(--bright);
+}
+
+html[data-theme="light"][data-sang] .tile:hover .eyebrow {
+  animation: none;
+}
+
+/* Thẻ trạng thái: bỏ dải màu dày phía trên. */
+html[data-theme="light"][data-sang] .hub-card,
+html[data-theme="light"][data-sang] .status-hub > .hub-card {
+  border-top-width: 1px;
+  border-top-color: var(--s-border);
+}
+
+/* Điện thoại: thẻ trạng thái xếp một cột, chữ không bị bóp trong ô 170px. */
+@media (max-width: 30rem) {
+  html[data-theme="light"][data-sang] .status-hub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html[data-theme="light"][data-sang] .hub-head,
+html[data-theme="light"][data-sang] .hub-sub {
+  color: var(--muted);
+}
+
+html[data-theme="light"][data-sang] .hub-value {
+  color: var(--bright);
+}
+
+/* Danh sách. Khung ngoài (ol) không vẽ nền: từng dòng đã là một thẻ. */
+html[data-theme="light"][data-sang] .entries,
+html[data-theme="light"][data-sang] .reading-list,
+html[data-theme="light"][data-sang] .pages-list {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .entries > li {
+  background: var(--s-surface);
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius-s);
+  box-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .board-news .entries > li {
+  background: var(--s-surface-2);
+  border-color: transparent;
+}
+
+html[data-theme="light"][data-sang] .facts {
+  background: var(--s-surface);
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .about .facts,
+html[data-theme="light"][data-sang] .tile .facts,
+html[data-theme="light"][data-sang] .cv-section .facts {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .facts li {
+  border-color: var(--s-border);
+}
+
+html[data-theme="light"][data-sang] .fact-key {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+html[data-theme="light"][data-sang] .about .facts.facts-timeline {
+  border-left: 1px solid var(--s-border-strong);
+}
+
+html[data-theme="light"][data-sang] .stat-grid dt {
+  color: var(--muted);
+}
+
+html[data-theme="light"][data-sang] .stat-grid dd {
+  color: var(--bright);
+  font-weight: 700;
+}
+
+/* Nhãn nhỏ */
+html[data-theme="light"][data-sang] .live-tag {
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--s-tag-bg);
+  color: var(--s-tag-ink);
+  font-weight: 600;
+}
+
+html[data-theme="light"][data-sang] .live-tag-past {
+  background: var(--s-surface-2);
+  border-color: var(--s-border);
+  color: var(--fg-2);
+}
+
+html[data-theme="light"][data-sang] .live-tag-miss {
+  background: #fde7e7;
+  color: #9f1d1d;
+}
+
+html[data-theme="light"][data-sang] .score-tag,
+html[data-theme="light"][data-sang] .stage {
+  border: 1px solid var(--s-border);
+  border-radius: var(--radius-pill);
+  background: var(--s-surface-2);
+  color: var(--ink);
+}
+
+/* Logo Spotify vẫn trên nền đen đặc như quy định (legacy.css). Chỉ bỏ viền mực và bóng màu bên ngoài. */
+html[data-theme="light"][data-sang] .spotify-credit {
+  border: 0;
+  border-radius: var(--s-radius-s);
+  box-shadow: none;
+}
+
+/* --- Cửa sổ dòng lệnh --- */
+
+html[data-theme="light"][data-sang] .term {
+  --ink: var(--s-term-ink);
+  --bright: var(--s-term-ink);
+  --soft: var(--s-term-ink);
+  --muted: var(--s-term-muted);
+  --rule: var(--s-border);
+  --field-rule: var(--s-border-strong);
+  --accent: var(--s-term-accent);
+  --accent-deep: var(--s-term-accent);
+  --accent-ink: #ffffff;
+  background: var(--s-term-bg);
+  color: var(--s-term-ink);
+}
+
+html[data-theme="light"][data-sang] .term-bar {
+  background: var(--s-term-bar);
+  border-bottom: 1px solid var(--s-border);
+  color: var(--s-term-muted);
+}
+
+html[data-theme="light"][data-sang] .term-chips button {
+  background: var(--s-surface);
+  border: 1px solid var(--s-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--s-term-ink);
+  box-shadow: none;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-1) ease;
+}
+
+html[data-theme="light"][data-sang] .term-chips button:hover {
+  background: var(--s-surface-2);
+  border-color: var(--s-term-accent);
+  color: var(--s-term-ink);
+}
+
+html[data-theme="light"][data-sang] .term-chips button:active {
+  transform: scale(0.96);
+}
+
+/* --- Bảng số liệu --- */
+
+html[data-theme="light"][data-sang] .board-scroll {
+  background: var(--s-surface);
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius-s);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .board th,
+html[data-theme="light"][data-sang] .board thead th,
+html[data-theme="light"][data-sang] .board th .meta {
+  background: var(--s-th-bg);
+  color: var(--s-th-ink);
+  border-bottom: 1px solid var(--s-border);
+}
+
+html[data-theme="light"][data-sang] .board tbody th {
+  background: transparent;
+  color: var(--bright);
+  border-bottom-color: var(--s-border);
+}
+
+html[data-theme="light"][data-sang] .board tbody tr:hover {
+  background: var(--s-row-hover);
+}
+
+html[data-theme="light"][data-sang] .board-tabs a {
+  border: 1px solid var(--s-chip-border);
+  background: var(--s-chip-bg);
+  color: var(--s-chip-ink);
+}
+
+/* --- Form --- */
+
+html[data-theme="light"][data-sang] .field label,
+html[data-theme="light"][data-sang] fieldset.field legend {
+  color: var(--fg-2);
+  font-weight: 600;
+}
+
+html[data-theme="light"][data-sang] .field input,
+html[data-theme="light"][data-sang] .field textarea,
+html[data-theme="light"][data-sang] .field select,
+html[data-theme="light"][data-sang] .search-form input,
+html[data-theme="light"][data-sang] .score-input,
+html[data-theme="light"][data-sang] .palette-input {
+  background: var(--s-field-bg);
+  border: 1px solid var(--s-field-border);
+  border-radius: var(--s-radius-s);
+  color: var(--ink);
+  box-shadow: none;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+html[data-theme="light"][data-sang] .field input:focus,
+html[data-theme="light"][data-sang] .field textarea:focus,
+html[data-theme="light"][data-sang] .field select:focus,
+html[data-theme="light"][data-sang] .search-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  transform: none;
+}
+
+html[data-theme="light"][data-sang] .notice {
+  background: #e8f6ee;
+  border: 1px solid #b7e2c8;
+  border-radius: var(--s-radius-s);
+  box-shadow: none;
+  color: #14532d;
+}
+
+html[data-theme="light"][data-sang] .notice-error {
+  background: #fdecec;
+  border-color: #f5c2c2;
+  color: #8a1c1c;
+}
+
+html[data-theme="light"][data-sang] .empty-box {
+  background: var(--s-surface-2);
+  border: 1px dashed var(--s-border-strong);
+  border-radius: var(--s-radius-s);
+  box-shadow: none;
+  color: var(--fg-2);
+}
+
+html[data-theme="light"][data-sang] .cal-grid label,
+html[data-theme="light"][data-sang] .cal-grid button,
+html[data-theme="light"][data-sang] .cal-grid a,
+html[data-theme="light"][data-sang] .cal-day {
+  background: var(--s-surface);
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius-s);
+  color: var(--ink);
+}
+
+html[data-theme="light"][data-sang] .cal-grid label:has(input:checked),
+html[data-theme="light"][data-sang] .cal-day:has(input:checked) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* --- Bảng Tuỳ chỉnh, bảng lệnh Ctrl+K, thông báo nhỏ, menu điện thoại --- */
+
+html[data-theme="light"][data-sang] .display-settings,
+html[data-theme="light"][data-sang] .palette,
+html[data-theme="light"][data-sang] .mobile-nav-sheet {
+  background: var(--s-surface-pop);
+  border: 1px solid var(--s-border);
+  border-radius: calc(var(--s-radius) + 4px);
+  box-shadow: var(--s-shadow-pop);
+  color: var(--ink);
+}
+
+html[data-theme="light"][data-sang] .display-settings::backdrop,
+html[data-theme="light"][data-sang] .palette::backdrop {
+  background: color-mix(in srgb, var(--s-bg) 60%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+html[data-theme="light"][data-sang] .settings-head {
+  border-bottom: 1px solid var(--s-border);
+}
+
+html[data-theme="light"][data-sang] .swatch-btn,
+html[data-theme="light"][data-sang] .seg-btn,
+html[data-theme="light"][data-sang] .mobile-nav-sheet a {
+  background: var(--s-surface);
+  border: 1px solid var(--s-border);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .swatch-btn[aria-pressed="true"],
+html[data-theme="light"][data-sang] .seg-btn[aria-pressed="true"],
+html[data-theme="light"][data-sang] .mobile-nav-sheet a.is-active {
+  background: var(--s-nav-active-bg);
+  border-color: var(--accent);
+  color: var(--s-nav-active-ink);
+}
+
+html[data-theme="light"][data-sang] .swatch-dot {
+  border: 0;
+}
+
+html[data-theme="light"][data-sang] .palette-item[aria-selected="true"],
+html[data-theme="light"][data-sang] .palette-item.is-active {
+  background: var(--s-nav-active-bg);
+  color: var(--s-nav-active-ink);
+}
+
+html[data-theme="light"][data-sang] .toast {
+  background: var(--bright);
+  color: var(--s-bg);
+  border: 0;
+  border-radius: var(--s-radius-s);
+  box-shadow: var(--s-shadow-pop);
+}
+
+html[data-theme="light"][data-sang] kbd {
+  background: var(--s-surface);
+  border: 1px solid var(--s-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  color: var(--ink);
+}
+
+/* --- Nút Liên hệ ở góc --- */
+
+html[data-theme="light"][data-sang] .corner-contact > summary {
+  background: var(--s-btn-bg);
+  border: 1px solid var(--s-btn-border);
+  color: var(--s-btn-ink);
+  box-shadow: var(--s-shadow-hover);
+}
+
+html[data-theme="light"][data-sang] .corner-contact > summary:hover,
+html[data-theme="light"][data-sang] .corner-contact[open] > summary {
+  background: var(--s-btn-hover-bg);
+  color: var(--s-btn-ink);
+}
+
+html[data-theme="light"][data-sang] .corner-panel,
+html[data-theme="light"][data-sang] .link-preview {
+  background: var(--s-surface-pop);
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius);
+  box-shadow: var(--s-shadow-pop);
+}
+
+/* --- Chân trang --- */
+
+html[data-theme="light"][data-sang] .site-footer {
+  background: var(--s-footer-bg);
+  color: var(--s-footer-ink);
+  border: 1px solid var(--s-footer-border);
+  border-radius: var(--s-footer-radius);
+  font-weight: 500;
+}
+
+html[data-theme="light"][data-sang] .site-footer a,
+html[data-theme="light"][data-sang] .site-footer a:hover,
+html[data-theme="light"][data-sang] .footer-btn {
+  color: var(--s-footer-ink);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+html[data-theme="light"][data-sang] .site-footer kbd {
+  background: var(--s-surface);
+  color: var(--ink);
+  border: 1px solid var(--s-border-strong);
+}
+
+html[data-theme="light"][data-sang] .footer-live-badge,
+html[data-theme="light"][data-sang] .site-footer a.footer-live-badge {
+  background: var(--s-tag-bg);
+  color: var(--s-tag-ink);
+  border: 1px solid transparent;
+}
+
+html[data-theme="light"][data-sang] .directory summary,
+html[data-theme="light"][data-sang] .dir-group summary {
+  color: var(--bright);
+  font-weight: 700;
+}
+
+html[data-theme="light"][data-sang] .directory a,
+html[data-theme="light"][data-sang] .dir-group a {
+  color: var(--fg-2);
+}
+
+html[data-theme="light"][data-sang] .directory a:hover,
+html[data-theme="light"][data-sang] .dir-group a:hover {
+  color: var(--accent-deep);
+}
+
+/* --- Trang lỗi, Tổng kết năm, Đọc tin --- */
+
+html[data-theme="light"][data-sang] .error-digit {
+  color: var(--bright);
+  text-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .wrap-card {
+  background: var(--s-surface);
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .wrap-card.wrap-big,
+html[data-theme="light"][data-sang] .wrap-card.wrap-hot {
+  background: var(--accent-soft);
+}
+
+html[data-theme="light"][data-sang] .wrap-card.wrap-big .wrap-number,
+html[data-theme="light"][data-sang] .wrap-card.wrap-big .wrap-label,
+html[data-theme="light"][data-sang] .wrap-card.wrap-hot .wrap-number,
+html[data-theme="light"][data-sang] .wrap-card.wrap-hot .wrap-label {
+  color: var(--bright);
+}
+
+html[data-theme="light"][data-sang] .world-source {
+  border: 0;
+  background: var(--s-tag-bg);
+  color: var(--s-tag-ink);
+}
+
+html[data-theme="light"][data-sang] .world-grid > .world-card .world-source {
+  background: var(--s-tag-bg);
+}
+
+/* --- Mục Phân tích: gỡ viền mực ở các luật riêng của giao diện sáng trong pages.css --- */
+
+html[data-theme="light"][data-sang] .pt-nhan {
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+html[data-theme="light"][data-sang] .pt-nhan::before {
+  background: currentColor;
+}
+
+html[data-theme="light"][data-sang] .pt-nhan-tuan { color: var(--pt-tuan); }
+html[data-theme="light"][data-sang] .pt-nhan-cap-nhat { color: var(--pt-nhanh); }
+html[data-theme="light"][data-sang] .pt-nhan-kien-thuc { color: var(--pt-kien-thuc); }
+html[data-theme="light"][data-sang] .pt-nhan-nhap { color: var(--board-down); }
+
+html[data-theme="light"][data-sang] .pt-nhan-en,
+html[data-theme="light"][data-sang] .pt-ban-dich {
+  border: 1px solid var(--s-border-strong);
+  background: var(--s-surface);
+  color: var(--ink);
+}
+
+html[data-theme="light"][data-sang] .pt-chip {
+  border: 1px solid var(--s-chip-border);
+  background: var(--s-chip-bg);
+  color: var(--s-chip-ink);
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-1) ease;
+}
+
+html[data-theme="light"][data-sang] .pt-chip:hover {
+  border-color: var(--accent);
+}
+
+html[data-theme="light"][data-sang] .pt-chip[aria-current] {
+  border-color: var(--s-chip-active-bg);
+  background: var(--s-chip-active-bg);
+  color: var(--s-chip-active-ink);
+  box-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .pt-chip[aria-current] .pt-chip-so {
+  opacity: 1;
+}
+
+html[data-theme="light"][data-sang] .pt-noi-bat {
+  background: var(--s-surface);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .pt-ngay {
+  border: 1px solid var(--s-border);
+  border-top: 3px solid var(--pt-mau);
+  background: var(--s-surface);
+}
+
+html[data-theme="light"][data-sang] .pt-thong-so li {
+  border: 1px solid var(--s-border);
+  background: var(--s-surface);
+}
+
+html[data-theme="light"][data-sang] .pt-thong-so li.pt-so-lieu {
+  background: var(--s-surface-2);
+}
+
+html[data-theme="light"][data-sang] .pt-muc-luc {
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius-s);
+  background: var(--s-surface);
+}
+
+html[data-theme="light"][data-sang] .pt-noi-dung h2 {
+  border-top: 1px solid var(--s-border-strong);
+}
+
+html[data-theme="light"][data-sang] .pt-noi-dung > h2:first-child {
+  border-top: 0;
+}
+
+html[data-theme="light"][data-sang] .pt-noi-dung .bang-cuon {
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius-s);
+  box-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .pt-noi-dung thead th {
+  border-bottom: 1px solid var(--s-border-strong);
+  background: var(--s-th-bg);
+  color: var(--s-th-ink);
+}
+
+html[data-theme="light"][data-sang] .pt-hinh img {
+  border: 1px solid var(--s-border);
+  box-shadow: none;
+}
+
+html[data-theme="light"][data-sang] .pt-luu-y {
+  border: 1px dashed var(--s-border-strong);
+  color: var(--fg-2);
+}
+
+html[data-theme="light"][data-sang] .pt-luu-y strong {
+  background: var(--s-tag-bg);
+  color: var(--s-tag-ink);
+}
+
+html[data-theme="light"][data-sang] .pt-ke,
+html[data-theme="light"][data-sang] .pt-o-thi-truong {
+  border: 1px solid var(--s-border);
+  background: var(--s-surface);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .pt-o-thi-truong {
+  border-left: 4px solid var(--pt-mau);
+}
+
+html[data-theme="light"][data-sang] .pt-tu-cham {
+  border: 1px solid var(--s-border);
+  border-left: 4px solid var(--pt-mau, var(--accent));
+}
+
+/* --- Phần do sang.ts thêm vào trang: mặc định ẩn, từng bản bật phần mình dùng --- */
+
+.sang-art,
+.sang-ticker {
+  display: none;
+}
+
+/* Hiện dần khi cuộn: chỉ ẩn khi sang.ts đã chạy (lớp sang-live), nên JavaScript lỗi thì nội dung vẫn hiện. */
+html.sang-live[data-theme="light"][data-sang] .sang-an {
+  opacity: 0;
+  transform: var(--s-reveal-from, translateY(18px));
+}
+
+html.sang-live[data-theme="light"][data-sang] .sang-an.sang-hien {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--s-reveal-dur, 700ms) var(--ease-out),
+    transform var(--s-reveal-dur, 700ms) var(--s-reveal-ease, var(--ease-out));
+}

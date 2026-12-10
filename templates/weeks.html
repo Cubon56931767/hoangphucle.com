@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Đời theo tuần · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cal --weeks</span></p>
+<h1>Đời theo tuần</h1>
+{% if grid %}
+<p class="lead">Mỗi ô là một tuần, mỗi hàng là một năm, tính từ năm mình sinh. Đã đi qua {{ grid.lived }} trong {{ grid.total }} ô, khoảng {{ grid.percent }}%.</p>
+{# 4.160 ô nên dùng thẻ ngắn nhất cho nhẹ trang: i là đã qua, b là chưa tới, u là một mốc, s là tuần này. #}
+<div class="weeks" role="img" aria-label="Bản đồ {{ life_years }} năm theo tuần, đã đi qua {{ grid.lived }} trong {{ grid.total }} tuần">
+  {% for row in grid.rows %}<div class="weeks-row{% if row.age and row.age % 10 == 0 %} weeks-decade{% endif %}"><span class="weeks-age">{% if row.age % 10 == 0 %}{{ row.age }}{% endif %}</span>{% for tag, title in row.cells %}<{{ tag }}{% if title %} title="{{ title }}"{% endif %}></{{ tag }}>{% endfor %}</div>
+  {% endfor %}
+</div>
+<p class="meta">Ô đậm là đã qua, ô sáng rực là tuần này, ô trắng là một mốc. {{ life_years }} hàng chỉ là con số tròn, không phải dự đoán. Bản đồ chỉ tính theo năm sinh nên có thể lệch vài tháng.</p>
+<h2>Các mốc</h2>
+<ul class="facts">
+  {% for mark in grid.marks %}
+  <li><span class="fact-key">{{ mark.date }}</span><span>{{ mark.label }}</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty empty-box">Bản đồ này chưa mở. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Vé máy bay rẻ · Hoàng Phúc{% endblock %}
+{% macro book(item, label='Xem và đặt vé') %}{% if item.google %}<a class="btn ve-dat" href="{{ item.link }}" rel="nofollow noopener" target="_blank">Xem trên Google Flights<span class="sr-only">: {{ view.city }} đi {{ item.city }}, {{ item.depart_long }} (mở trang mới)</span></a>{% else %}<a class="btn ve-dat" href="{{ item.link }}" rel="nofollow sponsored noopener" target="_blank">{{ label }}<span class="sr-only">: {{ view.city }} đi {{ item.city }}, {{ item.depart_long }} (mở trang mới)</span></a>{% endif %}{% endmacro %}
+{% macro ticket(item) %}
+<li class="ve-the">
+  <p class="ve-noi"><span class="ve-ma">{{ item.code }}</span> <span class="ve-thanh-pho">{{ item.city }}</span>{% if item.country %} <span class="ve-nuoc">{{ item.country }}</span>{% endif %}</p>
+  <p class="ve-gia">{{ item.price_text }}</p>
+  <p class="ve-dong"><time datetime="{{ item.depart_iso }}">{{ item.depart_text }}</time> <span class="ve-loai">{{ item.return_text }}</span></p>
+  {% if item.google %}
+  <p class="ve-dong"><span class="ve-tron-goi">Đã gồm thuế, phí</span> <span class="ve-ten-hang">Giá Google Flights</span></p>
+  {% else %}
+  <p class="ve-dong">{% if item.airline %}<span class="ve-hang">{{ item.airline }}</span> {% endif %}{% if item.airline_name %}<span class="ve-ten-hang">{{ item.airline_name }}</span> {% endif %}{% if item.stops %}<span class="ve-chang{% if item.direct %} ve-chang-thang{% endif %}">{{ item.stops }}</span>{% endif %}{% if item.duration %} <span class="ve-gio">{{ item.duration }}</span>{% endif %}</p>
+  {% endif %}
+  {% if item.seen %}<p class="ve-thay">Cập nhật <time datetime="{{ item.seen_iso }}" title="{{ item.seen_full }}">{{ item.seen }}</time>{% if item.stale %} <span class="live-tag live-tag-miss">giá cũ</span>{% endif %}</p>{% endif %}
+  <p class="ve-nut">{% if item.link %}{{ book(item) }}{% endif %}<a class="ve-xem-lich" href="{{ url_for('ve_re_page') }}{{ item.calendar_href }}">Lịch giá<span class="sr-only"> đi {{ item.city }}</span></a></p>
+</li>
+{% endmacro %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ve-re --tu {{ view.origin }} --thang {{ view.month.value }}</span></p>
+<h1>Vé máy bay rẻ</h1>
+<p class="lead">Giá vé rẻ nhất bay từ Hà Nội, TP.HCM và Đà Nẵng. Sáu chặng chính giữa ba thành phố dùng giá Google Flights đã gồm thuế và phí, các chặng còn lại là giá người dùng Aviasales tìm thấy gần đây. Chọn nơi đi và tháng bay, rồi bấm vào chuyến để xem lại giá và đặt vé.</p>
+
+{% if view.enabled %}
+<nav class="ve-chon" aria-label="Chọn nơi đi và tháng bay">
+  <p class="ve-tab"><span class="ve-tab-nhan">Bay từ</span>{% for item in view.cities %}<a href="{{ url_for('ve_re_page') }}{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.name }} <span class="ve-tab-ma">{{ item.code }}</span></a>{% endfor %}</p>
+  <p class="ve-tab"><span class="ve-tab-nhan">Tháng</span>{% for item in view.months %}<a href="{{ url_for('ve_re_page') }}{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}</p>
+</nav>
+{% endif %}
+
+{% if not view.ready %}
+<div class="empty-box ve-chuan-bi">
+  <p class="ve-chuan-bi-dau">Mục này đang được chuẩn bị.</p>
+  {% if view.enabled %}
+  <p>Máy chủ chưa gom được giá vé bay từ {{ view.city }} cho {{ view.month.long }}. Bạn quay lại sau ít phút, hoặc chọn nơi đi, tháng khác ở trên nhé.</p>
+  {% else %}
+  <p>Khi máy chủ bắt đầu gom giá vé, các chặng rẻ nhất trong nước và đi nước ngoài sẽ hiện ở đây, kèm lịch giá theo từng ngày. Bạn quay lại sau nhé.</p>
+  {% endif %}
+</div>
+{% else %}
+
+<div class="ve-thanh">
+  <p class="ve-xep"><span class="ve-tab-nhan">Xếp theo</span>{% for item in view.sorts %}<a href="{{ url_for('ve_re_page') }}{{ item.href }}"{% if item.current %} aria-current="true"{% endif %}>{{ item.name }}</a>{% endfor %}</p>
+  {% if view.affiliate %}<p class="meta ve-hoa-hong">Link đặt vé có thể mang lại hoa hồng nhỏ cho trang, bạn không phải trả thêm.</p>{% endif %}
+</div>
+
+<p class="ve-tim"><a class="btn" href="{{ url_for('tim_ve_page') }}">Tìm chuyến theo ngày và xem nơi bán</a></p>
+
+<nav class="board-tabs" aria-label="Các phần trên trang">
+  {% if view.tet %}<a href="#ve-tet">Vé Tết</a>{% endif %}<a href="#noi-dia">Nội địa</a><a href="#quoc-te">Quốc tế</a><a href="#lich-gia">Lịch giá</a><a href="#luu-y">Lưu ý</a>
+</nav>
+
+{% if view.tet %}
+{% set tet = view.tet %}
+<section id="ve-tet" class="board-section ve-phan" aria-labelledby="ve-tet-dau">
+  <h2 id="ve-tet-dau">Vé {{ tet.name }}</h2>
+  <p class="meta">Mùng 1 Tết là {{ tet.date }}. Giá rẻ nhất và đắt nhất mỗi ngày bay trước và sau Tết, 1 người lớn, một chiều, đã gồm thuế và phí bắt buộc{% if tet.updated %}, cập nhật lúc {{ tet.updated }}{% endif %}.</p>
+  <ul class="ve-luoi">
+    {% for route in tet.routes %}
+    <li class="ve-the ve-tet">
+      <p class="ve-noi"><span class="ve-ma">{{ route.dest }}</span> <span class="ve-thanh-pho">{{ view.city }} đi {{ route.city }}</span></p>
+      {% for row in route.rows %}
+      <div class="ve-tet-dong">
+        <p class="ve-tet-ten">{{ row.name }} <span class="meta">({{ row.span }})</span></p>
+        <p>Rẻ nhất <strong class="ve-tet-gia">{{ row.low }}</strong>, <time datetime="{{ row.low_iso }}">{{ row.low_day }}</time></p>
+        <p class="meta">Đắt nhất {{ row.high }}, <time datetime="{{ row.high_iso }}">{{ row.high_day }}</time></p>
+        <p class="ve-nut"><a class="btn ve-dat" href="{{ row.link }}" rel="nofollow noopener" target="_blank">Xem ngày rẻ nhất trên Google Flights<span class="sr-only">: {{ view.city }} đi {{ route.city }}, {{ row.low_day }} (mở trang mới)</span></a></p>
+      </div>
+      {% endfor %}
+      <p class="ve-nut"><a class="ve-xem-lich" href="{{ url_for('ve_re_page') }}{{ route.calendar_href }}">Lịch giá tháng Tết<span class="sr-only"> đi {{ route.city }}</span></a></p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section id="noi-dia" class="board-section ve-phan" aria-labelledby="noi-dia-dau">
+  <h2 id="noi-dia-dau">Nội địa</h2>
+  <p class="meta">Giá rẻ nhất từ {{ view.city }} tới từng nơi trong nước, ngày bay trong {{ view.month.long }}.</p>
+  {% if view.domestic %}
+  <ul class="ve-luoi">{% for item in view.domestic %}{{ ticket(item) }}{% endfor %}</ul>
+  {% else %}
+  <p class="empty empty-box">Chưa có giá vé nội địa từ {{ view.city }} cho {{ view.month.long }}.</p>
+  {% endif %}
+</section>
+
+<section id="quoc-te" class="board-section ve-phan" aria-labelledby="quoc-te-dau">
+  <h2 id="quoc-te-dau">Quốc tế</h2>
+  <p class="meta">Tối đa {{ view.international_max }} nơi đến nước ngoài có giá rẻ nhất từ {{ view.city }}, ngày bay trong {{ view.month.long }}.</p>
+  {% if view.international %}
+  <ul class="ve-luoi">{% for item in view.international %}{{ ticket(item) }}{% endfor %}</ul>
+  {% else %}
+  <p class="empty empty-box">Chưa có giá vé đi nước ngoài từ {{ view.city }} cho {{ view.month.long }}.</p>
+  {% endif %}
+</section>
+
+<section id="lich-gia" class="board-section ve-phan" aria-labelledby="lich-gia-dau">
+  <h2 id="lich-gia-dau">Lịch giá</h2>
+  <form class="ve-form" method="get" action="{{ url_for('ve_re_page') }}#lich-gia">
+    <input type="hidden" name="tu" value="{{ view.origin }}">
+    <input type="hidden" name="thang" value="{{ view.month.value }}">
+    {% if view.sort != 'gia' %}<input type="hidden" name="xep" value="{{ view.sort }}">{% endif %}
+    <label for="ve-den">Bay từ {{ view.city }} đến</label>
+    <select id="ve-den" name="den">
+      {% for item in view.destinations %}<option value="{{ item.code }}"{% if item.code == view.dest %} selected{% endif %}>{{ item.label }}</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">Xem lịch</button>
+  </form>
+  {% if view.dest_missing %}<p class="notice">Chưa có giá cho nơi đến bạn chọn. Trang đang hiện {% if view.dest %}chặng rẻ nhất tháng này{% else %}các chặng đang có giá{% endif %}.</p>{% endif %}
+
+  {% if view.calendar %}
+  {% set cal = view.calendar %}
+  <p class="ve-lich-chang"><strong>{{ view.city }} → {{ view.dest_city }}</strong> <span class="meta">{{ view.month.long }}{% if view.dest_auto %}, chặng rẻ nhất tháng này{% endif %}{% if view.calendar_google %}, giá Google Flights đã gồm thuế và phí{% endif %}</span></p>
+  {% if cal.count %}
+  <ul class="ve-chu-giai" aria-label="Màu theo mức giá trong tháng">
+    {% for item in cal.legend %}<li><span class="ve-mau ve-muc-{{ item.level }}" aria-hidden="true"></span>{{ item.name }}: {{ item.span }}</li>{% endfor %}
+    <li><span class="ve-mau ve-mau-re-nhat" aria-hidden="true"></span>Ngày rẻ nhất tháng ({{ cal.lowest }})</li>
+  </ul>
+  {% endif %}
+  <div class="ve-lich" role="group" aria-label="Lịch giá {{ view.month.long }}, mỗi ô là giá rẻ nhất của ngày bay đó">
+    <div class="ve-lich-hang ve-lich-thu" aria-hidden="true">{% for name in cal.weekdays %}<span>{{ name }}</span>{% endfor %}</div>
+    {% for week in cal.weeks %}
+    <div class="ve-lich-hang">
+      {% for cell in week %}
+      {% set look = 've-o' ~ (' ve-o-qua' if cell.past else '') ~ (' ve-o-nay' if cell.today else '') ~ (' ve-muc-' ~ cell.level if cell.level else '') ~ (' ve-o-re-nhat' if cell.best else '') %}
+      {% if not cell.in_month %}
+      <span class="ve-o ve-o-ngoai" aria-hidden="true"></span>
+      {% elif cell.link %}
+      <a class="{{ look }}" href="{{ cell.link }}" rel="{{ 'nofollow noopener' if view.calendar_google else 'nofollow sponsored noopener' }}" target="_blank"><span class="ve-o-so" aria-hidden="true">{{ cell.number }}</span><span class="ve-o-gia" aria-hidden="true">{{ cell.price_short }}</span><span class="sr-only">{{ cell.label }}, xem và đặt vé (mở trang mới)</span></a>
+      {% else %}
+      <span class="{{ look }}"><span class="ve-o-so" aria-hidden="true">{{ cell.number }}</span>{% if cell.price_short %}<span class="ve-o-gia" aria-hidden="true">{{ cell.price_short }}</span>{% endif %}<span class="sr-only">{{ cell.label }}</span></span>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if cal.top %}
+  <h3 class="ve-ngay-re-dau">Những ngày rẻ nhất</h3>
+  <ol class="ve-ngay-re">
+    {% for item in cal.top %}
+    <li>
+      <p class="ve-ngay-re-dong"><time datetime="{{ item.depart_iso }}">{{ item.depart_long }}</time> <strong>{{ item.price_text }}</strong></p>
+      <p class="meta">{% if item.google %}Google Flights, đã gồm thuế và phí{% elif item.airline_name or item.airline %}{{ item.airline_name or item.airline }}{% endif %}{% if item.stops %} · {{ item.stops }}{% endif %}{% if item.seen %} · cập nhật {{ item.seen }}{% endif %}</p>
+      {% if item.link %}<p class="ve-nut">{{ book(item) }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty empty-box">Chưa có giá theo ngày cho chặng {{ view.city }} đi {{ view.dest_city }} trong {{ view.month.long }}. Bạn thử tháng khác hoặc nơi đến khác nhé.</p>
+  {% endif %}
+  {% if view.calendar_google %}
+  <p class="meta">Mỗi ô là giá rẻ nhất của ngày bay đó trên Google Flights, 1 người lớn, một chiều, đã gồm thuế và phí bắt buộc, chưa gồm hành lý ký gửi{% if view.calendar_updated %}, cập nhật lúc {{ view.calendar_updated }}{% endif %}. Bấm vào ô để xem các chuyến của ngày đó trên Google Flights. Màu chia theo thứ hạng giá trong tháng, từ xanh (rẻ) tới đỏ (đắt).</p>
+  {% else %}
+  <p class="meta">Mỗi ô là giá rẻ nhất đã thấy cho ngày bay đó, bấm vào ô để xem và đặt vé. Ô trống là chưa ai tìm chặng này cho ngày đó, không có nghĩa là hết vé. Màu chia theo thứ hạng giá trong tháng, từ xanh (rẻ) tới đỏ (đắt), nên một ngày giá cao bất thường không kéo mọi ngày khác về cùng một màu.</p>
+  {% endif %}
+  {% else %}
+  <p class="empty empty-box">Chọn một nơi đến ở trên để xem giá từng ngày trong {{ view.month.long }}.</p>
+  {% endif %}
+</section>
+
+<section id="luu-y" class="board-section ve-luu-y" aria-labelledby="luu-y-dau">
+  <h2 id="luu-y-dau">Lưu ý khi xem giá</h2>
+  <ul>
+    {% if view.google %}<li>Sáu chặng chính giữa Hà Nội, TP.HCM, Đà Nẵng và phần Vé Tết dùng giá Google Flights, lấy qua SerpApi: giá rẻ nhất mỗi ngày cho 1 người lớn, một chiều, đã gồm thuế và phí bắt buộc, chưa gồm hành lý ký gửi và các phí không bắt buộc. Máy chủ lấy lại khoảng mỗi ngày một lần, nên giá có thể đã đổi.</li>{% endif %}
+    <li>Các chặng khác lấy từ Travelpayouts, tức dữ liệu của Aviasales, dựa trên những lượt tìm vé gần đây của người dùng. Giá có thể đã cũ, đã đổi hoặc chuyến đã hết vé, nên hãy xem lại trên trang đặt vé trước khi trả tiền.</li>
+    <li>Giá ghi bằng đồng và có thể đã được quy đổi từ ngoại tệ, nên có lúc lệch một chút so với trang đặt vé. Giá có thể chưa gồm hành lý ký gửi, phí chọn chỗ hay phí thanh toán.</li>
+    <li>Bấm "Xem và đặt vé" là bạn sang trang của Aviasales (hoặc nơi bán vé họ dẫn tới), bấm "Xem trên Google Flights" là sang Google, theo điều kiện và chính sách riêng tư của họ. Trang này không bán vé và không nhận tiền vé của bạn.</li>
+    <li>Số liệu để tham khảo, không phải lời khuyên nên mua vé nào hay mua lúc nào.</li>
+    {% if view.affiliate %}<li>Link đặt vé có thể mang lại hoa hồng nhỏ cho trang, bạn không phải trả thêm.</li>{% endif %}
+  </ul>
+  <p class="meta">Trong Terminal: <code>curl 'hoangphucle.com/ve-re?tu={{ view.origin }}'</code>. Máy chủ chỉ gửi nơi đi, nơi đến và ngày bay cho Travelpayouts và SerpApi, không gửi gì về bạn. Xem thêm ở trang <a href="{{ url_for('privacy') }}">Quyền riêng tư</a>.</p>
+</section>
+{% endif %}
+{% endblock %}

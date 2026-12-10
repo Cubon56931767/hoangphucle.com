@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Nền tối Terminal: vân màn hình CRT. Khách thấy khi trình duyệt tắt JavaScript (không có data-dem);
+   Studio Đêm gỡ lớp vân này ở themes/dem-truoc.css. static/site.js không bao giờ đặt
+   data-theme="dark", nên các luật cũ viết theo bộ chọn đó đã bỏ ngày 17/11/2026.
+   ========================================================================== */
+
+html:not([data-theme="light"]) {
+  color-scheme: dark;
+}
+
+/* Subtle CRT scanline & vignette overlay in dark mode */
+html:not([data-theme="light"]) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(circle at 50% 35%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+  opacity: 0.55;
+}

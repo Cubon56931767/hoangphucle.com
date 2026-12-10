@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_notes.html" import book_item, prediction_item, question_item %}
+{% block title %}Ghi chép · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls ghi-chep/</span></p>
+<h1>Ghi chép</h1>
+<p class="lead">Những thứ mình đọc, nghĩ và thử đoán, ghi lại cho khỏi quên. Muốn theo dõi thì dùng <a href="{{ url_for('feed') }}">feed RSS</a>.</p>
+{% if garden %}
+<div class="fresh-head"><h2>Vườn ghi chú</h2><a href="{{ url_for('garden_page') }}">Xem tất cả</a></div>
+<ol class="entries">{% for note in garden %}<li><p class="book-title"><a href="{{ url_for('garden_note', slug=note.slug) }}">{{ note.title }}</a> <span class="stage stage-{{ note.stage }}">{{ stages[note.stage] }}</span></p><p class="meta">Sửa lần cuối {{ note.updated_at|vn_date }}</p></li>{% endfor %}</ol>
+{% endif %}
+{% if books %}
+<div class="fresh-head"><h2>Tủ sách</h2><a href="{{ url_for('books_page') }}">Xem tất cả</a></div>
+<ol class="entries">{% for book in books %}{{ book_item(book) }}{% endfor %}</ol>
+{% endif %}
+{% if has_predictions %}
+<div class="fresh-head"><h2>Dự đoán</h2><a href="{{ url_for('predictions_page') }}">Xem tất cả và điểm số</a></div>
+{% if predictions %}
+<ol class="entries">{% for item in predictions %}{{ prediction_item(item) }}{% endfor %}</ol>
+{% elif score %}
+<p class="meta">Đã chấm {{ score.count }} dự đoán, đúng {{ score.hits }}.</p>
+{% endif %}
+{% endif %}
+{% if questions %}
+<div class="fresh-head"><h2>Câu hỏi mình đang tìm lời giải</h2><a href="{{ url_for('questions_page') }}">Xem tất cả</a></div>
+<ol class="entries">{% for question in questions %}{{ question_item(question) }}{% endfor %}</ol>
+{% endif %}
+{% if not (garden or books or has_predictions or questions) %}
+<p class="empty empty-box">Mình đang viết những dòng đầu tiên. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

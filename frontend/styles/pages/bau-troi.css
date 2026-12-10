@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Phần lấy từ API ngoài: thẻ thời tiết trang chủ (không khí, mưa, bão), trang Bầu trời (/bau-troi),
+   tỉ lệ cược Fed (/vi-mo), Internet Việt Nam (/may-chu).
+   Màu biểu đồ đã kiểm bằng validate_palette.js của skill dataviz:
+   - Máy bay (định danh, 3 màu + xám): bộ màu mẫu xanh lá, cam, xanh dương; dưới đất là xám kèm hình vuông.
+   - Fed (phân kỳ): xanh là giảm lãi suất, xám là giữ nguyên, cam là tăng; mỗi nhánh đậm dần ra ngoài, hai nhánh
+     cân độ sáng; chữ trên từng ô đạt từ 4.5:1.
+   - Bão (một sắc đỏ, đậm theo cấp): áp thấp, bão, bão mạnh.
+   Bản Studio Đêm đặt tay ở themes/dem-a.css (đảo chiều: càng mạnh càng sáng).
+   ========================================================================== */
+
+:root {
+  --bt-len: #199e70;
+  --bt-ha: #d95926;
+  --bt-bay: #3987e5;
+  --bt-dat: #7c7c8a;
+  --bt-radar-nen: rgba(127, 127, 140, 0.06);
+  --bt-bao-1: #b8434d;
+  --bt-bao-2: #ef5d68;
+  --bt-bao-3: #ffb0b6;
+  --fed-giam-50: #8fb8ff;
+  --fed-giam-25: #3f6fc4;
+  --fed-giu: #4a4a57;
+  --fed-tang-25: #c26a32;
+  --fed-tang-50: #ffb27a;
+  --fed-chu-giam-50: #0b0b10;
+  --fed-chu-giam-25: #f5f5f8;
+  --fed-chu-giu: #f5f5f8;
+  --fed-chu-tang-25: #0b0b10;
+  --fed-chu-tang-50: #0b0b10;
+}
+
+html[data-theme="light"] {
+  --bt-len: #1baf7a;
+  --bt-ha: #eb6834;
+  --bt-bay: #2a78d6;
+  --bt-dat: #8a8a96;
+  --bt-radar-nen: rgba(79, 70, 229, 0.04);
+  --bt-bao-1: #d9505b;
+  --bt-bao-2: #b91c2b;
+  --bt-bao-3: #6f0d19;
+  --fed-giam-50: #2b52c4;
+  --fed-giam-25: #7aa6f2;
+  --fed-giu: #d4d4d8;
+  --fed-tang-25: #efa067;
+  --fed-tang-50: #a8400f;
+  --fed-chu-giam-50: #ffffff;
+  --fed-chu-giam-25: #16161a;
+  --fed-chu-giu: #16161a;
+  --fed-chu-tang-25: #16161a;
+  --fed-chu-tang-50: #ffffff;
+}
+
+/* --- Thẻ thời tiết trang chủ --- */
+
+.hub-tt { display: flex; align-items: center; gap: 0.4rem; }
+.hub-aqi { flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px var(--rule); }
+.hub-aqi:not([class*="hub-aqi-"]) { display: none; }
+.hub-aqi-tot { background: #00b050; }
+.hub-aqi-trung-binh { background: #f5d300; }
+.hub-aqi-kem { background: #ff7e00; }
+.hub-aqi-xau { background: #e5231b; }
+.hub-aqi-rat-xau { background: #8f3f97; }
+.hub-aqi-nguy-hai { background: #7e0023; }
+.hub-bao a { font-weight: 600; }
+
+/* --- Trang Bầu trời --- */
+
+.bt-muc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0 1.5rem; }
+.bt-muc a {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+}
+.bt-phan { margin-top: 2.5rem; scroll-margin-top: 5rem; }
+.bt-vi-tri { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0 0 1rem; }
+.bt-vi-tri .meta { flex: 1 1 18rem; margin: 0; }
+.bt-nut-vi-tri {
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft, transparent);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bt-nut-vi-tri:hover { background: var(--accent); color: var(--bg); }
+.bt-nut-vi-tri:disabled { opacity: 0.6; cursor: progress; }
+.bt-phai { text-anchor: end; }
+.bt-radar-chu, .bt-mb-nhan { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.bt-tom-tat { max-width: 46rem; color: var(--ink); }
+
+.bt-radar-hang { display: grid; gap: 1rem 1.5rem; align-items: start; margin: 1rem 0; }
+@media (min-width: 48rem) {
+  .bt-radar-hang { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); }
+}
+.bt-radar { margin: 0; }
+.bt-radar-svg { display: block; width: 100%; height: auto; max-width: 26rem; }
+.bt-radar-nen { fill: var(--bt-radar-nen); stroke: var(--rule); }
+.bt-radar-vong { fill: none; stroke: var(--rule); stroke-dasharray: 2 4; }
+.bt-radar-truc { stroke: var(--rule); }
+.bt-radar-chu, .bt-mb-nhan { fill: var(--muted); font-family: var(--font-mono); font-size: 10px; }
+.bt-radar-san-bay { fill: var(--ink); }
+.bt-radar-huong { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
+.bt-duong-bang { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.bt-trung-tam { fill: var(--muted); }
+.bt-ban { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.bt-mb { cursor: pointer; outline: none; }
+.bt-mb-vung { fill: transparent; }
+.bt-mb-hinh { stroke: var(--bg); stroke-width: 1.5; paint-order: stroke; }
+.bt-mb-nhan { fill: var(--ink); font-size: 9.5px; }
+.bt-mb:hover .bt-mb-vung, .bt-mb:focus-visible .bt-mb-vung { fill: none; stroke: var(--accent); stroke-width: 2; }
+.bt-mb-len .bt-mb-hinh, .bt-o-len { fill: var(--bt-len); background: var(--bt-len); }
+.bt-mb-ha .bt-mb-hinh, .bt-o-ha { fill: var(--bt-ha); background: var(--bt-ha); }
+.bt-mb-bay .bt-mb-hinh, .bt-o-bay { fill: var(--bt-bay); background: var(--bt-bay); }
+.bt-mb-dat .bt-mb-hinh, .bt-o-dat { fill: var(--bt-dat); background: var(--bt-dat); }
+
+.bt-chu-giai { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin: 0.75rem 0; padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--muted); }
+.bt-chu-giai li { display: flex; align-items: center; gap: 0.4rem; }
+.bt-o { display: inline-block; flex: none; width: 10px; height: 10px; margin-right: 0.35rem; border-radius: 2px; vertical-align: -1px; }
+.bt-chu-giai .bt-o { margin-right: 0; }
+.bt-tip { min-height: 2.6em; }
+.bt-bang td, .bt-bang th { text-align: left; white-space: nowrap; }
+.bt-bang .bt-so { font-variant-numeric: tabular-nums; }
+.bt-so-hieu { font-family: var(--font-mono); font-weight: 600; }
+
+/* Bão */
+.bt-bao-ds { margin: 0.75rem 0; padding: 0; list-style: none; }
+.bt-bao-the { padding: 0.75rem 1rem; border: 1px solid var(--rule); border-left: 4px solid var(--bt-bao-2); border-radius: var(--radius-m); }
+.bt-bao-the + .bt-bao-the { margin-top: 0.6rem; }
+.bt-bao-ten { margin: 0; }
+.bt-bao-hinh { max-width: 40rem; margin: 1rem 0 0.5rem; }
+.bt-gio { fill: var(--bt-bao-2); stroke: none; }
+.bt-gio-60 { opacity: 0.12; }
+.bt-gio-90 { opacity: 0.2; }
+.bt-gio-120 { opacity: 0.3; }
+.bt-o.bt-gio-60 { background: var(--bt-bao-2); opacity: 0.45; }
+.bt-duong { fill: none; stroke-width: 3; stroke-linecap: round; }
+.bt-duong-ap-thap { stroke: var(--bt-bao-1); background: var(--bt-bao-1); }
+.bt-duong-bao { stroke: var(--bt-bao-2); background: var(--bt-bao-2); }
+.bt-duong-bao-manh, .bt-duong-bao-rat-manh, .bt-duong-sieu-bao { stroke: var(--bt-bao-3); background: var(--bt-bao-3); }
+.bt-o-ap-thap, .bt-o-vung-thap { background: var(--bt-bao-1); }
+.bt-o-bao { background: var(--bt-bao-2); }
+.bt-o-bao-manh, .bt-o-bao-rat-manh, .bt-o-sieu-bao { background: var(--bt-bao-3); }
+.bt-du-bao { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
+.bt-moc { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.bt-moc-chu, .bt-tam-chu { fill: var(--ink); font-family: var(--font-mono); font-size: 12px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.bt-tam-chu { font-weight: 700; }
+.bt-tam { fill: var(--bt-bao-3); stroke: var(--bg); stroke-width: 2; }
+.bt-vach { display: inline-block; width: 18px; height: 3px; border-radius: 2px; }
+.bt-vach-du-bao { height: 0; border-top: 2px dashed var(--ink); background: none; }
+@media (max-width: 40rem) {
+  .bt-moc-chu, .bt-tam-chu { font-size: 17px; }
+}
+
+/* ISS và ảnh Trái Đất */
+.bt-iss-lan-toi { max-width: 40rem; margin: 1rem 0; padding: 1rem 1.25rem; border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--panel); }
+.bt-iss-lan-toi p { margin: 0.25rem 0; }
+.bt-iss-nhan { color: var(--muted); font-size: var(--fs-sm); }
+.bt-iss-gio { font-size: var(--step-1); font-weight: 700; color: var(--ink); }
+.bt-trai-dat { max-width: 30rem; margin: 1rem 0; }
+.bt-trai-dat img { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+
+/* --- Fed ở trang Vĩ mô --- */
+
+.fed-tom-tat { max-width: 46rem; }
+.fed-chu-giai { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin: 0.5rem 0 1rem; padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--muted); }
+.fed-chu-giai li { display: flex; align-items: center; gap: 0.4rem; }
+.fed-chu-giai .fed-o { width: 12px; height: 12px; border-radius: 3px; }
+.fed-hang { max-width: 46rem; margin: 0; padding: 0; list-style: none; }
+.fed-ky + .fed-ky { margin-top: 0.9rem; }
+.fed-ky-ten { margin: 0 0 0.3rem; }
+.fed-thanh { display: block; overflow: visible; }
+.fed-thanh rect { stroke: var(--bg); stroke-width: 2; }
+.fed-o.fed-giam-50 { fill: var(--fed-giam-50); background: var(--fed-giam-50); }
+.fed-o.fed-giam-25 { fill: var(--fed-giam-25); background: var(--fed-giam-25); }
+.fed-o.fed-giu { fill: var(--fed-giu); background: var(--fed-giu); }
+.fed-o.fed-tang-25 { fill: var(--fed-tang-25); background: var(--fed-tang-25); }
+.fed-o.fed-tang-50 { fill: var(--fed-tang-50); background: var(--fed-tang-50); }
+.fed-so { font-family: var(--font-mono); font-size: 12px; font-weight: 600; pointer-events: none; }
+.fed-so-giam-50 { fill: var(--fed-chu-giam-50); }
+.fed-so-giam-25 { fill: var(--fed-chu-giam-25); }
+.fed-so-giu { fill: var(--fed-chu-giu); }
+.fed-so-tang-25 { fill: var(--fed-chu-tang-25); }
+.fed-so-tang-50 { fill: var(--fed-chu-tang-50); }
+.fed-bang-mo { margin: 1rem 0 0.5rem; }
+.fed-bang-mo summary { cursor: pointer; color: var(--accent); }
+
+/* --- Internet Việt Nam ở trang Máy chủ --- */
+
+.radar-vn { margin-top: 2.5rem; }
+.radar-bieu-do { max-width: 46rem; margin: 1rem 0; padding: 0.9rem 1rem 0.75rem; border: 1px solid var(--rule); background: var(--panel); }
+.radar-svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.radar-day, .radar-ngay { stroke: var(--rule); stroke-width: 1; }
+.radar-vung { fill: var(--accent); opacity: 0.12; }
+.radar-duong { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.radar-diem circle { fill: transparent; }
+.radar-tro { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: 0; }
+.radar-tro.dt-hien { opacity: 0.7; }
+.radar-nhan { fill: var(--muted); font-family: var(--font-mono); font-size: 22px; }
+@media (min-width: 48rem) {
+  .radar-nhan { font-size: 13px; }
+}
+.radar-so { margin-top: 1rem; }
+.radar-top { columns: 2 12rem; margin: 0.5rem 0 1rem; }
+.radar-top li { break-inside: avoid; }

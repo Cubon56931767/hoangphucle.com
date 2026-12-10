@@ -1,0 +1,30 @@
+/* Tốc độ: những chỉnh nhỏ để trang nhẹ máy hơn mà nhìn vẫn y như cũ. */
+
+/* Chấm xanh "Mac Mini đã chạy" ở chân mọi trang (và trang chủ, trang Máy chủ).
+   Bản cũ cho box-shadow toả ra, nên trình duyệt phải vẽ lại trang 60 lần mỗi giây, suốt lúc trang mở.
+   Bản này vẽ vòng toả bằng một lớp riêng, chỉ đổi transform và opacity: card đồ hoạ tự lo, máy gần như không tốn gì.
+   Màu vòng trùng màu chấm, nên phần vòng đè lên chấm không đổi màu gì. Lúc đứng yên vòng trong suốt,
+   nên khi tắt chuyển động (theo máy, nút tắt riêng, chế độ đọc) chỉ còn chấm như bản cũ. */
+.live-pulse-dot {
+  position: relative;
+  box-shadow: none;
+  animation: none;
+}
+
+.live-pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  animation: pulseRing 2s infinite;
+}
+
+/* Bán kính 4px lên 12px, đúng như box-shadow toả 0 lên 8px của bản cũ. */
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 1; }
+  70% { transform: scale(3); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}

@@ -1,0 +1,332 @@
+/* ==========================================================================
+   Lịch sự kiện (/lich) và trang sửa lịch vĩ mô (/admin/lich-su-kien)
+   - Mỗi nhóm sự kiện một màu (biến --lich-mau đổi theo lớp lich-<nhóm>): chấm trên ô lịch, viền trái của từng dòng.
+   - Ô lịch 7 cột (thứ Hai đầu hàng) để nhìn nhanh ngày nào có sự kiện, bấm thì nhảy tới ngày đó trong danh sách.
+   - Giao diện sáng theo kiểu sticker của Studio: viền mực đen, nền trắng, bóng cứng.
+   ========================================================================== */
+
+:root {
+  --lich-vi-mo: #fbbf24;
+  --lich-co-tuc: #4ade80;
+  --lich-dai-hoi: #c084fc;
+  --lich-phat-hanh: #5ad8ff;
+  --lich-canh-bao: #fb7185;
+}
+
+html[data-theme="light"] {
+  --lich-vi-mo: #b45309;
+  --lich-co-tuc: #15803d;
+  --lich-dai-hoi: #7e22ce;
+  --lich-phat-hanh: #0369a1;
+  --lich-canh-bao: #be123c;
+}
+
+.lich-vi-mo { --lich-mau: var(--lich-vi-mo); }
+.lich-co-tuc { --lich-mau: var(--lich-co-tuc); }
+.lich-dai-hoi { --lich-mau: var(--lich-dai-hoi); }
+.lich-phat-hanh { --lich-mau: var(--lich-phat-hanh); }
+.lich-canh-bao { --lich-mau: var(--lich-canh-bao); }
+
+.lich-cham {
+  display: inline-block;
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--lich-mau, var(--muted));
+}
+
+/* --- Tổng số và chú giải màu --- */
+
+.lich-tom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.lich-tong { margin: 0; }
+
+.lich-tong strong {
+  color: var(--bright);
+  font-family: var(--font-mono);
+}
+
+.lich-chu-giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.lich-chu-giai li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* --- Ô lịch theo tuần --- */
+
+.lich-luoi {
+  display: grid;
+  gap: 4px;
+  max-width: 30rem;
+  margin: 0 0 2rem;
+}
+
+.lich-hang {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.lich-hang-thu span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xs);
+  text-align: center;
+}
+
+.lich-o {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 2.6rem;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-s);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.lich-o-ngoai { opacity: 0.35; }
+
+.lich-o-co {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--bright);
+  font-weight: 700;
+}
+
+.lich-o-co:hover,
+.lich-o-co:focus-visible { border-color: var(--accent); }
+
+.lich-o-nay {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.lich-o-thang {
+  display: block;
+  color: var(--accent);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lich-o-cham {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.lich-o-cham .lich-cham {
+  width: 0.42rem;
+  height: 0.42rem;
+}
+
+/* --- Danh sách theo ngày --- */
+
+.lich-ds {
+  max-width: 46rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lich-ngay {
+  margin: 0 0 1.75rem;
+  scroll-margin-top: 6rem;
+}
+
+.lich-ngay-dau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.6rem;
+  padding: 0 0 0.35rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--fs-lg);
+}
+
+.lich-ngay-dau::before { content: none; }
+
+.lich-thu { color: var(--bright); }
+
+.lich-con {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 400;
+}
+
+.lich-ngay-nay .lich-con { color: var(--accent); }
+
+.lich-muc {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lich-su {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--lich-mau);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.lich-su p { margin: 0; }
+
+.lich-dong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.55rem;
+}
+
+.lich-ma {
+  color: var(--lich-mau);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.lich-ten {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.lich-vai {
+  padding: 0 0.4rem;
+  border: 1px solid var(--lich-mau);
+  border-radius: var(--radius-pill);
+  color: var(--lich-mau);
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xs);
+  white-space: nowrap;
+}
+
+.lich-chi-tiet {
+  margin-top: 0.25rem;
+  color: var(--soft);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.lich-su .lich-nguon {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* --- Cách đọc --- */
+
+.lich-ghi-chu {
+  max-width: 46rem;
+  margin: 2.5rem 0 0;
+}
+
+.lich-ghi-chu dl {
+  display: grid;
+  gap: 0.35rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.lich-ghi-chu dt {
+  color: var(--bright);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.lich-ghi-chu dd {
+  margin: 0 0 0.5rem;
+  color: var(--soft);
+}
+
+@media (min-width: 40rem) {
+  .lich-ghi-chu dl { grid-template-columns: 9rem minmax(0, 1fr); }
+  .lich-ghi-chu dd { margin: 0; }
+}
+
+/* --- Trang quản trị: sự kiện sắp tới (bấm để sửa) và đã qua --- */
+
+.lich-sua {
+  max-width: 46rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.lich-sua summary {
+  padding: 0.55rem 0;
+  cursor: pointer;
+}
+
+.lich-sua-ngay {
+  margin-right: 0.5rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.lich-sua[open] { padding-bottom: 1rem; }
+
+.lich-da-qua {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lich-da-qua li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* --- Giao diện sáng: viền mực, nền trắng, bóng cứng --- */
+
+html[data-theme="light"] .lich-su {
+  border: 1.5px solid var(--ink);
+  border-left: 6px solid var(--lich-mau);
+  background: #ffffff;
+  box-shadow: var(--hard-sm);
+}
+
+html[data-theme="light"] .lich-o { border-color: rgba(20, 20, 20, 0.22); }
+
+html[data-theme="light"] .lich-o-co {
+  border: 1.5px solid var(--ink);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+html[data-theme="light"] .lich-o-thang { color: var(--accent-deep); }
+
+html[data-theme="light"] .lich-cham { box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.35); }

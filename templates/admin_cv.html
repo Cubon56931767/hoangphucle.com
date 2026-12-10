@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Quản trị CV · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>CV</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="lead">Trang <a href="{{ url_for('cv_page') }}">/cv</a> hiện khi có mục đầu tiên. Link liên hệ lấy từ phần Liên hệ trong Hồ sơ.</p>
+
+{% macro entry_form(item=None) %}
+<form class="stack" method="post" action="{{ url_for('admin_add_cv') }}">
+  {{ hidden_csrf() }}
+  {% set k = item.id if item else 'moi' %}
+  {% if item %}<input type="hidden" name="entry_id" value="{{ item.id }}">{% endif %}
+  <div class="field"><label for="cv-section-{{ k }}">Phần</label><select id="cv-section-{{ k }}" name="section">{% for name in sections %}<option{% if item and item.section == name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="cv-title-{{ k }}">Tên (ví dụ: tên ngành, vị trí, giải thưởng)</label><input id="cv-title-{{ k }}" name="title" type="text" required maxlength="{{ limits.title }}" value="{{ item.title if item else '' }}"></div>
+  <div class="field"><label for="cv-org-{{ k }}">Nơi (trường, công ty, tổ chức, không bắt buộc)</label><input id="cv-org-{{ k }}" name="org" type="text" maxlength="{{ limits.org }}" value="{{ item.org if item else '' }}"></div>
+  <div class="field"><label for="cv-period-{{ k }}">Thời gian (ví dụ: 2023 - 2027, không bắt buộc)</label><input id="cv-period-{{ k }}" name="period" type="text" maxlength="{{ limits.period }}" value="{{ item.period if item else '' }}"></div>
+  <div class="field"><label for="cv-detail-{{ k }}">Mô tả (không bắt buộc)</label><textarea id="cv-detail-{{ k }}" name="detail" rows="3" maxlength="{{ limits.detail }}">{{ item.detail if item else '' }}</textarea></div>
+  <div class="field"><label for="cv-pos-{{ k }}">Thứ tự trong phần (số nhỏ đứng trước)</label><input id="cv-pos-{{ k }}" name="position" type="number" value="{{ item.position if item else 0 }}" min="-999" max="999"></div>
+  <details class="admin-more"{% if item and item.title_en %} open{% endif %}>
+    <summary>Bản tiếng Anh cho trang /en/cv (không bắt buộc)</summary>
+    <div class="field"><label for="cv-title-en-{{ k }}">Tên, tiếng Anh</label><input id="cv-title-en-{{ k }}" name="title_en" type="text" maxlength="{{ limits.title }}" value="{{ item.title_en if item else '' }}"></div>
+    <div class="field"><label for="cv-org-en-{{ k }}">Nơi, tiếng Anh</label><input id="cv-org-en-{{ k }}" name="org_en" type="text" maxlength="{{ limits.org }}" value="{{ item.org_en if item else '' }}"></div>
+    <div class="field"><label for="cv-period-en-{{ k }}">Thời gian, tiếng Anh (ví dụ: 2023 - present)</label><input id="cv-period-en-{{ k }}" name="period_en" type="text" maxlength="{{ limits.period }}" value="{{ item.period_en if item else '' }}"></div>
+    <div class="field"><label for="cv-detail-en-{{ k }}">Mô tả, tiếng Anh</label><textarea id="cv-detail-en-{{ k }}" name="detail_en" rows="3" maxlength="{{ limits.detail }}">{{ item.detail_en if item else '' }}</textarea></div>
+  </details>
+  <button class="btn" type="submit">{{ 'Lưu thay đổi' if item else 'Thêm' }}</button>
+</form>
+{% endmacro %}
+<h2>Thêm một mục</h2>
+<p class="meta">Ô nào chưa điền tiếng Anh thì trang <a href="{{ url_for('en_cv') }}">/en/cv</a> hiện bản tiếng Việt.</p>
+{{ entry_form() }}
+
+<h2>File CV để tải</h2>
+<p class="meta">Tải file CV (PDF) lên <a href="{{ url_for('admin_library') }}">Thư viện</a> trước, rồi chọn ở đây. Trang CV sẽ có nút tải.</p>
+<form class="stack" method="post" action="{{ url_for('admin_cv_file') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="cv-file">File</label>
+    <select id="cv-file" name="token"><option value="">Không có nút tải</option>{% for item in files %}<option value="{{ item.token }}"{% if item.token == chosen %} selected{% endif %}>{{ item.title }} ({{ item.filename }})</option>{% endfor %}</select>
+  </div>
+  <button class="btn btn-quiet" type="submit">Lưu</button>
+</form>
+
+{% if entries %}
+<h2>Các mục</h2>
+{% for item in entries %}
+<article class="admin-item">
+  <p class="book-title">{{ item.title }} <span class="meta">{{ item.section }} · thứ tự {{ item.position }}</span></p>
+  <p class="meta">{{ item.org }}{% if item.org and item.period %} · {% endif %}{{ item.period }}{% if item.title_en %} · có tiếng Anh{% endif %}</p>
+  <details class="admin-more"><summary>Sửa</summary>{{ entry_form(item) }}</details>
+  <div class="admin-actions">
+    <form method="post" action="{{ url_for('admin_delete_note', kind='cv', item_id=item.id) }}" data-confirm="Xoá mục này?">{{ hidden_csrf() }}<button class="btn btn-quiet" type="submit">Xoá</button></form>
+  </div>
+</article>
+{% endfor %}
+{% endif %}
+{% endblock %}

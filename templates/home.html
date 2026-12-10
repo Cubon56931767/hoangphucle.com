@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% from "_apps.html" import app_card %}
+{% block content %}
+<!-- Thích đọc mã nguồn à? Có trò này cho bạn: gõ hunt trong cửa sổ dòng lệnh. -->
+<section class="hero">
+  <p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">whoami</span></p>
+  <h1 class="banner">
+    <span class="sr-only">Hoàng Phúc</span>
+    <span class="banner-art" aria-hidden="true"><span class="banner-word">                   ██╗
+                   ╚██╗
+                    ╚═╝
+██╗  ██╗ ██████╗  █████╗ ███╗   ██╗ ██████╗
+██║  ██║██╔═══██╗██╔══██╗████╗  ██║██╔════╝
+███████║██║   ██║███████║██╔██╗ ██║██║  ███╗
+██╔══██║██║   ██║██╔══██║██║╚██╗██║██║   ██║
+██║  ██║╚██████╔╝██║  ██║██║ ╚████║╚██████╔╝
+╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ </span><span class="banner-word">                     ██╗
+                    ██╔╝
+                    ╚═╝
+██████╗ ██╗  ██╗██╗   ██╗ ██████╗
+██╔══██╗██║  ██║██║   ██║██╔════╝
+██████╔╝███████║██║   ██║██║
+██╔═══╝ ██╔══██║██║   ██║██║
+██║     ██║  ██║╚██████╔╝╚██████╗
+╚═╝     ╚═╝  ╚═╝ ╚═════╝  ╚═════╝<span class="cursor"></span></span></span>
+  </h1>
+  <div class="hero-split">
+    <div class="hero-text">
+      <p class="tagline">Học kinh doanh, quan tâm tới tài chính và thị trường, thích tự dựng những món nhỏ chạy trên một chiếc Mac Mini ở nhà.</p>
+      <p class="lead">Chào bạn, mình là Hoàng Phúc, sinh viên ngành Quản trị Kinh doanh (Chương trình Chất lượng cao) tại Phân hiệu Trường Đại học Ngoại thương ở TP. Hồ Chí Minh. Trang này là góc nhỏ để mình ghi lại những thứ đó.</p>
+      <div class="hero-actions">
+        {# Khách vào trang chủ nhiều nhất, mà mục Phân tích là phần được đọc nhiều nhất: nút chính dẫn thẳng tới bài mới nhất. #}
+        <a class="btn" href="{{ url_for('phan_tich_post', slug=analysis[0].slug) if analysis else url_for('phan_tich_page') }}">Đọc phân tích mới nhất</a>
+        <a class="btn btn-quiet" href="{{ url_for('guestbook') }}">Để lại lời nhắn</a>
+      </div>
+      <p class="hero-them"><a href="{{ url_for('now') }}">Xem mình đang làm gì</a></p>
+    </div>
+    <section class="term" aria-label="Cửa sổ dòng lệnh">
+      <div class="term-bar">
+        <span class="term-dots" aria-hidden="true"></span>
+        <span>visitor@hoangphucle.com: ~</span>
+      </div>
+      <div class="term-body{% if listening.track %} term-body-playing{% endif %}" data-shell-scroll tabindex="0">
+        <div data-shell-log role="log" aria-live="polite">
+          <p class="term-cmd">$ cat dang-dien-ra.txt</p>
+          <dl class="term-now" data-shell-now>
+            {% for field in fields %}
+            {% if field.key == 'listening' %}
+            <div><dt>{{ field.label }}</dt><dd{% if listening.live %} data-listening="{{ url_for('listening_live') }}" data-listening-key="{{ listening.key }}"{% endif %}>{{ listening.html }}</dd></div>
+            {% elif field.value %}
+            <div><dt>{{ field.label }}</dt><dd>{{ field.value }}</dd></div>
+            {% endif %}
+            {% endfor %}
+          </dl>
+        </div>
+        <form class="term-input" data-shell hidden data-game="{{ url_for('guess_game') }}" data-diary="{{ url_for('diary_page') }}" data-now="{{ url_for('now') }}" data-reading="{{ url_for('reading') }}"{% if has_notebook() %} data-notebook="{{ url_for('notebook') }}"{% endif %} {% if has_rows('papers') %} data-research="{{ url_for('research_page') }}"{% endif %}{% if has_rows('questions') %} data-questions="{{ url_for('questions_page') }}"{% endif %}{% if birth_year() %} data-weeks="{{ url_for('weeks_page') }}"{% endif %} data-guestbook="{{ url_for('guestbook') }}" data-contact="{{ url_for('contact') }}" data-server="{{ url_for('server_page') }}" data-sources="{{ url_for('sources_page') }}" data-pages="{{ url_for('pages_index') }}" data-market="{{ url_for('market_page') }}" data-search="{{ url_for('search_page') }}"{% if has_public_files() %} data-library="{{ url_for('library_page') }}"{% endif %}{% if has_rows('garden_notes') %} data-garden="{{ url_for('garden_page') }}"{% endif %}{% if has_rows('uses_items') %} data-uses="{{ url_for('uses_page') }}"{% endif %} data-info='{{ shell_info|tojson }}'>
+          <label for="shell-input"><span class="sr-only">Gõ lệnh</span><span aria-hidden="true">$</span></label>
+          <input id="shell-input" type="text" maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="gõ help rồi Enter">
+        </form>
+      </div>
+      <div class="term-chips" data-shell-chips hidden>
+        <button type="button" data-run="help">help</button>
+        <button type="button" data-run="whoami">whoami</button>
+        <button type="button" data-run="ls">ls</button>
+        <button type="button" data-run="neofetch">neofetch</button>
+        <button type="button" data-run="market">market</button>
+        <button type="button" data-run="matrix">matrix</button>
+      </div>
+    </section>
+  </div>
+</section>
+<section class="status-hub" aria-label="Trạng thái sống" data-status-hub data-hub-url="{{ url_for('status_hub_live') }}">
+  <article class="hub-card">
+    <div class="hub-head">
+      <span>Máy chủ</span>
+      <span class="live-pulse-dot" aria-hidden="true"></span>
+    </div>
+    <p class="hub-value" data-hub-server>Mac Mini M4 · {{ status.uptime }}</p>
+    <div class="hub-sub">
+      <span data-hub-cpu>CPU {{ status.busy }}% · Ổ đĩa {{ status.disk }}%</span>
+      <a href="{{ url_for('server_page') }}">Chi tiết</a>
+    </div>
+  </article>
+  <article class="hub-card">
+    <div class="hub-head">
+      <span>Thị trường</span>
+      <span class="hub-num">VN30</span>
+    </div>
+    <p class="hub-value" data-hub-market>{% if quote %}VN-Index {{ quote.value }} ({{ quote.change }}){% else %}Bảng điện VN30, vàng, tỷ giá{% endif %}</p>
+    <div class="hub-sub">
+      <span>Tự cập nhật</span>
+      <a href="{{ url_for('market_page') }}">Bảng giá</a>
+    </div>
+  </article>
+  <article class="hub-card">
+    <div class="hub-head">
+      <span data-weather-city>{{ weather.city }}</span>
+      <span class="hub-num" data-hub-clock>{{ now_time }}</span>
+    </div>
+    <p class="hub-value" data-weather-main>{% if weather.temp_c is not none %}{{ weather.temp_c }}°C · {{ weather.desc }}{% else %}{{ weather.desc }}{% endif %}</p>
+    {# Không khí, UV, mưa 2 giờ tới (weather.py), bão đang ở Biển Đông (bao.py). Thiếu số thì dòng đó ẩn. #}
+    <p class="hub-am hub-tt" data-weather-detail{% if not weather.detail %} hidden{% endif %}><span class="hub-aqi{% if weather.air %} hub-aqi-{{ weather.air.key }}{% endif %}" data-weather-aqi aria-hidden="true"></span><span data-weather-detail-text>{{ weather.detail }}</span></p>
+    <p class="hub-am hub-tt" data-weather-rain{% if not weather.rain %} hidden{% endif %}>{{ weather.rain.text if weather.rain }}</p>
+    {% if storm %}<p class="hub-am hub-tt hub-bao"><a href="{{ url_for('bau_troi_page') }}#bao">{{ storm.short }}</a></p>{% endif %}
+    {% if lunar %}<p class="hub-am"><a href="{{ url_for('lich_am_page') }}"><span class="sr-only">Âm lịch hôm nay: </span>{{ lunar.date }}</a>{% if lunar.countdown_short %} · {{ lunar.countdown_short }}{% endif %}</p>{% endif %}
+    <div class="hub-sub">
+      <span>Giờ Việt Nam</span>
+      <button class="geo-btn" type="button" data-geo-weather hidden>Theo vị trí</button>
+    </div>
+  </article>
+  {% for card in app_cards %}{{ app_card(card) }}{% endfor %}
+</section>
+{# Phân tích mới: ba bài công khai mới nhất (app.home_analysis), cùng thẻ với hàng trạng thái ở trên. Chưa có bài thì ẩn. #}
+{% if analysis %}
+<section class="home-pt" aria-labelledby="home-pt-ten">
+  <div class="fresh-head home-pt-dau">
+    <h2 id="home-pt-ten">Phân tích mới</h2>
+    <a class="more-link" href="{{ url_for('phan_tich_page') }}">Xem tất cả bài phân tích</a>
+  </div>
+  <ol class="home-pt-list">
+    {% for post in analysis %}
+    <li class="hub-card home-pt-the pt-loai-{{ post.kind }}">
+      <p class="pt-nhan-dong home-pt-nhan"><span class="pt-nhan pt-nhan-{{ post.kind }}"{% if post.lang != 'vi' %} lang="{{ post.lang }}"{% endif %}>{{ post.kind_name }}</span> <time class="home-pt-ngay" datetime="{{ post.date.isoformat() }}">{{ post.date.strftime('%d/%m/%Y') }}</time></p>
+      <h3 class="pt-muc-tieu-de home-pt-tieu-de"><a href="{{ url_for('phan_tich_post', slug=post.slug) }}"{% if post.lang != 'vi' %} hreflang="{{ post.lang }}" lang="{{ post.lang }}"{% endif %}>{{ post.title }}</a></h3>
+      <p class="home-pt-tom-tat"{% if post.lang != 'vi' %} lang="{{ post.lang }}"{% endif %}>{{ post.summary }}</p>
+      <p class="home-pt-phu"><span>Đọc khoảng {{ post.minutes }} phút</span></p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{# Bảng tin: tin bạn nhắn qua Telegram. Không có tin thì ẩn, tin mới tới thì site.js tự hiện lên. #}
+<section class="board-news" data-board-news="{{ url_for('board_live') }}"{% if not board %} hidden{% endif %} aria-live="polite">
+  <h2><span class="board-news-dot" aria-hidden="true"></span>Tin nhắn từ mình</h2>
+  <ol class="entries entries-short" data-board-list>
+    {% for item in board %}
+    <li>
+      <p class="entry-body">{{ item.body }}</p>
+      <p class="meta">{{ item.when }} · {{ item.left }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+<section class="about">
+  <h2>Vài điều về mình</h2>
+  <ul class="facts facts-timeline">
+    <li><span class="fact-key">Nghiên cứu</span><span>Là tác giả chính của một bài working paper về phát triển kinh tế xanh ở Hàn Quốc và bài học cho Việt Nam. {% if has_rows('papers') %}<a href="{{ url_for('research_page') }}">Xem bài</a>{% else %}<a href="{{ url_for('contact') }}">Hỏi mình về bài này</a>{% endif %}</span></li>
+    <li><span class="fact-key">07/2027</span><span>Dự kiến tốt nghiệp đại học.{% if countdown.graduate %} <span class="fact-count" data-count>{{ countdown.graduate }}</span>{% endif %}</span></li>
+    <li><span class="fact-key">09/2027</span><span>Đang chuẩn bị nhập học thạc sĩ Tài chính (MSc Finance) ở Anh.{% if has_rows('applications') %} <a href="{{ url_for('du_hoc_page') }}">Xem các trường đã nộp</a>.{% endif %}{% if countdown.enrol %} <span class="fact-count" data-count>{{ countdown.enrol }}</span>{% endif %}</span></li>
+  </ul>
+</section>
+{# Các ô lớn, học cách Apple.com giới thiệu từng sản phẩm: dòng nhỏ, tiêu đề to, link "›". #}
+<section class="tiles" aria-label="Các phần chính của trang">
+  {% for tile in tiles %}
+  <article class="tile tile-{{ tile.key }}{% if loop.first %} tile-wide{% endif %}">
+    <p class="eyebrow">{{ tile.eyebrow }}</p>
+    <h2 class="tile-title">{{ tile.title }}</h2>
+    <p class="tile-text">{{ tile.text }}</p>
+    <p class="tile-links">{% for label, url in tile.links %}<a class="more-link" href="{{ url }}">{{ label }}</a>{% endfor %}</p>
+  </article>
+  {% endfor %}
+</section>
+<section class="fresh">
+  <div class="fresh-col">
+    <div class="fresh-head">
+      <h2>Tin mới nhất</h2>
+      <a href="{{ url_for('reading') }}">Xem tất cả</a>
+    </div>
+    {% if news %}
+    <ol class="reading-list">
+      {% for item in news %}
+      <li{% if not item.thumb %} class="no-thumb"{% endif %}>
+        <a class="reading-title" href="{{ item.link }}" target="_blank" rel="noopener nofollow">{{ item.title }}</a>
+        {% if item.thumb %}
+        <a class="reading-thumb" href="{{ item.link }}" target="_blank" rel="noopener nofollow" tabindex="-1" aria-hidden="true">
+          <img src="{{ url_for('reading_thumb', name=item.thumb) }}" alt="" width="240" height="160" loading="lazy">
+        </a>
+        {% endif %}
+        <p class="meta">{% if item.source %}<strong>{{ item.source }}</strong> · {% endif %}{{ item.date|vn_time }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="empty empty-box">Chưa có tin nào.</p>
+    {% endif %}
+  </div>
+  <div class="fresh-col">
+    <div class="fresh-head">
+      <h2>Lời nhắn mới</h2>
+      <a href="{{ url_for('guestbook') }}">Viết lời nhắn</a>
+    </div>
+    {% if notes %}
+    <ol class="entries entries-short">
+      {% for entry in notes %}
+      <li>
+        <p class="entry-body">{{ entry.body }}</p>
+        <p class="meta"><strong>{{ entry.name }}</strong> · {{ entry.created_at|vn_time }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="empty empty-box">Chưa có lời nhắn nào. Bạn mở hàng nhé.</p>
+    {% endif %}
+  </div>
+</section>
+{# Con trỏ của mọi người (static/choi/con-tro.js): chỉ hiện trên máy có chuột; vị trí giữ 6 giây trong bộ nhớ máy chủ. #}
+<p class="meta con-tro" data-con-tro hidden><button class="btn btn-quiet" type="button" aria-pressed="true">Ẩn con trỏ của khách khác</button> Bạn đang thấy chuột của những người khác đang mở trang này, kèm thành phố của họ.</p>
+<script src="{{ url_for('static', filename='choi/con-tro.js') }}" defer></script>
+{% endblock %}

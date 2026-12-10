@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Lịch sự kiện · Quản trị · Hoàng Phúc{% endblock %}
+{% macro event_form(row=None) %}
+<form class="stack admin-item"{% if not row %} id="them"{% endif %} method="post" action="{{ url_for('admin_save_lich') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% set key = row.id if row else 'moi' %}
+  {% if row %}<input type="hidden" name="id" value="{{ row.id }}">{% endif %}
+  {% if not row %}<h2>Thêm sự kiện</h2>{% endif %}
+  <div class="field"><label for="t-{{ key }}">Tên sự kiện</label><input id="t-{{ key }}" name="title" type="text" required maxlength="{{ limits.title }}" value="{{ row.title if row else '' }}" placeholder="Fed họp chính sách tiền tệ (FOMC)"></div>
+  <div class="field"><label for="b-{{ key }}">Ngày (bắt đầu)</label><input id="b-{{ key }}" name="starts_on" type="date" required value="{{ row.starts_on if row else '' }}"></div>
+  <div class="field"><label for="k-{{ key }}">Ngày kết thúc (bỏ trống nếu chỉ một ngày, tối đa {{ span_max }} ngày sau)</label><input id="k-{{ key }}" name="ends_on" type="date" value="{{ row.ends_on if row else '' }}"></div>
+  <div class="field"><label for="g-{{ key }}">Ghi chú (không bắt buộc)</label><input id="g-{{ key }}" name="note" type="text" maxlength="{{ limits.note }}" value="{{ row.note if row else '' }}"></div>
+  <div class="field"><label for="n-{{ key }}">Nguồn (tên cơ quan)</label><input id="n-{{ key }}" name="source" type="text" maxlength="{{ limits.source }}" value="{{ row.source if row else '' }}"></div>
+  <div class="field"><label for="l-{{ key }}">Link nguồn (https://)</label><input id="l-{{ key }}" name="link" type="url" maxlength="{{ limits.link }}" value="{{ row.link if row else '' }}"></div>
+  <button class="btn" type="submit">{{ 'Lưu' if row else 'Thêm vào lịch' }}</button>
+</form>
+{% if row %}
+<form class="admin-actions" method="post" action="{{ url_for('admin_delete_lich', event_id=row.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-quiet" type="submit">Xoá {{ row.title }}</button>
+</form>
+{% endif %}
+{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Lịch sự kiện: phần vĩ mô</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="meta">Các dòng này hiện ở <a href="{{ url_for('lich_page') }}">trang Lịch sự kiện</a> khi còn trong 60 ngày tới, và trong bản tin 7 giờ sáng khi còn trong 7 ngày. Sự kiện doanh nghiệp (cổ tức, đại hội cổ đông) trang tự lấy từ VNDirect, không cần nhập ở đây. Nhập ngày theo giờ Việt Nam, ghi nguồn chính thức để khách kiểm lại được.</p>
+{{ event_form() }}
+
+<h2>Sắp tới ({{ upcoming|length }})</h2>
+{% for row in upcoming %}
+<details class="lich-sua" id="su-kien-{{ row.id }}">
+  <summary><span class="lich-sua-ngay">{{ row.starts_on|vn_date }}{% if row.ends_on %} đến {{ row.ends_on|vn_date }}{% endif %}</span> {{ row.title }}</summary>
+  {{ event_form(row) }}
+</details>
+{% else %}
+<p class="empty">Chưa có sự kiện nào sắp tới.</p>
+{% endfor %}
+
+{% if past %}
+<h2>Đã qua ({{ past|length }})</h2>
+<ul class="lich-da-qua">
+  {% for row in past %}
+  <li>{{ row.starts_on|vn_date }}{% if row.ends_on %} đến {{ row.ends_on|vn_date }}{% endif %}: {{ row.title }}
+    <form class="inline-form" method="post" action="{{ url_for('admin_delete_lich', event_id=row.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-quiet" type="submit">Xoá</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

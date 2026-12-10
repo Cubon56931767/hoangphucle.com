@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Thư viện · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls -lh thu-vien/</span></p>
+<h1>Thư viện</h1>
+<p class="lead">Tài liệu mình chia sẻ. Bấm vào tên để xem chi tiết, hoặc tải về luôn.</p>
+{% if owner_logged_in() %}<p><a class="btn" href="{{ url_for('admin_library') }}">Tải file lên</a> <span class="meta">Chỉ bạn thấy nút này.</span></p>{% endif %}
+{% if files %}
+<ol class="entries library-list">
+  {% for item in files %}
+  <li>
+    <p class="book-title"><a href="{{ url_for('library_item', token=item.token) }}">{{ item.title }}</a> <span class="score-tag">{{ item.label }}</span></p>
+    {% if item.note %}<p class="entry-body book-note">{{ item.note }}</p>{% endif %}
+    <p class="meta">{{ item.size_text }} · Đăng ngày {{ item.created_at|vn_date }} · {{ item.downloads }} lượt tải</p>
+    <p class="library-actions">
+      <a class="btn" href="{{ url_for('library_download', token=item.token) }}" download>Tải về</a>
+      {% if item.viewable %}<a class="btn btn-quiet" href="{{ url_for('library_download', token=item.token, xem=1) }}" target="_blank" rel="noopener">Xem trong trình duyệt</a>{% endif %}
+    </p>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty empty-box">Thư viện chưa có tài liệu nào. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

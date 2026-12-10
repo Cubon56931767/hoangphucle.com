@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Máy chủ · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">neofetch</span></p>
+<h1>Máy chủ</h1>
+<p class="lead">Trang này chạy trên một chiếc máy tính ở nhà mình. Đây là tình trạng của nó ngay lúc bạn mở trang.</p>
+<div class="ecg-banner">
+  <div>
+    <strong><span class="live-pulse-dot" aria-hidden="true"></span> Nhịp sống máy chủ</strong>
+    <p class="meta">{{ status.hardware }} · chạy liên tục {{ status.uptime }}</p>
+  </div>
+  <svg class="ecg-svg" viewBox="0 0 220 36" aria-hidden="true">
+    <path class="ecg-path" d="M 0 18 L 45 18 L 58 8 L 68 29 L 78 4 L 88 32 L 98 14 L 108 18 L 160 18 L 172 10 L 182 26 L 192 18 L 220 18"></path>
+  </svg>
+</div>
+<dl class="stat-grid">
+  <div><dt>Máy</dt><dd>{{ status.hardware }}</dd></div>
+  <div><dt>Đã chạy liên tục</dt><dd>{{ status.uptime }}</dd></div>
+  <div><dt>Trang đã lên mạng</dt><dd data-count>{{ days_online }}</dd></div>
+  <div><dt>Đang bận</dt><dd data-count>{{ status.busy }}%</dd></div>
+  <div><dt>Ổ đĩa đã dùng</dt><dd data-count>{{ status.disk }}%</dd></div>
+  <div><dt>Tin đang có</dt><dd data-count>{{ news_count }}</dd></div>
+  <div><dt>Lời nhắn đã đăng</dt><dd data-count>{{ message_count }}</dd></div>
+</dl>
+<p class="meta">"Đang bận" là tải trung bình một phút chia cho {{ status.cores }} nhân xử lý. Máy cũng tự kể mỗi ngày của nó ở <a href="{{ url_for('diary_page') }}">Nhật ký máy</a>.</p>
+
+<h2>90 ngày qua</h2>
+{% if history %}
+<div class="uptime-grid" role="img" aria-label="Lịch sử máy chạy{% if history.percent %}: {{ history.percent }}% thời gian kể từ {{ history.since }}{% endif %}">
+  {% for day in history.days %}<span class="uptime-day uptime-{{ day.kind }}" title="{{ day.title }}"></span>{% endfor %}
+</div>
+<p class="meta">{% if history.percent %}Chạy {{ history.percent }}% thời gian, tính từ {{ history.since }}.{% else %}Bắt đầu ghi từ {{ history.since }}, chưa đủ dữ liệu để tính.{% endif %} Ô sáng là chạy gần như cả ngày, ô mờ là có lúc dừng, ô đỏ là dừng quá nửa ngày, ô trống là chưa ghi. Máy tự ghi 5 phút một lần, nên chỉ biết máy và trang có chạy không, không đo được lỗi đường truyền.</p>
+{% else %}
+<p class="empty empty-box">Máy mới bắt đầu ghi lại. Bạn quay lại sau nhé.</p>
+{% endif %}
+
+{% include "_dien_nang.html" %}
+
+{% include "_internet_vn.html" %}
+
+<h2>Trang được dựng thế nào</h2>
+<ul class="legal-list">
+  <li>Mac Mini ở nhà làm máy chủ, nối ra Internet qua Cloudflare Tunnel nên không phải mở cổng nào trên router.</li>
+  <li>Phần máy chủ viết bằng Python và Flask. Dữ liệu nằm trong một file SQLite.</li>
+  <li>Trang không tải font, script hay ảnh từ nơi khác. Cửa sổ dòng lệnh và mưa ký tự chạy ngay trong trình duyệt của bạn. Ngoại lệ duy nhất là trình phát Spotify, và chỉ khi bạn bấm "Nghe bài này".</li>
+  <li>Dùng Terminal thì thử gõ <code>curl hoangphucle.com</code>.</li>
+</ul>
+
+<h2>Nhật ký thay đổi</h2>
+<ol class="entries commit-graph">
+  {% for entry in changelog %}
+  <li class="commit-node">
+    <p class="entry-body">{{ entry.text }}</p>
+    <p class="meta">{{ entry.date|vn_date }}</p>
+  </li>
+  {% endfor %}
+</ol>
+{% if radar %}<script src="{{ url_for('static', filename='bau-troi.js') }}" defer></script>{% endif %}
+{% endblock %}

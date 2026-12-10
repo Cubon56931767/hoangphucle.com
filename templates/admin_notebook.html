@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Quản trị ghi chép · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro delete_form(kind, item_id, question) %}
+<form method="post" action="{{ url_for('admin_delete_note', kind=kind, item_id=item_id) }}" data-confirm="{{ question }}">
+  {{ hidden_csrf() }}
+  <button class="btn btn-quiet" type="submit">Xoá</button>
+</form>
+{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Ghi chép</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="lead">Viết ở đây thì lên trang ngay. Mục Ghi chép tự hiện trên thanh điều hướng khi có bài đầu tiên.</p>
+
+<h2>Tủ sách</h2>
+<form class="stack" method="post" action="{{ url_for('admin_add_book') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="book-title">Tên sách</label><input id="book-title" name="title" type="text" required maxlength="{{ limits.book_title }}"></div>
+  <div class="field"><label for="book-author">Tác giả (không bắt buộc)</label><input id="book-author" name="author" type="text" maxlength="{{ limits.book_author }}"></div>
+  <div class="field"><label for="book-note">Một câu về cuốn này (không bắt buộc)</label><textarea id="book-note" name="note" rows="2" maxlength="{{ limits.book_note }}"></textarea></div>
+  <div class="field"><label for="book-score">Điểm khuyên đọc, 0 đến {{ limits.book_score }} (không bắt buộc)</label><input id="book-score" name="score" type="number" min="0" max="{{ limits.book_score }}" step="1" inputmode="numeric"></div>
+  <label class="check"><input type="checkbox" name="status" value="reading"> Đang đọc dở</label>
+  <label class="check"><input type="checkbox" name="favorite" value="1"> Đánh dấu rất hay</label>
+  <button class="btn" type="submit">Thêm sách</button>
+</form>
+{% for book in books %}
+<article class="admin-item">
+  <p class="book-title">{{ book.title }}{% if book.score is not none %} <span class="score-tag">{{ book.score }}/10</span>{% endif %}{% if book.favorite %} <span class="live-tag">rất hay</span>{% endif %}{% if book.status == 'reading' %} <span class="live-tag live-tag-past">đang đọc</span>{% endif %}</p>
+  {% if book.author %}<p class="meta">{{ book.author }}</p>{% endif %}
+  <div class="admin-actions">
+    {% if book.status == 'reading' %}
+    <form method="post" action="{{ url_for('admin_change_book', book_id=book.id) }}">{{ hidden_csrf() }}<input type="hidden" name="doi" value="da-doc"><button class="btn btn-quiet" type="submit">Đã đọc xong</button></form>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin_change_book', book_id=book.id) }}">{{ hidden_csrf() }}<input type="hidden" name="doi" value="rat-hay"><button class="btn btn-quiet" type="submit">{% if book.favorite %}Bỏ dấu rất hay{% else %}Đánh dấu rất hay{% endif %}</button></form>
+    <form class="inline-form" method="post" action="{{ url_for('admin_change_book', book_id=book.id) }}">{{ hidden_csrf() }}<input type="hidden" name="doi" value="diem"><label class="sr-only" for="score-{{ book.id }}">Điểm khuyên đọc</label><input id="score-{{ book.id }}" class="score-input" name="score" type="number" min="0" max="{{ limits.book_score }}" step="1" inputmode="numeric" value="{{ book.score if book.score is not none else '' }}" placeholder="điểm"><button class="btn btn-quiet" type="submit">Lưu điểm</button></form>
+    {{ delete_form('tu-sach', book.id, 'Xoá sách này?') }}
+  </div>
+</article>
+{% endfor %}
+
+<h2>Câu hỏi mình đang tìm lời giải</h2>
+<form class="stack" method="post" action="{{ url_for('admin_add_question') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="question-body">Câu hỏi</label><input id="question-body" name="body" type="text" required maxlength="{{ limits.question }}"></div>
+  <div class="field"><label for="question-note">Vì sao bạn quan tâm (không bắt buộc)</label><textarea id="question-note" name="note" rows="2" maxlength="{{ limits.question_note }}"></textarea></div>
+  <button class="btn" type="submit">Đăng</button>
+</form>
+{% for question in questions %}
+<article class="admin-item">
+  <p class="book-title">{{ question.body }}</p>
+  {% if question.note %}<p class="entry-body">{{ question.note }}</p>{% endif %}
+  <div class="admin-actions">{{ delete_form('cau-hoi', question.id, 'Xoá câu hỏi này?') }}</div>
+</article>
+{% endfor %}
+
+<h2>Dự đoán</h2>
+<p class="meta">Đã đăng thì không sửa nội dung, để phần chấm điểm có ý nghĩa. Trang luôn ghi rõ đây không phải lời khuyên đầu tư.</p>
+<form class="stack" method="post" action="{{ url_for('admin_add_prediction') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="claim">Bạn đoán điều gì?</label><input id="claim" name="claim" type="text" required maxlength="{{ limits.claim }}"></div>
+  <div class="field"><label for="confidence">Độ tin, từ {{ limits.confidence_min }} đến {{ limits.confidence_max }} (%)</label><input id="confidence" name="confidence" type="number" required min="{{ limits.confidence_min }}" max="{{ limits.confidence_max }}" value="70"></div>
+  <div class="field"><label for="due_on">Ngày chấm</label><input id="due_on" name="due_on" type="date" required min="{{ today }}"></div>
+  <button class="btn" type="submit">Đăng dự đoán</button>
+</form>
+{% for item in open_items %}
+<article class="admin-item">
+  <p class="book-title">{{ item.claim }}{% if item.overdue %} <span class="live-tag live-tag-past">đến hạn</span>{% endif %}</p>
+  <p class="meta">Độ tin {{ item.confidence }}% · Hạn {{ item.due_on|vn_date }}</p>
+  <form class="stack" method="post" action="{{ url_for('admin_resolve_prediction', prediction_id=item.id) }}">
+    {{ hidden_csrf() }}
+    <div class="field"><label for="r{{ item.id }}">Nhận xét khi chấm (không bắt buộc)</label><textarea id="r{{ item.id }}" name="review" rows="2" maxlength="{{ limits.review }}"></textarea></div>
+    <div class="admin-actions">
+      <button class="btn" type="submit" name="outcome" value="dung">Chấm đúng</button>
+      <button class="btn btn-quiet" type="submit" name="outcome" value="sai">Chấm sai</button>
+    </div>
+  </form>
+  <div class="admin-actions">{{ delete_form('du-doan', item.id, 'Xoá dự đoán này?') }}</div>
+</article>
+{% endfor %}
+{% for item in done %}
+<article class="admin-item">
+  <p class="book-title">{{ item.claim }} <span class="live-tag{% if not item.outcome %} live-tag-miss{% endif %}">{% if item.outcome %}đúng{% else %}sai{% endif %}</span></p>
+  {% if item.review %}<p class="entry-body">{{ item.review }}</p>{% endif %}
+  <div class="admin-actions">{{ delete_form('du-doan', item.id, 'Xoá dự đoán này?') }}</div>
+</article>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Lỗi {{ code }} · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">echo $?</span></p>
+<h1>Ôi, lỗi {{ code }}</h1>
+<p class="lead">{{ message }}</p>
+{% if code == 404 %}
+<div class="error-404-stage" data-error-stage>
+  <p class="error-big-code" aria-hidden="true">
+    <span class="error-digit">4</span><span class="error-digit">0</span><span class="error-digit">4</span>
+  </p>
+  <p class="meta">Lạc đường trong Terminal rồi. Bạn thử tìm nhanh hoặc đi dạo ngẫu nhiên xem sao:</p>
+  <form class="error-search-form" method="get" action="{{ url_for('search_page') }}">
+    <label class="sr-only" for="error-q">Tìm trên trang</label>
+    <input id="error-q" name="q" type="search" maxlength="100" placeholder="Tìm ghi chú, sách, tài liệu...">
+    <button class="btn" type="submit">Tìm</button>
+  </form>
+</div>
+{% endif %}
+<div class="hero-actions">
+  <a class="btn" href="{{ url_for('home') }}">Về trang chủ</a>
+  <a class="btn btn-quiet" href="{{ url_for('random_page') }}">Đi dạo ngẫu nhiên</a>
+  <a class="btn btn-quiet" href="{{ url_for('reading') }}">Đọc tin</a>
+</div>
+{% endblock %}

@@ -1,0 +1,5995 @@
+# Bảng thành phố cho bản đồ của hoangphucle.com, do ban_do.py dựng từ GeoNames cities15000
+# (https://www.geonames.org, giấy phép CC BY 4.0). Tỉnh Việt Nam theo 34 đơn vị từ 1/7/2025.
+# Dòng '!': mã nước và tên tiếng Anh. Dòng '@': mã vùng và tên vùng.
+# Dòng thành phố: mã GeoNames, tên, mã vùng, mã nước, vĩ độ, kinh độ, tên khác (cách nhau bằng |).
+!AD	Andorra
+!AE	United Arab Emirates
+!AF	Afghanistan
+!AG	Antigua and Barbuda
+!AI	Anguilla
+!AL	Albania
+!AM	Armenia
+!AN	Netherlands Antilles
+!AO	Angola
+!AQ	Antarctica
+!AR	Argentina
+!AS	American Samoa
+!AT	Austria
+!AU	Australia
+!AW	Aruba
+!AX	Aland Islands
+!AZ	Azerbaijan
+!BA	Bosnia and Herzegovina
+!BB	Barbados
+!BD	Bangladesh
+!BE	Belgium
+!BF	Burkina Faso
+!BG	Bulgaria
+!BH	Bahrain
+!BI	Burundi
+!BJ	Benin
+!BL	Saint Barthelemy
+!BM	Bermuda
+!BN	Brunei
+!BO	Bolivia
+!BQ	Bonaire, Saint Eustatius and Saba 
+!BR	Brazil
+!BS	Bahamas
+!BT	Bhutan
+!BV	Bouvet Island
+!BW	Botswana
+!BY	Belarus
+!BZ	Belize
+!CA	Canada
+!CC	Cocos Islands
+!CD	Democratic Republic of the Congo
+!CF	Central African Republic
+!CG	Republic of the Congo
+!CH	Switzerland
+!CI	Ivory Coast
+!CK	Cook Islands
+!CL	Chile
+!CM	Cameroon
+!CN	China
+!CO	Colombia
+!CR	Costa Rica
+!CS	Serbia and Montenegro
+!CU	Cuba
+!CV	Cabo Verde
+!CW	Curacao
+!CX	Christmas Island
+!CY	Cyprus
+!CZ	Czechia
+!DE	Germany
+!DJ	Djibouti
+!DK	Denmark
+!DM	Dominica
+!DO	Dominican Republic
+!DZ	Algeria
+!EC	Ecuador
+!EE	Estonia
+!EG	Egypt
+!EH	Western Sahara
+!ER	Eritrea
+!ES	Spain
+!ET	Ethiopia
+!FI	Finland
+!FJ	Fiji
+!FK	Falkland Islands
+!FM	Micronesia
+!FO	Faroe Islands
+!FR	France
+!GA	Gabon
+!GB	United Kingdom
+!GD	Grenada
+!GE	Georgia
+!GF	French Guiana
+!GG	Guernsey
+!GH	Ghana
+!GI	Gibraltar
+!GL	Greenland
+!GM	Gambia
+!GN	Guinea
+!GP	Guadeloupe
+!GQ	Equatorial Guinea
+!GR	Greece
+!GS	South Georgia and the South Sandwich Islands
+!GT	Guatemala
+!GU	Guam
+!GW	Guinea-Bissau
+!GY	Guyana
+!HK	Hong Kong
+!HM	Heard Island and McDonald Islands
+!HN	Honduras
+!HR	Croatia
+!HT	Haiti
+!HU	Hungary
+!ID	Indonesia
+!IE	Ireland
+!IL	Israel
+!IM	Isle of Man
+!IN	India
+!IO	British Indian Ocean Territory
+!IQ	Iraq
+!IR	Iran
+!IS	Iceland
+!IT	Italy
+!JE	Jersey
+!JM	Jamaica
+!JO	Jordan
+!JP	Japan
+!KE	Kenya
+!KG	Kyrgyzstan
+!KH	Cambodia
+!KI	Kiribati
+!KM	Comoros
+!KN	Saint Kitts and Nevis
+!KP	North Korea
+!KR	South Korea
+!KW	Kuwait
+!KY	Cayman Islands
+!KZ	Kazakhstan
+!LA	Laos
+!LB	Lebanon
+!LC	Saint Lucia
+!LI	Liechtenstein
+!LK	Sri Lanka
+!LR	Liberia
+!LS	Lesotho
+!LT	Lithuania
+!LU	Luxembourg
+!LV	Latvia
+!LY	Libya
+!MA	Morocco
+!MC	Monaco
+!MD	Moldova
+!ME	Montenegro
+!MF	Saint Martin
+!MG	Madagascar
+!MH	Marshall Islands
+!MK	North Macedonia
+!ML	Mali
+!MM	Myanmar
+!MN	Mongolia
+!MO	Macao
+!MP	Northern Mariana Islands
+!MQ	Martinique
+!MR	Mauritania
+!MS	Montserrat
+!MT	Malta
+!MU	Mauritius
+!MV	Maldives
+!MW	Malawi
+!MX	Mexico
+!MY	Malaysia
+!MZ	Mozambique
+!NA	Namibia
+!NC	New Caledonia
+!NE	Niger
+!NF	Norfolk Island
+!NG	Nigeria
+!NI	Nicaragua
+!NL	The Netherlands
+!NO	Norway
+!NP	Nepal
+!NR	Nauru
+!NU	Niue
+!NZ	New Zealand
+!OM	Oman
+!PA	Panama
+!PE	Peru
+!PF	French Polynesia
+!PG	Papua New Guinea
+!PH	Philippines
+!PK	Pakistan
+!PL	Poland
+!PM	Saint Pierre and Miquelon
+!PN	Pitcairn
+!PR	Puerto Rico
+!PS	Palestinian Territory
+!PT	Portugal
+!PW	Palau
+!PY	Paraguay
+!QA	Qatar
+!RE	Reunion
+!RO	Romania
+!RS	Serbia
+!RU	Russia
+!RW	Rwanda
+!SA	Saudi Arabia
+!SB	Solomon Islands
+!SC	Seychelles
+!SD	Sudan
+!SE	Sweden
+!SG	Singapore
+!SH	Saint Helena
+!SI	Slovenia
+!SJ	Svalbard and Jan Mayen
+!SK	Slovakia
+!SL	Sierra Leone
+!SM	San Marino
+!SN	Senegal
+!SO	Somalia
+!SR	Suriname
+!SS	South Sudan
+!ST	Sao Tome and Principe
+!SV	El Salvador
+!SX	Sint Maarten
+!SY	Syria
+!SZ	Eswatini
+!TC	Turks and Caicos Islands
+!TD	Chad
+!TF	French Southern Territories
+!TG	Togo
+!TH	Thailand
+!TJ	Tajikistan
+!TK	Tokelau
+!TL	Timor Leste
+!TM	Turkmenistan
+!TN	Tunisia
+!TO	Tonga
+!TR	Turkey
+!TT	Trinidad and Tobago
+!TV	Tuvalu
+!TW	Taiwan
+!TZ	Tanzania
+!UA	Ukraine
+!UG	Uganda
+!UM	United States Minor Outlying Islands
+!US	United States
+!UY	Uruguay
+!UZ	Uzbekistan
+!VA	Vatican
+!VC	Saint Vincent and the Grenadines
+!VE	Venezuela
+!VG	British Virgin Islands
+!VI	U.S. Virgin Islands
+!VN	Vietnam
+!VU	Vanuatu
+!WF	Wallis and Futuna
+!WS	Samoa
+!XK	Kosovo
+!YE	Yemen
+!YT	Mayotte
+!ZA	South Africa
+!ZM	Zambia
+!ZW	Zimbabwe
+@AD.07	Andorra la Vella
+@AE.01	Abu Dhabi
+@AE.02	Ajman
+@AE.03	Dubai
+@AE.05	Ras Al Khaimah
+@AE.06	Sharjah
+@AF.11	Herat
+@AF.13	Kabul
+@AF.18	Nangarhar
+@AF.23	Kandahar
+@AF.30	Balkh
+@AG.04	Saint John Parish
+@AI.11205396	The Valley
+@AL.50	Tirana
+@AM.11	Yerevan
+@AO.01	Benguela
+@AO.02	Bíe
+@AO.03	Cabinda
+@AO.06	Kwanza Sul
+@AO.08	Huambo
+@AO.09	Huíla
+@AO.12	Malanje
+@AO.13	Namibe
+@AO.14	Moxico
+@AO.15	Uíge
+@AO.16	Zaire
+@AO.17	Luanda Norte
+@AO.18	Lunda Sul
+@AO.19	Bengo
+@AO.20	Luanda
+@AO.CBG	Cubango
+@AR.01	Buenos Aires
+@AR.03	Chaco
+@AR.05	Cordoba
+@AR.06	Corrientes
+@AR.07	Buenos Aires F.D.
+@AR.08	Entre Rios
+@AR.09	Formosa
+@AR.10	Jujuy
+@AR.14	Misiones
+@AR.15	Neuquen
+@AR.17	Salta
+@AR.21	Santa Fe
+@AR.22	Santiago del Estero
+@AR.24	Tucuman
+@AS.010	Eastern District
+@AT.02	Carinthia
+@AT.04	Upper Austria
+@AT.05	Salzburg
+@AT.06	Styria
+@AT.07	Tyrol
+@AT.09	Vienna
+@AU.01	Australian Capital Territory
+@AU.02	New South Wales
+@AU.03	Northern Territory
+@AU.04	Queensland
+@AU.05	South Australia
+@AU.06	Tasmania
+@AU.07	Victoria
+@AU.08	Western Australia
+@AX.211	Mariehamn
+@AZ.09	Baki
+@AZ.20	Gǝncǝ
+@AZ.54	Sumqayit
+@BA.01	Federation of B&H
+@BA.02	Srpska
+@BB.08	Saint Michael
+@BD.81	Dhaka Division
+@BD.82	Khulna Division
+@BD.83	Rajshahi Division
+@BD.84	Chittagong
+@BD.85	Barisal Division
+@BD.86	Sylhet Division
+@BD.87	Rangpur Division
+@BD.H	Mymensingh Division
+@BE.BRU	Brussels Capital
+@BE.VLG	Flanders
+@BE.WAL	Wallonia
+@BF.03	Centre
+@BF.09	Hauts-Bassins
+@BG.39	Burgas
+@BG.42	Sofia-Capital
+@BG.51	Plovdiv
+@BG.61	Varna
+@BH.16	Manama
+@BI.13	Gitega
+@BI.24	Bujumbura Mairie
+@BJ.09	Atlantique
+@BJ.10	Borgou
+@BJ.14	Littoral
+@BJ.16	Ouémé
+@BM.03	Hamilton city
+@BN.02	Brunei-Muara District
+@BO.01	Chuquisaca Department
+@BO.02	Cochabamba
+@BO.04	La Paz Department
+@BO.05	Oruro
+@BO.08	Santa Cruz Department
+@BQ.BO	Bonaire
+@BR.01	Acre
+@BR.02	Alagoas
+@BR.03	Amapá
+@BR.04	Amazonas
+@BR.05	Bahia
+@BR.06	Ceará
+@BR.07	Federal District
+@BR.08	Espírito Santo
+@BR.11	Mato Grosso do Sul
+@BR.13	Maranhão
+@BR.14	Mato Grosso
+@BR.15	Minas Gerais
+@BR.16	Pará
+@BR.17	Paraíba
+@BR.18	Paraná
+@BR.20	Piauí
+@BR.21	Rio de Janeiro
+@BR.22	Rio Grande do Norte
+@BR.23	Rio Grande do Sul
+@BR.24	Rondônia
+@BR.25	Roraima
+@BR.26	Santa Catarina
+@BR.27	São Paulo
+@BR.28	Sergipe
+@BR.29	Goiás
+@BR.30	Pernambuco
+@BR.31	Tocantins
+@BS.23	New Providence
+@BT.20	Thimphu District
+@BW.14	Gaborone
+@BY.01	Brest
+@BY.02	Homyel’ Voblasc’
+@BY.03	Grodnenskaya
+@BY.04	Minsk City
+@BY.06	Mogilev
+@BY.07	Vitebsk
+@BZ.02	Cayo District
+@CA.01	Alberta
+@CA.02	British Columbia
+@CA.03	Manitoba
+@CA.05	Newfoundland and Labrador
+@CA.07	Nova Scotia
+@CA.08	Ontario
+@CA.10	Quebec
+@CA.11	Saskatchewan
+@CD.02	Équateur
+@CD.04	East Kasai
+@CD.06	Kinshasa
+@CD.08	Bas-Congo
+@CD.10	Maniema
+@CD.11	North Kivu
+@CD.12	South Kivu
+@CD.14	Haut-Katanga
+@CD.15	Haut-Lomami
+@CD.16	Haut-Uele
+@CD.17	Ituri
+@CD.18	Kasai
+@CD.20	Kwilu
+@CD.21	Lomami
+@CD.22	Lualaba
+@CD.23	Kasai-Central
+@CD.30	Tshopo
+@CF.17	Ombella-M'Poko
+@CF.18	Bangui
+@CG.15	Pointe-Noire
+@CH.BE	Bern
+@CH.BS	Basel-City
+@CH.GE	Geneva
+@CH.VD	Vaud
+@CH.ZH	Zurich
+@CI.76	Bas-Sassandra District
+@CI.78	Montagnes
+@CI.81	Lacs District
+@CI.87	Savanes District
+@CI.90	Vallée du Bandama District
+@CI.92	Zanzan District
+@CI.93	Abidjan Autonomous District
+@CI.95	Goh-Djiboua
+@CI.96	Sassandra-Marahoue
+@CK.11695425	Rarotonga
+@CL.01	Valparaiso
+@CL.03	Antofagasta
+@CL.04	Araucania
+@CL.06	Biobio
+@CL.08	O'Higgins
+@CL.12	Santiago Metropolitan
+@CL.14	Los Lagos
+@CL.16	Arica y Parinacota
+@CM.05	Littoral
+@CM.07	North-West
+@CM.08	West
+@CM.09	South-West
+@CM.10	Adamaoua
+@CM.11	Centre
+@CM.12	Far North
+@CN.01	Anhui
+@CN.02	Zhejiang
+@CN.03	Jiangxi
+@CN.04	Jiangsu
+@CN.05	Jilin
+@CN.06	Qinghai
+@CN.07	Fujian
+@CN.08	Heilongjiang
+@CN.09	Henan
+@CN.10	Hebei
+@CN.11	Hunan
+@CN.12	Hubei
+@CN.13	Xinjiang
+@CN.14	Tibet
+@CN.15	Gansu
+@CN.16	Guangxi
+@CN.18	Guizhou
+@CN.19	Liaoning
+@CN.20	Inner Mongolia
+@CN.21	Ningxia
+@CN.22	Beijing
+@CN.23	Shanghai
+@CN.24	Shanxi
+@CN.25	Shandong
+@CN.26	Shaanxi
+@CN.28	Tianjin
+@CN.29	Yunnan
+@CN.30	Guangdong
+@CN.31	Hainan
+@CN.32	Sichuan
+@CN.33	Chongqing
+@CO.02	Antioquia
+@CO.04	Atlántico
+@CO.09	Cauca Department
+@CO.10	Cesar Department
+@CO.12	Córdoba
+@CO.16	Huila Department
+@CO.19	Meta Department
+@CO.20	Nariño
+@CO.21	Norte de Santander Department
+@CO.23	Quindío Department
+@CO.24	Risaralda Department
+@CO.26	Santander Department
+@CO.27	Sucre Department
+@CO.28	Tolima Department
+@CO.29	Valle del Cauca Department
+@CO.33	Cundinamarca
+@CO.34	Bogota D.C.
+@CO.35	Bolívar
+@CO.37	Caldas Department
+@CO.38	Magdalena Department
+@CR.08	San José
+@CU.02	Havana
+@CU.05	Camagüey
+@CU.10	Guantánamo
+@CU.12	Holguín
+@CU.13	Las Tunas
+@CU.15	Santiago de Cuba
+@CU.16	Villa Clara
+@CV.14	Praia
+@CY.04	Nicosia
+@CY.05	Limassol
+@CZ.52	Prague
+@CZ.78	South Moravian
+@CZ.83	Liberec
+@CZ.85	Moravian-Silesian
+@CZ.87	Plzeň
+@DE.01	Baden-Wurttemberg
+@DE.02	Bavaria
+@DE.03	Bremen
+@DE.04	Hamburg
+@DE.05	Hesse
+@DE.06	Lower Saxony
+@DE.07	North Rhine-Westphalia
+@DE.08	Rheinland-Pfalz
+@DE.09	Saarland
+@DE.10	Schleswig-Holstein
+@DE.11	Brandenburg
+@DE.12	Mecklenburg-Vorpommern
+@DE.13	Saxony
+@DE.14	Saxony-Anhalt
+@DE.15	Thuringia
+@DE.16	State of Berlin
+@DJ.07	Djibouti
+@DK.17	Capital
+@DK.18	Central Jutland
+@DK.19	North Denmark
+@DK.21	South Denmark
+@DM.04	Saint George Parish
+@DO.12	La Romana
+@DO.24	San Pedro de Macorís
+@DO.25	Santiago
+@DO.34	Nacional
+@DO.37	Santo Domingo
+@DZ.01	Algiers
+@DZ.03	Batna
+@DZ.04	Constantine
+@DZ.09	Oran
+@DZ.12	Sétif
+@DZ.19	Biskra
+@DZ.20	Blida
+@DZ.22	Djelfa
+@DZ.30	Sidi Bel Abbès
+@DZ.37	Annaba
+@EC.02	Azuay
+@EC.06	Chimborazo
+@EC.07	Cotopaxi
+@EC.08	El Oro
+@EC.09	Esmeraldas
+@EC.10	Guayas
+@EC.11	Imbabura
+@EC.12	Loja
+@EC.13	Los Ríos
+@EC.14	Manabí
+@EC.18	Pichincha
+@EC.19	Tungurahua
+@EC.26	Santo Domingo de los Tsáchilas
+@EE.01	Harjumaa
+@EG.01	Dakahlia
+@EG.02	Red Sea
+@EG.03	Beheira
+@EG.04	Faiyum
+@EG.05	Gharbia
+@EG.06	Alexandria
+@EG.07	Ismailia
+@EG.08	Giza
+@EG.09	Monufia
+@EG.10	Minya
+@EG.11	Cairo
+@EG.14	Sharqia
+@EG.15	Suez
+@EG.16	Aswan
+@EG.17	Asyut
+@EG.18	Beni Suweif
+@EG.19	Port Said
+@EG.20	Damietta
+@EG.23	Qena
+@EG.24	Sohag
+@EG.28	Luxor
+@ER.05	Maekel
+@ES.07	Balearic Islands
+@ES.27	La Rioja
+@ES.29	Madrid
+@ES.31	Murcia
+@ES.32	Navarre
+@ES.34	Asturias
+@ES.39	Cantabria
+@ES.51	Andalusia
+@ES.52	Aragon
+@ES.53	Canary Islands
+@ES.54	Castille-La Mancha
+@ES.55	Castille and León
+@ES.56	Catalonia
+@ES.57	Extremadura
+@ES.58	Galicia
+@ES.59	Basque Country
+@ES.60	Valencia
+@ET.44	Addis Ababa
+@ET.46	Amhara
+@ET.48	Dire Dawa
+@ET.51	Oromiya
+@ET.52	Somali
+@ET.53	Tigray
+@ET.56	South Ethiopia Regional State
+@ET.SI	Sidama
+@FI.01	Uusimaa
+@FI.02	Southwest Finland
+@FI.06	Pirkanmaa
+@FI.07	Paijat-Hame
+@FI.11	North Savo
+@FI.13	Central Finland
+@FI.17	North Ostrobothnia
+@FJ.01	Central
+@FM.02	Pohnpei State
+@FO.ST	Streymoy
+@FR.11	Île-de-France
+@FR.24	Centre-Val de Loire
+@FR.27	Bourgogne-Franche-Comté
+@FR.28	Normandy
+@FR.32	Hauts-de-France
+@FR.44	Grand Est
+@FR.52	Pays de la Loire
+@FR.53	Brittany
+@FR.75	New Aquitaine
+@FR.76	Occitanie
+@FR.84	Auvergne-Rhône-Alpes
+@FR.93	Provence-Alpes-Côte d'Azur
+@GA.01	Estuaire
+@GB.ENG	England
+@GB.NIR	Northern Ireland
+@GB.SCT	Scotland
+@GB.WLS	Wales
+@GD.03	Saint George Parish
+@GE.51	Tbilisi
+@GF.GF	Guyane
+@GG.6417228	St Peter Port
+@GH.01	Greater Accra
+@GH.02	Ashanti
+@GH.04	Central
+@GH.06	Northern
+@GH.09	Western
+@GL.07	Sermersooq
+@GM.01	Banjul
+@GN.04	Conakry
+@GN.K	Kankan
+@GN.N	Nzérékoré
+@GP.GP	Guadeloupe
+@GQ.10	Djibloho
+@GR.ESYE12	Central Macedonia
+@GR.ESYE14	Thessaly
+@GR.ESYE23	West Greece
+@GR.ESYE31	Attica
+@GR.ESYE43	Crete
+@GT.01	Alta Verapaz
+@GT.07	Guatemala
+@GU.AN	Hagatna
+@GW.11	Bissau
+@GY.12	Demerara-Mahaica
+@HK.NIS	Islands
+@HK.NST	Sha Tin
+@HK.NTM	Tuen Mun
+@HK.NTP	Tai Po
+@HN.01	Atlántida Department
+@HN.06	Cortés Department
+@HN.07	El Paraíso Department
+@HN.08	Francisco Morazán Department
+@HR.12	Primorje-Gorski Kotar
+@HR.15	Split-Dalmatia
+@HR.21	Zagreb
+@HT.03	Nord-Ouest
+@HT.06	Artibonite
+@HT.11	Ouest
+@HU.01	Bács-Kiskun
+@HU.02	Baranya
+@HU.04	Borsod-Abaúj-Zemplén
+@HU.05	Budapest
+@HU.06	Csongrád
+@HU.08	Fejér
+@HU.09	Győr-Moson-Sopron
+@HU.10	Hajdú-Bihar
+@HU.18	Szabolcs-Szatmár-Bereg
+@ID.01	Aceh
+@ID.02	Bali
+@ID.03	Bengkulu
+@ID.04	Jakarta
+@ID.05	Jambi
+@ID.07	Central Java
+@ID.08	East Java
+@ID.10	Yogyakarta
+@ID.11	West Kalimantan
+@ID.12	South Kalimantan
+@ID.13	Central Kalimantan
+@ID.14	East Kalimantan
+@ID.15	Lampung
+@ID.17	West Nusa Tenggara
+@ID.18	East Nusa Tenggara
+@ID.21	Central Sulawesi
+@ID.22	Southeast Sulawesi
+@ID.24	West Sumatra
+@ID.26	North Sumatra
+@ID.28	Maluku
+@ID.29	North Maluku
+@ID.30	West Java
+@ID.31	North Sulawesi
+@ID.32	South Sumatra
+@ID.33	Banten
+@ID.34	Gorontalo
+@ID.35	Bangka–Belitung Islands
+@ID.36	Papua
+@ID.37	Riau
+@ID.38	South Sulawesi
+@ID.39	West Papua
+@ID.40	Riau Islands
+@ID.41	West Sulawesi
+@ID.42	North Kalimantan
+@ID.PD	Southwest Papua
+@ID.PS	South Papua
+@ID.PT	Central Papua
+@IE.C	Connacht
+@IE.L	Leinster
+@IE.M	Munster
+@IL.01	Southern District
+@IL.02	Central District
+@IL.04	Haifa
+@IL.05	Tel Aviv
+@IL.06	Jerusalem
+@IM.9782170	Douglas
+@IN.02	Andhra Pradesh
+@IN.03	Assam
+@IN.05	Chandigarh
+@IN.07	Delhi
+@IN.09	Gujarat
+@IN.10	Haryana
+@IN.12	Jammu and Kashmir
+@IN.13	Kerala
+@IN.16	Maharashtra
+@IN.17	Manipur
+@IN.19	Karnataka
+@IN.21	Odisha
+@IN.22	Puducherry
+@IN.23	Punjab
+@IN.24	Rajasthan
+@IN.25	Tamil Nadu
+@IN.26	Tripura
+@IN.28	West Bengal
+@IN.31	Mizoram
+@IN.34	Bihar
+@IN.35	Madhya Pradesh
+@IN.36	Uttar Pradesh
+@IN.37	Chhattisgarh
+@IN.38	Jharkhand
+@IN.39	Uttarakhand
+@IN.40	Telangana
+@IQ.01	Anbar
+@IQ.02	Basra
+@IQ.04	Al-Qadisiyah
+@IQ.05	Sulaymaniyah
+@IQ.06	Babil
+@IQ.07	Baghdad
+@IQ.08	Duhok
+@IQ.09	Dhi Qar
+@IQ.11	Erbil
+@IQ.12	Karbala
+@IQ.13	Kirkuk
+@IQ.14	Maysan
+@IQ.15	Nineveh
+@IQ.16	Wasit
+@IQ.17	Najaf
+@IR.01	West Azerbaijan
+@IR.04	Sistan and Baluchestan
+@IR.07	Fars
+@IR.08	Gilan
+@IR.09	Hamadan
+@IR.11	Hormozgan
+@IR.13	Kermanshah
+@IR.15	Khuzestan
+@IR.16	Kurdistan
+@IR.23	Lorestan
+@IR.26	Tehran
+@IR.28	Isfahan
+@IR.29	Kerman
+@IR.32	Ardabil
+@IR.33	East Azerbaijan
+@IR.34	Markazi
+@IR.35	Māzandarān
+@IR.36	Zanjan
+@IR.37	Golestan
+@IR.38	Qazvin
+@IR.39	Qom
+@IR.40	Yazd
+@IR.42	Razavi Khorasan
+@IR.44	Alborz
+@IS.39	Capital
+@IT.01	Abruzzo
+@IT.03	Calabria
+@IT.04	Campania
+@IT.05	Emilia-Romagna
+@IT.06	Friuli Venezia Giulia
+@IT.07	Lazio
+@IT.08	Liguria
+@IT.09	Lombardy
+@IT.12	Piedmont
+@IT.13	Apulia
+@IT.14	Sardinia
+@IT.15	Sicily
+@IT.16	Tuscany
+@IT.17	Trentino-Alto Adige
+@IT.18	Umbria
+@IT.20	Veneto
+@JE.3237864	St Helier
+@JM.17	Kingston
+@JO.16	Amman
+@JO.17	Zarqa
+@JO.18	Irbid
+@JP.01	Aichi
+@JP.02	Akita
+@JP.03	Aomori
+@JP.04	Chiba
+@JP.05	Ehime
+@JP.06	Fukui
+@JP.07	Fukuoka
+@JP.08	Fukushima
+@JP.09	Gifu
+@JP.10	Gunma
+@JP.11	Hiroshima
+@JP.12	Hokkaido
+@JP.13	Hyōgo
+@JP.14	Ibaraki
+@JP.15	Ishikawa
+@JP.16	Iwate
+@JP.17	Kagawa
+@JP.18	Kagoshima
+@JP.19	Kanagawa
+@JP.20	Kochi
+@JP.21	Kumamoto
+@JP.22	Kyoto
+@JP.23	Mie
+@JP.24	Miyagi
+@JP.25	Miyazaki
+@JP.26	Nagano
+@JP.27	Nagasaki
+@JP.28	Nara
+@JP.29	Niigata
+@JP.30	Oita
+@JP.31	Okayama
+@JP.32	Osaka
+@JP.33	Saga
+@JP.34	Saitama
+@JP.35	Shiga
+@JP.36	Shimane
+@JP.37	Shizuoka
+@JP.38	Tochigi
+@JP.39	Tokushima
+@JP.40	Tokyo
+@JP.41	Tottori
+@JP.42	Toyama
+@JP.43	Wakayama
+@JP.44	Yamagata
+@JP.45	Yamaguchi
+@JP.46	Yamanashi
+@JP.47	Okinawa
+@KE.05	Nairobi County
+@KE.20	Kakamega County
+@KE.22	Kiambu County
+@KE.26	Kisumu County
+@KE.37	Mombasa County
+@KE.39	Nakuru County
+@KE.52	Uasin Gishu County
+@KG.01	Bishkek
+@KG.08	Osh
+@KH.02	Kampong Cham
+@KH.03	Kampong Chhnang
+@KH.09	Kratie
+@KH.12	Pursat
+@KH.18	Svay Rieng
+@KH.19	Takeo
+@KH.22	Phnom Penh
+@KH.24	Siem Reap
+@KH.25	Banteay Meanchey
+@KH.27	Ŏtâr Méanchey
+@KH.28	Preah Sihanouk
+@KH.29	Battambang
+@KI.01	Gilbert Islands
+@KM.02	Grande Comore
+@KN.03	Saint George Basseterre
+@KP.01	Chagang
+@KP.03	South Hamgyong
+@KP.06	South Hwanghae
+@KP.07	North Hwanghae
+@KP.09	Kangwŏn-do
+@KP.11	P'yŏngan-bukto
+@KP.12	Pyongyang
+@KP.14	Nampo
+@KP.15	South Pyongan
+@KP.17	North Hamgyong
+@KP.19	Kaesong
+@KR.01	Jeju-do
+@KR.03	Jeollabuk-do
+@KR.05	North Chungcheong
+@KR.06	Gangwon-do
+@KR.10	Busan
+@KR.11	Seoul
+@KR.12	Incheon
+@KR.13	Gyeonggi-do
+@KR.14	Gyeongsangbuk-do
+@KR.15	Daegu
+@KR.16	Jeollanam-do
+@KR.17	Chungcheongnam-do
+@KR.18	Gwangju
+@KR.19	Daejeon
+@KR.20	Gyeongsangnam-do
+@KR.21	Ulsan
+@KR.22	Sejong-si
+@KW.02	Al Asimah
+@KW.04	Al Aḩmadī
+@KY.10346796	George Town
+@KZ.02	Almaty
+@KZ.04	Aktobe
+@KZ.05	Astana
+@KZ.06	Atyrau Oblisi
+@KZ.07	West Kazakhstan
+@KZ.10	Turkistan
+@KZ.11	Pavlodar
+@KZ.12	Karaganda
+@KZ.12510143	Abai
+@KZ.13	Kostanay
+@KZ.14	Kyzylorda
+@KZ.15	East Kazakhstan
+@KZ.1537272	Shymkent
+@KZ.16	North Kazakhstan
+@KZ.17	Zhambyl
+@LA.02	Champasak
+@LA.03	Houaphan
+@LA.15	Khammouane
+@LA.17	Luang Prabang
+@LA.20	Savannakhet
+@LA.22	Bokeo
+@LA.24	Vientiane
+@LB.04	Beirut
+@LB.09	North Lebanon
+@LC.03	Castries
+@LI.11	Vaduz
+@LK.36	Western
+@LR.14	Montserrado County
+@LS.14	Maseru District
+@LT.57	Kaunas
+@LT.58	Klaipėda County
+@LT.65	Vilnius
+@LU.LU	Luxembourg
+@LV.25	Riga
+@LY.68	Az Zawiyah
+@LY.69	Banghazi
+@LY.72	Misratah
+@LY.77	Tripoli
+@LY.82	Al Marqab
+@MA.01	Tanger-Tetouan-Al Hoceima
+@MA.02	Oriental
+@MA.03	Fes-Meknes
+@MA.04	Rabat-Salé-Kénitra
+@MA.05	Beni Mellal-Khenifra
+@MA.06	Casablanca-Settat
+@MA.07	Marrakesh-Safi
+@MA.09	Souss-Massa
+@MC.00	Municipality of Monaco
+@MD.57	Chișinău Municipality
+@ME.16	Podgorica
+@MG.11	Analamanga
+@MG.12	Vakinankaratra
+@MG.21	Upper Matsiatra
+@MG.31	Atsinanana
+@MG.41	Boeny
+@MH.190	Majuro Atoll
+@MK.F6	Grad Skopje
+@ML.01	Bamako
+@ML.05	Ségou
+@ML.06	Sikasso
+@MM.01	Rakhine
+@MM.03	Ayeyarwady
+@MM.04	Kachin State
+@MM.08	Mandalay
+@MM.10	Sagaing
+@MM.11	Shan State
+@MM.12	Tanintharyi
+@MM.13	Mon
+@MM.15	Magway
+@MM.16	Bago
+@MM.17	Yangon
+@MM.18	Nay Pyi Taw
+@MN.20	Ulaanbaatar
+@MO.11875159	Our Lady of Carmo
+@MP.110	Saipan
+@MQ.MQ	Martinique
+@MS.01	Saint Anthony
+@MT.60	Valletta
+@MU.18	Port Louis
+@MV.38	Kaafu Atoll
+@MW.C	Central
+@MW.N	Northern
+@MW.S	Southern
+@MX.01	Aguascalientes
+@MX.02	Baja California
+@MX.03	Baja California Sur
+@MX.04	Campeche
+@MX.05	Chiapas
+@MX.06	Chihuahua
+@MX.07	Coahuila
+@MX.09	Mexico City
+@MX.10	Durango
+@MX.11	Guanajuato
+@MX.12	Guerrero
+@MX.13	Hidalgo
+@MX.14	Jalisco
+@MX.15	México
+@MX.16	Michoacán
+@MX.17	Morelos
+@MX.18	Nayarit
+@MX.19	Nuevo León
+@MX.20	Oaxaca
+@MX.21	Puebla
+@MX.22	Querétaro
+@MX.23	Quintana Roo
+@MX.24	San Luis Potosí
+@MX.25	Sinaloa
+@MX.26	Sonora
+@MX.27	Tabasco
+@MX.28	Tamaulipas
+@MX.30	Veracruz
+@MX.31	Yucatán
+@MY.01	Johor
+@MY.02	Kedah
+@MY.03	Kelantan
+@MY.04	Melaka
+@MY.05	Negeri Sembilan
+@MY.06	Pahang
+@MY.07	Perak
+@MY.09	Penang
+@MY.11	Sarawak
+@MY.12	Selangor
+@MY.13	Terengganu
+@MY.14	Kuala Lumpur
+@MY.15	Labuan
+@MY.16	Sabah
+@MZ.01	Cabo Delgado
+@MZ.04	Maputo
+@MZ.05	Sofala
+@MZ.06	Nampula
+@MZ.07	Niassa
+@MZ.08	Tete
+@MZ.09	Zambezia
+@MZ.10	Manica
+@MZ.11	Maputo City
+@NA.21	Khomas
+@NC.02	South
+@NE.04	Maradi
+@NE.07	Zinder
+@NE.08	Niamey
+@NG.05	Lagos
+@NG.11	FCT
+@NG.16	Ogun State
+@NG.21	Akwa Ibom State
+@NG.22	Cross River State
+@NG.23	Kaduna State
+@NG.24	Katsina State
+@NG.25	Anambra
+@NG.26	Benue State
+@NG.27	Borno State
+@NG.28	Imo State
+@NG.29	Kano State
+@NG.30	Kwara State
+@NG.31	Niger State
+@NG.32	Oyo State
+@NG.35	Adamawa
+@NG.36	Delta
+@NG.37	Edo State
+@NG.39	Jigawa State
+@NG.41	Kogi State
+@NG.42	Osun State
+@NG.45	Abia State
+@NG.46	Bauchi
+@NG.47	Enugu State
+@NG.48	Ondo State
+@NG.49	Plateau State
+@NG.50	Rivers State
+@NG.51	Sokoto
+@NG.52	Bayelsa State
+@NG.54	Ekiti State
+@NG.55	Gombe State
+@NG.57	Zamfara State
+@NI.10	Managua Department
+@NL.02	Friesland
+@NL.03	Gelderland
+@NL.04	Groningen
+@NL.05	Limburg
+@NL.06	North Brabant
+@NL.07	North Holland
+@NL.09	Utrecht
+@NL.11	South Holland
+@NL.15	Overijssel
+@NL.16	Flevoland
+@NO.04	Buskerud
+@NO.12	Oslo
+@NO.14	Rogaland
+@NO.21	Trøndelag
+@NO.42	Agder
+@NO.46	Vestland
+@NP.1	Koshi
+@NP.2	Madhesh
+@NP.3	Bagmati
+@NP.4	Gandaki Pradesh
+@NP.7	Sudurpashchim Pradesh
+@NR.14	Yaren District
+@NZ.E7	Auckland
+@NZ.E8	Bay of Plenty
+@NZ.E9	Canterbury
+@NZ.F7	Otago
+@NZ.G1	Waikato
+@NZ.G2	Wellington
+@OM.06	Muscat
+@PA.08	Panamá
+@PE.02	Ancash
+@PE.04	Arequipa
+@PE.06	Cajamarca Department
+@PE.08	Cuzco Department
+@PE.11	Ica
+@PE.12	Junin
+@PE.13	La Libertad
+@PE.14	Lambayeque
+@PE.16	Loreto
+@PE.20	Piura
+@PE.21	Puno
+@PE.23	Tacna
+@PE.25	Ucayali
+@PE.LMA	Lima
+@PF.01	Îles du Vent
+@PG.20	National Capital
+@PH.01	Ilocos
+@PH.02	Cagayan Valley
+@PH.03	Central Luzon
+@PH.05	Bicol
+@PH.06	Western Visayas
+@PH.07	Central Visayas
+@PH.08	Eastern Visayas
+@PH.09	Zamboanga Peninsula
+@PH.10	Northern Mindanao
+@PH.11	Davao
+@PH.12	Soccsksargen
+@PH.13	Caraga
+@PH.14	Autonomous Region in Muslim Mindanao
+@PH.15	Cordillera
+@PH.40	Calabarzon
+@PH.41	Mimaropa
+@PH.NCR	National Capital
+@PK.02	Balochistan
+@PK.03	Khyber Pakhtunkhwa
+@PK.04	Punjab
+@PK.05	Sindh
+@PK.06	Azad Kashmir
+@PK.07	Gilgit-Baltistan
+@PK.08	Islamabad
+@PL.72	Lower Silesia
+@PL.73	Kujawsko-Pomorskie
+@PL.74	Łódź Voivodeship
+@PL.75	Lublin
+@PL.76	Lubusz
+@PL.77	Lesser Poland
+@PL.78	Mazovia
+@PL.79	Opole Voivodeship
+@PL.80	Subcarpathia
+@PL.81	Podlasie
+@PL.82	Pomerania
+@PL.83	Silesia
+@PL.84	Świętokrzyskie
+@PL.85	Warmia-Masuria
+@PL.86	Greater Poland
+@PL.87	West Pomerania
+@PM.97502	Saint-Pierre
+@PR.021	Bayamón
+@PR.127	San Juan
+@PS.GZ	Gaza Strip
+@PT.04	Braga
+@PT.07	Coimbra
+@PT.10	Madeira
+@PT.13	Leiria
+@PT.14	Lisbon
+@PT.17	Porto
+@PT.19	Setúbal
+@PT.22	Viseu
+@PW.07	Melekeok
+@PY.01	Alto Paraná Department
+@PY.06	Central Department
+@PY.22	Asuncion
+@QA.01	Baladiyat ad Dawhah
+@QA.06	Baladiyat ar Rayyan
+@RE.RE	Reunion
+@RO.09	Brașov County
+@RO.10	Bucharest
+@RO.13	Cluj County
+@RO.14	Constanța County
+@RO.17	Dolj
+@RO.18	Galați County
+@RO.23	Iași County
+@RO.27	Mureș County
+@RO.36	Timiș County
+@RS.SE	Central Serbia
+@RS.VO	Vojvodina
+@RU.04	Altai Krai
+@RU.05	Amur Oblast
+@RU.06	Arkhangelskaya
+@RU.07	Astrakhan Oblast
+@RU.08	Bashkortostan Republic
+@RU.09	Belgorod Oblast
+@RU.10	Bryansk Oblast
+@RU.11	Buryatiya Republic
+@RU.12	Chechnya
+@RU.13	Chelyabinsk
+@RU.16	Chuvash Republic
+@RU.17	Dagestan
+@RU.20	Irkutsk Oblast
+@RU.21	Ivanovo Oblast
+@RU.22	Kabardino-Balkariya Republic
+@RU.23	Kaliningrad Oblast
+@RU.25	Kaluga Oblast
+@RU.28	Karelia
+@RU.29	Kuzbass
+@RU.30	Khabarovsk
+@RU.32	Khanty-Mansia
+@RU.33	Kirov Oblast
+@RU.34	Komi
+@RU.37	Kostroma Oblast
+@RU.38	Krasnodar Krai
+@RU.40	Kurgan Oblast
+@RU.41	Kursk Oblast
+@RU.43	Lipetsk Oblast
+@RU.45	Mariy-El Republic
+@RU.46	Mordoviya Republic
+@RU.47	Moscow Oblast
+@RU.48	Moscow
+@RU.49	Murmansk
+@RU.51	Nizhny Novgorod Oblast
+@RU.52	Novgorod Oblast
+@RU.53	Novosibirsk Oblast
+@RU.54	Omsk Oblast
+@RU.55	Orenburg Oblast
+@RU.56	Oryol oblast
+@RU.57	Penza Oblast
+@RU.59	Primorye
+@RU.60	Pskov Oblast
+@RU.61	Rostov
+@RU.62	Ryazan Oblast
+@RU.63	Sakha
+@RU.65	Samara Oblast
+@RU.66	St. Petersburg
+@RU.67	Saratov Oblast
+@RU.68	North Ossetia–Alania
+@RU.69	Smolensk Oblast
+@RU.70	Stavropol Kray
+@RU.71	Sverdlovsk Oblast
+@RU.72	Tambov Oblast
+@RU.73	Tatarstan Republic
+@RU.75	Tomsk Oblast
+@RU.76	Tula Oblast
+@RU.77	Tver Oblast
+@RU.78	Tyumen Oblast
+@RU.80	Udmurtiya Republic
+@RU.81	Ulyanovsk
+@RU.83	Vladimir Oblast
+@RU.84	Volgograd Oblast
+@RU.85	Vologda Oblast
+@RU.86	Voronezh Oblast
+@RU.88	Yaroslavl Oblast
+@RU.90	Perm Krai
+@RU.91	Krasnoyarsk Krai
+@RU.93	Zabaykalskiy (Transbaikal) Kray
+@RW.12	Kigali
+@SA.05	Medina
+@SA.06	Eastern
+@SA.08	Al-Qassim
+@SA.10	Riyadh
+@SA.11	'Asir
+@SA.13	Ha'il
+@SA.14	Mecca
+@SA.16	Najran
+@SA.17	Jazan
+@SA.19	Tabuk
+@SB.14	Honiara
+@SC.26	La Rivière Anglaise
+@SD.29	Khartoum
+@SD.36	Red Sea
+@SD.38	Al Jazirah
+@SD.39	Al Qaḑārif
+@SD.41	White Nile
+@SD.49	Southern Darfur
+@SD.52	Kassala
+@SD.55	Northern Darfur
+@SD.56	North Kordofan
+@SD.58	Sennar
+@SD.60	Eastern Darfur
+@SE.08	Jönköping
+@SE.15	Örebro
+@SE.16	Östergötland
+@SE.21	Uppsala
+@SE.23	Västerbotten
+@SE.25	Västmanland
+@SE.26	Stockholm
+@SE.27	Skåne
+@SE.28	Västra Götaland
+@SH.02	Saint Helena
+@SI.61	Ljubljana
+@SJ.21	Svalbard
+@SK.02	Bratislava
+@SK.03	Košice
+@SL.01	Eastern
+@SL.03	Southern
+@SL.04	Western Area
+@SM.07	San Marino
+@SN.01	Dakar
+@SN.03	Diourbel
+@SN.07	Thies
+@SN.10	Kaolack
+@SN.12	Ziguinchor
+@SN.14	Saint-Louis
+@SO.02	Banaadir
+@SO.03	Bari
+@SO.09	Lower Juba
+@SO.14	Lower Shabeelle
+@SO.20	Woqooyi Galbeed
+@SO.21	Awdal
+@SR.16	Paramaribo District
+@SS.01	Central Equatoria
+@SS.05	Northern Bahr al Ghazal
+@ST.02	São Tomé Island
+@SV.09	San Miguel Department
+@SV.10	San Salvador Department
+@SY.01	Al-Hasakah
+@SY.02	Latakia
+@SY.04	Raqqa
+@SY.07	Deir ez-Zor
+@SY.09	Aleppo
+@SY.10	Hama
+@SY.11	Homs
+@SY.13	Damascus
+@SY.14	Tartus
+@SZ.01	Hhohho
+@TD.21	N’Djaména
+@TF.03	Kerguelen
+@TG.24	Maritime
+@TH.02	Chiang Mai
+@TH.03	Chiang Rai
+@TH.05	Lamphun
+@TH.06	Lampang
+@TH.08	Tak
+@TH.09	Sukhothai
+@TH.10	Uttaradit
+@TH.11	Kamphaeng Phet
+@TH.12	Phitsanulok
+@TH.14	Phetchabun
+@TH.16	Nakhon Sawan
+@TH.17	Nong Khai
+@TH.20	Sakon Nakhon
+@TH.22	Khon Kaen
+@TH.23	Kalasin
+@TH.24	Maha Sarakham
+@TH.26	Chaiyaphum
+@TH.27	Nakhon Ratchasima
+@TH.29	Surin
+@TH.30	Si Sa Ket
+@TH.31	Narathiwat
+@TH.34	Lopburi
+@TH.36	Phra Nakhon Si Ayutthaya
+@TH.37	Saraburi
+@TH.38	Nonthaburi
+@TH.39	Pathum Thani
+@TH.40	Bangkok
+@TH.42	Samut Prakan
+@TH.44	Chachoengsao
+@TH.46	Chon Buri
+@TH.47	Rayong
+@TH.48	Chanthaburi
+@TH.50	Kanchanaburi
+@TH.51	Suphan Buri
+@TH.52	Ratchaburi
+@TH.53	Nakhon Pathom
+@TH.55	Samut Sakhon
+@TH.56	Phetchaburi
+@TH.57	Prachuap Khiri Khan
+@TH.58	Chumphon
+@TH.60	Surat Thani
+@TH.61	Phang Nga
+@TH.62	Phuket
+@TH.64	Nakhon Si Thammarat
+@TH.65	Trang
+@TH.66	Phatthalung
+@TH.68	Songkhla
+@TH.69	Pattani
+@TH.70	Yala
+@TH.74	Prachin Buri
+@TH.75	Ubon Ratchathani
+@TH.76	Udon Thani
+@TJ.02	Khatlon
+@TJ.03	Sughd
+@TJ.04	Dushanbe
+@TL.DI	Dili Municipality
+@TM.03	Dasoguz
+@TM.04	Lebap
+@TM.S	Ashgabat
+@TN.23	Sousse
+@TN.32	Sfax
+@TN.36	Tunis
+@TO.02	Tongatapu
+@TR.02	Adıyaman
+@TR.03	Afyonkarahisar
+@TR.07	Antalya
+@TR.10	Balıkesir
+@TR.16	Bursa
+@TR.19	Çorum
+@TR.20	Denizli
+@TR.21	Diyarbakır
+@TR.23	Elazığ
+@TR.25	Erzurum
+@TR.26	Eskişehir
+@TR.31	Hatay
+@TR.32	Mersin
+@TR.34	Istanbul
+@TR.35	İzmir
+@TR.38	Kayseri
+@TR.41	Kocaeli
+@TR.44	Malatya
+@TR.45	Manisa
+@TR.46	Kahramanmaraş
+@TR.52	Ordu
+@TR.54	Sakarya
+@TR.55	Samsun
+@TR.58	Sivas
+@TR.59	Tekirdağ
+@TR.61	Trabzon
+@TR.63	Şanlıurfa
+@TR.64	Uşak
+@TR.65	Van
+@TR.68	Ankara
+@TR.71	Konya
+@TR.75	Aksaray
+@TR.76	Batman
+@TR.81	Adana
+@TR.83	Gaziantep
+@TR.91	Osmaniye
+@TT.05	Port of Spain
+@TV.FUN	Funafuti
+@TW.02	Takao
+@TW.03	Taipei
+@TW.04	Taiwan
+@TZ.02	Pwani
+@TZ.03	Dodoma
+@TZ.04	Iringa
+@TZ.05	Kigoma
+@TZ.06	Kilimanjaro
+@TZ.09	Mbeya
+@TZ.10	Morogoro
+@TZ.12	Mwanza
+@TZ.14	Ruvuma
+@TZ.15	Shinyanga
+@TZ.16	Singida
+@TZ.17	Tabora
+@TZ.18	Tanga
+@TZ.23	Dar es Salaam
+@TZ.24	Rukwa
+@TZ.25	Zanzibar Urban/West
+@TZ.26	Arusha
+@TZ.28	Geita
+@TZ.29	Katavi
+@TZ.31	Simiyu
+@TZ.32	Songwe
+@UA.01	Cherkasy
+@UA.02	Chernihiv Oblast
+@UA.03	Chernivtsi
+@UA.04	Dnipropetrovsk
+@UA.05	Donetsk
+@UA.06	Ivano-Frankivsk
+@UA.07	Kharkiv
+@UA.09	Khmelnytskyi
+@UA.10	Kirovohrad
+@UA.11	Crimea
+@UA.12	Kyiv City
+@UA.13	Kyiv Oblast
+@UA.14	Luhansk
+@UA.15	Lviv
+@UA.16	Mykolaiv
+@UA.17	Odesa
+@UA.18	Poltava
+@UA.19	Rivne Oblast
+@UA.20	Sevastopol City
+@UA.21	Sumy
+@UA.22	Ternopil
+@UA.23	Vinnytsia
+@UA.24	Volyn
+@UA.26	Zaporizhzhia
+@UA.27	Zhytomyr Oblast
+@UG.C	Central
+@UG.W	Western
+@US.AK	Alaska
+@US.AL	Alabama
+@US.AR	Arkansas
+@US.AZ	Arizona
+@US.CA	California
+@US.CO	Colorado
+@US.CT	Connecticut
+@US.DC	District of Columbia
+@US.FL	Florida
+@US.GA	Georgia
+@US.HI	Hawaii
+@US.IA	Iowa
+@US.ID	Idaho
+@US.IL	Illinois
+@US.IN	Indiana
+@US.KS	Kansas
+@US.KY	Kentucky
+@US.LA	Louisiana
+@US.MA	Massachusetts
+@US.MD	Maryland
+@US.MI	Michigan
+@US.MN	Minnesota
+@US.MO	Missouri
+@US.MS	Mississippi
+@US.MT	Montana
+@US.NC	North Carolina
+@US.ND	North Dakota
+@US.NE	Nebraska
+@US.NH	New Hampshire
+@US.NJ	New Jersey
+@US.NM	New Mexico
+@US.NV	Nevada
+@US.NY	New York
+@US.OH	Ohio
+@US.OK	Oklahoma
+@US.OR	Oregon
+@US.PA	Pennsylvania
+@US.RI	Rhode Island
+@US.SC	South Carolina
+@US.SD	South Dakota
+@US.TN	Tennessee
+@US.TX	Texas
+@US.UT	Utah
+@US.VA	Virginia
+@US.WA	Washington
+@US.WI	Wisconsin
+@UY.10	Montevideo Department
+@UZ.01	Andijan
+@UZ.02	Bukhara
+@UZ.03	Fergana
+@UZ.06	Namangan
+@UZ.08	Qashqadaryo
+@UZ.09	Karakalpakstan
+@UZ.10	Samarqand
+@UZ.13	Tashkent
+@VC.04	Saint George Parish
+@VE.02	Anzoátegui
+@VE.03	Apure
+@VE.04	Aragua
+@VE.05	Barinas
+@VE.06	Bolívar
+@VE.07	Carabobo
+@VE.11	Falcón
+@VE.13	Lara
+@VE.14	Mérida
+@VE.15	Miranda
+@VE.16	Monagas
+@VE.17	Nueva Esparta
+@VE.19	Sucre
+@VE.20	Táchira
+@VE.21	Trujillo
+@VE.22	Yaracuy
+@VE.23	Zulia
+@VE.25	Distrito Federal
+@VI.030	Saint Thomas Island
+@VN.01	Hà Nội
+@VN.04	Cao Bằng
+@VN.08	Tuyên Quang
+@VN.11	Điện Biên
+@VN.12	Lai Châu
+@VN.14	Sơn La
+@VN.15	Lào Cai
+@VN.19	Thái Nguyên
+@VN.20	Lạng Sơn
+@VN.22	Quảng Ninh
+@VN.24	Bắc Ninh
+@VN.25	Phú Thọ
+@VN.31	Hải Phòng
+@VN.33	Hưng Yên
+@VN.37	Ninh Bình
+@VN.38	Thanh Hóa
+@VN.40	Nghệ An
+@VN.42	Hà Tĩnh
+@VN.44	Quảng Trị
+@VN.46	Huế
+@VN.48	Đà Nẵng
+@VN.51	Quảng Ngãi
+@VN.52	Gia Lai
+@VN.56	Khánh Hòa
+@VN.66	Đắk Lắk
+@VN.68	Lâm Đồng
+@VN.75	Đồng Nai
+@VN.79	TP. Hồ Chí Minh
+@VN.80	Tây Ninh
+@VN.82	Đồng Tháp
+@VN.86	Vĩnh Long
+@VN.91	An Giang
+@VN.92	Cần Thơ
+@VN.96	Cà Mau
+@VU.18	Shefa
+@WF.98613	Uvea
+@WS.10	Tuamasaga
+@XK.10097360	Pristina
+@YE.02	Aden
+@YE.04	Muhafazat Hadramaout
+@YE.08	Al Hudaydah
+@YE.23	Ibb
+@YE.25	Ta‘izz
+@YE.26	Amanat Alasimah
+@YT.97611	Mamoudzou
+@ZA.02	KwaZulu-Natal
+@ZA.03	Free State
+@ZA.05	Eastern Cape
+@ZA.06	Gauteng
+@ZA.07	Mpumalanga
+@ZA.09	Limpopo
+@ZA.10	North West
+@ZA.11	Western Cape
+@ZM.02	Central
+@ZM.03	Eastern
+@ZM.06	North-Western
+@ZM.08	Copperbelt
+@ZM.09	Lusaka
+@ZW.01	Manicaland
+@ZW.09	Bulawayo
+@ZW.10	Harare
+1796236	Thượng Hải	23	CN	31.22	121.46	Shanghai
+1814906	Trùng Khánh	33	CN	29.56	106.56	Chongqing
+1815286	Thành Đô	32	CN	30.67	104.07	Chengdu
+1816670	Bắc Kinh	22	CN	39.91	116.40	Beijing
+1809858	Quảng Châu	30	CN	23.12	113.25	Guangzhou
+1795565	Thâm Quyến	30	CN	22.55	114.07	Shenzhen
+2314302	Kinshasa	06	CD	-4.33	15.31	
+745044	Istanbul	34	TR	41.01	28.95	
+2332459	Lagos	05	NG	6.45	3.39	
+1566083	TP. Hồ Chí Minh	79	VN	10.82	106.63	Ho Chi Minh City|Sài Gòn|TPHCM|HCM|Ho Chi Minh
+1792947	Thiên Tân	28	CN	39.14	117.18	Tianjin
+1791247	Vũ Hán	12	CN	30.58	114.27	Wuhan
+1172451	Lahore	04	PK	31.56	74.35	
+1790630	Xi’an	26	CN	34.26	108.93	
+1275339	Mumbai	16	IN	19.07	72.88	
+3448439	São Paulo	27	BR	-23.55	-46.64	
+3530597	Mexico City	09	MX	19.43	-99.13	
+1808926	Hàng Châu	02	CN	30.29	120.16	Hangzhou
+1174872	Karachi	05	PK	24.86	67.01	
+1273294	Delhi	07	IN	28.65	77.23	
+524901	Moskva	48	RU	55.75	37.62	Moscow
+1185241	Dhaka	81	BD	23.71	90.41	
+1835848	Seoul	11	KR	37.57	126.98	
+2037013	Cáp Nhĩ Tân	08	CN	45.75	126.65	Harbin
+1850147	Tokyo	40	JP	35.69	139.69	
+1812545	Dongguan	30	CN	23.02	113.75	
+360630	Cairo	11	EG	30.06	31.25	
+1808722	Hefei	01	CN	31.86	117.28	
+993800	Johannesburg	06	ZA	-26.20	28.04	
+1791681	Weifang	25	CN	36.71	119.10	
+1799962	Nam Kinh	04	CN	32.06	118.78	Nanjing
+2034937	Shenyang	19	CN	41.79	123.43	
+1811103	Foshan	30	CN	23.03	113.13	
+2643743	London	ENG	GB	51.51	-0.13	
+5128581	New York City	NY	US	40.71	-74.01	
+1642911	Jakarta	04	ID	-6.21	106.85	
+1277333	Bengaluru	19	IN	12.97	77.59	
+1805753	Jinan	25	CN	36.67	117.00	
+1581130	Hà Nội	01	VN	21.02	105.84	HN
+1668341	Đài Bắc	04	TW	25.05	121.53	Taipei
+3936456	Lima	LMA	PE	-12.04	-77.03	
+3688689	Bogotá	34	CO	4.61	-74.08	
+1814087	Đại Liên	19	CN	38.91	121.60	Dalian
+1819729	Hồng Kông		HK	22.28	114.17	
+98182	Baghdad	07	IQ	33.34	44.40	
+1790842	Wuzhong	21	CN	37.99	106.20	
+1797929	Thanh Đảo	25	CN	36.06	120.38	Qingdao
+112931	Tehran	26	IR	35.69	51.42	
+1787093	Yantai	25	CN	37.48	121.44	
+1269843	Hyderabad	40	IN	17.38	78.46	
+3451190	Rio de Janeiro	21	BR	-22.91	-43.18	
+1886760	Tô Châu	04	CN	31.30	120.60	Suzhou
+1784658	Zhengzhou	09	CN	34.76	113.65	
+1279233	Ahmedabad	09	IN	23.03	72.59	
+2293538	Abidjan	93	CI	5.35	-4.00	
+1799869	Nam Ninh	16	CN	22.82	108.32	Nanning
+1804651	Côn Minh	29	CN	25.04	102.72	Kunming
+1795270	Shijiazhuang	10	CN	38.04	114.48	
+2038180	Changchun	05	CN	43.88	125.32	
+2147714	Sydney	02	AU	-33.87	151.21	
+1880252	Singapore		SG	1.29	103.85	
+2158177	Melbourne	07	AU	-37.81	144.96	
+160263	Dar es Salaam	23	TZ	-6.82	39.27	
+498817	Saint Petersburg	66	RU	59.94	30.31	
+1793511	Taiyuan	24	CN	37.87	112.56	
+361058	Alexandria	06	EG	31.20	29.92	
+1609350	Bangkok	40	TH	13.75	100.50	
+2335204	Kano	29	NG	12.00	8.52	
+3871336	Santiago	12	CL	-33.46	-70.65	
+3369157	Cape Town	11	ZA	-33.93	18.42	
+1168197	Peshawar	03	PK	34.01	71.58	
+1785286	Zibo	25	CN	36.79	118.06	
+105343	Jeddah	14	SA	21.49	39.19	
+1264527	Chennai	25	IN	13.09	80.28	
+1275004	Kolkata	28	IN	22.56	88.36	
+1790645	Hạ Môn	07	CN	24.48	118.08	Xiamen
+1255364	Surat	09	IN	21.20	72.83	
+1787227	Yangzhou	04	CN	32.40	119.44	
+1797873	Huai'an	04	CN	33.59	119.02	
+1809461	Guiyang	18	CN	26.58	106.72	
+1298824	Yangon	17	MM	16.81	96.16	
+13308620	Bao'an	30	CN	22.55	113.88	
+1138958	Kabul	13	AF	34.53	69.17	
+184745	Nairobi	05	KE	-1.28	36.82	
+1790923	Wuxi	04	CN	31.57	120.29	
+360995	Giza	08	EG	30.01	31.21	
+1804430	Lanzhou	15	CN	36.06	103.84	
+2460596	Bamako	01	ML	12.61	-7.98	
+108410	Riyadh	10	SA	24.69	46.72	
+1810821	Phúc Châu	07	CN	26.06	119.31	Fuzhou
+1529102	Ürümqi	13	CN	43.80	87.60	UEruemqi
+12908892	New Taipei City	03	TW	25.06	121.46	
+1205733	Chattogram	84	BD	22.34	91.83	
+344979	Addis Ababa	44	ET	9.02	38.75	
+1785453	Zaozhuang	25	CN	34.86	117.55	
+6986104	Zhongshan	30	CN	22.52	113.38	
+1795940	Shantou	30	CN	23.35	116.68	
+5368361	Los Angeles	CA	US	34.05	-118.24	
+1179400	Faisalabad	04	PK	31.42	73.09	
+292223	Dubai	03	AE	25.08	55.31	
+1848354	Yokohama	19	JP	35.43	139.65	
+1799397	Ningbo	02	CN	29.88	121.55	
+2553604	Casablanca	06	MA	33.59	-7.61	
+2339354	Ibadan	32	NG	7.38	3.91	
+1798425	Puyang	02	CN	29.46	119.89	
+323786	Ankara	68	TR	39.92	32.85	
+1794903	Shiyan	12	CN	32.65	110.78	
+2036892	Hohhot	20	CN	40.81	111.65	
+2950159	Berlin	16	DE	52.52	13.41	
+1793346	Tangshan	10	CN	39.64	118.18	
+1166993	Rawalpindi	04	PK	33.60	73.05	
+13512505	Lüliang	24	CN	37.52	111.14	Lueliang
+1007311	Durban	02	ZA	-29.86	31.03	
+2038632	Anshan	19	CN	41.12	122.99	
+1815456	Changzhou	04	CN	31.77	119.95	
+1838524	Busan	10	KR	35.10	129.03	
+3117735	Madrid	29	ES	40.42	-3.70	
+1871859	Bình Nhưỡng	12	KP	39.03	125.75	Pyongyang
+1259229	Pune	16	IN	18.52	73.86	
+2037799	Datong	24	CN	40.09	113.29	
+750269	Bursa	16	TR	40.20	29.06	
+1815577	Trường Sa (Hồ Nam)	11	CN	28.20	112.97	Changsha
+1692192	Quezon City	NCR	PH	14.65	121.05	
+1269515	Jaipur	24	IN	26.92	75.79	
+1807681	Huainan	01	CN	32.63	117.00	
+1625822	Surabaya	08	ID	-7.25	112.75	
+1843564	Incheon	12	KR	37.46	126.71	
+1809078	Haikou	31	CN	20.03	110.35	
+3646738	Caracas	25	VE	10.49	-66.88	
+703448	Kyiv	12	UA	50.45	30.52	
+311046	İzmir	35	TR	38.41	27.14	
+1806776	Huizhou	30	CN	23.11	114.42	
+3435910	Buenos Aires	07	AR	-34.61	-58.38	
+1786657	Yinchuan	21	CN	38.47	106.27	
+1668399	Đài Trung	04	TW	24.15	120.68	Taichung
+1267995	Kanpur	36	IN	26.47	80.35	
+6167865	Toronto	08	CA	43.65	-79.38	
+3652462	Quito	18	EC	-0.23	-78.52	
+2174003	Brisbane	04	AU	-27.47	153.03	
+2240449	Luanda	20	AO	-8.84	13.23	
+2038432	Baotou	20	CN	40.65	109.84	
+1853909	Osaka	32	JP	34.69	135.50	
+1803318	Linyi	25	CN	35.06	118.34	
+1816971	Baoding	10	CN	38.87	115.46	
+1673820	Cao Hùng	02	TW	22.62	120.31	Kaohsiung
+3657509	Guayaquil	10	EC	-2.20	-79.89	
+3470127	Belo Horizonte	15	BR	-19.92	-43.94	
+1800480	Minhang	23	CN	31.11	121.37	
+11995100	Bazhong	32	CN	31.87	106.74	
+3450554	Salvador	05	BR	-12.98	-38.49	
+2352778	Abuja	11	NG	9.06	7.50	
+1200109	Gazipur	81	BD	24.00	90.42	
+4887398	Chicago	IL	US	41.85	-87.65	
+1791388	Wenzhou	02	CN	28.00	120.67	
+1649378	Bekasi	30	ID	-6.23	106.99	
+2253354	Dakar	01	SN	14.69	-17.44	
+1581298	Hải Phòng	31	VN	20.86	106.68	
+1785725	Yunfu	30	CN	22.93	112.04	
+53654	Mogadishu	02	SO	2.04	45.34	
+2298890	Kumasi	02	GH	6.69	-1.62	
+1650357	Bandung	30	ID	-6.92	107.61	
+1177662	Gujranwala	04	PK	32.16	74.19	
+1214520	Medan	26	ID	3.58	98.67	
+1264733	Lucknow	36	IN	26.84	80.92	
+1788852	Xining	06	CN	36.63	101.76	
+2357048	Ouagadougou	03	BF	12.37	-1.53	
+1262180	Nagpur	16	IN	21.15	79.08	
+3399415	Fortaleza	06	BR	-3.72	-38.54	
+3687925	Cali	29	CO	3.43	-76.52	
+2063523	Perth	08	AU	-31.95	115.86	
+1835329	Daegu	15	KR	35.87	128.60	
+2507480	Algiers	01	DZ	36.73	3.09	
+1800163	Nanchang	03	CN	28.68	115.85	
+587084	Baku	09	AZ	40.38	49.89	
+1856057	Nagoya	01	JP	35.18	136.91	
+3169070	Roma	07	IT	41.89	12.51	Rome
+5133273	Queens	NY	US	40.68	-73.84	
+4699066	Houston	TX	US	29.76	-95.36	
+124665	Mashhad	42	IR	36.30	59.61	
+1795855	Shaoxing	02	CN	30.00	120.58	
+1799722	Nantong	04	CN	32.03	120.87	
+1816917	Baoshan	23	CN	31.41	121.49	
+314830	Gaziantep	83	TR	37.06	37.38	
+922704	Lubumbashi	14	CD	-11.66	27.48	
+3663517	Manaus	04	BR	-3.10	-60.02	
+909137	Lusaka	09	ZM	-15.41	28.29	
+3469058	Brasília	07	BR	-15.78	-47.93	
+1790437	Zhuhai	30	CN	22.28	113.57	
+3492908	Santo Domingo	34	DO	18.47	-69.89	
+2365267	Lomé	24	TG	6.13	1.22	
+1169825	Multan	04	PK	30.20	71.48	
+3553478	Havana	02	CU	23.13	-82.38	
+1645524	Depok	30	ID	-6.40	106.82	
+8347664	Ordos	20	CN	39.61	109.78	
+2988507	Paris	11	FR	48.85	2.35	
+1273865	Coimbatore	25	IN	11.01	76.97	
+12359313	Qingyang	15	CN	35.71	107.64	
+2324774	Port Harcourt	50	NG	4.78	7.01	
+964137	Pretoria	06	ZA	-25.74	28.19	
+3860259	Córdoba	05	AR	-31.41	-64.19	
+209228	Mbuji-Mayi	04	CD	-6.14	23.59	
+170063	Aleppo	09	SY	36.20	37.16	
+1785623	Kunshan	04	CN	31.38	120.95	
+1783621	Zunyi	18	CN	27.69	106.91	
+3911925	La Paz	04	BO	-16.50	-68.15	
+10859300	Lianyungang	04	CN	34.60	119.22	
+3674962	Medellín	02	CO	6.25	-75.57	
+1802940	Puning	30	CN	23.31	116.17	
+1269743	Indore	35	IN	22.72	75.83	
+1512569	Tashkent	13	UZ	41.26	69.22	
+1810638	Ganzhou	03	CN	25.85	114.93	
+1526384	Almaty	02	KZ	43.25	76.91	
+379252	Khartoum	29	SD	15.55	32.53	
+2911298	Hamburg	04	DE	53.55	9.99	
+2128295	Sapporo	12	JP	43.07	141.35	
+1794035	Songjiang	23	CN	31.03	121.22	
+2306104	Accra	01	GH	5.56	-0.20	
+3464975	Curitiba	18	BR	-25.43	-49.27	
+71137	Sanaa	26	YE	15.35	44.21	
+2422465	Conakry	04	GN	9.54	-13.68	
+1625084	Tangerang	33	ID	-6.18	106.63	
+3981609	Tijuana	02	MX	32.50	-117.00	
+1176734	Hyderabad	05	PK	25.40	68.38	
+276781	Beirut	04	LB	33.89	35.50	
+1797121	Jieyang	30	CN	23.54	116.37	
+2036502	Jilin	05	CN	43.85	126.56	
+1806508	Jiading	23	CN	31.39	121.24	
+683506	Bucharest	10	RO	44.43	26.11	
+2422488	Camayenne	04	GN	9.54	-13.69	
+195272	Kakamega	20	KE	0.28	34.75	
+1796134	Shangqiu	09	CN	34.41	115.66	
+1800146	Nanchong	32	CN	30.80	106.08	
+1668355	Tainan	04	TW	22.99	120.21	
+2335727	Kaduna	23	NG	10.53	7.44	
+365137	Omdurman	29	SD	15.64	32.48	
+1715348	Davao	11	PH	7.07	125.61	
+1254661	Thāne	16	IN	19.20	72.96	
+316541	Diyarbakır	21	TR	37.91	40.22	Diyarbakir
+3904906	Santa Cruz de la Sierra	08	BO	-17.79	-63.18	
+1253573	Vadodara	09	IN	22.30	73.21	
+325363	Adana	81	TR	36.99	35.33	
+1799629	Nanyang	09	CN	33.01	112.55	
+292968	Abu Dhabi	01	AE	24.45	54.40	
+1633070	Palembang	32	ID	-2.92	104.75	
+292672	Sharjah	06	AE	25.33	55.41	
+1275841	Bhopal	35	IN	23.25	77.40	
+1806299	Jiangmen	30	CN	22.58	113.08	
+2347283	Benin City	37	NG	6.34	5.63	
+1815251	Jiangyin	04	CN	31.91	120.26	
+1810845	Fuyang	01	CN	32.90	115.82	
+6077243	Montréal	10	CA	45.51	-73.59	
+11838258	Bayan Nur	20	CN	40.74	107.39	
+1793036	Chengtangcun	25	CN	35.08	117.19	
+3633009	Maracaibo	23	VE	10.64	-71.61	
+1815395	Chaozhou	30	CN	23.65	116.62	
+625144	Minsk	04	BY	53.90	27.57	
+3054643	Budapest	05	HU	47.50	19.04	
+1797945	Qingyuan	30	CN	23.70	113.03	
+1793724	Tai’an	25	CN	36.19	117.12	
+1258393	Rasapūdipalem	02	IN	17.73	83.32	
+7626690	Pimpri-Chinchwad	16	IN	18.62	73.80	
+1720151	Caloocan	NCR	PH	14.65	120.97	
+756135	Warsaw	78	PL	52.23	21.01	
+953781	Soweto	06	ZA	-26.27	27.86	
+1627896	Semarang	07	ID	-6.99	110.42	
+3521081	Puebla	21	MX	19.05	-98.21	
+2761369	Vienna	09	AT	48.21	16.37	
+3128760	Barcelona	56	ES	41.39	2.16	
+1260086	Patna	34	IN	25.59	85.14	
+99072	Mosul	15	IQ	36.34	43.12	
+12165956	Kallakurichi	25	IN	11.73	78.96	
+232422	Kampala	C	UG	0.32	32.58	
+7283386	Changshu	04	CN	31.65	120.74	
+2538475	Rabat	04	MA	34.01	-6.83	
+3390760	Recife	30	BR	-8.05	-34.88	
+5308655	Phoenix	AZ	US	33.45	-112.07	
+1793743	Tô Châu	01	CN	33.64	116.98	Suzhou
+3529612	Ecatepec de Morelos	15	MX	19.60	-99.05	
+1802206	Lu’an	01	CN	31.74	116.52	
+3625549	Valencia	07	VE	10.16	-68.00	
+1264728	Ludhiana	23	IN	30.91	75.85	
+1787746	Yancheng	04	CN	33.36	120.16	
+1496747	Novosibirsk	53	RU	55.02	82.93	
+95446	Erbil	11	IQ	36.19	44.01	
+1863967	Fukuoka	07	JP	33.60	130.42	
+1793505	Taizhou	04	CN	32.49	119.91	
+2037860	Daqing	08	CN	46.58	125.00	
+212730	Kisangani	30	CD	0.52	25.19	
+1701668	Manila	NCR	PH	14.60	120.98	
+1791236	Wuhu	01	CN	31.35	118.43	
+3991164	Santiago de Querétaro	22	MX	20.59	-100.39	
+1813325	Dazhou	32	CN	31.21	107.46	
+3998655	León de los Aldama	11	MX	21.12	-101.68	
+104515	Makkah	14	SA	21.43	39.83	
+4560349	Philadelphia	PA	US	39.95	-75.16	
+1821306	Phnôm Pênh	22	KH	11.56	104.92	
+1809498	Quế Lâm	16	CN	25.28	110.30	Guilin
+170654	Damascus	13	SY	33.51	36.29	
+1167528	Quetta	02	PK	30.18	67.00	
+1784853	Zhaoqing	30	CN	23.05	112.46	
+2326016	Onitsha	25	NG	6.15	6.79	
+1800627	Mianyang	32	CN	31.47	104.68	
+2193733	Auckland	E7	NZ	-36.85	174.76	
+418863	Isfahan	28	IR	32.65	51.67	
+12358576	Wanzhou	33	CN	30.76	108.40	
+1526273	Astana	05	KZ	51.18	71.45	
+890299	Harare	10	ZW	-17.83	31.05	
+2274895	Monrovia	14	LR	6.30	-10.80	
+1798449	Putian	07	CN	25.44	119.01	
+1859642	Kawasaki	19	JP	35.52	139.72	
+3462377	Goiânia	29	BR	-16.68	-49.25	
+4726206	San Antonio	TX	US	29.42	-98.49	
+1859171	Kobe	13	JP	34.69	135.18	
+2036427	Jinzhou	19	CN	41.11	121.14	
+2673730	Stockholm	26	SE	59.33	18.07	
+4013708	Ciudad Juárez	06	MX	31.72	-106.46	
+1586203	Cần Thơ	92	VN	10.04	105.79	
+2867714	Munich	02	DE	48.14	11.58	
+1336135	Khulna	82	BD	22.81	89.56	
+3405870	Belém	16	BR	-1.46	-48.50	
+1486209	Yekaterinburg	71	RU	56.86	60.62	
+3452925	Porto Alegre	23	BR	-30.03	-51.23	
+1261731	Nashik	16	IN	20.00	73.79	
+8400694	Taizhou	02	CN	28.66	121.43	
+3439389	Asunción	22	PY	-25.29	-57.65	
+1814870	Yiwu	02	CN	29.32	120.08	
+3979770	Zapopan	14	MX	20.72	-103.39	
+1622786	Makassar	38	ID	-5.15	119.43	
+2078025	Adelaide	05	AU	-34.93	138.60	
+1797353	Quanzhou	07	CN	24.91	118.59	
+1264521	Madurai	25	IN	9.92	78.12	
+1805528	Jinhua	02	CN	29.11	119.64	
+1857910	Kyoto	22	JP	35.02	135.75	
+1806602	Cixi	02	CN	30.18	121.25	
+1791121	Changde	11	CN	29.03	111.70	
+1735161	Kuala Lumpur	14	MY	3.14	101.69	
+308464	Kayseri	38	TR	38.73	35.49	
+1804879	Kaifeng	09	CN	34.80	114.31	
+128747	Karaj	44	IR	35.83	50.99	
+1283240	Kathmandu	3	NP	27.70	85.32	
+1835235	Daejeon	19	KR	36.35	127.38	
+10942359	Baoji	26	CN	34.37	107.24	
+1793771	Suqian	04	CN	33.95	118.30	
+1803300	Liuzhou	16	CN	24.32	109.41	
+1254361	Tirunelveli	25	IN	8.73	77.68	
+306571	Konya	71	TR	37.87	32.48	
+1787331	Zhangjiagang	04	CN	31.86	120.54	
+1279259	Agra	36	IN	27.18	78.02	
+8581443	South Tangerang	33	ID	-6.29	106.72	
+113646	Tabriz	33	IR	38.08	46.29	
+706483	Kharkiv	07	UA	49.98	36.25	
+1788534	Xinyang	09	CN	32.12	114.07	
+1797658	Jinjiang	07	CN	24.82	118.57	
+1271951	Faridabad	10	IN	28.41	77.31	
+1816234	Bozhou	01	CN	33.88	115.77	
+1797318	Qujing	29	CN	25.48	103.78	
+5391811	San Diego	CA	US	32.72	-117.16	
+1841811	Gwangju	18	KR	35.15	126.92	
+1784990	Zhanjiang	30	CN	21.23	110.39	
+2037355	Fushun	19	CN	41.89	123.94	
+1258847	Rājkot	09	IN	22.29	70.79	
+1801792	Luoyang	09	CN	34.67	112.44	
+4005539	Guadalajara	14	MX	20.68	-103.35	
+5110266	The Bronx	NY	US	40.85	-73.87	
+1580240	Huế	46	VN	16.46	107.60	
+1802875	Guankou	11	CN	28.16	113.63	
+3173435	Milano	09	IT	45.46	9.19	Milan
+1262111	Najafgarh	07	IN	28.61	76.98	
+1804120	Lianjiang	30	CN	21.65	110.28	
+2427123	N'Djamena	21	TD	12.11	15.04	
+1808963	Handan	10	CN	36.61	114.49	
+1183460	Bannu	03	PK	32.99	70.60	
+1786764	Yichang	12	CN	30.71	111.28	
+1070940	Antananarivo	11	MG	-18.91	47.54	
+1808198	Heze	25	CN	35.24	115.47	
+3461786	Guarulhos	27	BR	-23.46	-46.53	
+1269300	Jamshedpur	38	IN	22.80	86.19	
+2232593	Douala	05	CM	4.05	9.70	
+323777	Antalya	07	TR	36.91	30.70	
+99532	Basrah	02	IQ	30.51	47.78	
+4684888	Dallas	TX	US	32.78	-96.81	
+6940394	Saitama	34	JP	35.91	139.66	
+2440485	Niamey	08	NE	13.51	2.11	
+8533133	Liupanshui	18	CN	26.59	104.83	
+1684308	Taguig	NCR	PH	14.52	121.08	
+1801180	Maoming	30	CN	21.67	110.91	
+5913490	Calgary	01	CA	51.05	-114.09	
+2210247	Tripoli	77	LY	32.89	13.19	
+109223	Madinah	05	SA	24.47	39.61	
+2220957	Yaoundé	11	CM	3.87	11.52	
+6295587	Batam	37	ID	1.15	104.02	
+1797551	Qinzhou	16	CN	21.98	108.65	
+1801934	Luohe	09	CN	33.57	114.03	
+1790587	Xiangyang	12	CN	32.04	112.14	
+1806408	Yangjiang	30	CN	21.86	111.96	
+1786760	Yixing	04	CN	31.36	119.82	
+1259652	Pimpri	16	IN	18.62	73.81	
+1583992	Đà Nẵng	48	VN	16.07	108.22	
+250441	Amman	16	JO	31.96	35.95	
+1723510	Budta	14	PH	7.20	124.44	
+792680	Belgrade	SE	RS	44.80	20.47	
+1587923	Biên Hòa	75	VN	10.94	106.82	
+214481	Kananga	23	CD	-5.90	22.42	
+1797798	Qingpu	23	CN	31.15	121.11	
+3441575	Montevideo	10	UY	-34.90	-56.19	
+1788046	Xuchang	09	CN	34.03	113.86	
+1268295	Kalyān	16	IN	19.24	73.14	
+1783745	Zigong	32	CN	29.34	104.78	
+520555	Nizhniy Novgorod	51	RU	56.33	44.00	
+1642548	Jepara	07	ID	-6.59	110.67	
+1040652	Maputo	11	MZ	-25.97	32.58	
+10630003	Xuzhou	04	CN	34.20	117.28	
+110336	Dammam	06	SA	26.43	50.10	
+1799491	Neijiang	32	CN	29.58	105.06	
+115019	Shiraz	07	IR	29.61	52.53	
+1808316	Heshan	11	CN	28.57	112.35	
+1272423	Dombivali	16	IN	19.22	73.08	
+551487	Kazan	73	RU	55.79	49.12	
+1805518	Jining	25	CN	35.41	116.58	
+3648522	Barquisimeto	13	VE	10.06	-69.36	
+3718426	Port-au-Prince	11	HT	18.54	-72.34	
+1835553	Suwon	13	KR	37.28	127.03	
+1803834	Liaocheng	25	CN	36.45	116.00	
+10942283	Jinzhong	24	CN	37.68	112.75	
+1263214	Meerut	36	IN	28.98	77.71	
+1253133	Virār	16	IN	19.46	72.81	
+1261162	Nowrangapur	21	IN	19.23	82.55	
+94824	Karbala	12	IQ	32.62	44.02	
+1808956	Changzhi	24	CN	36.18	113.11	
+1792892	Tianshui	15	CN	34.58	105.74	
+186301	Mombasa	37	KE	-4.05	39.66	
+1311874	Mandalay	08	MM	21.97	96.08	
+1255634	Srinagar	12	IN	34.09	74.81	
+3689147	Barranquilla	04	CO	10.97	-74.78	
+1508291	Chelyabinsk	13	RU	55.16	61.43	
+3523349	Mérida	31	MX	20.97	-89.62	
+1862415	Hiroshima	11	JP	34.40	132.45	
+1518980	Shymkent	1537272	KZ	42.31	69.60	
+3492914	Santiago de los Caballeros	25	DO	19.45	-70.69	
+1791636	Weinan	26	CN	34.50	109.51	
+1271308	Ghāziābād	36	IN	28.67	77.44	
+1039854	Matola	04	MZ	-25.96	32.46	
+1272979	Dhanbad	38	IN	23.80	86.43	
+3947322	Arequipa	04	PE	-16.40	-71.54	
+2548885	Fes	03	MA	34.03	-5.00	
+2377450	Nouakchott		MR	18.09	-15.98	
+1805953	Jiaxing	02	CN	30.75	120.75	
+1278149	Aurangabad	16	IN	19.88	75.34	
+1784285	Zhongwei	21	CN	37.51	105.19	
+1496153	Omsk	54	RU	54.99	73.37	
+2246678	Pikine	01	SN	14.76	-17.39	
+1631761	Pekanbaru	37	ID	0.52	101.44	
+10794003	Panjin	19	CN	41.12	122.07	
+3067696	Praha	52	CZ	50.09	14.42	Prague
+1253405	Varanasi	36	IN	25.32	83.01	
+1805179	Jiujiang	03	CN	29.70	116.00	
+499099	Samara	65	RU	53.21	50.14	
+2353151	Aba	45	NG	5.11	7.37	
+1278710	Amritsar	23	IN	31.62	74.88	
+2655603	Birmingham	ENG	GB	52.48	-1.90	
+2618425	Copenhagen	17	DK	55.68	12.57	
+727011	Sofia	42	BG	42.70	23.32	
+1785294	Anyang	09	CN	36.10	114.38	
+616052	Yerevan	11	AM	40.18	44.51	
+1253184	Vijayawada	02	IN	16.51	80.65	
+13608002	Fengxiang	23	CN	30.86	121.47	
+1816373	Bijie	18	CN	27.30	105.29	
+3995465	Monterrey	19	MX	25.68	-100.32	
+202061	Kigali	12	RW	-1.95	30.06	
+501175	Rostov-on-Don	61	RU	47.22	39.71	
+1783763	Zhuzhou	11	CN	27.83	113.15	
+1797063	Rui’an	02	CN	27.78	120.66	
+1978681	Malingao	12	PH	7.16	124.47	
+2244322	Touba	03	SN	14.86	-15.88	
+479561	Ufa	08	RU	54.74	55.97	
+1258526	Ranchi	38	IN	23.34	85.31	
+1783633	Zoucheng	25	CN	35.40	116.97	
+1787858	Shangrao	03	CN	28.45	117.94	
+927967	Lilongwe	C	MW	-13.97	33.79	
+1807700	Huaibei	01	CN	33.97	116.79	
+2331447	Maiduguri	27	NG	11.85	13.16	
+1800818	Meishan	32	CN	30.04	103.84	
+152224	Mwanza	12	TZ	-2.52	32.90	
+1833747	Ulsan	21	KR	35.54	129.31	
+2111149	Sendai	24	JP	38.27	140.87	
+1502026	Krasnoyarsk	91	RU	56.04	92.93	
+1810820	Phúc Châu	03	CN	27.96	116.33	Fuzhou
+1624917	Bandar Lampung	15	ID	-5.43	105.26	
+1809532	Guigang	16	CN	23.12	109.59	
+3143244	Oslo	12	NO	59.91	10.75	
+1269633	Jabalpur	35	IN	23.17	79.95	
+2337639	Ilorin	30	NG	8.50	4.54	
+415189	Aden	02	YE	12.78	45.04	
+1648473	Bogor	30	ID	-6.59	106.79	
+1808370	Hengyang	11	CN	26.89	112.62	
+1278994	Prayagraj	36	IN	25.44	81.84	
+3691175	Trujillo	13	PE	-8.12	-79.03	
+1253102	Visakhapatnam	02	IN	17.68	83.20	
+1842485	Goyang-si	13	KR	37.66	126.83	
+1785781	Yulin	16	CN	22.63	110.15	
+1268865	Jodhpur	24	IN	26.27	73.01	
+1270583	Gwalior	35	IN	26.23	78.17	
+1805540	Jingzhou	12	CN	30.35	112.19	
+964420	Gqeberha	05	ZA	-33.96	25.61	
+611717	Tbilisi	51	GE	41.69	44.83	
+472045	Voronezh	86	RU	51.67	39.19	
+1788572	Xinxiang	09	CN	35.19	113.80	
+1786746	Yichun	03	CN	27.83	114.40	
+2322911	Sokoto	51	NG	13.06	5.24	
+2335953	Jos	49	NG	9.93	8.89	
+2530335	Tangier	01	MA	35.77	-5.80	
+1790353	Xianyang	26	CN	34.34	108.70	
+3996069	Mexicali	02	MX	32.63	-115.45	
+2255414	Pointe-Noire	15	CG	-4.78	11.86	
+3395981	Maceió	02	BR	-9.67	-35.74	
+3467865	Campinas	27	BR	-22.91	-47.06	
+1796556	Sanya	31	CN	18.25	109.51	
+1185188	Rangpur	87	BD	25.75	89.25	
+94787	Kirkuk	13	IQ	35.47	44.39	
+162183	Ashgabat	S	TM	37.95	58.38	
+1795874	Shaoguan	30	CN	24.80	113.58	
+1258980	Raipur	37	IN	21.23	81.63	
+1846326	Changwon	20	KR	35.23	128.68	
+1802276	Longyan	07	CN	25.07	117.02	
+2886242	Köln	07	DE	50.93	6.95	Koeln
+2964574	Dublin	L	IE	53.33	-6.25	
+1254388	Tiruchirappalli	25	IN	10.82	78.70	
+1786217	Yongzhou	11	CN	26.42	111.61	
+2800866	Brussels	BRU	BE	50.85	4.35	
+1679432	Zamboanga	09	PH	6.91	122.07	
+6094817	Ottawa	08	CA	45.41	-75.70	
+1806535	Huzhou	02	CN	30.87	120.09	
+1812057	Xinyi	30	CN	22.37	110.95	
+472757	Volgograd	84	RU	48.71	44.50	
+379251	Khartoum North	29	SD	15.65	32.53	
+5946768	Edmonton	01	CA	53.55	-113.47	
+698740	Odesa	17	UA	46.49	30.74	
+1803936	Wuwei	15	CN	37.93	102.63	
+4160021	Jacksonville	FL	US	30.33	-81.66	
+4691930	Fort Worth	TX	US	32.73	-97.32	
+1786455	Yishui	25	CN	35.78	118.63	
+1808857	Hanzhong	26	CN	33.08	107.02	
+7576887	Hezhou	16	CN	24.40	111.57	
+1266049	Kota	24	IN	25.18	75.84	
+7602670	Zhu Cheng City	25	CN	36.00	119.40	
+1812101	Dongying	25	CN	37.46	118.49	
+1801640	Luzhou	32	CN	28.89	105.43	
+5392171	San Jose	CA	US	37.34	-121.89	
+1256436	Sholapur	16	IN	17.67	75.91	
+2542997	Marrakesh	07	MA	31.63	-8.00	
+3598132	Guatemala City	07	GT	14.64	-90.51	
+1800779	Meizhou	30	CN	24.29	116.12	
+1927639	Yueyang	11	CN	29.37	113.09	
+1804591	Laiwu	25	CN	36.19	117.66	
+747323	Esenyurt	34	TR	41.03	28.68	
+511196	Perm	90	RU	58.01	56.25	
+2317765	Zaria	23	NG	11.11	7.72	
+2113015	Chiba	04	JP	35.60	140.12	
+1798827	Pingdingshan	09	CN	33.73	113.32	
+3645528	Ciudad Guayana	06	VE	8.35	-62.64	
+1166000	Sargodha	04	PK	32.09	72.67	
+4671654	Austin	TX	US	30.27	-97.74	
+3617763	Managua	10	NI	12.13	-86.25	
+1816440	Bengbu	01	CN	32.94	117.36	
+2537763	Salé	04	MA	34.05	-6.80	
+281184	Jerusalem	06	IL	31.77	35.22	
+1274746	Chandigarh	05	IN	30.74	76.79	
+709930	Dnipro	04	UA	48.47	35.04	
+1789176	Feicheng	25	CN	36.25	116.77	
+1717512	Cebu City	07	PH	10.32	123.89	
+1796823	Sanhe	10	CN	39.98	117.07	
+1809412	Guli	02	CN	28.88	120.03	
+1254348	Tiruppur	25	IN	11.12	77.35	
+1271476	Guwahati	03	IN	26.18	91.75	
+1790492	Xiangtan	11	CN	27.85	112.90	
+1803567	Linfen	24	CN	36.09	111.52	
+1784642	Zhenjiang	04	CN	32.21	119.46	
+2343279	Enugu	47	NG	6.44	7.50	
+3838583	Rosario	21	AR	-32.95	-60.64	
+101760	Sulţānah	05	SA	24.49	39.59	
+2036662	Huludao	19	CN	40.75	120.84	
+1269920	Hubballi	19	IN	15.35	75.13	
+1633419	Padang	24	ID	-0.95	100.35	
+1859307	Kitakyushu	07	JP	33.85	130.85	
+70225	Taiz	25	YE	13.58	44.02	
+3489854	Kingston	17	JM	18.00	-76.79	
+1281673	Baoshan	29	CN	25.12	99.16	
+4014338	Chihuahua	06	MX	28.64	-106.09	
+6611854	Nay Pyi Taw	18	MM	19.75	96.13	
+315202	Eskişehir	26	TR	39.78	30.52	
+1262321	Mysuru	19	IN	12.30	76.64	
+2038087	Chengde	10	CN	40.95	117.96	
+1257629	Salem	25	IN	11.65	78.16	
+3388368	São Luís	13	BR	-2.53	-44.30	
+1897000	Seongnam-si	13	KR	37.44	127.14	
+3687238	Cartagena	35	CO	10.40	-75.49	
+4509177	Columbus	OH	US	39.96	-83.00	
+1164909	Sialkot	04	PK	32.49	74.53	
+4460243	Charlotte	NC	US	35.23	-80.84	
+1804609	Laibin	16	CN	23.75	109.22	
+2319133	Warri	36	NG	5.52	5.75	
+3172394	Naples	04	IT	40.85	14.27	
+1790254	Xiaogan	12	CN	30.93	113.92	
+1800829	Wuchuan	30	CN	21.46	110.77	
+3467747	Campo Grande	11	BR	-20.44	-54.65	
+1783683	Ziyang	32	CN	30.12	104.65	
+2362344	Bobo-Dioulasso	09	BF	11.18	-4.29	
+1183880	Bahawalpur	04	PK	29.40	71.68	
+1797264	Quzhou	02	CN	28.96	118.87	
+931755	Blantyre	S	MW	-15.78	35.01	
+709717	Donetsk	05	UA	48.02	37.80	
+100077	Abū Ghurayb	07	IQ	33.31	44.18	
+119208	Qom	39	IR	34.64	50.88	
+1528675	Bishkek	01	KG	42.87	74.59	
+542420	Krasnodar	38	RU	45.05	38.98	
+3394023	Natal	22	BR	-5.79	-35.21	
+1798654	Pingxiang	03	CN	27.62	113.85	
+1636722	Malang	08	ID	-7.98	112.63	
+3531673	Cancún	23	MX	21.17	-86.85	
+4259418	Indianapolis	IN	US	39.77	-86.16	
+1270642	Gurugram	10	IN	28.46	77.03	
+1275817	Bhubaneswar	21	IN	20.27	85.83	
+1886762	Zhoushan	02	CN	29.99	122.20	
+2035265	Qiqihar	08	CN	47.34	123.96	
+8307074	Mulenvos	20	AO	-8.87	13.33	
+98463	Sulaymaniyah	05	IQ	35.56	45.43	
+2995469	Marseille	93	FR	43.30	5.38	
+1275901	Bhiwandi	16	IN	19.30	73.06	
+954013	Soshanguve	06	ZA	-25.47	28.10	
+1804586	Laiyang	25	CN	36.98	120.71	
+1813206	Daye	12	CN	30.08	114.95	
+3386496	Teresina	20	BR	-5.09	-42.80	
+1789065	Ankang	26	CN	32.68	109.02	
+1268782	Jalandhar	23	IN	31.33	75.58	
+2747891	Rotterdam	11	NL	51.92	4.48	
+1804540	Langfang	10	CN	39.52	116.71	
+1280737	Lhasa	14	CN	29.65	91.10	
+3464374	Duque de Caxias	21	BR	-22.79	-43.31	
+2236500	Viana	20	AO	-8.91	13.37	
+1805987	Jiaozuo	09	CN	35.24	113.24	
+1629001	Samarinda	14	ID	-0.49	117.15	
+2038300	Benxi	19	CN	41.29	123.77	
+1791748	Wanxian	33	CN	30.82	108.37	
+1799194	Guang’an	32	CN	30.47	106.64	
+1732752	Johor Bahru	01	MY	1.47	103.76	
+1184370	Arifwala	04	PK	30.29	73.07	
+1845604	Cheongju-si	05	KR	36.64	127.49	
+12501153	Kanayannur	13	IN	9.97	76.27	
+3600949	Tegucigalpa	08	HN	14.08	-87.21	
+1566166	Thanh Hóa	38	VN	19.80	105.77	
+3165524	Turin	12	IT	45.07	7.69	
+292913	Al Ain City	01	AE	24.19	55.76	
+2399697	Libreville	01	GA	0.39	9.45	
+498677	Saratov	67	RU	51.54	45.99	
+2028462	Ulan Bator	20	MN	47.91	106.88	
+1791673	Weihai	25	CN	37.51	122.11	
+1821940	Takeo	19	KH	10.99	104.78	
+3456160	Nova Iguaçu	21	BR	-22.76	-43.45	
+3919968	Cochabamba	02	BO	-17.38	-66.16	
+144448	Ahvaz	15	IR	31.32	48.68	
+1651944	Viêng Chăn	24	LA	17.97	102.60	Vientiane
+3449344	São Bernardo do Campo	27	BR	-23.69	-46.56	
+1817720	Shangyu	02	CN	30.02	120.87	
+1788508	Xinyu	03	CN	27.80	114.93	
+965301	Pietermaritzburg	02	ZA	-29.62	30.39	
+1786770	Yibin	32	CN	28.76	104.64	
+1771023	Kampung Baru Subang	12	MY	3.15	101.53	
+2290956	Bouaké	90	CI	7.69	-5.03	
+1793703	Taicang	04	CN	31.45	121.09	
+5391959	San Francisco	CA	US	37.77	-122.42	
+1853195	Sakai	32	JP	34.58	135.47	
+2509954	Valencia	60	ES	39.47	-0.38	
+13608000	Jinshan	23	CN	30.84	121.29	
+1815059	Chenzhou	11	CN	25.80	113.03	
+3397277	João Pessoa	17	BR	-7.12	-34.86	
+217831	Bukavu	12	CD	-2.49	28.84	
+3094802	Kraków	77	PL	50.06	19.94	
+2037886	Dandong	19	CN	40.13	124.39	
+3648559	Barcelona	02	VE	10.14	-64.69	
+2389853	Bangui	18	CF	4.36	18.55	
+4004898	Hermosillo	26	MX	29.09	-110.97	
+1276014	Bhayandar	16	IN	19.30	72.85	
+4012176	Culiacán	25	MX	24.80	-107.39	
+1735158	Petaling Jaya	12	MY	3.11	101.61	
+1817993	Anqing	01	CN	30.51	117.05	
+2485926	Oran	09	DZ	35.70	-0.64	
+2409306	Freetown	04	SL	8.49	-13.24	
+3601782	San Pedro Sula	06	HN	15.51	-88.03	
+1261809	Narela	07	IN	28.85	77.09	
+1788927	Xingtai	10	CN	37.06	114.49	
+1855431	Niigata	29	JP	37.92	139.04	
+287286	Muscat	06	OM	23.58	58.41	
+250090	Zarqa	17	JO	32.07	36.09	
+742394	Küçükçekmece	34	TR	40.99	28.77	Kuecuekcekmece
+1863289	Hamamatsu	37	JP	34.70	137.73	
+922773	Kolwezi	22	CD	-10.71	25.47	
+1562798	Vinh	40	VN	18.67	105.69	
+1254163	Thiruvananthapuram	13	IN	8.49	76.95	
+1784841	Zhaotong	29	CN	27.32	103.72	
+6929460	Panzhihua	32	CN	26.59	101.71	
+1814757	Chuzhou	01	CN	32.32	118.30	
+5809844	Seattle	WA	US	47.61	-122.33	
+358619	Port Said	19	EG	31.27	32.30	
+3685533	Cúcuta	21	CO	7.91	-72.50	
+169577	Homs	11	SY	34.72	36.73	
+1788081	Xuancheng	01	CN	30.95	118.76	
+74477	Ibb	23	YE	13.97	44.18	
+1624647	Tasikmalaya	30	ID	-7.33	108.22	
+1033356	Nampula	06	MZ	-15.12	39.27	
+425378	Bujumbura	24	BI	-3.38	29.36	
+1488754	Tyumen	78	RU	57.15	65.53	
+315368	Erzurum	25	TR	39.91	41.28	
+1817968	Anshun	18	CN	26.25	105.93	
+160196	Dodoma	03	TZ	-6.17	35.74	
+1185128	Rajshahi	83	BD	24.37	88.60	
+1180281	Dera Ismail Khan	03	PK	31.83	70.90	
+3447399	Sorocaba	27	BR	-23.50	-47.46	
+1790840	Wuzhou	16	CN	23.48	111.29	
+1734634	Ipoh	07	MY	4.58	101.08	
+1797595	Qinhuangdao	10	CN	39.94	119.59	
+88319	Benghazi	69	LY	32.11	20.07	
+3445831	Uberlândia	15	BR	-18.92	-48.28	
+1279017	Alīgarh	36	IN	27.88	78.07	
+1816920	Shaoyang	11	CN	27.24	111.46	
+304922	Malatya	44	TR	38.35	38.32	
+6183235	Winnipeg	03	CA	49.88	-97.15	
+8469289	Ōta	40	JP	35.56	139.72	
+1514588	Andijon	01	UZ	40.78	72.35	
+1277013	Bareilly	36	IN	28.37	79.43	
+107304	Buraydah	08	SA	26.33	43.97	
+2036986	Hegang	08	CN	47.35	130.29	
+3995402	Morelia	16	MX	19.70	-101.18	
+456172	Riga	25	LV	56.95	24.11	
+1784055	Zhuanghe	19	CN	39.70	122.99	
+2759794	Amsterdam	07	NL	52.37	4.89	
+1721080	Cagayan de Oro	10	PH	8.48	124.65	
+1801620	Ma’anshan	01	CN	31.69	118.51	
+1732903	Shah Alam	12	MY	3.09	101.53	
+12324556	Shizuishan	21	CN	38.98	106.39	
+1858421	Kumamoto	21	JP	32.81	130.69	
+2325200	Oyo	32	NG	7.85	3.93	
+1627549	Serang	33	ID	-6.12	106.15	
+3981254	Torreón	07	MX	25.54	-103.42	
+1812961	Deyang	32	CN	31.13	104.38	
+2352947	Abeokuta	16	NG	7.16	3.35	
+79415	Al Ḩudaydah	08	YE	14.80	42.95	
+1787351	Yangquan	24	CN	37.86	113.56	
+2350841	Akure	48	NG	7.25	5.19	
+5419384	Denver	CO	US	39.74	-104.98	
+3455775	Osasco	27	BR	-23.53	-46.79	
+7758790	Kikolo	20	AO	-8.78	13.33	
+3448636	São José dos Campos	27	BR	-23.18	-45.89	
+1865689	Aihara	19	JP	35.60	139.32	
+1004866	Evaton	06	ZA	-26.53	27.85	
+1169607	Muzaffarābād	06	PK	34.37	73.47	
+1854383	Okayama	31	JP	34.65	133.93	
+3985606	San Luis Potosí	24	MX	22.15	-100.97	
+4019233	Aguascalientes	01	MX	21.88	-102.28	
+1713022	General Santos	12	PH	6.11	125.17	
+1783873	Zhumadian	09	CN	32.98	114.03	
+1262801	Morādābād	36	IN	28.84	78.78	
+11611609	Sagamihara	19	JP	35.57	139.24	
+6075357	Mississauga	08	CA	43.58	-79.66	
+702550	Lviv	15	UA	49.84	24.02	
+1513157	Namangan	06	UZ	41.00	71.67	
+687700	Zaporizhzhya	26	UA	47.85	35.12	
+148730	Zanzibar	25	TZ	-6.16	39.20	
+3988086	Saltillo	07	MX	25.43	-100.98	
+173576	Latakia	02	SY	35.53	35.79	
+1252948	Warangal	40	IN	18.00	79.58	
+1694781	Paranaque City	NCR	PH	14.48	121.02	
+482283	Tolyatti	65	RU	53.53	49.35	
+7874116	Santo Domingo Oeste	37	DO	18.50	-70.00	
+1183105	Battagram	03	PK	34.68	73.02	
+359796	Suez	15	EG	29.97	32.53	
+3451328	Ribeirão Preto	27	BR	-21.18	-47.81	
+2561668	Agadir	09	MA	30.42	-9.60	
+3191281	Sarajevo	01	BA	43.85	18.36	
+1650527	Balikpapan	14	ID	-1.27	116.83	
+2347470	Bauchi	46	NG	10.31	9.84	
+1851717	Shizuoka	37	JP	34.98	138.38	
+2464470	Tunis	36	TN	36.82	10.17	
+2033196	Zhangjiakou	10	CN	40.78	114.87	
+4140963	Washington	DC	US	38.90	-77.04	
+4644585	Nashville	TN	US	36.17	-86.78	
+2037346	Fuxin	19	CN	42.02	121.66	
+107968	Ta’if	14	SA	21.27	40.42	
+1796989	Trường Sa (Hồ Nam)	30	CN	22.38	112.68	Changsha
+1807234	Huangshi	12	CN	30.25	115.05	
+2036113	Liaoyang	19	CN	41.27	123.17	
+1052373	Beira	05	MZ	-19.84	34.84	
+3104324	Zaragoza	52	ES	41.66	-0.88	
+2510911	Sevilla	51	ES	37.38	-5.97	
+1816269	Baise	16	CN	23.89	106.63	
+1630789	Pontianak	11	ID	-0.03	109.33	
+1626801	Situbondo	08	ID	-7.71	114.01	
+2351943	Agege	05	NG	6.62	3.33	
+1816336	Binzhou	25	CN	37.37	118.02	
+4544349	Oklahoma City	OK	US	35.47	-97.52	
+1785738	Yuncheng	24	CN	35.02	110.99	
+1812955	Dezhou	25	CN	37.45	116.37	
+1221874	Dushanbe	04	TJ	38.54	68.78	
+2394819	Cotonou	14	BJ	6.37	2.42	
+5520993	El Paso	TX	US	31.76	-106.49	
+1270927	Gorakhpur	36	IN	26.77	83.37	
+4005492	Guadalupe	19	MX	25.68	-100.26	
+3081368	Wrocław	72	PL	51.10	17.03	Wroclaw
+1645528	Denpasar	02	ID	-8.65	115.22	
+1270668	Guntur	02	IN	16.30	80.46	
+2334802	Katsina	24	NG	12.99	7.60	
+1796669	Sanmenxia	09	CN	34.78	111.19	
+6642286	E’zhou	12	CN	30.40	114.89	
+2591957	Camama	20	AO	-8.94	13.27	
+101628	Tabuk	19	SA	28.40	36.57	
+911148	Kitwe	08	ZM	-12.80	28.21	
+894701	Bulawayo	09	ZW	-20.15	28.58	
+2035715	Mudanjiang	08	CN	44.55	129.63	
+3471872	Aracaju	28	BR	-10.91	-37.07	
+3459712	Joinville	26	BR	-26.30	-48.85	
+264371	Athens	ESYE31	GR	37.98	23.73	
+3186886	Zagreb	21	HR	45.81	15.98	
+1804153	Leshan	32	CN	29.56	103.76	
+3449701	Santo André	27	BR	-23.66	-46.54	
+6173331	Vancouver	02	CA	49.25	-123.12	
+9072919	Rizhao	25	CN	35.41	119.53	
+658225	Helsinki	01	FI	60.17	24.94	
+1845759	Cheonan	17	KR	36.81	127.15	
+3533462	Acapulco de Juárez	12	MX	16.85	-99.91	
+1812621	Dongcun	25	CN	36.78	121.16	
+1650213	Banjarmasin	12	ID	-3.32	114.59	
+1259425	Puducherry	22	IN	11.93	79.83	
+1793900	Suining	32	CN	30.51	105.57	
+5907364	Brampton	08	CA	43.68	-79.77	
+9181182	Puyang	09	CN	35.76	115.04	
+3667905	Soacha	33	CO	4.58	-74.22	
+4930956	Boston	MA	US	42.36	-71.06	
+3515431	Tlalnepantla	15	MX	19.54	-99.20	
+5746545	Portland	OR	US	45.52	-122.68	
+2242906	Calumbo	19	AO	-9.15	13.42	
+3981461	Tlaquepaque	14	MX	20.64	-103.29	
+2925533	Frankfurt am Main	05	DE	50.12	8.68	
+2523920	Palermo	15	IT	38.12	13.36	
+554840	Izhevsk	80	RU	56.85	53.20	
+1248991	Colombo	36	LK	6.94	79.85	
+3778045	Maturín	16	VE	9.75	-63.18	
+1278718	Amravati	16	IN	20.93	77.75	
+2036075	Lingyuan	19	CN	41.24	119.40	
+4990729	Detroit	MI	US	42.33	-83.05	
+1800519	Mingguang	01	CN	32.78	117.96	
+2325590	Osogbo	42	NG	7.77	4.56	
+1275665	Bikaner	24	IN	28.02	73.31	
+6317344	Jaboatão dos Guararapes	30	BR	-8.11	-35.01	
+5506956	Las Vegas	NV	US	36.17	-115.14	
+1843847	Hwaseong-si	13	KR	37.21	126.82	
+2165087	Gold Coast	04	AU	-28.00	153.43	
+3093133	Łódź	74	PL	51.77	19.47	Lodz
+1845457	Jeonju	03	KR	35.82	127.15	
+13608003	Chongming		CN	31.62	121.70	
+285839	Al Aḩmadī	04	KW	29.08	48.08	
+3658666	Cuenca	02	EC	-2.90	-79.00	
+618426	Chisinau	57	MD	47.01	28.86	
+922741	Likasi	14	CD	-10.98	26.74	
+1642858	Jambi City	05	ID	-1.60	103.62	
+1808770	Hebi	09	CN	35.73	114.29	
+1185186	Comilla	84	BD	23.46	91.19	
+204953	Tshikapa	18	CD	-6.42	20.80	
+1180942	Chunian	04	PK	30.97	73.98	
+1273874	Kochi	13	IN	9.94	76.26	
+4641239	Memphis	TN	US	35.15	-90.05	
+1805611	Jingmen	12	CN	31.03	112.20	
+1510853	Barnaul	04	RU	53.36	83.73	
+3693528	Piura	20	PE	-5.18	-80.66	
+2034714	Siping	05	CN	43.16	124.38	
+1275971	Bhilai	37	IN	21.21	81.43	
+901344	Ndola	08	ZM	-12.96	28.64	
+3465624	Contagem	15	BR	-19.93	-44.05	
+479123	Ulyanovsk	81	RU	54.33	48.39	
+223817	Djibouti	07	DJ	11.59	43.15	
+2648579	Glasgow	SCT	GB	55.87	-4.26	
+2035513	Panshan	19	CN	41.19	122.05	
+4299276	Louisville	KY	US	38.25	-85.76	
+2023469	Irkutsk	20	RU	52.30	104.29	
+1846918	Ansan-si	13	KR	37.32	126.82	
+360761	Al Mansurah	01	EG	31.04	31.38	
+128226	Kermanshah	13	IR	34.31	47.06	
+1806096	Jiaozhou	25	CN	36.28	120.00	
+2934246	Düsseldorf	07	DE	51.22	6.78	Duesseldorf
+1793879	Suizhou	12	CN	31.71	113.36	
+3587902	Villa Nueva	07	GT	14.53	-90.59	
+2022890	Khabarovsk	30	RU	48.46	135.10	
+3465038	Cuiabá	14	BR	-15.60	-56.10	
+161325	Arusha	26	TZ	-3.37	36.68	
+3463478	Feira de Santana	05	BR	-12.27	-38.97	
+1707174	Las Piñas	NCR	PH	14.45	120.98	
+1814934	Chizhou	01	CN	30.66	117.48	
+2825297	Stuttgart	01	DE	48.78	9.18	
+1787816	Ya'an	32	CN	29.99	103.00	
+1273780	Cuttack	21	IN	20.46	85.88	
+1275248	Borivli	16	IN	19.23	72.86	
+3698350	Chiclayo	14	PE	-6.77	-79.85	
+468902	Yaroslavl	88	RU	57.63	39.87	
+2711537	Gothenburg	28	SE	57.71	11.97	
+1859730	Kawaguchi	34	JP	35.81	139.71	
+13118225	Bukit Rahman Putra	12	MY	3.22	101.56	
+1175892	Jhang Sadr	04	PK	31.27	72.32	
+106281	Ha'il	13	SA	27.52	41.69	
+1276032	Bhavnagar	09	IN	21.76	72.15	
+1020098	Benoni	06	ZA	-26.19	28.32	
+2013348	Vladivostok	59	RU	43.11	131.87	
+3515001	Tuxtla	05	MX	16.75	-93.12	
+703845	Kryvyy Rih	04	UA	47.91	33.39	
+1796663	Sanming	07	CN	26.25	117.62	
+1176615	Islamabad	08	PK	33.72	73.04	
+1257416	Sāngli	16	IN	16.85	74.56	
+1269317	Jamnagar	09	IN	22.47	70.07	
+3347762	Lubango	09	AO	-14.92	13.49	
+1282898	Pokhara	4	NP	28.27	83.97	
+2034786	Shuangyashan	08	CN	46.68	131.13	
+64021	Borama	21	SO	9.94	43.18	
+1802204	Luancheng	10	CN	37.88	114.65	
+532096	Makhachkala	17	RU	42.98	47.50	
+1846898	Anyang-si	13	KR	37.39	126.93	
+3348313	Huambo	08	AO	-12.78	15.74	
+1216265	Samarkand	10	UZ	39.65	66.96	
+13512502	Mengzi	29	CN	23.37	103.38	
+1860827	Kagoshima	18	JP	31.57	130.55	
+78754	Mukalla	04	YE	14.54	49.12	
+118743	Rasht	08	IR	37.28	49.59	
+3430863	Mar del Plata	01	AR	-38.00	-57.56	
+2928810	Essen	07	DE	51.46	7.01	
+360829	Al Maḩallah al Kubrá	05	EG	30.97	31.17	
+2514256	Málaga	51	ES	36.72	-4.42	
+1165221	Shekhupura	04	PK	31.71	73.99	
+2033370	Yingkou	19	CN	40.66	122.23	
+1785018	Zhangzhou	07	CN	24.51	117.66	
+3520339	Reynosa	28	MX	26.08	-98.28	
+12382296	Thuận An	79	VN	10.92	106.71	
+2935517	Dortmund	07	DE	51.51	7.47	
+4347778	Baltimore	MD	US	39.29	-76.61	
+1732747	Pelentong	01	MY	1.52	103.82	
+3458449	Londrina	18	BR	-23.31	-51.16	
+3688465	Bucaramanga	26	CO	7.12	-73.12	
+3176219	Genoa	08	IT	44.40	8.94	
+1863440	Hachiōji	40	JP	35.66	139.32	
+1572151	Nha Trang	56	VN	12.25	109.19	
+1734759	Malacca	04	MY	2.20	102.24	
+128234	Kerman	29	IR	30.28	57.08	
+121801	Orūmīyeh	01	IR	37.55	45.08	
+347497	Tanta	05	EG	30.79	31.00	
+1269321	Jammu	12	IN	32.74	74.86	
+10063567	Iskandar Puteri	01	MY	1.39	103.62	
+1720681	Calamba	40	PH	14.21	121.17	
+3515428	Tlalpan	09	MX	19.30	-99.16	
+1140026	Herāt	11	AF	34.35	62.20	
+1812256	Dongsheng	20	CN	39.82	109.98	
+1177654	Gujrat	04	PK	32.57	74.08	
+1489425	Tomsk	75	RU	56.50	84.98	
+738377	Ümraniye	34	TR	41.02	29.12	UEmraniye
+1529195	Shihezi	13	CN	44.30	86.04	
+184622	Nakuru	39	KE	-0.31	36.07	
+5969782	Hamilton	08	CA	43.25	-79.85	
+248946	Irbid	18	JO	32.56	35.85	
+2643123	Manchester	ENG	GB	53.48	-2.24	
+1736376	Kota Bharu	03	MY	6.12	102.24	
+6159905	Surrey	02	CA	49.11	-122.83	
+2542715	Meknes	03	MA	33.89	-5.55	
+3875024	Puente Alto	12	CL	-33.61	-70.58	
+369004	Nyala	49	SD	12.05	24.88	
+2033675	Xinmin	19	CN	41.99	122.83	
+2935022	Dresden	13	DE	51.05	13.74	
+515003	Orenburg	55	RU	51.77	55.10	
+5454711	Albuquerque	NM	US	35.08	-106.65	
+1275362	Bokāro	38	IN	23.67	86.15	
+343300	Asmara	05	ER	15.34	38.93	
+1164408	Sukkur	05	PK	27.70	68.86	
+5263045	Milwaukee	WI	US	43.04	-87.91	
+1791544	Wenchang	31	CN	19.55	110.80	
+2338900	Ile-Ife	42	NG	7.48	4.56	
+2340451	Gombe	55	NG	10.29	11.17	
+1877449	Hamhŭng	03	KP	39.92	127.54	
+1503901	Kemerovo	29	RU	55.35	86.10	
+98854	Nasiriyah	09	IQ	31.06	46.26	
+1018725	Bloemfontein	03	ZA	-29.12	26.21	
+2638077	Sheffield	ENG	GB	53.38	-1.47	
+3536729	Santiago de Cuba	15	CU	20.02	-75.82	
+3515807	Cuautitlán Izcalli	15	MX	19.64	-99.22	
+3351663	Benguela	01	AO	-12.58	13.40	
+1814760	Chuxiong	29	CN	25.04	101.55	
+7648070	Balbala	07	DJ	11.56	43.11	
+1807689	Huaihua	11	CN	27.56	110.00	
+1794140	Sishui	25	CN	35.65	117.28	
+1699076	Muntinlupa	40	PH	14.39	121.05	
+1159301	Zahedan	04	IR	29.50	60.86	
+1261977	Nanded	16	IN	19.16	77.31	
+1265873	Kozhikode	13	IN	11.25	75.78	
+8335361	Ulanqab	20	CN	40.99	113.13	
+786714	Pristina	10097360	XK	42.67	21.17	
+2243271	Cabinda	03	AO	-5.56	12.19	
+10276592	Ogbia	52	NG	4.69	6.32	
+2036581	Jiamusi	08	CN	46.80	130.31	
+1529376	Korla	13	CN	41.76	86.15	
+1266285	Kolhāpur	16	IN	16.70	74.23	
+3662762	Porto Velho	24	BR	-8.76	-63.90	
+3836873	San Miguel de Tucumán	24	AR	-26.82	-65.21	
+1735227	Kuantan	06	MY	3.81	103.33	
+694423	Sevastopol	20	UA	44.61	33.52	
+1261529	Nellore	02	IN	14.45	79.99	
+2944388	Bremen	03	DE	53.08	8.81	
+1791779	Wanning	31	CN	18.80	110.38	
+2325330	Owerri	28	NG	5.48	7.03	
+6847550	Kota Kuala Muda	02	MY	5.59	100.37	
+1735498	Sungai Petani	02	MY	5.65	100.49	
+1788450	Xinzhou	24	CN	38.41	112.73	
+11209896	Kotō	21	JP	32.78	130.75	
+1270752	Kalaburagi	19	IN	17.34	76.84	
+5318313	Tucson	AZ	US	32.22	-110.93	
+7795834	Selayang Baru Utara	12	MY	3.25	101.67	
+593116	Vilnius	65	LT	54.69	25.28	
+1279159	Ajmer	24	IN	26.45	74.64	
+1798821	Pingdu	25	CN	36.78	119.95	
+5350937	Fresno	CA	US	36.75	-119.77	
+154380	Mbeya	09	TZ	-8.90	33.45	
+3459505	Juiz de Fora	15	BR	-21.76	-43.35	
+2346229	Calabar	22	NG	4.96	8.33	
+2540483	Oujda	02	MA	34.68	-1.91	
+1496990	Novokuznetsk	29	RU	53.76	87.14	
+500096	Ryazan’	62	RU	54.63	39.70	
+1806445	Ji’an	03	CN	27.12	114.98	
+1166547	Sahiwal	04	PK	31.97	72.33	
+304531	Mersin	32	TR	36.81	34.64	
+10346824	Nilüfer	16	TR	40.21	28.92	Niluefer
+2644688	Leeds	ENG	GB	53.80	-1.55	
+3088171	Poznań	86	PL	52.41	16.93	
+1529660	Aqsu	13	CN	41.18	80.28	
+2344082	Ebute Ikorodu	05	NG	6.60	3.49	
+3407669	Ananindeua	16	BR	-1.37	-48.37	
+1793424	Tanggu	28	CN	39.02	117.65	
+1732722	Pasir Gudang	01	MY	1.46	103.91	
+580497	Astrakhan	07	RU	46.35	48.04	
+1168718	Okara	04	PK	30.81	73.45	
+1842943	Kimhae	20	KR	35.23	128.88	
+172955	Ar Raqqah	04	SY	35.95	39.01	
+6325494	Québec	10	CA	46.81	-71.21	
+1796068	Shangluo	26	CN	33.87	109.93	
+1862627	Himeji	13	JP	34.82	134.70	
+3680656	Ibagué	28	CO	4.44	-75.20	
+2803138	Antwerp	VLG	BE	51.22	4.40	
+359783	Assiut	17	EG	27.18	31.18	
+132144	Hamadān	09	IR	34.80	48.51	
+1806488	Qionghai	31	CN	19.24	110.46	
+6316406	Aparecida de Goiânia	29	BR	-16.82	-49.24	
+1816080	Cangzhou	10	CN	38.31	116.85	
+1194041	Mohammadpur	83	BD	24.90	88.53	
+1625812	Surakarta	07	ID	-7.56	110.83	
+1786060	Yuanping	24	CN	38.72	112.76	
+3583361	San Salvador	10	SV	13.69	-89.19	
+1816705	Beihai	16	CN	21.48	109.12	
+298117	Van	65	TR	38.49	43.38	
+5389489	Sacramento	CA	US	38.58	-121.49	
+1565019	Thủ Đức	79	VN	10.85	106.77	Thu GJuc
+511565	Penza	57	RU	53.20	45.01	
+1133616	Mazār-e Sharīf	30	AF	36.71	67.11	
+1138336	Kandahār	23	AF	31.61	65.71	
+1808392	Hengshui	10	CN	37.74	115.68	
+1273313	Dehradun	39	IN	30.32	78.03	
+1272013	Erode	25	IN	11.34	77.73	
+2996944	Lyon	84	FR	45.75	4.85	
+3838233	Salta	17	AR	-24.81	-65.42	
+3447779	Serra	08	BR	-20.13	-40.31	
+12446699	Daxing’anling	08	CN	52.33	124.71	
+1568574	Quy Nhơn	52	VN	13.78	109.22	Qui Nhon
+361320	Al Fayyum	04	EG	29.31	30.84	
+1272175	Durgapur	28	IN	23.52	87.31	
+1849053	Utsunomiya	38	JP	36.57	139.88	
+4011743	Victoria de Durango	10	MX	24.02	-104.66	
+3470142	Belford Roxo	21	BR	-22.76	-43.40	
+2267057	Lisbon	14	PT	38.73	-9.15	
+1167460	Rahim Yar Khan	04	PK	28.42	70.30	
+1253894	Ulhasnagar	16	IN	19.22	73.15	
+1806466	Guangyuan	32	CN	32.44	105.82	
+1256525	Siliguri	28	IN	26.71	88.43	
+2861650	Nuremberg	02	DE	49.45	11.08	
+1253914	Ujjain	35	IN	23.18	75.78	
+2910831	Hannover	06	DE	52.37	9.73	
+2650225	Edinburgh	SCT	GB	55.95	-3.20	
+3396016	Macapá	03	BR	0.04	-51.07	
+1790396	Xianning	12	CN	29.84	114.32	
+2972315	Toulouse	76	FR	43.60	1.44	
+949880	Thembisa	06	ZA	-26.00	28.23	
+6201369	Carrefour	11	HT	18.53	-72.40	
+1926099	Matsuyama	05	JP	33.84	132.77	
+1275610	Bilimora	09	IN	20.77	72.96	
+1174625	Kasur	04	PK	31.12	74.45	
+4180439	Atlanta	GA	US	33.75	-84.39	
+3523466	Heroica Matamoros	28	MX	25.88	-97.50	
+2034414	Tonghua	05	CN	41.72	125.93	
+523750	Naberezhnyye Chelny	73	RU	55.74	52.42	
+535121	Lipetsk	43	RU	52.59	39.55	
+2314705	Kikwit	20	CD	-5.04	18.82	
+3463237	Florianópolis	26	BR	-27.60	-48.55	
+1909733	Banan	33	CN	29.38	106.54	
+2155472	Newcastle	02	AU	-32.93	151.78	
+1818446	Tuen Mun	NTM	HK	22.39	113.97	
+1785036	Zhangye	15	CN	38.93	100.45	
+548408	Kirov	33	RU	58.60	49.66	
+1280849	Kashgar	13	CN	39.47	75.99	
+12750654	Mukim Pulai	01	MY	1.53	103.67	
+103630	Najrān	16	SA	17.49	44.13	
+1784130	Zhoukou	09	CN	33.61	114.65	
+2879139	Leipzig	13	DE	51.34	12.37	
+1798760	Pingliang	15	CN	35.54	106.69	
+2934691	Duisburg	07	DE	51.43	6.77	
+1278314	Āsansol	28	IN	23.68	86.98	
+143127	Arāk	34	IR	34.09	49.70	
+3880980	Maipú	12	CL	-33.51	-70.77	
+627907	Homyel'	02	BY	52.43	30.98	
+610611	Aktobe	04	KZ	50.28	57.21	
+1733432	Kota Kinabalu	16	MY	5.97	116.07	
+1176358	Jalalpur Pirwala	04	PK	29.51	71.22	
+1732724	Kampung Larkin Lama	01	MY	1.50	103.74	
+12514556	Kota Damansara	12	MY	3.15	101.58	
+1263780	Mangaluru	19	IN	12.92	74.86	
+1783988	Zhucheng	25	CN	35.99	119.40	
+3668605	Santa Marta	38	CO	11.24	-74.19	
+1857553	Matsudo	04	JP	35.78	139.90	
+1462674	Hāthazāri	84	BD	22.51	91.81	
+1707267	Lapu-Lapu City	07	PH	10.31	123.95	
+609655	Karagandy	12	KZ	49.80	73.10	
+1802238	Loudi	11	CN	27.73	111.99	
+2644210	Liverpool	ENG	GB	53.41	-2.98	
+1180289	Dera Ghazi Khan	04	PK	30.05	70.64	
+1808747	Hecun	10	CN	36.53	114.11	
+1168021	Pindi Bhattian	04	PK	31.90	73.27	
+569696	Cheboksary	16	RU	56.13	47.25	
+1839071	Pohang	14	KR	36.03	129.36	
+1795928	Shanwei	30	CN	22.78	115.35	
+3674453	Montería	12	CO	8.75	-75.88	
+181032	Ruiru	22	KE	-1.15	36.96	
+3666304	Valledupar	10	CO	10.47	-73.25	
+1276533	Belagavi	19	IN	15.85	74.50	
+292932	Ajman	02	AE	25.40	55.48	
+9931406	Jianshui	29	CN	24.28	101.22	
+7628420	Sancaktepe	34	TR	41.00	29.23	
+377039	Port Sudan	36	SD	19.62	37.22	
+3515302	Toluca	15	MX	19.29	-99.65	
+3532624	Ciudad López Mateos	15	MX	19.54	-99.23	
+1846266	Jeju City	01	KR	33.51	126.52	
+3099434	Gdańsk	82	PL	54.35	18.65	
+4164138	Miami	FL	US	25.77	-80.19	
+5074472	Omaha	NE	US	41.26	-95.94	
+1855207	Nishinomiya	13	JP	34.72	135.33	
+1257806	Sahāranpur	36	IN	29.97	77.55	
+1253286	Vellore	25	IN	12.92	79.13	
+1858311	Kurashiki	31	JP	34.58	133.77	
+3467693	Campos dos Goytacazes	21	BR	-21.75	-41.33	
+1730737	Angeles City	03	PH	15.15	120.58	
+1276058	Bhātpāra	28	IN	22.87	88.40	
+333795	Jijiga	52	ET	9.35	42.80	
+480562	Tula	76	RU	54.20	37.62	
+98860	Najaf	17	IQ	32.03	44.35	
+4487042	Raleigh	NC	US	35.77	-78.64	
+1710914	Imus	40	PH	14.43	120.94	
+1789647	Xichang	32	CN	27.90	102.26	
+1264115	Malegaon	16	IN	20.55	74.53	
+1785462	Zaoyang	12	CN	32.13	112.75	
+3448639	São José do Rio Preto	27	BR	-20.82	-49.38	
+3466537	Caxias do Sul	23	BR	-29.17	-51.18	
+2327220	Okene	41	NG	7.55	6.24	
+1833788	Uijeongbu-si	13	KR	37.74	127.05	
+2654675	Bristol	ENG	GB	51.46	-2.60	
+1006984	East London	05	ZA	-33.02	27.91	
+13527052	Chéngguān Qū	14	CN	29.64	91.04	
+111822	Yazd	40	IR	31.90	54.37	
+57289	Hargeysa	20	SO	9.56	44.06	
+1854487	Ōita	30	JP	33.23	131.60	
+1805741	Jincheng	24	CN	35.50	112.83	
+1808106	Hongjiang	11	CN	27.11	110.00	
+8440756	Modīnagar	36	IN	28.83	77.57	
+6696918	Taoyuan	04	TW	24.99	121.30	
+198629	Eldoret	52	KE	0.52	35.27	
+4393217	Kansas City	MO	US	39.10	-94.58	
+1787765	Yan’an	26	CN	36.60	109.49	
+554234	Kaliningrad	23	RU	54.71	20.51	
+785842	Skopje	F6	MK	42.00	21.43	
+2057087	Kupang	18	ID	-10.17	123.61	
+944385	Vereeniging	06	ZA	-26.67	27.93	
+2747373	The Hague	11	NL	52.08	4.30	
+5367929	Long Beach	CA	US	33.77	-118.19	
+1271439	Gaya	34	IN	24.80	85.00	
+1711005	Iloilo	06	PH	10.70	122.56	
+1794794	Shouguang	25	CN	36.88	118.74	
+1805680	Jingdezhen	03	CN	29.29	117.21	
+2513416	Murcia	31	ES	37.99	-1.13	
+5304391	Mesa	AZ	US	33.42	-111.82	
+6324729	Halifax	07	CA	44.64	-63.58	
+153220	Morogoro	10	TZ	-6.82	37.66	
+2544571	Kenitra	04	MA	34.26	-6.58	
+288967	Seeb	06	OM	23.67	58.19	
+1646511	Cilegon	33	ID	-6.01	106.05	
+700569	Mykolayiv	16	UA	46.98	31.99	
+1863917	Fukuyama	11	JP	34.48	133.37	
+5139568	Staten Island	NY	US	40.56	-74.14	
+1799846	Nanping	07	CN	26.64	118.17	
+3672486	Pereira	24	CO	4.81	-75.69	
+4018390	Ciudad Apodaca	19	MX	25.78	-100.19	
+3448877	São João de Meriti	21	BR	-22.80	-43.37	
+1278840	Ambattur	25	IN	13.10	80.16	
+1860243	Kanazawa	15	JP	36.60	136.62	
+336014	Gonder	46	ET	12.60	37.47	
+3592519	Mixco	07	GT	14.63	-90.61	
+1840898	Paju	13	KR	37.76	126.77	
+2036109	Longshan	05	CN	42.89	125.14	
+2338325	Ikare	48	NG	7.53	5.75	
+1562414	Vũng Tàu	79	VN	10.35	107.08	
+3632998	Maracay	04	VE	10.25	-67.59	
+2294877	Tamale	06	GH	9.40	-0.84	
+1786112	Heyuan	30	CN	23.73	114.68	
+1583518	Dĩ An	79	VN	10.91	106.77	
+231165	Kira	C	UG	0.40	32.63	
+355449	Esna	23	EG	25.29	32.55	
+1792359	Huangshan	01	CN	29.71	118.31	
+170017	Ḩamāh	10	SY	35.13	36.76	
+1269407	Jalgaon	16	IN	21.00	75.57	
+1265491	Kurnool	02	IN	15.83	78.04	
+2318044	Yola	35	NG	9.21	12.48	
+2034439	Tieling	19	CN	42.29	123.84	
+1568510	Rạch Giá	91	VN	10.01	105.08	
+1636544	Manado	31	ID	1.48	124.85	
+3651297	Santo Domingo de los Colorados	26	EC	-0.25	-79.18	
+163345	Ţarţūs	14	SY	34.89	35.89	
+331180	Mek'ele	53	ET	13.50	39.48	
+330186	Nazrēt	51	ET	8.55	39.27	
+5417598	Colorado Springs	CO	US	38.83	-104.82	
+3939459	Huancayo	12	PE	-12.07	-75.21	
+99347	Al Hillah	06	IQ	32.46	44.42	
+2312895	Mbandaka	02	CD	0.05	18.26	
+1873757	Namp’o	14	KP	38.74	125.41	
+2239862	Malanje	12	AO	-9.54	16.34	
+4005867	Ciudad General Escobedo	19	MX	25.80	-100.32	
+1729564	Bacolod City	06	PH	10.67	122.95	
+4791259	Virginia Beach	VA	US	36.85	-75.98	
+1792260	Wafangdian	19	CN	39.62	122.01	
+1701500	Mansilingan	06	PH	10.63	122.98	
+158597	Kahama	15	TZ	-3.83	32.60	
+1675151	Hsinchu	04	TW	24.80	120.97	
+8469284	Katsushika	40	JP	35.73	139.85	
+320857	Bornova	35	TR	38.48	27.24	
+1258662	Rāmgundam	40	IN	18.80	79.45	
+321836	Batman	76	TR	37.89	41.13	
+1784818	Yongji	24	CN	34.87	110.44	
+1803245	Lishui	02	CN	28.46	119.91	
+1253986	Udaipur	24	IN	24.59	73.71	
+326282	Warder	52	ET	6.97	45.34	
+373303	Juba	01	SS	4.85	31.58	
+449504	Eslamshahr	26	IR	35.55	51.24	
+1591527	Bắc Giang	24	VN	21.27	106.19	
+8074174	Muratpaşa	07	TR	36.89	30.76	
+8505006	Wenshan City	29	CN	23.36	104.25	
+298333	Şanlıurfa	63	TR	37.17	38.79	Sanliurfa
+538560	Kursk	41	RU	51.73	36.18	
+1348843	Maheshtala	28	IN	22.51	88.25	
+1573517	Nam Định	37	VN	20.43	106.18	Nam GJinh
+2501152	Constantine	04	DZ	36.37	6.61	
+1260107	Patiāla	23	IN	30.34	76.39	
+1017780	Boksburg	06	ZA	-26.21	28.26	
+1816858	Basuo	31	CN	19.10	108.67	
+3403642	Campina Grande	17	BR	-7.23	-35.88	
+4006702	Ensenada	02	MX	31.87	-116.60	
+315808	Elazığ	23	TR	38.67	39.22	Elazig
+3459462	Jundiaí	27	BR	-23.19	-46.88	
+3514450	Xochimilco	09	MX	19.25	-99.10	
+1256409	Shyamnagar	28	IN	22.83	88.37	
+1715430	Dasmariñas	40	PH	14.33	120.94	
+1813171	Zhangjiajie	11	CN	29.13	110.48	
+1635882	Mataram	17	ID	-8.58	116.12	
+2286304	Korhogo	87	CI	9.46	-5.63	
+3453643	Piracicaba	27	BR	-22.73	-47.65	
+1864092	Fujisawa	19	JP	35.35	139.48	
+2374775	Bissau	11	GW	11.86	-15.60	
+1786546	Zhongxiang	12	CN	31.17	112.58	
+1734052	Sandakan	16	MY	5.84	118.12	
+1308465	Mawlamyine	13	MM	16.49	97.63	
+6050610	Laval	10	CA	45.57	-73.69	
+2512989	Palma	07	ES	39.57	2.65	
+3456814	Montes Claros	15	BR	-16.73	-43.86	
+1869012	Sunch’ŏn	15	KP	39.43	125.93	
+2319480	Uyo	21	NG	5.05	7.93	
+2038365	Bei’an	08	CN	48.27	126.60	
+1273368	Davangere	19	IN	14.47	75.93	
+1801582	Macheng	12	CN	31.18	115.02	
+2352379	Ado-Ekiti	54	NG	7.62	5.22	
+3675443	Manizales	37	CO	5.07	-75.51	
+1586896	Buôn Ma Thuột	66	VN	12.67	108.04	
+487846	Stavropol	70	RU	45.03	41.96	
+1794328	Shuozhou	24	CN	39.32	112.42	
+1859924	Kashiwa	04	JP	35.86	139.98	
+2327735	Ogbomoso	32	NG	8.13	4.24	
+293397	Tel Aviv	05	IL	32.08	34.78	
+3688452	Buenaventura	29	CO	3.58	-77.00	
+940909	Welkom	03	ZA	-27.98	26.74	
+1857871	Machida	40	JP	35.54	139.45	
+359493	Zagazig	14	EG	30.59	31.50	
+689558	Vinnytsya	23	UA	49.23	28.47	
+361055	Ismailia	07	EG	30.60	32.27	
+1806097	Ningde	07	CN	26.66	119.52	
+1279105	Akola	16	IN	20.71	77.00	
+3941584	Cusco	08	PE	-13.53	-71.97	
+1279945	Jiuquan	15	CN	39.74	98.52	
+3514783	Veracruz	30	MX	19.18	-96.14	
+571476	Bryansk	10	RU	53.27	34.32	
+741763	Maltepe	34	TR	40.94	29.16	
+584923	Sumgayit	54	AZ	40.59	49.67	
+1163964	Tando Bago	05	PK	24.79	68.97	
+1734705	Kuala Terengganu	13	MY	5.33	103.14	
+1849814	Toyota	01	JP	35.08	137.15	
+2313002	Matadi	08	CD	-5.84	13.46	
+109353	Al Kharj	10	SA	24.16	47.33	
+2330100	Minna	31	NG	9.62	6.55	
+3526617	Xalapa de Enríquez	30	MX	19.53	-96.92	
+1255783	Rajpur Sonarpur	28	IN	22.44	88.43	
+3060972	Bratislava	02	SK	48.15	17.11	
+1852139	Shinagawa	05	JP	33.64	133.01	
+173811	Al Ḩasakah	01	SY	36.50	40.75	
+360502	Luxor	28	EG	25.70	32.64	
+6058560	London	08	CA	42.98	-81.23	
+343137	Awasa	SI	ET	7.06	38.48	
+1049261	Chimoio	10	MZ	-19.12	33.48	
+1163965	Tando Allahyar	05	PK	25.46	68.72	
+2290486	Daloa	96	CI	6.88	-6.45	
+1337233	Bogura	83	BD	24.85	89.37	
+7290718	Barra da Tijuca	21	BR	-23.00	-43.37	
+1812749	Dingxi	15	CN	35.57	104.62	
+2234974	Bamenda	07	CM	5.96	10.15	
+480060	Tver	77	RU	56.86	35.90	
+1566319	Thái Nguyên	19	VN	21.59	105.85	
+3664980	Boa Vista	25	BR	2.82	-60.67	
+3662574	Rio Branco	01	BR	-9.97	-67.81	
+5378538	Oakland	CA	US	37.80	-122.27	
+2192362	Christchurch	E9	NZ	-43.53	172.63	
+1266122	Korba	37	IN	22.35	82.70	
+1851100	Takamatsu	17	JP	34.33	134.05	
+3449433	Santos	27	BR	-23.96	-46.33	
+3183875	Tirana	50	AL	41.33	19.82	
+3392242	Petrolina	30	BR	-9.40	-40.50	
+3457381	Mauá	27	BR	-23.67	-46.46	
+4568127	San Juan	127	PR	18.47	-66.11	
+1736309	Alor Setar	02	MY	6.12	100.36	
+7064006	Tongchuan	26	CN	34.90	108.95	
+3522551	Nuevo Laredo	28	MX	27.48	-99.52	
+1849876	Toyama	42	JP	36.70	137.22	
+2528910	Tétouan	01	MA	35.58	-5.37	
+2657896	Zürich	ZH	CH	47.37	8.55	Zuerich
+6947640	Beylikdüzü	34	TR	40.98	28.64	Beylikduezue
+1562820	Việt Trì	25	VN	21.32	105.40	
+4174757	Tampa	FL	US	27.95	-82.46	
+532288	Magnitogorsk	13	RU	53.40	59.01	
+4553433	Tulsa	OK	US	36.15	-95.99	
+1269006	Jhānsi	36	IN	25.46	78.58	
+3645532	Ciudad Bolívar	06	VE	8.12	-63.55	
+1762110	Kampung Kangkar Teberau	01	MY	1.53	103.75	
+3985241	San Nicolás de los Garza	19	MX	25.74	-100.30	
+1809152	Guyuan	21	CN	36.01	106.28	
+5037649	Minneapolis	MN	US	44.98	-93.26	
+2082600	Jayapura	36	ID	-2.53	140.72	
+8629640	Thoothukudi	25	IN	8.77	78.13	
+143083	Ardabīl	32	IR	38.25	48.29	
+1276509	Ballari	19	IN	15.14	76.92	
+2038120	Chaoyang	19	CN	41.57	120.46	
+281133	Gaza	GZ	PS	31.50	34.47	
+3457671	Maringá	18	BR	-23.43	-51.94	
+1848313	Yokosuka	19	JP	35.28	139.67	
+353802	Kom Ombo	16	EG	24.48	32.95	
+1856177	Nagasaki	27	JP	32.75	129.88	
+1281019	Gujangbagh	13	CN	37.11	79.93	
+3981369	Tonalá	14	MX	20.62	-103.24	
+1801455	Zhijiang	12	CN	30.42	111.75	
+3703443	Panama City	08	PA	8.99	-79.52	
+204405	Uvira	12	CD	-3.40	29.14	
+1862540	Hirakata	32	JP	34.81	135.65	
+555312	Ivanovo	21	RU	57.00	40.97	
+3644768	Cumaná	19	VE	10.46	-64.18	
+971421	Newcastle	02	ZA	-27.76	29.93	
+1842225	Gumi	14	KR	36.11	128.34	
+3078610	Brno	78	CZ	49.20	16.61	
+2036389	Jixi	08	CN	45.29	130.96	
+3464739	Diadema	27	BR	-23.69	-46.62	
+1735634	Kuching	11	MY	1.55	110.33	
+1863641	Gifu	09	JP	35.42	136.76	
+3402655	Caruaru	30	BR	-8.28	-35.98	
+1792621	Tongling	01	CN	30.95	117.78	
+1682812	Tarlac City	03	PH	15.48	120.60	
+372753	Kassala	52	SD	15.45	36.40	
+1856717	Miyazaki	25	JP	31.92	131.42	
+3899539	Antofagasta	03	CL	-23.65	-70.40	
+1276300	Bhāgalpur	34	IN	25.24	86.97	
+1279290	Agartala	26	IN	23.84	91.28	
+2347209	Bida	31	NG	9.08	6.01	
+217695	Bunia	17	CD	1.56	30.25	
+323779	Antakya	31	TR	36.21	36.16	
+10630449	Sunshine Coast	04	AU	-26.66	153.08	
+191245	Kisumu	26	KE	-0.10	34.76	
+702658	Luhansk	14	UA	48.57	39.31	
+1649150	Bengkulu	03	ID	-3.80	102.27	
+3648546	Barinas	05	VE	8.62	-70.23	
+1808981	Hancheng	26	CN	35.46	110.43	
+3444914	Vitória da Conquista	05	BR	-14.87	-40.84	
+4281730	Wichita	KS	US	37.69	-97.34	
+2558545	Al Hoceïma	01	MA	35.25	-3.94	
+3083829	Szczecin	87	PL	53.43	14.55	
+2036106	Liaozhong	19	CN	41.51	122.72	
+3445026	Vila Velha	08	BR	-20.33	-40.29	
+3181928	Bologna	05	IT	44.49	11.34	
+11523293	Sejong	22	KR	36.59	127.29	
+740264	Samsun	55	TR	41.28	36.34	
+588409	Tallinn	01	EE	59.44	24.75	
+149606	Tanga	18	TZ	-5.07	39.10	
+379003	El Obeid	56	SD	13.18	30.22	
+3347939	Lobito	01	AO	-12.36	13.54	
+145531	Saurimo	18	AO	-9.66	20.39	
+3470279	Bauru	27	BR	-22.31	-49.06	
+3688928	Bello	02	CO	6.34	-75.56	
+3672778	Pasto	20	CO	1.21	-77.28	
+1810458	Gaomi	25	CN	36.38	119.75	
+3836277	Santa Fe	21	AR	-31.65	-60.71	
+2282006	San-Pédro	76	CI	4.75	-6.64	
+1271458	Gauriganj	36	IN	26.21	81.69	
+2331140	Makurdi	26	NG	7.73	8.52	
+1633034	Palu	21	ID	-0.91	119.87	
+2294915	Takoradi	09	GH	4.90	-1.76	
+1606590	Samut Prakan	42	TH	13.60	100.60	
+4671240	Arlington	TX	US	32.74	-97.11	
+105072	Khamis Mushait	11	SA	18.30	42.73	
+3660689	Ambato	19	EC	-1.25	-78.62	
+3466998	Carapicuíba	27	BR	-23.52	-46.84	
+3352136	Windhoek	21	NA	-22.56	17.08	
+2395914	Abomey-Calavi	09	BJ	6.45	2.36	
+2947416	Bochum	07	DE	51.48	7.22	
+1175748	Chak Jhumra	04	PK	31.57	73.18	
+310859	Kahramanmaraş	46	TR	37.58	36.93	
+12159964	Chongzuo	16	CN	22.38	107.37	
+1854376	Okazaki	01	JP	34.95	137.17	
+3514519	Xico	15	MX	19.28	-98.94	
+1268561	Kākināda	02	IN	16.96	82.24	
+3470044	Betim	15	BR	-19.97	-44.20	
+2515270	Las Palmas de Gran Canaria	53	ES	28.10	-15.42	
+1716771	Cotabato	14	PH	7.22	124.25	
+288764	Bawshar	06	OM	23.58	58.40	
+1265014	Latur	16	IN	18.40	76.57	
+1913154	Tanzhou	30	CN	22.26	113.47	
+2179537	Wellington	G2	NZ	-41.29	174.78	
+3996322	Mazatlán	25	MX	23.22	-106.42	
+520494	Nizhny Tagil	71	RU	57.92	59.97	
+4004330	Irapuato	11	MX	20.67	-101.36	
+1861949	Ichinomiya	01	JP	35.30	136.80	
+359792	Aswān	16	EG	24.09	32.90	
+1349452	Savar	81	BD	23.85	90.25	
+675810	Iaşi	23	RO	47.17	27.60	
+986822	Krugersdorp	06	ZA	-26.09	27.78	
+1260482	Pānihāti	28	IN	22.69	88.37	
+1185107	Shibganj	83	BD	25.00	89.32	
+3402429	Caucaia	06	BR	-3.74	-38.65	
+3696183	Iquitos	16	PE	-3.75	-73.25	
+1849846	Toyohashi	01	JP	34.77	137.38	
+1808212	Hechuan	33	CN	29.99	106.26	
+2745912	Utrecht	09	NL	52.09	5.12	
+1258932	Rajamahendravaram	02	IN	17.01	81.78	
+3466954	Cariacica	08	BR	-20.26	-40.42	
+1621177	Yogyakarta	10	ID	-7.80	110.36	
+1272691	Dhule	16	IN	20.90	74.78	
+1787031	Yanzhou	25	CN	35.55	116.83	
+1852383	Minato	43	JP	34.22	135.15	
+1749822	Puchong	12	MY	3.00	101.62	
+2326171	Ondo	48	NG	7.09	4.84	
+1798632	Pingyin	25	CN	36.28	116.45	
+1258076	Rohtak	10	IN	28.89	76.59	
+1182682	Bhawana	04	PK	31.57	72.65	
+958724	Rustenburg	10	ZA	-25.67	27.24	
+5325738	Bakersfield	CA	US	35.37	-119.02	
+2033574	Xuanhua	10	CN	40.61	115.06	
+939270	Emalahleni	07	ZA	-25.87	29.23	
+2235189	Bafoussam	08	CM	5.48	10.42	
+1565022	Thủ Dầu Một	79	VN	10.98	106.65	
+1851002	Takasaki	10	JP	36.33	139.02	
+1734810	Seremban	05	MY	2.73	101.94	
+1856215	Nagano	26	JP	36.65	138.18	
+1734199	Tawau	16	MY	4.24	117.89	
+2653822	Cardiff	WLS	GB	51.48	-3.18	
+1106542	Chitungwiza	10	ZW	-18.01	31.08	
+2320576	Umuahia	45	NG	5.52	7.49	
+3629672	Puerto La Cruz	02	VE	10.21	-64.63	
+7304020	Fenghuang	11	CN	27.94	109.60	
+298299	Uşak	64	TR	38.67	29.41	
+1283613	Bharatpur	3	NP	27.68	84.44	
+3460644	Itaquaquecetuba	27	BR	-23.49	-46.35	
+7483813	Natore	83	BD	24.41	88.99	
+353219	6th of October City	08	EG	29.82	31.05	
+2644668	Leicester	ENG	GB	52.64	-1.13	
+3466779	Cascavel	18	BR	-24.96	-53.46	
+2172517	Canberra	01	AU	-35.28	149.13	
+3452465	Praia Grande	27	BR	-24.01	-46.40	
+1855612	Nara-shi	28	JP	34.69	135.80	
+3176959	Florence	16	IT	43.78	11.25	
+1279228	Ahilyanagar	16	IN	19.09	74.74	
+1259091	Kollam	13	IN	8.88	76.58	
+8537264	Huanggang	12	CN	30.45	114.87	
+2654993	Bradford	ENG	GB	53.79	-1.75	
+1626381	Sukabumi	30	ID	-6.92	106.93	
+1275637	Bilāspur	37	IN	22.08	82.16	
+3463011	Franca	27	BR	-20.54	-47.40	
+5150529	Cleveland	OH	US	41.50	-81.70	
+2337181	Iseyin	32	NG	7.97	3.60	
+2318123	Yenagoa	52	NG	4.93	6.27	
+2341374	Gboko	26	NG	7.32	9.00	
+5950268	Etobicoke	08	CA	43.64	-79.57	
+1838343	Pyeongtaek	13	KR	36.99	127.09	
+1588060	Bến Cát	79	VN	11.15	106.60	
+1817990	Anqiu	25	CN	36.43	119.19	
+324190	Alanya	07	TR	36.54	32.00	
+1172128	Larkana	05	PK	27.56	68.21	
+379062	Al Qadarif	39	SD	14.03	35.38	
+627904	Hrodna	03	BY	53.68	23.83	
+1169116	Nawabshah	05	PK	26.24	68.40	
+4335045	New Orleans	LA	US	29.95	-90.08	
+1678228	Keelung	04	TW	25.13	121.74	
+2692969	Malmö	27	SE	55.61	13.00	Malmoe
+1805029	Jizhou	10	CN	37.55	115.57	
+2187404	Manukau City	E7	NZ	-36.99	174.88	
+2441291	Maradi	04	NE	13.50	7.10	
+1182092	Burewala	04	PK	30.17	72.65	
+6947637	Ataşehir	34	TR	40.98	29.12	
+3469968	Blumenau	26	BR	-26.92	-49.07	
+1170395	Mingora	03	PK	34.78	72.36	
+3389353	Santarém	16	BR	-2.44	-54.71	
+2805753	Wuppertal	07	DE	51.26	7.15	
+2014407	Ulan-Ude	11	RU	51.83	107.60	
+2338400	Ijebu Ode	16	NG	6.82	3.92	
+11694038	Huocheng	13	CN	44.05	80.87	
+932505	Maseru	14	LS	-29.32	27.48	
+1275960	Bhilwara	24	IN	25.35	74.64	
+5412347	Aurora	CO	US	39.73	-104.83	
+620127	Vitebsk	07	BY	55.19	30.20	
+7628419	Sultanbeyli	34	TR	40.96	29.27	
+1516905	Taraz	17	KZ	42.90	71.37	
+1832828	Yangsan	20	KR	35.34	129.03	
+1689395	San Jose del Monte	03	PH	14.81	121.05	
+13631407	Abū al-Kahṣīb	02	IQ	30.44	47.88	
+1948005	Gwangmyeong	13	KR	37.48	126.87	
+111453	Zanjan	36	IR	36.68	48.50	
+3673899	Neiva	16	CO	2.93	-75.28	
+2112539	Iwaki	08	JP	37.05	140.88	
+473247	Vladimir	83	RU	56.14	40.40	
+1026014	Tete	08	MZ	-16.16	33.59	
+1729524	Bacoor	40	PH	14.46	120.94	
+3445839	Uberaba	15	BR	-19.75	-47.93	
+1926004	Wakayama	43	JP	34.23	135.17	
+1275198	Brahmapur	21	IN	19.31	84.79	
+2214846	Misratah	72	LY	32.38	15.09	
+3348078	Cuíto	02	AO	-12.38	16.93	
+1519922	Kyzylorda	14	KZ	44.85	65.51	
+1164776	Sinjhoro	05	PK	26.03	68.81	
+1859740	Kawagoe	34	JP	35.91	139.49	
+1850910	Takatsuki	32	JP	34.85	135.62	
+1262330	Muzaffarpur	34	IN	26.12	85.39	
+3516266	Tapachula de Córdova y Ordóñez	05	MX	14.91	-92.26	
+8067345	Lhoka	14	CN	29.24	91.77	
+3514670	Villahermosa	27	MX	17.99	-92.94	
+625665	Mahilyow	06	BY	53.91	30.34	
+141681	Bandar Abbas	11	IR	27.19	56.28	
+291074	Ras Al Khaimah	05	AE	25.79	55.94	
+3647651	Cabimas	23	VE	10.40	-71.45	
+1640344	Kendari	22	ID	-3.98	122.52	
+5856195	Honolulu	HI	US	21.31	-157.86	
+5323810	Anaheim	CA	US	33.84	-117.91	
+299817	Tarsus	32	TR	36.92	34.89	
+342884	Bahir Dar	46	ET	11.59	37.39	
+1259239	Punāsa	35	IN	22.24	76.39	
+1798900	Pengze	03	CN	29.90	116.55	
+8054802	Xilinhot	20	CN	43.94	116.07	
+3448632	São José dos Pinhais	18	BR	-25.53	-49.21	
+1028434	Quelimane	09	MZ	-17.88	36.89	
+581049	Arkhangel’sk	06	RU	64.55	40.55	
+1262332	Muzaffarnagar	36	IN	29.47	77.70	
+12548253	Hulunbuir	20	CN	49.21	119.76	
+1645133	Dumai	37	ID	1.67	101.44	
+2451185	Sikasso	06	ML	11.32	-5.67	
+117574	Sanandaj	16	IR	35.31	47.00	
+2025339	Chita	93	RU	52.04	113.49	
+1688749	San Pedro	40	PH	14.36	121.05	
+2521978	Alicante	60	ES	38.35	-0.48	
+2388873	Bimbo	17	CF	4.26	18.42	
+1321218	Kalemyo	10	MM	23.19	94.06	
+2655984	Belfast	NIR	GB	54.60	-5.93	
+3566067	Camagüey	05	CU	21.38	-77.92	Camagueey
+3128026	Bilbao	59	ES	43.26	-2.93	
+1651531	Ambon	28	ID	-3.70	128.18	
+629634	Brest	01	BY	52.11	23.72	
+3451353	Ribeirão das Neves	15	BR	-19.77	-44.09	
+2038067	Chifeng	20	CN	42.27	118.96	
+8310663	Central Coast	02	AU	-33.43	151.37	
+3435217	Corrientes	06	AR	-27.47	-58.83	
+1877030	Hŭngnam	03	KP	39.84	127.63	
+1278130	Avadi	25	IN	13.11	80.11	
+1858729	Koshigaya	34	JP	35.89	139.79	
+2652221	Coventry	ENG	GB	52.41	-1.51	
+578072	Belgorod	09	RU	50.60	36.58	
+1053384	Toamasina	31	MG	-18.15	49.40	
+7281838	Logan City	04	AU	-27.64	153.11	
+1853574	Ōtsu	35	JP	35.00	135.87	
+371760	Kosti	41	SD	13.16	32.66	
+2035261	Qitaihe	08	CN	45.77	131.00	
+290030	Doha	01	QA	25.29	51.53	
+1273800	Kadapa	02	IN	14.48	78.82	
+1646170	Cirebon	30	ID	-6.71	108.56	
+3625829	Turmero	04	VE	10.23	-67.47	
+1850181	Tokorozawa	34	JP	35.80	139.47	
+1721906	Cabanatuan City	03	PH	15.49	120.97	
+1785716	Pizhou	04	CN	34.31	117.95	
+338832	Dire Dawa	48	ET	9.59	41.87	
+2506999	Annaba	37	DZ	36.90	7.77	
+2990440	Nice	93	FR	43.70	7.27	
+1711084	Iligan	10	PH	8.23	124.24	
+2529013	Temara	04	MA	33.93	-6.91	
+3392740	Paulista	30	BR	-7.94	-34.87	
+1794479	Laixi	25	CN	36.86	120.53	
+96994	Dihok	08	IQ	36.87	42.99	
+553915	Kaluga	25	RU	54.53	36.27	
+4014875	Celaya	11	MX	20.52	-100.81	
+2411989	Serekunda	01	GM	13.44	-16.68	
+702320	Makiyivka	05	UA	48.05	37.93	
+3529947	Cuernavaca	17	MX	18.93	-99.23	
+6066513	Markham	08	CA	43.87	-79.27	
+3448136	São Vicente	27	BR	-23.96	-46.39	
+1876373	Kaesŏng	19	KP	37.97	126.55	
+1185098	Tungi	81	BD	23.89	90.40	
+2537881	Safi	07	MA	32.30	-9.24	
+693805	Simferopol	11	UA	44.96	34.11	
+765876	Lublin	75	PL	51.25	22.57	
+3454244	Pelotas	23	BR	-31.77	-52.34	
+3621849	San José	08	CR	9.93	-84.08	
+4167147	Orlando	FL	US	28.54	-81.38	
+3868121	Viña del Mar	01	CL	-33.02	-71.55	
+119505	Qazvin	38	IR	36.27	50.00	
+2130629	Asahikawa	12	JP	43.77	142.36	
+1268257	Kāmārhāti	28	IN	22.67	88.37	
+3981941	Tepic	18	MX	21.51	-104.89	
+1833105	Wŏnju	06	KR	37.35	127.95	
+364103	Wad Medani	38	SD	14.40	33.52	
+601294	Nukus	09	UZ	42.46	59.61	
+1857843	Maebashi	10	JP	36.40	139.08	
+3530580	Ciudad Victoria	28	MX	23.74	-99.14	
+3982912	Soledad de Graciano Sánchez	24	MX	22.19	-100.94	
+1859146	Kochi	20	JP	33.55	133.53	
+2949186	Bielefeld	07	DE	52.03	8.53	
+2503769	Blida	20	DZ	36.47	2.83	
+1701947	Mandaue City	07	PH	10.32	123.92	
+586523	Ganja	20	AZ	40.68	46.36	
+127319	Khorramshahr	15	IR	30.44	48.18	
+2946447	Bonn	07	DE	50.73	7.10	
+1263364	Mathura	36	IN	27.50	77.67	
+12358476	Hechi	16	CN	24.69	108.08	
+3102014	Bydgoszcz	73	PL	53.12	18.01	
+491687	Smolensk	69	RU	54.78	32.05	
+608668	Oral	07	KZ	51.25	51.43	
+127349	Khorramabad	23	IR	33.49	48.36	
+3583096	Soyapango	10	SV	13.71	-89.14	
+1787824	Tongshan	04	CN	34.18	117.16	
+728193	Plovdiv	51	BG	42.15	24.75	
+4013704	Ciudad Obregón	26	MX	27.49	-109.94	
+1866923	Wŏnsan	09	KP	39.15	127.44	
+1520240	Pavlodar	11	KZ	52.28	76.97	
+1274693	Chānda	16	IN	19.95	79.30	
+3467467	Canoas	23	BR	-29.92	-51.18	
+2112141	Kōriyama	08	JP	37.40	140.38	
+491422	Sochi	38	RU	43.60	39.72	
+324496	Aksaray	75	TR	38.37	34.03	
+1275701	Vijayapura	19	IN	16.82	75.72	
+918702	Chipata	03	ZM	-13.63	32.65	
+2044757	Chongjin	17	KP	41.80	129.78	
+2033467	Yanji	05	CN	42.89	129.50	
+936374	Roodepoort	06	ZA	-26.16	27.87	
+3693345	Pucallpa	25	PE	-8.38	-74.55	
+3457001	Mogi das Cruzes	27	BR	-23.52	-46.19	
+2519240	Córdoba	51	ES	37.89	-4.77	
+2655613	Birkenhead	ENG	GB	53.39	-3.01	
+2990969	Nantes	52	FR	47.22	-1.55	
+2337704	Ilesa	42	NG	7.63	4.74	
+1631766	Pekalongan	07	ID	-6.89	109.68	
+660158	Espoo	01	FI	60.21	24.65	
+192126	Kikuyu	22	KE	-1.25	36.66	
+1732811	Kluang	01	MY	2.03	103.32	
+1803590	Lincang	29	CN	23.88	100.09	
+2641170	Nottingham	ENG	GB	52.95	-1.15	
+13631350	Ramiros	20	AO	-9.06	13.05	
+99608	Al ‘Amārah	14	IQ	31.84	47.14	
+472231	Volzhsky	84	RU	48.79	44.78	
+6173577	Vaughan	08	CA	43.84	-79.50	
+1807566	Xingyi	18	CN	25.10	104.91	
+1256515	Shivamogga	19	IN	13.93	75.57	
+1278946	Alwar	24	IN	27.56	76.62	
+2236568	Uíge	15	AO	-7.61	15.06	
+3446682	Taubaté	27	BR	-23.03	-45.56	
+3526682	Ixtapaluca	15	MX	19.31	-98.88	
+1527534	Osh	08	KG	40.53	72.80	
+3652941	Portoviejo	14	EC	-1.06	-80.45	
+3665900	Villavicencio	19	CO	4.13	-73.63	
+3468031	Camaçari	05	BR	-12.70	-38.32	
+3701329	San Miguelito	08	PA	9.05	-79.47	
+1256728	Shāhjānpur	36	IN	27.88	79.91	
+4297983	Lexington	KY	US	37.99	-84.48	
+6958518	Tantou	30	CN	22.75	113.83	
+3447212	Suzano	27	BR	-23.54	-46.31	
+3472287	Anápolis	29	BR	-16.33	-48.95	
+1876401	Kaech’ŏn	15	KP	39.70	125.89	
+1268773	Jūnāgadh	09	IN	21.52	70.46	
+1571968	Hoa Lư	37	VN	20.26	105.98	
+3556969	Holguín	12	CU	20.89	-76.26	
+1520316	Ust-Kamenogorsk	15	KZ	49.97	82.61	
+2437798	Zinder	07	NE	13.81	8.99	
+498698	Saransk	46	RU	54.18	45.17	
+99762	Al Diwaniyah	04	IQ	31.99	44.93	
+726050	Varna	61	BG	43.22	27.91	
+1177384	Hafizabad	04	PK	32.07	73.69	
+12278193	Marne La Vallée	11	FR	48.84	2.64	
+1633118	Palangkaraya	13	ID	-2.21	113.92	
+358448	Damanhur	03	EG	31.03	30.47	
+1181096	Chiniot	04	PK	31.72	72.98	
+3671916	Popayán	09	CO	2.44	-76.61	
+2639577	Reading	ENG	GB	51.46	-0.97	
+159908	Geita	28	TZ	-2.87	32.23	
+680963	Constanţa	14	RO	44.18	28.63	
+734077	Thessaloníki	ESYE12	GR	40.64	22.93	
+2244802	Thiès	07	SN	14.79	-16.93	
+1856035	Naha	47	JP	26.21	127.68	
+5387877	Riverside	CA	US	33.95	-117.40	
+2038569	Baicheng	05	CN	45.62	122.83	
+3698304	Chimbote	02	PE	-9.08	-78.59	
+3182351	Bari	13	IT	41.12	16.87	
+3470353	Barueri	27	BR	-23.51	-46.88	
+4683416	Corpus Christi	TX	US	27.80	-97.40	
+1254187	Thrissur	13	IN	10.52	76.22	
+569223	Cherepovets	85	RU	59.13	37.90	
+99131	Al-Kut	16	IQ	32.51	45.82	
+1732869	Muar	01	MY	2.04	102.57	
+4297999	Lexington-Fayette	KY	US	38.05	-84.46	
+2228373	Maroua	12	CM	10.59	14.32	
+2645425	Kingston upon Hull	ENG	GB	53.74	-0.34	
+2639912	Preston	ENG	GB	53.76	-2.70	
+317109	Denizli	20	TR	37.77	29.09	
+2338313	Ikeja	05	NG	6.60	3.34	
+7799991	New Cairo	11	EG	30.03	31.47	
+3444924	Vitória	08	BR	-20.32	-40.34	
+3673164	Palmira	29	CO	3.53	-76.30	
+472459	Vologda	85	RU	59.22	39.88	
+1711082	Iligan City	12	PH	8.25	124.40	
+2525068	Catania	15	IT	37.49	15.07	
+1261258	Nizāmābād	40	IN	18.67	78.10	
+4508722	Cincinnati	OH	US	39.13	-84.51	
+1214189	Percut	26	ID	3.63	98.86	
+3530517	Coatzacoalcos	30	MX	18.15	-94.44	
+5392900	Santa Ana	CA	US	33.75	-117.87	
+1870883	Sariwŏn-si	07	KP	38.51	125.76	
+1016670	Botshabelo	03	ZA	-29.27	26.73	
+1722186	Butuan	13	PH	8.95	125.54	
+143860	Shahrīār	26	IR	35.66	51.06	
+120292	Qods	26	IR	35.72	51.11	
+1501321	Kurgan	40	RU	55.45	65.34	
+3516355	Tampico	28	MX	22.29	-97.88	
+2566696	Akowonjo	05	NG	6.61	3.31	
+1721281	Cabuyao	40	PH	14.27	121.13	
+149658	Tabora	17	TZ	-5.02	32.83	
+1594308	An Nhơn	52	VN	13.89	109.11	
+2566676	Alimosho	05	NG	6.61	3.30	
+4003757	Ciudad Benito Juárez	19	MX	25.65	-100.09	
+2867543	Münster	07	DE	51.96	7.63	Muenster
+2873891	Mannheim	01	DE	49.49	8.47	
+1641134	Karawang	30	ID	-6.31	107.32	
+2113126	Akita	02	JP	39.72	140.12	
+1254089	Tumkūr	19	IN	13.34	77.10	
+1846052	Chinju	20	KR	35.19	128.08	
+1260341	Parbhani	16	IN	19.27	76.77	
+1270022	Hisar	10	IN	29.15	75.72	
+1843491	Iksan	03	KR	35.94	126.95	
+1271885	Fīrozābād	36	IN	27.15	78.40	
+3474574	Palmas	31	BR	-10.17	-48.33	
+473249	Vladikavkaz	68	RU	43.04	44.67	
+3718420	Port-de-Paix	03	HT	19.94	-72.83	
+358048	Damietta	20	EG	31.42	31.81	
+3429886	Posadas	14	AR	-27.39	-55.92	
+6317872	Parauapebas	16	BR	-6.07	-49.90	
+1016181	Brakpan	06	ZA	-26.24	28.37	
+5399020	Stockton	CA	US	37.96	-121.29	
+3397147	Juazeiro do Norte	06	BR	-7.21	-39.32	
+1848373	Yokkaichi	23	JP	34.97	136.62	
+1265711	Kulti	28	IN	23.73	86.84	
+3515463	Tláhuac	09	MX	19.29	-99.01	
+2323675	Sapele	36	NG	5.89	5.68	
+128476	Kashan	28	IR	33.98	51.43	
+5206379	Pittsburgh	PA	US	40.44	-80.00	
+3689560	Armenia	23	CO	4.54	-75.67	
+3984583	Santa Catarina	19	MX	25.67	-100.46	
+149703	Sumbawanga	24	TZ	-7.97	31.62	
+515012	Orël	56	RU	52.97	36.08	
+1847966	Akashi	13	JP	34.66	135.01	
+1858088	Kurume	07	JP	33.32	130.52	
+2778067	Graz	06	AT	47.07	15.44	
+5045360	Saint Paul	MN	US	44.94	-93.09	
+1572532	Nghi Sơn	38	VN	19.33	105.82	
+1267708	Karnāl	10	IN	29.69	76.98	
+1815482	Changyi	25	CN	36.85	119.39	
+3439101	Ciudad del Este	01	PY	-25.50	-54.65	
+350203	Rosetta	03	EG	31.40	30.42	
+1277029	Barddhamān	28	IN	23.26	87.86	
+1640660	Kediri	08	ID	-7.82	112.02	
+897045	Solwezi	06	ZM	-12.17	26.39	
+2954172	Augsburg	02	DE	48.37	10.90	
+3106672	Valladolid	55	ES	41.66	-4.72	
+1738050	Miri	11	MY	4.40	113.99	
+1789262	Xinyi	04	CN	34.38	118.35	
+1170880	Mardan	03	PK	34.20	72.05	
+1490624	Surgut	32	RU	61.26	73.42	
+2636432	Swansea	WLS	GB	51.62	-3.94	
+1688830	San Pablo	40	PH	14.07	121.33	
+2641673	Newcastle upon Tyne	ENG	GB	54.97	-1.61	
+11679708	Gundupālaiyam	22	IN	11.94	79.80	
+3445451	Várzea Grande	14	BR	-15.65	-56.13	
+363807	Winejok	05	SS	9.01	27.57	
+1725115	Biñan	40	PH	14.34	121.08	
+1787323	Yangshuo	16	CN	24.78	110.49	
+3632308	Mérida	14	VE	8.58	-71.17	
+1803364	Linqu	25	CN	36.52	118.54	
+3980760	Uruapan	16	MX	19.42	-102.06	
+1514019	Fergana	03	UZ	40.38	71.78	
+3865086	Bahía Blanca	01	AR	-38.72	-62.27	
+1687687	Santol	03	PH	15.16	120.57	
+2250805	Kaolack	10	SN	14.15	-16.07	
+1642588	Jember	08	ID	-8.17	113.70	
+2130658	Aomori	03	JP	40.82	140.73	
+1277065	Bārāsat	28	IN	22.72	88.48	
+12165955	Mulugu	40	IN	18.19	79.94	
+3463030	Foz do Iguaçu	18	BR	-25.55	-54.59	
+1275716	Bihār Sharīf	34	IN	25.20	85.52	
+89570	Zaxo	08	IQ	37.15	42.69	
+1624494	Tegal	07	ID	-6.87	109.14	
+558418	Grozny	12	RU	43.31	45.69	
+2316702	Boma	08	CD	-5.85	13.05	
+1794209	Pu'er	29	CN	22.79	100.97	
+1258599	Rāmpur	36	IN	28.81	79.03	
+1273491	Darbhanga	34	IN	26.15	85.90	
+1260476	Panipat	10	IN	29.39	76.97	
+776069	Białystok	81	PL	53.13	23.16	Bialystok
+8461573	Mwene	22	CD	-9.82	22.87	
+3448744	São José	26	BR	-27.62	-48.63	
+2246512	Rufisque	01	SN	14.72	-17.27	
+524305	Murmansk	49	RU	68.97	33.10	
+1254360	Tirupati	02	IN	13.64	79.42	
+2637433	Southend-on-Sea	ENG	GB	51.54	0.71	
+3454031	Petrópolis	21	BR	-22.50	-43.18	
+3461789	Guarujá	27	BR	-23.99	-46.26	
+3460845	Itajaí	26	BR	-26.91	-48.66	
+5072006	Lincoln	NE	US	40.80	-96.67	
+8531735	Phú Quốc	91	VN	10.22	103.97	
+1817240	Baiyin	15	CN	36.55	104.17	
+2112923	Fukushima	08	JP	37.75	140.47	
+3161732	Bergen	46	NO	60.39	5.32	
+6954929	Greater Noida	36	IN	28.50	77.54	
+484646	Tambov	72	RU	52.74	41.44	
+3105976	Vigo	58	ES	42.23	-8.72	
+1279186	Aizawl	31	IN	23.73	92.72	
+1650217	Banjarbaru	12	ID	-3.44	114.84	
+109571	Al Hufūf	06	SA	25.36	49.59	
+3530757	Cholula	21	MX	19.06	-98.30	
+1271715	Gandhinagar	09	IN	23.22	72.68	
+1519422	Semey	12510143	KZ	50.42	80.25	
+1272543	Dindigul	25	IN	10.37	77.98	
+3453186	Ponta Grossa	18	BR	-25.09	-50.16	
+1810295	Gaozhou	30	CN	21.92	110.86	
+1175088	Kamoke	04	PK	31.98	74.22	
+3458575	Limeira	27	BR	-22.56	-47.40	
+1254649	Thanjavur	25	IN	10.79	79.14	
+946877	Kariega	05	ZA	-33.76	25.40	
+325330	Adıyaman	02	TR	37.76	38.28	Adiyaman
+109101	Al Mubarraz	06	SA	25.41	49.59	
+3429577	Resistencia	03	AR	-27.46	-58.99	
+610529	Atyrau	06	KZ	47.10	51.88	
+2111834	Morioka	16	JP	39.70	141.15	
+3628473	San Cristóbal	20	VE	7.77	-72.24	
+1646494	Cileungsir	30	ID	-6.39	106.96	
+1267755	Karīmnagar	40	IN	18.44	79.13	
+6174041	Victoria	02	CA	48.44	-123.35	
+5879400	Anchorage	AK	US	61.22	-149.90	
+1273066	Dewas	35	IN	22.97	76.06	
+2505572	Batna	03	DZ	35.56	6.17	
+598316	Kaunas	57	LT	54.90	23.91	
+1255744	Sonīpat	10	IN	28.99	77.02	
+3654533	Machala	08	EC	-3.26	-79.96	
+2809346	Wiesbaden	05	DE	50.09	8.24	
+4300488	Meads	KY	US	38.41	-82.71	
+916095	Kabwe	02	ZM	-14.45	28.45	
+2040893	Sinŭiju	11	KP	40.10	124.40	
+1862033	Ibaraki	32	JP	34.82	135.57	
+1591449	Bắc Ninh	24	VN	21.19	106.08	
+1269834	Ichalkaranji	16	IN	16.69	74.46	
+1570357	Phú Mỹ	79	VN	10.63	107.07	
+3466489	Ceilândia	07	BR	-15.81	-48.13	
+3096472	Katowice	83	PL	50.26	19.02	
+752850	Adapazarı	54	TR	40.78	30.40	Adapazari
+681290	Cluj-Napoca	13	RO	46.77	23.60	
+1842030	Gunpo	13	KR	37.37	126.95	
+877401	Songea	14	TZ	-10.68	35.65	
+217562	Butembo	11	CD	0.14	29.29	
+3928128	Tacna	23	PE	-18.01	-70.25	
+1575627	Long Xuyên	91	VN	10.39	105.44	
+1276070	Bathinda	23	IN	30.21	74.94	
+5505411	Henderson	NV	US	36.04	-114.98	
+1269395	Jālna	16	IN	19.84	75.89	
+11808941	Sekondi	09	GH	4.93	-1.71	
+3449072	São Gonçalo	21	BR	-22.83	-43.05	
+4469146	Greensboro	NC	US	36.07	-79.79	
+294801	Haifa	04	IL	32.81	35.00	
+2624652	Århus	18	DK	56.16	10.21	
+1812990	Dengzhou	09	CN	32.68	112.09	
+1281743	Artux	13	CN	39.71	76.18	
+1845136	Chuncheon	06	KR	37.88	127.73	
+3487903	Alto Barinas	05	VE	8.59	-70.23	
+2248477	Mbour	07	SN	14.42	-16.96	
+2654710	Brighton	ENG	GB	50.83	-0.14	
+2892794	Karlsruhe	01	DE	49.01	8.40	
+2088122	Port Moresby	20	PG	-9.48	147.15	
+360686	Minya	10	EG	28.09	30.76	
+4719457	Plano	TX	US	33.02	-96.70	
+3395503	Marabá	16	BR	-5.38	-49.13	
+2112664	Ichihara	04	JP	35.52	140.08	
+10263153	Kirāri Sulemānnagar	07	IN	28.70	77.06	
+1257022	Satna	35	IN	24.58	80.83	
+2165798	Geelong	07	AU	-38.15	144.36	
+710735	Chernihiv	02	UA	51.51	31.29	
+1529046	Xinyuan	13	CN	43.43	83.25	
+3466296	Chapecó	26	BR	-27.10	-52.62	
+1588129	Ba Vì	01	VN	21.08	105.38	
+3868626	Valparaíso	01	CL	-33.04	-71.63	
+3938527	Ica	11	PE	-14.08	-75.73	
+1259166	Purnia	34	IN	25.78	87.47	
+5101798	Newark	NJ	US	40.74	-74.17	
+3522732	Villa Nicolás Romero	15	MX	19.63	-99.32	
+747014	Gebze	41	TR	40.80	29.43	
+1043893	Lichinga	07	MZ	-13.31	35.24	
+1185117	Narsingdi	81	BD	23.92	90.72	
+3068799	Ostrava	85	CZ	49.83	18.28	
+2467454	Sfax	32	TN	34.74	10.76	
+3513966	Zumpango	15	MX	19.80	-99.10	
+11238838	Merkezefendi	20	TR	37.81	29.04	
+5261457	Madison	WI	US	43.07	-89.40	
+1217662	Bukhara	02	UZ	39.77	64.43	
+2171507	Wollongong	02	AU	-34.42	150.89	
+3444876	Volta Redonda	21	BR	-22.52	-44.10	
+4407066	St. Louis	MO	US	38.63	-90.20	
+696643	Poltava	18	UA	49.59	34.55	
+3447259	Sumaré	27	BR	-22.82	-47.27	
+1336142	Brāhmanbāria	84	BD	23.97	91.11	
+2343983	Efon-Alaaye	54	NG	7.66	4.92	
+1215355	Binjai	26	ID	3.60	98.49	
+1214204	Pematangsiantar	26	ID	2.96	99.07	
+509820	Petrozavodsk	28	RU	61.78	34.35	
+1811720	Enshi	12	CN	30.30	109.48	
+484907	Taganrog	61	RU	47.24	38.91	
+3627047	Santa Teresa del Tuy	15	VE	10.23	-66.66	
+1568770	Quảng Ngãi	51	VN	15.12	108.79	
+1216311	Qarshi	08	UZ	38.86	65.79	
+1793419	Tanghe	09	CN	32.69	112.83	
+3667983	Sincelejo	27	CO	9.30	-75.39	
+232110	Kasangati	C	UG	0.44	32.60	
+418710	Khomeynī Shahr	28	IR	32.69	51.54	
+543878	Kostroma	37	RU	57.77	40.93	
+1269771	Imphal	17	IN	24.81	93.94	
+2288829	Gagnoa	95	CI	6.13	-5.95	
+2325314	Owo	48	NG	7.20	5.59	
+1835648	Suncheon	16	KR	34.95	127.49	
+12269572	Fangchenggang	16	CN	21.77	108.36	
+2021851	Komsomolsk-on-Amur	30	RU	50.55	137.01	
+1185056	Abbottabad	03	PK	34.15	73.21	
+1804866	Kaili	18	CN	26.59	107.98	
+2130188	Hakodate	12	JP	41.78	140.74	
+2279755	Yamoussoukro	81	CI	6.82	-5.28	
+2973783	Strasbourg	44	FR	48.58	7.75	
+1257845	Saugor	35	IN	23.84	78.74	
+1849796	Tsu	23	JP	34.73	136.52	
+8594670	Xingning	30	CN	24.15	115.72	
+1803331	Linxia Chengguanzhen	15	CN	35.60	103.21	
+706369	Khmelnytskyi	09	UA	49.42	26.98	
+12032137	Kushinagar	36	IN	26.74	83.89	
+1166652	Saddiqabad	04	PK	28.31	70.13	
+3654667	Loja	12	EC	-3.99	-79.20	
+1818673	Tai Po	NTP	HK	22.45	114.17	
+1514896	Isfara	03	TJ	40.13	70.63	
+3347719	Luena	14	AO	-11.78	19.92	
+3447186	Taboão da Serra	27	BR	-23.63	-46.79	
+1220253	Istaravshan	03	TJ	39.91	69.00	
+1529114	Turpan	13	CN	42.95	89.18	
+1258315	Rourkela	21	IN	22.22	84.86	
+1848522	Yao	32	JP	34.62	135.60	
+359173	Banī Suwayf	18	EG	29.07	31.10	
+3398269	Imperatriz	13	BR	-5.53	-47.49	
+1193745	Nagar Naluākot	81	BD	24.16	90.77	
+3557689	Guantánamo	10	CU	20.14	-75.21	
+1728930	Baguio	15	PH	16.42	120.59	
+289888	Ar Rayyān	06	QA	25.29	51.42	
+965289	Polokwane	09	ZA	-23.90	29.47	
+3196359	Ljubljana	61	SI	46.05	14.51	
+1139715	Jalālābād	18	AF	34.43	70.45	
+170794	Deir ez-Zor	07	SY	35.34	40.14	
+3121424	Gijón	34	ES	43.54	-5.66	
+3450083	Santa Maria	23	BR	-29.68	-53.81	
+3392998	Parnamirim	22	BR	-5.92	-35.26	
+106297	Hafar Al-Batin	06	SA	28.43	45.97	
+1860704	Kakogawachō-honmachi	13	JP	34.77	134.83	
+1574023	Mỹ Tho	82	VN	10.36	106.36	
+2111901	Mito	14	JP	36.35	140.45	
+2651347	Derby	ENG	GB	52.92	-1.48	
+293918	Petaẖ Tiqva	02	IL	32.09	34.89	
+339219	Dessie	46	ET	11.13	39.63	
+1580410	Hạ Long	22	VN	20.95	107.07	
+2921466	Gelsenkirchen	07	DE	51.51	7.10	
+12492660	Longling County	29	CN	24.59	98.69	
+710791	Cherkasy	01	UA	49.44	32.06	
+1702540	Malolos	03	PH	14.84	120.81	
+2637487	Southampton	ENG	GB	50.90	-1.40	
+1732901	Kapar	12	MY	3.13	101.38	
+748879	Çorum	19	TR	40.55	34.95	
+1529435	Ghulja	13	CN	43.92	81.32	
+3430697	Merlo	01	AR	-34.67	-58.73	
+1884138	Yeosu	16	KR	34.76	127.66	
+1272181	Durg	37	IN	21.19	81.28	
+1810979	Fuling	33	CN	29.71	107.39	
+1841066	Mokpo	16	KR	34.81	126.39	
+1283581	Birgañj	2	NP	27.02	84.88	
+466806	Yoshkar-Ola	45	RU	56.64	47.89	
+7838895	Russeifa	17	JO	32.02	36.05	
+1215502	Banda Aceh	01	ID	5.54	95.33	
+349158	Shibīn al Kawm	09	EG	30.55	31.01	
+1170295	Mirpur Khas	05	PK	25.53	69.01	
+7289760	Sengkang New Town		SG	1.39	103.89	
+3682385	Floridablanca	26	CO	7.06	-73.09	
+1850158	Tokushima	39	JP	34.07	134.57	
+487495	Sterlitamak	08	RU	53.64	55.95	
+1278672	Anantapur	02	IN	14.68	77.61	
+1841598	Gyeongsan-si	14	KR	35.82	128.74	
+347796	Sohag	24	EG	26.56	31.69	
+1856199	Nagaoka	29	JP	37.45	138.85	
+3717588	Saint-Marc	06	HT	19.11	-72.70	
+3462315	Governador Valadares	15	BR	-18.85	-41.95	
+3449319	São Carlos	27	BR	-22.02	-47.89	
+1185281	Bagerhat	82	BD	22.66	89.79	
+13680149	Az-Zuhūr	19	EG	31.27	32.26	
+1581047	Hà Tĩnh	42	VN	18.34	105.91	
+6141256	Saskatoon	11	CA	52.13	-106.67	
+1786640	Chengzhong	12	CN	30.94	113.55	
+2500017	Djelfa	22	DZ	34.67	3.26	
+5336899	Chula Vista	CA	US	32.64	-117.08	
+1852225	Shimonoseki	45	JP	33.96	130.94	
+5174035	Toledo	OH	US	41.66	-83.56	
+2034312	Ulanhot	20	CN	46.08	122.08	
+158027	Kibaha	02	TZ	-6.77	38.92	
+2036670	Hulan Ergi	08	CN	47.20	123.63	
+3031582	Bordeaux	75	FR	44.84	-0.58	
+3247449	Aachen	07	DE	50.78	6.08	
+2797656	Gent	VLG	BE	51.05	3.72	
+3462089	Gravataí	23	BR	-29.94	-50.99	
+1701472	Mantampay	10	PH	8.17	124.22	
+1258342	Ratlām	35	IN	23.33	75.04	
+4004886	Nogales	26	MX	31.31	-110.94	
+380148	El Daein	60	SD	11.46	26.13	
+136256	Dezful	15	IR	32.38	48.41	
+1812521	Donghai	30	CN	22.95	115.64	
+1842025	Gunsan	03	KR	35.98	126.71	
+3394682	Mossoró	22	BR	-5.19	-37.34	
+3458266	Macaé	21	BR	-22.38	-41.78	
+1258451	Rānipet	25	IN	12.92	79.33	
+2392087	Porto-Novo	16	BJ	6.50	2.60	
+710719	Chernivtsi	03	UA	48.29	25.93	
+3654410	Manta	14	EC	-0.95	-80.73	
+5511077	Reno	NV	US	39.53	-119.81	
+2389422	Bégoua	17	CF	4.45	18.53	
+3652350	Riobamba	06	EC	-1.67	-78.66	
+300619	Sivas	58	TR	39.75	37.02	
+3464460	Dourados	11	BR	-22.22	-54.81	
+3450909	Rondonópolis	14	BR	-16.47	-54.64	
+2633691	Wolverhampton	ENG	GB	52.59	-2.12	
+1806988	Huayin	26	CN	34.57	110.07	
+1632228	Pasarkemis	30	ID	-6.17	106.53	
+1678836	Chiayi City	04	TW	23.48	120.45	
+1812228	Dongtai	04	CN	32.85	120.31	
+11611632	Fuchū	40	JP	35.67	139.48	
+1881953	Jurong Town		SG	1.33	103.72	
+124877	Marāgheh	33	IR	37.39	46.24	
+124878	Marāgheh	42	IR	35.83	59.63	
+3429652	Quilmes	01	AR	-34.72	-58.25	
+1863985	Fukui-shi	06	JP	36.06	136.22	
+2869894	Mönchengladbach	07	DE	51.19	6.44	Moenchengladbach
+13060482	Bagong Silang	NCR	PH	14.78	121.04	
+686967	Zhytomyr	27	UA	50.26	28.68	
+1529401	Karamay	13	CN	45.58	84.89	
+1278483	Arrah	34	IN	25.56	84.66	
+2034400	Tongliao	20	CN	43.61	122.27	
+161218	Bariadi	31	TZ	-2.80	33.98	
+1069166	Antsirabe	12	MG	-19.87	47.03	
+5289282	Chandler	AZ	US	33.31	-111.84	
+363619	Yei	01	SS	4.09	30.68	
+634963	Tampere	06	FI	61.50	23.79	
+1062663	Mahajanga	41	MG	-15.72	46.32	
+4920423	Fort Wayne	IN	US	41.13	-85.13	
+2640194	Plymouth	ENG	GB	50.37	-4.14	
+1799471	Nianbo	06	CN	36.48	102.42	
+1164709	Skardu	07	PK	35.30	75.63	
+1701053	Marawi City	14	PH	8.00	124.28	
+3464305	Embu das Artes	27	BR	-23.65	-46.85	
+1512979	Qo‘qon	03	UZ	40.53	70.94	
+1684712	Tacloban	08	PH	11.24	125.00	
+293703	Rishon LeTsiyyon	02	IL	31.97	34.79	
+3388441	São José de Ribamar	13	BR	-2.56	-44.06	
+1815669	Changle	25	CN	36.71	118.83	
+2036458	Jining	20	CN	41.03	113.11	
+1862462	Hiratsuka	19	JP	35.33	139.34	
+2636841	Stoke-on-Trent	ENG	GB	53.00	-2.19	
+5110629	Buffalo	NY	US	42.89	-78.88	
+3164527	Verona	20	IT	45.44	10.99	
+1584071	Đà Lạt	68	VN	11.95	108.44	
+3836564	San Salvador de Jujuy	10	AR	-24.19	-65.29	
+4464368	Durham	NC	US	35.99	-78.90	
+1271987	Etāwah	36	IN	26.78	79.02	
+3104499	Gasteiz / Vitoria	59	ES	42.85	-2.67	
+10942183	Rugao	04	CN	32.37	120.58	
+4005775	Gómez Palacio	10	MX	25.57	-103.50	
+4171563	St. Petersburg	FL	US	27.77	-82.68	
+3099424	Gdynia	82	PL	54.52	18.53	
+1646559	Cilacap	07	ID	-7.73	109.01	
+5359777	Irvine	CA	US	33.67	-117.82	
+5992996	Kitchener	08	CA	43.43	-80.51	
+1793899	Suicheng	04	CN	33.90	117.93	
+1800234	Nada	31	CN	19.52	109.58	
+3997479	Los Mochis	25	MX	25.79	-109.00	
+2051523	Bratsk	20	RU	56.13	101.61	
+3522210	Pachuca de Soto	13	MX	20.12	-98.73	
+919009	Chingola	08	ZM	-12.53	27.88	
+692194	Sumy	21	UA	50.92	34.80	
+2642465	Milton Keynes	ENG	GB	52.04	-0.76	
+3461311	Indaiatuba	27	BR	-23.09	-47.21	
+4705349	Laredo	TX	US	27.51	-99.51	
+3397154	Juazeiro	05	BR	-9.41	-40.50	
+12170526	Vila Flor	20	AO	-8.98	13.31	
+2392204	Parakou	10	BJ	9.34	2.63	
+215771	Isiro	16	CD	2.77	27.62	
+116996	Sari	35	IR	36.56	53.06	
+1624725	Tarakan	42	ID	3.31	117.59	
+2407790	Kenema	01	SL	7.88	-11.19	
+3522507	Oaxaca	20	MX	17.06	-96.73	
+99106	Al Madīnah	02	IQ	30.96	47.27	
+3347019	Mossamedes	13	AO	-15.20	12.15	
+2163355	Hobart	06	AU	-42.88	147.33	
+2338106	Ikot Ekpene	21	NG	5.18	7.71	
+1897007	Hanam	13	KR	37.54	127.21	
+1608133	Mueang Nonthaburi	38	TH	13.86	100.51	
+1169692	Muridke	04	PK	31.80	74.26	
+2246452	Saint-Louis	14	SN	16.02	-16.49	
+1735166	Batu Caves	12	MY	3.24	101.68	
+3456068	Novo Hamburgo	23	BR	-29.68	-51.13	
+1881955	Jurong West		SG	1.35	103.72	
+1626916	Singkawang	11	ID	0.91	108.98	
+1336134	Cox’s Bāzār	84	BD	21.44	92.01	
+3465284	Cotia	27	BR	-23.60	-46.92	
+1513243	Marg‘ilon	03	UZ	40.47	71.72	
+2394092	Godomè	09	BJ	6.39	2.35	
+1262131	Naihāti	28	IN	22.89	88.42	
+683844	Braşov	09	RO	45.65	25.61	
+1560565	Xuân Lộc	75	VN	10.93	107.23	
+962367	Richards Bay	02	ZA	-28.78	32.04	
+350550	Qina	23	EG	26.16	32.73	
+1276128	Bharatpur	24	IN	27.22	77.49	
+632453	Vantaa	01	FI	60.29	25.04	
+2735943	Porto	17	PT	41.15	-8.61	
+2891122	Kiel	10	DE	54.32	10.13	
+379555	El Fasher	55	SD	13.63	25.35	
+2244799	Thiès Nones	07	SN	14.78	-16.97	
+2034655	Suihua	08	CN	46.65	126.97	
+3633622	Los Teques	15	VE	10.35	-67.04	
+3835869	Santiago del Estero	22	AR	-27.80	-64.26	
+2481700	Sétif	12	DZ	36.19	5.41	
+1276609	Begusarai	34	IN	25.42	86.13	
+140044	Borūjerd	23	IR	33.90	48.75	
+32767	Qarchak	26	IR	35.43	51.58	
+325303	Afyonkarahisar	03	TR	38.76	30.54	
+311111	İskenderun	31	TR	36.59	36.17	
+3395473	Maracanaú	06	BR	-3.88	-38.63	
+2325457	Ota	16	NG	6.69	3.23	
+179330	Thika	05	KE	-1.03	37.07	
+1690039	San Fernando	03	PH	15.03	120.68	
+3347353	Menongue	CBG	AO	-14.66	17.69	
+3460370	Jacareí	27	BR	-23.31	-45.97	
+333772	Jimma	51	ET	7.67	36.83	
+665087	Timişoara	36	RO	45.75	21.23	
+3537906	Santa Clara	16	CU	22.41	-79.97	
+2336905	Iwo	42	NG	7.64	4.18	
+3119841	A Coruña	58	ES	43.37	-8.40	
+1706684	Libertad	13	PH	8.94	125.50	
+4000900	La Paz	03	MX	24.14	-110.31	
+95005	Kelar	05	IQ	34.63	45.32	
+366847	Singa	58	SD	13.15	33.93	
+787657	Niš	SE	RS	43.32	21.90	
+3872348	San Bernardo	12	CL	-33.59	-70.70	
+1851604	Sōka	34	JP	35.84	139.80	
+925475	Mzuzu	N	MW	-11.47	34.02	
+5911606	Burnaby	02	CA	49.27	-122.95	
+5525577	Lubbock	TX	US	33.58	-101.86	
+1582497	Đông Triều	22	VN	21.08	106.51	Thị Trấn Đông Triều|Thi Tran GJong Trieu
+2110556	Yamagata	44	JP	38.23	140.37	
+3516109	Tehuacán	21	MX	18.46	-97.40	
+3640049	Guarenas	15	VE	10.47	-66.62	
+3432555	Laferrere	01	AR	-34.75	-58.58	
+2992166	Montpellier	76	FR	43.61	3.88	
+2336056	Jimeta	35	NG	9.28	12.46	
+3100946	Częstochowa	83	PL	50.80	19.12	
+1271717	Gāndhīdhām	09	IN	23.08	70.13	
+1816790	Beibei	33	CN	29.83	106.44	
+5295903	Gilbert	AZ	US	33.35	-111.79	
+2940132	Chemnitz	13	DE	50.84	12.93	
+3841956	Paraná	08	AR	-31.73	-60.53	
+3583446	San Miguel	09	SV	13.48	-88.18	
+145778	Chitato	17	AO	-7.30	20.73	
+514734	Orsk	55	RU	51.23	58.49	
+944986	Vanderbijlpark	06	ZA	-26.71	27.84	
+3645213	Coro	11	VE	11.41	-69.68	
+3472343	Americana	27	BR	-22.74	-47.33	
+1529484	Hami	13	CN	42.83	93.51	
+933773	Gaborone	14	BW	-24.65	25.91	
+353229	Al ‘Āshir min Ramaḑān	14	EG	30.30	31.75	
+1263311	Mau	36	IN	25.94	83.56	
+3874960	Puerto Montt	14	CL	-41.47	-72.94	
+2641430	Northampton	ENG	GB	52.25	-0.88	
+3937513	Juliaca	21	PE	-15.50	-70.13	
+1864134	Fuji	37	JP	35.17	138.68	
+1841603	Gyeongju	14	KR	35.84	129.21	
+6316328	Águas Lindas de Goiás	29	BR	-15.76	-48.28	
+2281606	Sinfra	92	CI	6.62	-5.91	
+9171969	Kaliakair	81	BD	24.07	90.22	
+485239	Syktyvkar	34	RU	61.66	50.82	
+132892	Gorgān	37	IR	36.84	54.44	
+1497543	Nizhnevartovsk	32	RU	60.93	76.55	
+1165569	Shahkot	04	PK	31.57	73.49	
+2755251	Groningen	04	NL	53.22	6.57	
+1283582	Biratnagar	1	NP	26.46	87.27	
+2945024	Braunschweig	06	DE	52.27	10.53	
+3625542	Valera	21	VE	9.32	-70.60	
+1256320	Sīkar	24	IN	27.61	75.14	
+1300466	Bago	16	MM	17.34	96.48	
+2874545	Magdeburg	14	DE	52.13	11.63	
+3458142	Magé	21	BR	-22.65	-43.04	
+738648	Trabzon	61	TR	41.01	39.73	
+7289169	Tri-Cities	WA	US	46.25	-119.20	
+1336140	Jessore	82	BD	23.17	89.21	
+304827	Manisa	45	TR	38.61	27.43	
+3407327	Arapiraca	02	BR	-9.75	-36.66	
+695594	Rivne	19	UA	50.62	26.24	
+1214369	Padangsidempuan	26	ID	1.38	99.27	
+1630634	Probolinggo	08	ID	-7.75	113.22	
+118063	Sabzevar	42	IR	36.21	57.68	
+12042053	Musaffah	01	AE	24.36	54.48	
+1852899	Sasebo	27	JP	33.17	129.73	
+2027667	Angarsk	20	RU	52.56	103.91	
+8347656	Ramagundam	40	IN	18.75	79.47	
+1270393	Hāpur	36	IN	28.73	77.78	
+1864624	Chigasaki	19	JP	35.34	139.40	
+1623502	Toli-Toli	21	ID	1.04	120.82	
+1864518	Chōfu	40	JP	35.66	139.55	
+64435	Berbera	20	SO	10.44	45.01	
+1805012	Jiyuan	09	CN	35.09	112.59	
+11611478	Yamato	19	JP	35.47	139.45	
+2284647	Man	78	CI	7.41	-7.55	
+1183883	Bahawalnagar	04	PK	30.00	73.25	
+518255	Novorossiysk	38	RU	44.73	37.76	
+2110681	Tsukuba	14	JP	36.08	140.12	
+3899361	Arica	16	CL	-18.48	-70.30	
+3451055	Rio Verde	29	BR	-17.80	-50.93	
+1804386	Laohekou	12	CN	32.39	111.67	
+1581326	Hải Dương	31	VN	20.94	106.33	
+4499612	Winston-Salem	NC	US	36.10	-80.24	
+1271942	Farrukhābād	36	IN	27.39	79.58	
+1857519	Matsumoto	26	JP	36.23	137.97	
+1278985	Alappuzha	13	IN	9.49	76.33	
+3460718	Itapevi	27	BR	-23.55	-46.93	
+1267480	Katihar	34	IN	25.54	87.57	
+3645527	Ciudad Ojeda	23	VE	10.20	-71.31	
+1809571	Gucun	23	CN	31.35	121.39	
+5295985	Glendale	AZ	US	33.54	-112.19	
+1788268	Xiulin	12	CN	29.72	112.40	
+13607978	Navegantes	01	AO	-12.59	13.39	
+3460950	Itaboraí	21	BR	-22.74	-42.86	
+1732905	Klang	12	MY	3.04	101.44	
+32900	Golestān	26	IR	35.52	51.18	
+550280	Khimki	47	RU	55.90	37.43	
+707753	Horlivka	05	UA	48.30	38.02	
+1035025	Nacala	06	MZ	-14.56	40.69	
+1790371	Xiantao	12	CN	30.37	113.44	
+523523	Nalchik	22	RU	43.50	43.62	
+2130203	Hachinohe	03	JP	40.50	141.50	
+3447624	Sete Lagoas	15	BR	-19.47	-44.25	
+1839652	Osan	13	KR	37.15	127.07	
+2998324	Lille	32	FR	50.63	3.06	
+6697563	Neyagawa	32	JP	34.77	135.63	
+1697018	Ormoc	08	PH	11.01	124.61	
+3468615	Cabo Frio	21	BR	-22.89	-42.03	
+3523760	Magdalena Contreras	09	MX	19.33	-99.21	
+1185159	Nāgarpur	81	BD	24.06	89.88	
+158214	Kasulu	05	TZ	-4.58	30.10	
+707471	Ivano-Frankivsk	06	UA	48.92	24.71	
+2224827	Ngaoundéré	10	CM	7.33	13.58	
+322165	Balıkesir	10	TR	39.65	27.89	Balikesir
+3870011	Temuco	04	CL	-38.74	-72.60	
+4776222	Norfolk	VA	US	36.85	-76.29	
+2884509	Krefeld	07	DE	51.34	6.55	
+2911522	Halle (Saale)	14	DE	51.48	11.98	
+1271685	Sri Ganganagar	24	IN	29.92	73.87	
+3457692	Marília	27	BR	-22.21	-49.95	
+143534	Āmol	35	IR	36.47	52.35	
+2925177	Freiburg	01	DE	48.00	7.85	
+1726280	Batangas	40	PH	13.76	121.06	
+109435	Al Jubayl	06	SA	27.02	49.62	
+1868144	Tŏkch’ŏn	15	KP	39.75	126.26	
+2641022	Oldham	ENG	GB	53.54	-2.12	
+1328421	Pathein	03	MM	16.78	94.73	
+4158476	Hialeah	FL	US	25.86	-80.28	
+1172657	Kunri	05	PK	25.18	69.57	
+1185099	Sylhet	86	BD	24.90	91.87	
+3363094	Paarl	11	ZA	-33.73	18.98	
+4693003	Garland	TX	US	32.91	-96.64	
+3193044	Podgorica	16	ME	42.44	19.26	
+5313457	Scottsdale	AZ	US	33.51	-111.90	
+3461655	Hortolândia	27	BR	-22.86	-47.22	
+4700168	Irving	TX	US	32.81	-96.95	
+1105777	Centurion	06	ZA	-25.86	28.19	
+1786731	Qingzhou	25	CN	36.70	118.48	
+9478811	Pākdasht	26	IR	35.48	51.68	
+10941913	Kajang	12	MY	2.99	101.79	
+2756253	Eindhoven	06	NL	51.44	5.48	
+5586437	Boise	ID	US	43.61	-116.20	
+1258182	Rewa	35	IN	24.53	81.29	
+2013159	Yakutsk	63	RU	62.03	129.72	
+8521718	Bole	13	CN	44.89	82.07	
+1169605	Muzaffargarh	04	PK	30.07	71.19	
+4752186	Chesapeake	VA	US	36.82	-76.27	
+1253880	Uluberiya	28	IN	22.48	88.10	
+3461144	Ipatinga	15	BR	-19.47	-42.54	
+1814093	Dali	29	CN	25.58	100.21	
+418606	Najafābād	28	IR	32.63	51.37	
+8594709	Bà Rịa	79	VN	10.50	107.17	Thành Phố Bà Rịa
+3378644	Georgetown	12	GY	6.80	-58.16	
+1790471	Xiangxiang	11	CN	27.73	112.53	
+55671	Kismayo	09	SO	-0.36	42.55	
+5509403	North Las Vegas	NV	US	36.20	-115.12	
+2518559	Elche	60	ES	38.26	-0.70	
+3452324	Presidente Prudente	27	BR	-22.13	-51.39	
+1255947	Sivakasi	25	IN	9.45	77.80	
+212902	Kindu	10	CD	-2.94	25.92	
+1179837	Digri	05	PK	25.16	69.11	
+521118	Nizhnekamsk	73	RU	55.64	51.82	
+1267648	Karur	25	IN	10.96	78.08	
+1637158	Lubuklinggau	32	ID	-3.29	102.86	
+680332	Craiova	17	RO	44.32	23.80	
+1259012	Rāichūr	19	IN	16.21	77.36	
+1260692	Pallāvaram	25	IN	12.97	80.15	
+3612907	Danlí	07	HN	14.03	-86.58	
+2410048	Bo	03	SL	7.96	-11.74	
+2517117	Granada	51	ES	37.19	-3.61	
+1253993	Ooty	25	IN	11.41	76.70	
+1853303	Saga	33	JP	33.23	130.30	
+1684269	Magugpo Poblacion	11	PH	7.45	125.80	
+563708	Dzerzhinsk	51	RU	56.24	43.46	
+1028918	Pemba	01	MZ	-12.97	40.52	
+11101805	Geoje	20	KR	34.81	128.71	
+1735459	Teluk Intan	07	MY	4.02	101.02	
+149879	Singida	16	TZ	-4.82	34.74	
+157738	Kigoma	05	TZ	-4.88	29.63	
+3465927	Colombo	18	BR	-25.29	-49.22	
+5350734	Fremont	CA	US	37.55	-121.99	
+3445156	Viamão	23	BR	-30.08	-51.02	
+1280957	Jiayuguan	15	CN	39.81	98.29	
+145459	Abadan	15	IR	30.34	48.30	
+13589354	Phổ Yên	19	VN	21.42	105.89	
+3843123	Neuquén	15	AR	-38.95	-68.06	
+3464688	Divinópolis	15	BR	-20.14	-44.89	
+1219649	Türkmenabat	04	TM	39.07	63.58	Tuerkmenabat
+1567621	Sơn Tây	01	VN	21.14	105.51	
+1571951	Ninh Hòa	56	VN	12.49	109.12	
+1736372	Pasir Mas	03	MY	6.05	102.14	
+1630328	Purwokerto	07	ID	-7.42	109.23	
+12076997	José C. Paz	01	AR	-34.52	-58.77	
+54225	Marka	14	SO	1.72	44.77	
+1260716	Pāli	24	IN	25.77	73.32	
+355795	Ḩalwān	11	EG	29.84	31.30	
+701822	Mariupol	05	UA	47.10	37.54	
+2349019	Atani	25	NG	6.01	6.75	
+295514	Bnei Brak	05	IL	32.08	34.83	
+2036713	Huanren	19	CN	41.26	125.37	
+1859884	Kasukabe	34	JP	35.98	139.75	
+6182962	Windsor	08	CA	42.30	-83.02	
+1269934	Hosūr	25	IN	12.74	77.83	
+5811696	Spokane	WA	US	47.66	-117.43	
+266826	Tripoli	09	LB	34.43	35.84	
+741100	Ordu	52	TR	40.98	37.89	
+3805673	San Fernando de Apure	03	VE	7.89	-67.47	
+3727135	Croix-des-Bouquets	11	HT	18.58	-72.23	
+1705357	Lucena	40	PH	13.93	121.62	
+1882155	Yishun New Town		SG	1.43	103.83	
+1253084	Vizianagaram	02	IN	18.12	83.41	
+295629	Ashdod	01	IL	31.79	34.65	
+1805733	Jinchang	15	CN	38.50	102.19	
+1571058	Phan Thiết	68	VN	10.93	108.10	
+102651	Şabyā	17	SA	17.15	42.63	
+294071	Netanya	02	IL	32.33	34.86	
+3571824	Nassau	23	BS	25.06	-77.34	
+3437056	San Lorenzo	06	PY	-25.34	-57.51	
+2983990	Rennes	53	FR	48.11	-1.67	
+2542051	Mohammedia	06	MA	33.69	-7.38	
+3639898	Guatire	15	VE	10.47	-66.54	
+1624863	Tanjung Pinang	40	ID	0.92	104.46	
+4315588	Baton Rouge	LA	US	30.44	-91.19	
+3465196	Criciúma	26	BR	-28.68	-49.37	
+3085128	Sosnowiec	83	PL	50.29	19.10	
+1517945	Turkistan	10	KZ	43.29	68.26	
+989921	Klerksdorp	10	ZA	-26.85	26.67	
+487928	Staryy Oskol	09	RU	51.30	37.85	
+2339937	Gusau	57	NG	12.17	6.66	
+709932	Kamyanske	04	UA	48.52	34.61	
+760778	Radom	78	PL	51.40	21.15	
+13100478	Paya Terubong	09	MY	5.37	100.28	
+4781708	Richmond	VA	US	37.55	-77.46	
+1583478	Điện Bàn	48	VN	15.89	108.25	GJien Ban
+1679136	Chang-hua	04	TW	24.07	120.56	
+1851012	Takarazuka	13	JP	34.80	135.36	
+2416969	Nzérékoré	N	GN	7.76	-8.82	
+6119109	Regina	11	CA	50.45	-104.62	
+1586443	Cà Mau	96	VN	9.18	105.15	
+1256422	Shrīrāmpur	28	IN	22.75	88.34	
+1632654	Pangkalpinang	35	ID	-2.13	106.11	
+1807508	Huanggang	30	CN	23.68	117.00	
+7302845	Quthbullapur	40	IN	17.50	78.46	
+2329821	Mubi	35	NG	10.27	13.27	
+112214	Varāmīn	26	IR	35.32	51.65	
+1649824	Batu	08	ID	-7.87	112.53	
+6951112	Somerset West	11	ZA	-34.08	18.82	
+2643339	Luton	ENG	GB	51.88	-0.42	
+691650	Ternopil	22	UA	49.55	25.59	
+1648637	Bitung	31	ID	1.44	125.13	
+1185162	Mymensingh	H	BD	24.76	90.41	
+2026609	Blagoveshchensk	05	RU	50.28	127.53	
+1262292	Nadiād	09	IN	22.69	72.86	
+2229752	Kumba	09	CM	4.64	9.45	
+724443	Košice	03	SK	48.71	21.26	
+704147	Kremenchuk	18	UA	49.06	33.40	
+1805618	Jingling	12	CN	30.65	113.10	
+1262204	Nāgercoil	25	IN	8.18	77.43	
+3903987	Sucre	01	BO	-19.03	-65.26	
+884979	Mutare	01	ZW	-18.97	32.67	
+1853677	Ōta	10	JP	36.30	139.37	
+3991328	Puerto Vallarta	14	MX	20.62	-105.23	
+1857144	Minamirinkan	19	JP	35.50	139.44	
+2965140	Cork	M	IE	51.90	-8.47	
+1847963	Atsugi	19	JP	35.44	139.37	
+2036973	Heihe	08	CN	50.24	127.49	
+6318696	Sinop	14	BR	-11.86	-55.50	
+3383330	Paramaribo	16	SR	5.87	-55.17	
+1639850	Klungkung	02	ID	-8.53	115.40	
+1185155	Narayanganj	81	BD	23.61	90.50	
+1680116	NIA Valencia	10	PH	7.91	125.09	
+1795196	Tongchuanshi	26	CN	35.07	109.08	
+3893894	Concepción	06	CL	-36.83	-73.05	
+98717	Ramadi	01	IQ	33.42	43.31	
+5509952	Paradise	NV	US	36.10	-115.15	
+5812944	Tacoma	WA	US	47.25	-122.44	
+2874225	Mainz	08	DE	49.98	8.28	
+519336	Velikiy Novgorod	52	RU	58.52	31.27	
+1692685	Puerto Princesa	41	PH	9.74	118.74	
+3455478	Palhoça	26	BR	-27.65	-48.67	
+1788618	Xintai	25	CN	35.90	117.75	
+3641351	El Tigre	02	VE	8.89	-64.25	
+1877615	Haeju	06	KP	38.04	125.71	
+3433899	Formosa	09	AR	-26.18	-58.17	
+2338273	Ikire	42	NG	7.37	4.19	
+1805833	Jiexiu	24	CN	37.02	111.91	
+3608248	La Ceiba	01	HN	15.76	-86.78	
+2746301	Tilburg	06	NL	51.56	5.09	
+1262395	Murwāra	35	IN	23.84	80.39	
+153209	Moshi	06	TZ	-3.35	37.33	
+1268159	Kanchipuram	25	IN	12.84	79.70	
+2464915	Sousse	23	TN	35.83	10.64	
+3666645	Tuluá	29	CO	4.08	-76.20	
+2236967	Soyo	16	AO	-6.13	12.37	
+1567788	Sóc Trăng	92	VN	9.60	105.97	
+2419992	Kankan	K	GN	10.39	-9.31	
+496015	Shakhty	61	RU	47.72	40.22	
+229268	Mbarara	W	UG	-0.60	30.65	
+3458329	Luziânia	29	BR	-16.25	-47.95	
+1697175	Olongapo	03	PH	14.83	120.28	
+3655673	Ibarra	11	EC	0.35	-78.12	
+3204541	Banja Luka	02	BA	44.78	17.21	
+122285	Neyshābūr	42	IR	36.21	58.80	
+116667	Sāveh	34	IR	35.02	50.36	
+1790894	Wuxue	12	CN	29.85	115.55	
+1585489	Chí Linh	31	VN	21.07	106.32	
+3531732	Campeche	04	MX	19.84	-90.52	
+7279754	Singrauli	35	IN	24.20	82.68	
+1262995	Mirzāpur	36	IN	25.14	82.57	
+3114711	Oviedo	34	ES	43.36	-5.84	
+13118272	Bandar Seri Alam	01	MY	1.50	103.88	
+1626542	Sorong	PD	ID	-0.88	131.26	
+2524170	Messina	15	IT	38.19	15.55	
+1234569	Dehiwala-Mount Lavinia	36	LK	6.84	79.87	
+705812	Kropyvnytskyi	10	UA	48.51	32.27	
+1266976	Kharagpur	28	IN	22.34	87.33	
+215527	Kabinda	21	CD	-6.14	24.48	
+1176515	Jacobabad	05	PK	28.28	68.44	
+149402	Tunduma	32	TZ	-9.30	32.77	
+1725094	Binangonan	40	PH	14.46	121.19	
+2860410	Oberhausen	07	DE	51.48	6.86	
+1611110	Chon Buri	46	TH	13.36	100.98	
+3450144	Santa Luzia	15	BR	-19.77	-43.85	
+1494114	Prokop’yevsk	29	RU	53.92	86.72	
+12432979	Samambaia	07	BR	-15.88	-48.10	
+2929670	Erfurt	15	DE	50.98	11.04	
+3657990	Esmeraldas	09	EC	0.96	-79.65	
+3108286	Terrassa	56	ES	41.57	2.02	
+2656333	Barking	ENG	GB	51.53	0.08	
+1791249	Wuhai	20	CN	39.68	106.82	
+6318856	Valparaíso de Goiás	29	BR	-16.07	-47.98	
+1173664	Khuzdar	02	PK	27.81	66.61	
+2454268	Koutiala	06	ML	12.39	-5.47	
+1272051	Eluru	02	IN	16.71	81.10	
+3493032	San Pedro de Macorís	24	DO	18.45	-69.31	
+677697	Galaţi	18	RO	45.44	28.05	
+3129028	Badalona	56	ES	41.45	2.25	
+1734586	Taiping	07	MY	4.85	100.73	
+12358616	Yintai	26	CN	35.12	109.10	
+1252797	Yamuna Nagar	10	IN	30.13	77.28	
+3404545	Cabo de Santo Agostinho	30	BR	-8.29	-35.03	
+1178338	Gilgit	07	PK	35.92	74.31	
+500004	Rybinsk	88	RU	58.05	38.84	
+1687894	Santa Rosa	40	PH	14.31	121.11	
+3387296	Sobral	06	BR	-3.69	-40.35	
+3133880	Trondheim	21	NO	63.43	10.40	
+13308246	Raurkela Industrial Township	21	IN	22.20	84.86	
+3629965	Porlamar	17	VE	10.96	-63.87	
+5391710	San Bernardino	CA	US	34.11	-117.29	
+4013728	Ciudad Acuña	07	MX	29.32	-100.95	
+643492	Oulu	17	FI	65.01	25.47	
+1275738	Bidar	19	IN	17.91	77.52	
+702569	Lutsk	24	UA	50.76	25.35	
+3519537	San Cristóbal de las Casas	05	MX	16.73	-92.64	
+463829	Zelenograd	48	RU	55.98	37.18	
+5780993	Salt Lake City	UT	US	40.76	-111.89	
+1510018	Biysk	04	RU	52.53	85.20	
+3194360	Novi Sad	VO	RS	45.25	19.84	
+3526485	Jiutepec	17	MX	18.88	-99.18	
+1802656	Longgang	30	CN	22.72	114.26	
+3995523	Monclova	07	MX	26.91	-101.42	
+1567069	Tân An	80	VN	10.54	106.41	
+1819400	Ma On Shan	NST	HK	22.41	114.24	
+4068590	Huntsville	AL	US	34.73	-86.59	
+2243940	Ziguinchor	12	SN	12.57	-16.27	
+3454857	Passo Fundo	23	BR	-28.26	-52.41	
+1221194	Kŭlob	02	TJ	37.91	69.78	
+1646034	Citeureup	30	ID	-6.49	106.88	
+1568212	Sa Đéc	82	VN	10.29	105.76	
+1858296	Kure	11	JP	34.23	132.57	
+2323411	Shagamu	16	NG	6.85	3.65	
+2544248	Khouribga	05	MA	32.88	-6.91	
+1786577	Yingtan	03	CN	28.23	117.00	
+4853828	Des Moines	IA	US	41.60	-93.61	
+320257	Çiğli	35	TR	38.50	27.07	
+1178231	Gojra	04	PK	31.15	72.68	
+2520058	Cartagena	31	ES	37.60	-0.98	
+3652567	Quevedo	13	EC	-1.03	-79.46	
+6092122	Oakville	08	CA	43.45	-79.68	
+1632033	Pasuruan	08	ID	-7.65	112.91	
+122438	Naz̧arābād	44	IR	35.95	50.61	
+1262482	Munger	34	IN	25.37	86.47	
+2516326	Jerez de la Frontera	51	ES	36.69	-6.14	
+2550078	El Jadida	06	MA	33.26	-8.51	
+1783700	Zitong	33	CN	30.18	105.83	
+1637510	Loa Janan	14	ID	-0.58	117.10	
+665004	Târgu Mureş	27	RO	46.54	24.56	
+5349755	Fontana	CA	US	34.09	-117.44	
+1677112	Zhubei	04	TW	24.84	121.01	
+3873775	Rancagua	08	CL	-34.17	-70.74	
+352951	Mallawī	10	EG	27.73	30.84	
+2302357	Cape Coast	04	GH	5.11	-1.25	
+1735079	Bukit Mertajam	09	MY	5.36	100.47	
+1706090	Lipa City	40	PH	13.94	121.16	
+2875601	Lübeck	10	DE	53.87	10.69	Luebeck
+1207337	Chāndpur	84	BD	23.23	90.65	
+1801909	Luojiang	32	CN	31.30	104.50	
+1734821	Sepang	12	MY	2.69	101.75	
+3598119	Cobán	01	GT	15.47	-90.37	
+3457708	Maricá	21	BR	-22.92	-42.82	
+1586151	Cao Lãnh	82	VN	10.46	105.63	
+1861436	Isesaki	10	JP	36.32	139.20	
+3111199	Sabadell	56	ES	41.54	2.11	
+1261927	Nandyāl	02	IN	15.48	78.48	
+2511174	Santa Cruz de Tenerife	53	ES	28.47	-16.25	
+5373900	Modesto	CA	US	37.64	-121.00	
+1695804	Panabo	11	PH	7.31	125.68	
+1813253	Lijiang	29	CN	26.87	100.22	
+1514891	Konibodom	03	TJ	40.29	70.43	
+2037078	Hailar	20	CN	49.20	119.70	
+1709968	Kabankalan	06	PH	9.98	122.81	
+110690	Abha	11	SA	18.22	42.51	
+1275068	Burhānpur	35	IN	21.31	76.23	
+1624041	Ternate	29	ID	0.79	127.38	
+732770	Burgas	39	BG	42.51	27.47	
+504341	Pskov	60	RU	57.82	28.33	
+1262775	Morvi	09	IN	22.82	70.84	
+1814082	Daliang	30	CN	22.84	113.25	
+2555745	Beni Mellal	05	MA	32.34	-6.35	
+1212405	Ashuganj City	84	BD	24.04	91.01	
+2481007	Sidi Bel Abbes	30	DZ	35.19	-0.63	
+3568342	Arroyo Naranjo	02	CU	23.04	-82.38	
+1519928	Kostanay	13	KZ	53.21	63.62	
+11524601	Jebel Ali	03	AE	25.00	55.11	
+6122085	Richmond	02	CA	49.17	-123.14	
+5134086	Rochester	NY	US	43.15	-77.62	
+1650234	Banjar	30	ID	-7.20	107.43	
+2043572	Kanggye	01	KP	40.97	126.59	
+1845033	Chungju	05	KR	36.98	127.93	
+1278685	Anand	09	IN	22.55	72.96	
+3448622	São Leopoldo	23	BR	-29.76	-51.15	
+1670909	Bade	04	TW	24.93	121.28	
+3909234	Oruro	05	BO	-17.97	-67.09	
+1817848	Bachuan	33	CN	29.85	106.05	
+3500957	La Romana	12	DO	18.42	-68.97	
+3471859	Araçatuba	27	BR	-21.21	-50.43	
+328689	Shashamane	51	ET	7.20	38.60	
+1808931	Hangu	28	CN	39.25	117.79	
+1261045	Ongole	02	IN	15.50	80.04	
+3114472	Pamplona	32	ES	42.82	-1.64	
+1843137	Gangneung	06	KR	37.75	128.87	
+2639996	Portsmouth	ENG	GB	50.80	-1.09	
+216449	Gandajika	21	CD	-6.75	23.95	
+1809380	Gunan	33	CN	29.02	106.65	
+1571067	Phan Rang-Tháp Chàm	56	VN	11.56	108.99	
+339666	Bishoftu	51	ET	8.75	38.98	
+1850692	Nishi-Tokyo-shi	40	JP	35.73	139.54	
+2045220	Changam-ch’on	03	KP	40.61	128.78	
+712165	Bila Tserkva	13	UA	49.80	30.12	
+5380184	Oxnard	CA	US	34.20	-119.18	
+1647383	Ciampea	30	ID	-6.55	106.70	
+361291	Hurghada	02	EG	27.26	33.81	
+3116025	Móstoles	29	ES	40.32	-3.86	
+4188985	Columbus	GA	US	32.46	-84.99	
+3685095	Dosquebradas	24	CO	4.84	-75.67	
+1681602	Toledo	07	PH	10.38	123.64	
+633679	Turku	02	FI	60.45	22.27	
+4956184	Worcester	MA	US	42.26	-71.80	
+1696710	Pagadian	09	PH	7.83	123.44	
+3628423	San Felipe	22	VE	10.34	-68.74	
+1203891	Dinajpur	87	BD	25.63	88.64	
+1269935	Hosapete	19	IN	15.27	76.39	
+1562818	Việt Yên	24	VN	21.27	106.13	
+159492	Ifakara	10	TZ	-8.13	36.68	
+3346015	Sumbe	06	AO	-11.21	13.84	
+2451478	Ségou	05	ML	13.44	-6.26	
+1578500	Kon Tum	51	VN	14.35	108.01	
+3654870	Latacunga	07	EC	-0.93	-78.62	
+1261913	Nāngloi Jāt	07	IN	28.68	77.07	
+1859383	Kishiwada	32	JP	34.47	135.37	
+1785710	Yunjinghong	29	CN	22.01	100.80	
+977432	Mdantsane	05	ZA	-32.93	27.78	
+630468	Bobruysk	06	BY	53.15	29.21	
+1643837	Gorontalo	34	ID	0.54	123.06	
+120695	Qā’em Shahr	35	IR	36.47	52.87	
+1165108	Shikarpur	05	PK	27.96	68.64	
+6958503	Gongheyong	30	CN	22.76	113.79	
+2772400	Linz	04	AT	48.31	14.29	
+1283467	Dhangaḍhi̇̄	7	NP	28.70	80.59	
+8544703	Nanchuan	33	CN	29.15	107.10	
+3530240	Córdoba	30	MX	18.88	-96.93	
+1816329	Bishan	33	CN	29.59	106.22	
+2503826	Biskra	19	DZ	34.85	5.73	
+1675393	Xizhi	03	TW	25.07	121.66	
+153176	Mpanda	29	TZ	-6.34	31.07	
+3165185	Trieste	06	IT	45.65	13.78	
+5374732	Moreno Valley	CA	US	33.94	-117.23	
+1256922	Secunderabad	40	IN	17.50	78.54	
+1880348	Punggol		SG	1.41	103.91	
+7910079	Sodo	56	ET	6.86	37.76	
+3456223	Nossa Senhora do Socorro	28	BR	-10.86	-37.13	
+2208485	Zliten	72	LY	32.47	14.57	
+3171728	Padua	20	IT	45.41	11.89	
+8299875	Karnaphuli	84	BD	22.69	92.23	
+3550598	Las Tunas	13	CU	20.96	-76.95	
+1857550	Matsue	36	JP	35.48	133.05	
+4562831	Bayamón	021	PR	18.40	-66.16	
+1842936	Gimpo-si	13	KR	37.62	126.71	
+6317464	Lauro de Freitas	05	BR	-12.89	-38.33	
+1273241	Deoghar	38	IN	24.49	86.70	
+1064890	Fianarantsoa	21	MG	-21.45	47.09	
+2306079	Atsiaman	01	GH	5.70	-0.33	
+2317397	Bandundu Province	20	CD	-3.32	17.38	
+303195	Osmaniye	91	TR	37.07	36.25	
+142363	Bābol	35	IR	36.55	52.68	
+3985710	Cabo San Lucas	03	MX	22.89	-109.91	
+4119403	Little Rock	AR	US	34.75	-92.29	
+748893	Çorlu	59	TR	41.16	27.80	
+1636930	Madiun	08	ID	-7.63	111.52	
+159071	Iringa	04	TZ	-7.77	35.70	
+721472	Debrecen	10	HU	47.53	21.62	
+1274353	Chāpra	34	IN	25.78	84.75	
+1336137	Barishal	85	BD	22.70	90.37	
+6122091	Richmond Hill	08	CA	43.87	-79.44	
+4466033	Fayetteville	NC	US	35.05	-78.88	
+2219905	Al Khums	82	LY	32.65	14.26	
+5358705	Huntington Beach	CA	US	33.66	-118.00	
+1708522	Koronadal	12	PH	6.50	124.85	
+2660646	Geneva	GE	CH	46.20	6.15	
+4174715	Tallahassee	FL	US	30.44	-84.28	
+2636389	Swindon	ENG	GB	51.56	-1.78	
+227812	Njeru	C	UG	0.44	33.18	
+1629710	Rengasdengklok	30	ID	-6.16	107.30	
+3451234	Rio Claro	27	BR	-22.41	-47.56	
+3699088	Cajamarca	06	PE	-7.16	-78.50	
+2146142	Townsville	04	AU	-19.27	146.81	
+7281017	La Pintana	12	CL	-33.58	-70.63	
+601734	Daşoguz	03	TM	41.84	59.97	
+1337240	Nawābganj	83	BD	24.59	88.27	
+1180809	Dadu	05	PK	26.73	67.78	
+343663	Arba Minch	56	ET	6.03	37.55	
+1520172	Petropavl	16	KZ	54.87	69.15	
+1214658	Lhokseumawe	01	ID	5.18	97.15	
+4684724	Cypress	TX	US	29.97	-95.70	
+1267031	Khandwa	35	IN	21.82	76.35	
+4883817	Aurora	IL	US	41.76	-88.32	
+1259184	Puri	21	IN	19.80	85.82	
+1262771	Morena	35	IN	26.50	78.00	
+146268	Nicosia	04	CY	35.17	33.35	
+3181554	Brescia	09	IT	45.54	10.21	
+13405749	Nasimshahr	26	IR	35.57	51.16	
+2320831	Ugep	22	NG	5.81	8.08	
+214614	Kamina	15	CD	-8.74	25.00	
+100425	Yanbu	05	SA	24.09	38.06	
+1856184	Nagareyama	04	JP	35.86	139.90	
+2800481	Charleroi	WAL	BE	50.41	4.44	
+1576633	Lạng Sơn	20	VN	21.85	106.76	
+1164045	Talhar	05	PK	24.88	68.81	
+60149	El Dibir	03	SO	11.77	51.22	
+1167648	Qadirpur Ran	04	PK	30.29	71.67	
+1180752	Dajal	04	PK	29.56	70.38	
+1270576	Gyānpur	36	IN	25.33	82.47	
+1626103	Sumedang	30	ID	-6.86	107.92	
+2218970	Az Zāwīyah	68	LY	32.76	12.73	
+12129605	Chakwama	39	NG	11.56	9.66	
+13118362	Bukit Jalil	14	MY	3.05	101.68	
+13512708	Nyingchi	14	CN	29.65	94.36	
+1565047	Thuận Thanh	24	VN	21.05	106.08	
+6822182	Yachiyo	04	JP	35.74	140.12	
+1735150	Rawang	12	MY	3.32	101.58	
+2650839	Dudley	ENG	GB	52.50	-2.08	
+2912621	Hagen	07	DE	51.36	7.47	
+1629131	Salatiga	07	ID	-7.33	110.49	
+3099230	Gliwice	83	PL	50.30	18.68	
+11611930	Kodaira	40	JP	35.73	139.49	
+5516233	Amarillo	TX	US	35.22	-101.83	
+2657832	Aberdeen	SCT	GB	57.14	-2.10	
+3165926	Taranto	13	IT	40.46	17.25	
+759734	Rzeszów	80	PL	50.04	22.00	
+2844588	Rostock	12	DE	54.09	12.14	
+3171457	Parma	05	IT	44.80	10.33	
+1735902	Sibu	11	MY	2.30	111.82	
+1861310	Itami	13	JP	34.78	135.40	
+5145476	Akron	OH	US	41.08	-81.52	
+2892518	Kassel	05	DE	51.32	9.50	
+3083271	Toruń	73	PL	53.01	18.60	
+2521886	Almería	51	ES	36.84	-2.46	
+11611627	Higashihiroshima	11	JP	34.41	132.74	
+2984114	Reims	44	FR	49.27	4.03	
+5814616	Vancouver	WA	US	45.64	-122.66	
+4049979	Birmingham	AL	US	33.52	-86.80	
+1843702	Icheon-si	13	KR	37.28	127.44	
+1851348	Suzuka	23	JP	34.88	136.58	
+4076784	Montgomery	AL	US	32.37	-86.30	
+2792413	Liège	WAL	BE	50.63	5.57	
+1858428	Kumagaya	34	JP	36.13	139.39	
+1841988	Guri-si	13	KR	37.60	127.14	
+4994358	Grand Rapids	MI	US	42.96	-85.67	
+3169921	Prato	16	IT	43.88	11.10	
+1648186	Bontang	14	ID	0.13	117.49	
+1732676	Kuala Kubu Baharu	12	MY	3.56	101.66	
+1848689	Yamaguchi	45	JP	34.18	131.47	
+3130616	Alcalá de Henares	29	ES	40.48	-3.36	
+2742032	Braga	04	PT	41.55	-8.42	
+1963770	Padalarang	30	ID	-6.84	107.47	
+7026720	Bang Khae	40	TH	13.69	100.41	
+1729085	Bago City	06	PH	10.53	122.83	
+1849372	Uji	22	JP	34.89	135.80	
+769250	Kielce	84	PL	50.87	20.63	
+3080985	Zabrze	83	PL	50.32	18.79	
+2190324	Hamilton	G1	NZ	-37.78	175.28	
+1610780	Hat Yai	68	TH	7.01	100.48	
+1645895	Curug	33	ID	-6.27	106.56	
+5308480	Peoria	AZ	US	33.58	-112.24	
+1213547	Tanjungbalai	26	ID	2.97	99.80	
+5224151	Providence	RI	US	41.82	-71.41	
+4634946	Knoxville	TN	US	35.96	-83.92	
+3121960	Fuenlabrada	29	ES	40.28	-3.79	
+1608048	Pak Kret	38	TH	13.91	100.50	
+1586360	Cẩm Phả	22	VN	21.01	107.27	
+1859100	Kofu	46	JP	35.67	138.57	
+1854902	Numazu	37	JP	35.10	138.87	
+6825489	Jōetsu	29	JP	37.15	138.24	
+1667982	Danshui	03	TW	25.17	121.44	
+3101950	Bytom	83	PL	50.35	18.93	
+1695743	Panalanoy	08	PH	11.25	125.01	
+1854747	Odawara	19	JP	35.26	139.16	
+1638868	Labuan Bajo	18	ID	-8.50	119.89	
+1865294	Anjō	01	JP	34.96	137.08	
+1849892	Tottori-shi	41	JP	35.50	134.23	
+3118594	Leganés	29	ES	40.33	-3.76	
+7026886	Sai Mai	40	TH	13.92	100.65	
+1285693	Yawnghwe	11	MM	20.66	96.93	
+1704703	Mabalacat City	03	PH	15.22	120.57	
+3068160	Pilsen	87	CZ	49.75	13.38	
+4694482	Grand Prairie	TX	US	32.75	-97.00	
+1685755	Sorsogon	05	PH	12.97	123.99	
+2636503	Sutton	ENG	GB	51.35	-0.20	
+4341513	Shreveport	LA	US	32.53	-93.75	
+1884737	Choa Chu Kang New Town		SG	1.38	103.75	
+3121437	Getafe	29	ES	40.31	-3.73	
+5911592	Burlington	08	CA	43.39	-79.84	
+4676740	Brownsville	TX	US	25.90	-97.50	
+4276873	Overland Park	KS	US	38.98	-94.67	
+4776024	Newport News	VA	US	36.98	-76.43	
+3003796	Le Havre	28	FR	49.49	0.11	
+3110044	Donostia / San Sebastián	59	ES	43.31	-1.97	San Sebastian
+1691444	Roxas City	06	PH	11.59	122.75	
+1633037	Palopo	38	ID	-2.99	120.20	
+2852458	Potsdam	11	DE	52.40	13.07	
+3173331	Modena	05	IT	44.65	10.93	
+1849845	Toyokawa	01	JP	34.82	137.40	
+1861107	Izumi	32	JP	34.48	135.43	
+1631648	Pemalang	07	ID	-6.89	109.38	
+2758401	Breda	06	NL	51.59	4.78	
+1214724	Langsa	01	ID	4.47	97.97	
+1562773	Vĩnh Châu	92	VN	9.32	105.98	
+2519752	Castelló de la Plana	60	ES	39.99	-0.05	
+11611487	Tachikawa	40	JP	35.71	139.42	
+4076598	Mobile	AL	US	30.69	-88.04	
+2638785	St Helens	ENG	GB	53.45	-2.73	
+4155966	Fort Lauderdale	FL	US	26.12	-80.14	
+1638063	Lembang	30	ID	-6.81	107.62	
+2842647	Saarbrücken	09	DE	49.23	7.01	Saarbruecken
+1626899	Singosari	08	ID	-7.89	112.67	
+2523630	Reggio Calabria	03	IT	38.11	15.66	
+5393049	Santa Clarita	CA	US	34.39	-118.54	
+1635283	Metro	15	ID	-5.11	105.31	
+1308522	Monywa	10	MM	22.11	95.14	
+4612862	Chattanooga	TN	US	35.05	-85.31	
+2615876	Odense	21	DK	55.40	10.39	
+1316752	Kyaukpyu	01	MM	19.43	93.55	
+1570656	Phúc Yên	25	VN	21.24	105.70	
+1832847	Yangju	13	KR	37.83	127.06	
+1706889	Legaspi	05	PH	13.14	123.74	
+1630341	Purwakarta	30	ID	-6.56	107.44	
+1584242	Đại Từ	19	VN	21.63	105.64	Thị Trấn Đại Từ|Thi Tran GJai Tu
+2911240	Hamm	07	DE	51.68	7.82	
+1606250	Si Racha	46	TH	13.17	100.93	
+2271772	Amadora	14	PT	38.75	-9.23	
+2646057	Ipswich	ENG	GB	52.06	1.16	
+6621166	Seogwipo	01	KR	33.25	126.56	
+1716995	Concepcion	03	PH	15.33	120.66	
+5512909	Spring Valley	NV	US	36.11	-115.25	
+5393287	Santa Rosa	CA	US	38.44	-122.71	
+1295765	Sittwe	01	MM	20.15	92.90	
+2661604	Basel	BS	CH	47.56	7.57	
+1309793	Meiktila	08	MM	20.88	95.86	
+2750053	Nijmegen	03	NL	51.84	5.85	
+2666199	Uppsala	21	SE	59.86	17.64	
+5725846	Eugene	OR	US	44.05	-123.09	
+3103402	Bielsko-Biala	83	PL	49.82	19.05	
+2759879	Almere Stad	16	NL	52.37	5.21	
+3127461	Burgos	55	ES	42.34	-3.70	
+1842966	Gijang	10	KR	35.24	129.21	
+2980291	Saint-Étienne	84	FR	45.43	4.39	
+11612347	Narashino	04	JP	35.68	140.04	
+5317058	Tempe	AZ	US	33.41	-111.91	
+5378771	Oceanside	CA	US	33.20	-117.38	
+5750162	Salem	OR	US	44.94	-123.04	
+2633948	Wigan	ENG	GB	53.54	-2.64	
+5351515	Garden Grove	CA	US	33.77	-117.94	
+6094578	Oshawa	08	CA	43.90	-78.85	
+5385955	Rancho Cucamonga	CA	US	34.11	-117.59	
+4149962	Cape Coral	FL	US	26.56	-81.95	
+1567032	Tân Châu	91	VN	10.80	105.24	
+1698829	Naga	05	PH	13.62	123.18	
+2127733	Tomakomai	12	JP	42.64	141.60	
+1647142	Cianjur	30	ID	-6.82	107.14	
+2112708	Hitachi	14	JP	36.60	140.65	
+1985663	Cikupa	30	ID	-6.24	106.51	
+2111220	Sakura	04	JP	35.72	140.23	
+1849498	Ube	45	JP	33.94	131.25	
+3109718	Santander	39	ES	43.47	-3.80	
+2651817	Croydon	ENG	GB	51.38	-0.10	
+1309611	Myeik	12	MM	12.44	98.60	
+2522258	Albacete	54	ES	38.99	-1.86	
+2867838	Mülheim	07	DE	51.43	6.88	Muelheim
+1860672	Kamakura	19	JP	35.31	139.55	
+1861084	Izumo	36	JP	35.37	132.77	
+3130564	Alcorcón	29	ES	40.35	-3.82	
+2634739	Warrington	ENG	GB	53.39	-2.58	
+598098	Klaipėda	58	LT	55.71	21.14	
+2634853	Walsall	ENG	GB	52.59	-1.98	
+2905891	Herne	07	DE	51.54	7.23	
+2643097	Mansfield	ENG	GB	53.13	-1.20	
+3169522	Reggio nell'Emilia	05	IT	44.70	10.63	
+1319364	Kēng Tung	11	MM	21.63	99.93	
+5231851	Sioux Falls	SD	US	43.54	-96.73	
+1622636	Ungaran	07	ID	-7.14	110.41	
+1849186	Urayasu	04	JP	35.66	139.90	
+9075789	Long Khánh	75	VN	10.93	107.25	
+1716198	Dagupan	01	PH	16.04	120.33	
+5379439	Ontario	CA	US	34.06	-117.65	
+1926134	Imabari	05	JP	34.07	133.00	
+5577147	Fort Collins	CO	US	40.59	-105.08	
+1588275	Bảo Lộc	68	VN	11.55	107.81	
+1734393	Kulim	02	MY	5.36	100.56	
+4409896	Springfield	MO	US	37.22	-93.30	
+2636531	Sunderland	ENG	GB	54.90	-1.38	
+1851032	Takaoka	42	JP	36.75	137.02	
+1855189	Nishio	01	JP	34.87	137.05	
+763166	Olsztyn	85	PL	53.78	20.49	
+13494069	Khlong Sam Wa	40	TH	13.87	100.74	
+2130057	Hirosaki	03	JP	40.59	140.47	
+2972328	Toulon	93	FR	43.12	5.93	
+3037656	Angers	52	FR	47.47	-0.55	
+2646277	Ilford	ENG	GB	51.56	0.07	
+255683	Pátra	ESYE23	GR	38.25	21.74	
+1582436	Đồng Xoài	75	VN	11.53	106.88	GJong Xoai
+2129376	Kushiro	12	JP	42.98	144.37	
+1853483	Oyama	38	JP	36.30	139.80	
+1680932	Tuguegarao	02	PH	17.62	121.72	
+1630997	Plumbon	30	ID	-6.71	108.47	
+2938913	Darmstadt	05	DE	49.87	8.65	
+5346111	Elk Grove	CA	US	38.41	-121.37	
+1628884	Sampit	13	ID	-2.53	112.95	
+4613868	Clarksville	TN	US	36.53	-87.36	
+2694762	Linköping	16	SE	58.41	15.62	Linkoeping
+1861171	Iwata	37	JP	34.70	137.85	
+4168139	Pembroke Pines	FL	US	26.00	-80.22	
+2128815	Obihiro	12	JP	42.92	143.20	
+2856883	Osnabrück	06	DE	52.27	8.05	Osnabrueck
+6822138	Niiza	34	JP	35.82	139.56	
+5964700	Greater Sudbury	08	CA	46.49	-80.99	
+1619485	Bang Khun Thian	40	TH	13.66	100.43	
+4644312	Murfreesboro	TN	US	35.85	-86.39	
+1567148	Tam Kỳ	48	VN	15.57	108.47	
+1648759	Bima	17	ID	-8.46	118.73	
+1308318	Mu-se	11	MM	24.00	97.90	
+1650227	Banjaran	30	ID	-7.05	107.59	
+2637627	Slough	ENG	GB	51.51	-0.60	
+4169171	Port Saint Lucie	FL	US	27.29	-80.35	
+2831580	Solingen	07	DE	51.17	7.08	
+1582926	Đông Hà	44	VN	16.82	107.10	
+5339631	Corona	CA	US	33.88	-117.57	
+1711146	Ilagan	02	PH	17.15	121.89	
+1863431	Hadano	19	JP	35.37	139.22	
+255274	Piraeus	ESYE31	GR	37.94	23.65	
+2655095	Bournemouth	ENG	GB	50.72	-1.88	
+2640354	Peterborough	ENG	GB	52.57	-0.25	
+2875376	Ludwigshafen am Rhein	08	DE	49.48	8.45	
+6957690	Lat Krabang	40	TH	13.72	100.78	
+4710178	McKinney	TX	US	33.20	-96.62	
+2878234	Leverkusen	07	DE	51.03	6.98	
+1695462	Pandi	03	PH	14.87	120.96	
+1718722	Capas	03	PH	15.33	120.59	
+2755003	Haarlem	07	NL	52.38	4.64	
+2759661	Arnhem	03	NL	51.98	5.91	
+2640729	Oxford	ENG	GB	51.75	-1.26	
+1564046	Trảng Bàng	80	VN	11.03	106.36	
+1854703	Ōgaki	09	JP	35.35	136.62	
+2641598	Newport	WLS	GB	51.59	-3.00	
+1649541	Baubau	22	ID	-5.46	122.60	
+1582173	Đức Trọng	68	VN	11.74	108.37	GJuc Trong
+1648580	Blitar	08	ID	-8.10	112.17	
+1856775	Miyakonojō	25	JP	31.73	131.07	
+5364940	Lancaster	CA	US	34.70	-118.14	
+2208032	Tauranga	E8	NZ	-37.69	176.17	
+1907146	Sayama	34	JP	35.85	139.41	
+2747351	's-Hertogenbosch	06	NL	51.70	5.30	
+715429	Szeged	06	HU	46.25	20.15	
+1618177	Ban Khlong Prawet	40	TH	13.72	100.68	
+1577995	La Gi	68	VN	10.66	107.77	
+1563926	Trà Vinh	86	VN	9.95	106.34	
+1632353	Parepare	38	ID	-4.01	119.63	
+1293960	Taunggyi	11	MM	20.79	97.04	
+3021372	Dijon	27	FR	47.31	5.01	
+4459467	Cary	NC	US	35.79	-78.78	
+4744091	Alexandria	VA	US	38.80	-77.05	
+2857458	Oldenburg	06	DE	53.14	8.21	
+11468431	Matsusaka	23	JP	34.58	136.54	
+1850311	Tochigi	38	JP	36.38	139.73	
+3014728	Grenoble	84	FR	45.18	5.71	
+5317071	Tempe Junction	AZ	US	33.41	-111.94	
+5380698	Palmdale	CA	US	34.58	-118.12	
+1735106	George Town	09	MY	5.41	100.34	
+5355933	Hayward	CA	US	37.67	-122.08	
+1565136	Thốt Nốt	92	VN	10.27	105.53	
+1849429	Ueda	26	JP	36.40	138.28	
+5391295	Salinas	CA	US	36.68	-121.66	
+2766824	Salzburg	05	AT	47.80	13.04	
+1214191	Perbaungan	26	ID	3.57	98.96	
+1608258	Nong Chok	40	TH	13.86	100.86	
+3174659	Livorno	16	IT	43.54	10.33	
+2649997	Enfield Town	ENG	GB	51.65	-0.08	
+6822096	Hitachi-Naka	14	JP	36.40	140.53	
+2514169	Marbella	51	ES	36.52	-4.89	
+1732687	Batu Pahat	01	MY	1.85	102.93	
+1735453	Sitiawan	07	MY	4.22	100.70	
+1700868	Mariveles	03	PH	14.43	120.49	
+1152473	Lampang	06	TH	18.29	99.49	
+2633352	York	ENG	GB	53.96	-1.08	
+1591474	Bạc Liêu	96	VN	9.29	105.73	
+2686657	Örebro	15	SE	59.27	15.21	OErebro
+2112312	Katsuta	14	JP	36.38	140.53	
+1563281	Tuy Hòa	66	VN	13.10	109.32	
+5400075	Sunnyvale	CA	US	37.37	-122.04	
+1582190	Đức Phổ	51	VN	14.81	108.96	GJuc Pho
+3345439	Telford	ENG	GB	52.68	-2.45	
+1712051	Guyong	03	PH	14.84	120.98	
+934154	Port Louis	18	MU	-20.16	57.50	
+1859675	Kawanishi	13	JP	34.82	135.42	
+935264	Saint-Denis	RE	RE	-20.88	55.45	
+717582	Miskolc	04	HU	48.10	20.78	
+4692559	Frisco	TX	US	33.15	-96.82	
+4951788	Springfield	MA	US	42.10	-72.59	
+1884178	Gwangyang	16	KR	34.94	127.70	
+1855078	Noda	04	JP	35.95	139.87	
+4619947	East Chattanooga	TN	US	35.07	-85.25	
+146384	Limassol	05	CY	34.68	33.04	
+1860034	Kariya	01	JP	34.98	136.98	
+4717782	Pasadena	TX	US	29.69	-95.21	
+4431410	Jackson	MS	US	32.30	-90.18	
+2756071	Enschede	15	NL	52.22	6.90	
+1846986	Andong	14	KR	36.57	128.73	
+5384170	Pomona	CA	US	34.06	-117.75	
+2172797	Cairns	04	AU	-16.92	145.77	
+1590900	Thuận Châu	14	VN	21.44	103.69	Thị Trấn Thuận Châu
+5427946	Lakewood	CO	US	39.70	-105.08	
+1586296	Cần Giuộc	80	VN	10.61	106.67	
+7279570	Higashimurayama	40	JP	35.75	139.47	
+3137115	Stavanger	14	NO	58.97	5.73	
+1737486	Bintulu	11	MY	3.17	113.03	
+2640101	Poole	ENG	GB	50.71	-1.98	
+2849483	Regensburg	02	DE	49.02	12.10	
+3118150	Logroño	27	ES	42.47	-2.45	
+5346827	Escondido	CA	US	33.12	-117.09	
+2511401	La Laguna	53	ES	28.49	-16.32	
+1858445	Kukichūō	34	JP	36.07	139.67	
+2521420	Badajoz	57	ES	38.88	-6.97	
+1578163	Kỳ Anh	42	VN	18.06	106.30	
+1608236	Nong Khaem	40	TH	13.71	100.35	
+1645457	Dili	DI	TL	-8.56	125.57	
+1842944	Gimcheon	14	KR	36.12	128.12	
+7473418	Bercham	07	MY	4.64	101.14	
+13118091	Setia Alam	12	MY	3.10	101.46	
+13118229	Bandar Tasik Puteri	12	MY	3.29	101.47	
+3190261	Split	15	HR	43.51	16.44	
+4158928	Hollywood	FL	US	26.01	-80.15	
+11612583	Shūnan	45	JP	34.08	131.83	
+2654264	Burnley	ENG	GB	53.80	-2.23	
+1621884	Watampone	38	ID	-4.54	120.33	
+2525473	Cagliari	14	IT	39.23	9.12	
+2647425	Harrow	ENG	GB	51.58	-0.33	
+2646458	Huddersfield	ENG	GB	53.65	-1.78	
+6137270	Saguenay	10	CA	48.42	-71.07	
+1858926	Komaki	01	JP	35.28	136.92	
+655194	Jyväskylä	13	FI	62.24	25.72	Jyvaeskylae
+1848277	Yonago	41	JP	35.43	133.33	
+3169361	Rimini	05	IT	44.06	12.57	
+5927690	Coquitlam	02	CA	49.28	-122.78	
+5405288	Valencia	CA	US	34.44	-118.61	
+6822129	Tama	40	JP	35.64	139.47	
+4907959	Rockford	IL	US	42.27	-89.09	
+2990363	Nîmes	76	FR	43.84	4.36	
+2650752	Dundee	SCT	GB	56.47	-2.97	
+1651112	Astanajapura	30	ID	-6.80	108.63	
+4756955	East Hampton	VA	US	37.04	-76.33	
+3024635	Clermont-Ferrand	84	FR	45.78	3.09	
+4898015	Joliet	IL	US	41.53	-88.08	
+5894171	Barrie	08	CA	44.40	-79.67	
+1619532	Bang Kapi	40	TH	13.77	100.65	
+4221552	Savannah	GA	US	32.08	-81.10	
+5102466	Paterson	NJ	US	40.92	-74.17	
+9081327	Hòa Thành	80	VN	11.29	106.13	
+3173529	Mestre	20	IT	45.49	12.25	
+5282804	Bridgeport	CT	US	41.18	-73.19	
+13680164	Nusantara	14	ID	-0.97	116.71	
+6822163	Iruma	34	JP	35.82	139.37	
+4903279	Naperville	IL	US	41.79	-88.15	
+290340	Manama	16	BH	26.23	50.59	
+258576	Lárisa	ESYE14	GR	39.63	22.42	
+3038354	Aix-en-Provence	93	FR	43.53	5.45	
+1586350	Cam Ranh	56	VN	11.92	109.16	
+8533870	Saint-Quentin-en-Yvelines	11	FR	48.77	2.02	
+13118145	Bandar Bukit Raja	12	MY	3.09	101.43	
+2655524	Blackburn	ENG	GB	53.75	-2.48	
+3086800	Ruda Śląska	83	PL	50.26	18.86	
+1680197	Urdaneta	01	PH	15.98	120.57	
+7026776	Bueng Kum	40	TH	13.79	100.67	
+2653941	Cambridge	ENG	GB	52.20	0.12	
+1764027	Kampung Sungai Glugur	09	MY	5.37	100.31	
+3046526	Pécs	02	HU	46.08	18.23	
+1581755	Giá Rai	96	VN	9.23	105.46	
+4156404	Gainesville	FL	US	29.65	-82.32	
+1864132	Fujieda	37	JP	34.87	138.27	
+2655459	Blackpool	ENG	GB	53.82	-3.05	
+3030300	Brest	53	FR	48.39	-4.49	
+2656194	Basildon	ENG	GB	51.57	0.46	
+3111108	Salamanca	55	ES	40.97	-5.66	
+4710826	Mesquite	TX	US	32.77	-96.60	
+1865005	Ashikaga	38	JP	36.33	139.45	
+12217184	Lâm Hà	68	VN	11.82	108.21	Huyện Lâm Hà
+5990579	Kelowna	02	CA	49.88	-119.49	
+1860735	Kakamigahara	09	JP	35.42	136.87	
+3003603	Le Mans	52	FR	48.00	0.20	
+6169141	Trois-Rivières	10	CA	46.35	-72.55	
+6822099	Tsuchiura	14	JP	36.09	140.21	
+1880574	Kampong Pasir Ris		SG	1.38	103.93	
+2516548	Huelva	51	ES	37.27	-6.94	
+5140405	Syracuse	NY	US	43.05	-76.15	
+1858067	Kusatsu	35	JP	35.02	135.97	
+5967629	Guelph	08	CA	43.55	-80.26	
+5403022	Torrance	CA	US	33.84	-118.34	
+1689510	San Jose	41	PH	12.35	121.07	
+2907911	Heidelberg	01	DE	49.41	8.69	
+5316428	Surprise	AZ	US	33.63	-112.33	
+2641181	Norwich	ENG	GB	52.63	1.30	
+1564555	Tịnh Biên	91	VN	10.60	104.94	
+3037854	Amiens	32	FR	49.90	2.30	
+1586551	Cai Lậy	82	VN	10.40	106.12	
+2624886	Aalborg	19	DK	57.05	9.92	
+1707123	La Trinidad	15	PH	16.45	120.59	
+1623834	Timika	PT	ID	-4.61	136.68	
+1894616	Okinawa	47	JP	26.34	127.80	
+2642607	Middlesbrough	ENG	GB	54.58	-1.23	
+3086586	Rybnik	83	PL	50.10	18.54	
+4575352	Columbia	SC	US	34.00	-81.03	
+5381396	Pasadena	CA	US	34.15	-118.14	
+2146268	Toowoomba	04	AU	-27.56	151.95	
+2855745	Paderborn	07	DE	51.72	8.75	
+1214882	Kisaran	26	ID	2.98	99.62	
+1635111	Mojokerto	08	ID	-7.47	112.43	
+1307835	Myingyan	08	MM	21.46	95.39	
+2972191	Tours	24	FR	47.39	0.70	
+3108288	Tarragona	56	ES	41.12	1.25	
+5881791	Abbotsford	02	CA	49.06	-122.25	
+2655237	Bolton	ENG	GB	53.58	-2.43	
+2998286	Limoges	75	FR	45.83	1.25	
+1907299	Asaka	34	JP	35.80	139.60	
+5379513	Orange	CA	US	33.79	-117.85	
+1764160	Kampung Sungai Ara	09	MY	5.33	100.27	
+5351247	Fullerton	CA	US	33.87	-117.93	
+4703223	Killeen	TX	US	31.12	-97.73	
+3118514	Lleida	56	ES	41.62	0.62	
+2740637	Coimbra	07	PT	40.21	-8.42	
+1697497	Norzagaray	03	PH	14.91	121.05	
+4709796	McAllen	TX	US	26.20	-98.23	
+2112576	Ishinomaki	24	JP	38.42	141.30	
+2744114	Zaanstad	07	NL	52.45	4.81	
+1610538	Kabin Buri	74	TH	13.95	101.72	
+11468429	Kuwana	23	JP	35.05	136.67	
+2759821	Amersfoort	09	NL	52.16	5.39	
+2073124	Darwin	03	AU	-12.46	130.84	
+11695689	Jeongeup	03	KR	35.60	126.92	
+5786882	Bellevue	WA	US	47.61	-122.20	
+2675408	Sollentuna	26	SE	59.43	17.95	
+1848774	Yaizu	37	JP	34.87	138.32	
+1631905	Payakumbuh	24	ID	-0.22	100.63	
+1649881	Batang	07	ID	-6.48	110.71	
+1822214	Siem Reap	24	KH	13.36	103.86	
+1630333	Purwodadi	07	ID	-7.09	110.92	
+1859093	Koga	14	JP	36.18	139.72	
+1627253	Sidoarjo	08	ID	-7.45	112.72	
+2659994	Lausanne	VD	CH	46.52	6.63	
+2636882	Stockport	ENG	GB	53.41	-2.16	
+1621613	Weru	30	ID	-6.71	108.50	
+1712875	Gingoog	10	PH	8.83	125.10	
+1698839	Naga	07	PH	10.21	123.76	
+6180170	Whitby	08	CA	43.88	-78.93	
+4333177	Metairie	LA	US	29.98	-90.15	
+1884367	Bukit Panjang New Town		SG	1.38	103.76	
+1719274	Candelaria	40	PH	13.93	121.42	
+1562693	Vĩnh Long	86	VN	10.25	105.97	
+3374333	Praia	14	CV	14.93	-23.51	
+1735545	Pasir Puteh	03	MY	5.83	102.40	
+1626444	Subang	30	ID	-6.57	107.76	
+261745	Irákleion	ESYE43	GR	35.33	25.14	
+4762894	Hampton	VA	US	37.03	-76.35	
+4164601	Miramar	FL	US	25.99	-80.23	
+1630058	Rangkasbitung	33	ID	-6.36	106.25	
+3176885	Foggia	13	IT	41.46	15.55	
+1857046	Minoh	32	JP	34.83	135.47	
+6155721	St. Catharines	08	CA	43.17	-79.24	
+1293625	Dawei	12	MM	14.08	98.19	
+1215102	Gunungsitoli	26	ID	1.29	97.61	
+2759706	Apeldoorn	03	NL	52.21	5.97	
+1570449	Phủ Lý	37	VN	20.55	105.91	
+6822128	Ebina	19	JP	35.38	139.40	
+5784607	West Valley City	UT	US	40.69	-112.00	
+1859393	Kisarazu	04	JP	35.38	139.93	
+1309233	Mingaladon	17	MM	16.92	96.10	
+1735093	Tasek Glugor	09	MY	5.48	100.50	
+1727995	Baliuag	03	PH	14.95	120.90	
+1861464	Isahaya	27	JP	32.84	130.04	
+4509884	Dayton	OH	US	39.76	-84.19	
+1299154	Pyay	16	MM	18.82	95.22	
+1566559	Tây Ninh	80	VN	11.31	106.10	
+1325211	Hinthada	03	MM	17.65	95.46	
+1649593	Baturaja	32	ID	-4.13	104.17	
+1861602	Inazawa	01	JP	35.25	136.78	
+1699296	Rodriguez	40	PH	14.76	121.20	
+4276614	Olathe	KS	US	38.88	-94.82	
+1651887	Adiwerna	07	ID	-6.94	109.13	
+5014051	Warren	MI	US	42.49	-83.01	
+2130404	Ebetsu	12	JP	43.11	141.55	
+1626932	Singaraja	02	ID	-8.11	115.09	
+2805615	Würzburg	02	DE	49.79	9.95	Wuerzburg
+1582886	Đồng Hới	44	VN	17.47	106.62	GJong Hoi
+1854162	Ōme	40	JP	35.78	139.24	
+1298073	Thandwe	01	MM	18.47	94.37	
+5441492	Thornton	CO	US	39.87	-104.97	
+2646914	High Wycombe	ENG	GB	51.63	-0.75	
+4679195	Carrollton	TX	US	32.95	-96.89	
+1683881	Talisay	07	PH	10.24	123.85	
+6074377	Milton	08	CA	43.52	-79.88	
+2111684	Narita	04	JP	35.78	140.32	
+1850034	Tondabayashichō	32	JP	34.50	135.60	
+1853008	Sandachō	13	JP	34.88	135.23	
+2191562	Dunedin	F7	NZ	-45.87	170.50	
+1316574	Kyauktan	17	MM	16.64	96.33	
+2753801	Hoofddorp	07	NL	52.30	4.69	
+4574324	Charleston	SC	US	32.78	-79.93	
+6049429	Langley	02	CA	49.10	-122.66	
+5526337	Midland	TX	US	32.00	-102.08	
+1864105	Fujinomiya	37	JP	35.22	138.62	
+2775220	Innsbruck	07	AT	47.26	11.39	
+5992500	Kingston	08	CA	44.23	-76.48	
+2648404	Gloucester	ENG	GB	51.87	-2.24	
+4739526	Waco	TX	US	31.55	-97.15	
+1848004	Zama	19	JP	35.49	139.39	
+1636308	Manokwari	39	ID	-0.86	134.06	
+1699054	Muricay	09	PH	7.83	123.48	
+5011148	Sterling Heights	MI	US	42.58	-83.03	
+1150515	Surat Thani	60	TH	9.14	99.33	
+3177090	Ferrara	05	IT	44.84	11.62	
+1854083	Ōmuta	07	JP	33.03	130.45	
+1722930	Bulaon	03	PH	15.08	120.66	
+1644409	Garut	30	ID	-7.25	107.92	
+1636022	Martapura	12	ID	-3.41	114.86	
+1581331	Hải Châu	48	VN	15.92	108.13	
+1853992	Onomichi	11	JP	34.42	133.20	
+4685907	Denton	TX	US	33.21	-97.13	
+1314759	Lashio	11	MM	22.94	97.75	
+2649808	Exeter	ENG	GB	50.72	-3.53	
+1576303	Lào Cai	15	VN	22.49	103.97	
+1605239	Udon Thani	76	TH	17.42	102.79	
+1735102	Bayan Lepas	09	MY	5.30	100.26	
+4850751	Cedar Rapids	IA	US	42.01	-91.64	
+4839366	New Haven	CT	US	41.31	-72.93	
+5388881	Roseville	CA	US	38.75	-121.29	
+1744246	Seri Kembangan	12	MY	3.03	101.72	
+2652618	Colchester	ENG	GB	51.89	0.90	
+602150	Umeå	23	SE	63.83	20.26	
+5406567	Visalia	CA	US	36.33	-119.29	
+3082914	Tychy	83	PL	50.14	18.97	
+5913695	Cambridge	08	CA	43.36	-80.31	
+2743477	Zwolle	15	NL	52.51	6.09	
+1568142	Sầm Sơn	38	VN	19.73	105.90	
+1571644	Ô Môn	92	VN	10.11	105.62	
+1713226	Gapan	03	PH	15.31	120.95	
+1725863	Bayambang	01	PH	15.81	120.46	
+4151909	Coral Springs	FL	US	26.27	-80.27	
+6146143	Sherbrooke	10	CA	45.40	-71.90	
+3183539	Acilia-Castel Fusano-Ostia Antica	07	IT	41.76	12.33	
+5402405	Thousand Oaks	CA	US	34.17	-118.84	
+4381982	Columbia	MO	US	38.95	-92.33	
+3052009	Győr	09	HU	47.68	17.64	
+1858964	Kokubunji	40	JP	35.70	139.48	
+1861212	Iwakuni	45	JP	34.16	132.22	
+776103	Białołeka	78	PL	52.32	20.97	Bialoleka
+1721168	Cadiz	06	PH	10.95	123.29	
+5097598	Elizabeth	NJ	US	40.66	-74.21	
+4843564	Stamford	CT	US	41.05	-73.54	
+6822188	Ōsaki	24	JP	38.59	140.97	
+1636884	Magelang	07	ID	-7.47	110.22	
+5339111	Concord	CA	US	37.98	-122.03	
+2267095	Leiria	13	PT	39.74	-8.81	
+3033123	Besançon	27	FR	47.25	6.02	
+13513037	Sông Công	19	VN	21.48	105.84	Thành phố Sông Công
+1691490	Rosario	40	PH	13.63	121.22	
+4543762	Norman	OK	US	35.22	-97.44	
+1586989	Buôn Hồ	66	VN	12.95	108.30	
+1585281	Chũ	24	VN	21.37	106.57	
+2664454	Västerås	25	SE	59.62	16.55	Vaesteras
+1852663	Seto	01	JP	35.23	137.10	
+2641674	Newcastle under Lyme	ENG	GB	53.00	-2.23	
+3090048	Opole	79	PL	50.67	17.93	
+3099759	Elbląg	85	PL	54.15	19.41	
+3088825	Płock	78	PL	52.55	19.71	Plock
+3082707	Wałbrzych	72	PL	50.77	16.28	Walbrzych
+4180386	Athens	GA	US	33.96	-83.38	
+1153671	Chiang Mai	02	TH	18.79	98.98	
+1646698	Cikampek	30	ID	-6.42	107.46	
+3117164	Mataró	56	ES	41.54	2.44	
+5799625	Kent	WA	US	47.38	-122.23	
+1302439	Pakokku	15	MM	21.33	95.08	
+1692520	Pulong Santa Cruz	40	PH	14.27	121.08	
+1639900	Klaten	07	ID	-7.71	110.61	
+5396003	Simi Valley	CA	US	34.27	-118.78	
+1725804	Bayawan	07	PH	9.36	122.80	
+2637546	Solihull	ENG	GB	52.41	-1.78	
+1642414	Jombang	08	ID	-7.55	112.23	
+1608529	Nakhon Ratchasima	27	TH	14.97	102.10	
+1861835	Iizuka	07	JP	33.64	130.69	
+1153269	Hua Hin	57	TH	12.57	99.96	
+1632197	Paseh	30	ID	-7.07	107.79	
+11612579	Koganei	40	JP	35.70	139.51	
+4280539	Topeka	KS	US	39.05	-95.68	
+8556295	Orléans	08	CA	45.46	-75.50	
+3168673	Salerno	04	IT	40.68	14.79	
+1653316	Savannakhet	20	LA	16.57	104.76	
+2634677	Watford	ENG	GB	51.66	-0.40	
+7334948	Sukawati	02	ID	-8.49	115.05	
+650224	Kuopio	11	FI	62.89	27.68	
+1849563	Tsuruoka	44	JP	38.72	139.82	
+2638703	Saint Peters	ENG	GB	51.37	1.42	
+6822153	Uruma	47	JP	26.38	127.86	
+4669635	Abilene	TX	US	32.45	-99.73	
+1613549	Ban Samae Dam	40	TH	13.59	100.39	
+3513090	Willemstad		CW	12.12	-68.89	
+3118532	León	55	ES	42.60	-5.57	
+1665443	Yuanlin	04	TW	23.96	120.58	
+1859951	Kashihara-shi	28	JP	34.51	135.79	
+2751792	Leeuwarden	02	NL	53.20	5.81	
+1587976	Bến Tre	86	VN	10.24	106.38	
+3172629	Monza	09	IT	45.58	9.27	
+2652053	Crawley	ENG	GB	51.11	-0.18	
+2994160	Metz	44	FR	49.12	6.17	
+1292288	Thaton	13	MM	16.92	97.37	
+1637090	Lumajang	08	ID	-8.13	113.22	
+1861450	Ise	23	JP	34.48	136.70	
+1711982	Hagonoy	03	PH	14.83	120.73	
+2510542	Telde	53	ES	27.99	-15.42	
+1643078	Indramayu	30	ID	-6.33	108.32	
+7303138	Kirishima	18	JP	31.74	130.76	
+1848445	Honmachi	21	JP	32.50	130.60	
+2806654	Wolfsburg	06	DE	52.42	10.78	
+1855425	Niihama	05	JP	33.96	133.31	
+2518794	Dos Hermanas	51	ES	37.28	-5.92	
+8031389	Tabuk	15	PH	17.41	121.44	
+1864750	Beppu	30	JP	33.28	131.50	
+1605245	Ubon Ratchathani	75	TH	15.24	104.85	
+2849647	Recklinghausen	07	DE	51.61	7.20	
+2751283	Maastricht	05	NL	50.85	5.69	
+5107129	Amherst	NY	US	42.98	-78.80	
+5406222	Victorville	CA	US	34.54	-117.29	
+2654200	Burton upon Trent	ENG	GB	52.81	-1.64	
+1720034	Calumpit	03	PH	14.92	120.77	
+7026837	Lat Phrao	40	TH	13.80	100.61	
+2918632	Göttingen	06	DE	51.53	9.93	Goettingen
+1639500	Kotamobagu	31	ID	0.74	124.31	
+5405380	Vallejo	CA	US	38.10	-122.26	
+2661552	Bern	BE	CH	46.95	7.45	
+649360	Lahti	07	FI	60.98	25.66	
+2523083	Siracusa	15	IT	37.08	15.29	
+2522013	Algeciras	51	ES	36.13	-5.45	
+4330145	Lafayette	LA	US	30.22	-92.02	
+5336269	Chico	CA	US	39.73	-121.84	
+4839745	North Stamford	CT	US	41.14	-73.54	
+3182164	Bergamo	09	IT	45.70	9.67	
+1585317	Chơn Thành	75	VN	11.43	106.64	
+1730413	Apalit	03	PH	14.95	120.77	
+4835797	Hartford	CT	US	41.76	-72.69	
+1647866	Bukittinggi	24	ID	-0.31	100.37	
+1693239	Plaridel	03	PH	14.89	120.86	
+4177887	West Palm Beach	FL	US	26.72	-80.05	
+1859913	Kashiwara	28	JP	34.45	135.77	
+1861749	Ikoma	28	JP	34.68	135.70	
+2907669	Heilbronn	01	DE	49.14	9.22	
+3165243	Trento	17	IT	46.07	11.12	
+2895992	Ingolstadt	02	DE	48.77	11.42	
+2820256	Ulm	01	DE	48.40	9.99	
+3081741	Włocławek	73	PL	52.65	19.07	Wloclawek
+5178127	Allentown	PA	US	40.61	-75.49	
+3171180	Perugia	18	IT	43.11	12.39	
+6138671	Saint-Louis-de-Terrebonne	10	CA	45.70	-73.79	
+4257227	Evansville	IN	US	37.97	-87.56	
+2945756	Bottrop	07	DE	51.52	6.93	
+1157290	Ban I Chang	52	TH	13.71	99.90	
+4167499	Palm Bay	FL	US	28.03	-80.59	
+1328872	Ann	01	MM	19.80	94.05	
+2751773	Leiden	11	NL	52.16	4.49	
+5882873	Ajax	08	CA	43.85	-79.03	
+3171168	Pescara	01	IT	42.46	14.20	
+1855095	Nobeoka	25	JP	32.58	131.67	
+1686547	Silang	40	PH	14.22	120.97	
+1864416	Daitō	32	JP	34.71	135.62	
+2853969	Pforzheim	01	DE	48.88	8.70	
+1734815	Port Dickson	05	MY	2.52	101.80	
+2756669	Dordrecht	11	NL	51.81	4.67	
+1831797	Battambang	29	KH	13.10	103.20	
+2129537	Kitami	12	JP	43.80	143.89	
+1562548	Vĩnh Yên	25	VN	21.31	105.60	
+3413829	Reykjavík	39	IS	64.14	-21.90	
+2653261	Cheltenham	ENG	GB	51.90	-2.08	
+1591440	Bắc Quang	08	VN	22.48	104.87	
+1580142	Hưng Yên	33	VN	20.65	106.05	
+2944368	Bremerhaven	03	DE	53.55	8.58	
+1609899	Khlong Luang	39	TH	14.06	100.65	
+5059163	Fargo	ND	US	46.88	-96.79	
+2800931	Brugge	VLG	BE	51.21	3.22	
+1702649	Malita	11	PH	6.42	125.61	
+3080165	Zielona Góra	76	PL	51.94	15.51	
+1712531	Guiguinto	03	PH	14.83	120.88	
+2262963	Setúbal	19	PT	38.52	-8.89	
+3107784	Torrejón de Ardoz	29	ES	40.46	-3.47	
+6822148	Aizu-Wakamatsu	08	JP	37.49	139.95	
+1701537	Manolo Fortich	10	PH	8.37	124.86	
+1608534	Nakhon Pathom	53	TH	13.82	100.04	
+1860728	Kakegawa	37	JP	34.77	138.02	
+1863209	Handa	01	JP	34.88	136.93	
+757026	Tarnów	77	PL	50.01	20.99	
+6136944	Saanich	02	CA	48.55	-123.37	
+716935	Nyíregyháza	18	HU	47.96	21.72	
+1852964	Sano	38	JP	36.32	139.58	
+1860063	Karatsu	33	JP	33.44	129.97	
+2639093	Rotherham	ENG	GB	53.43	-1.36	
+1650077	Banyuwangi	08	ID	-8.23	114.36	
+1213500	Tebingtinggi	26	ID	3.33	99.16	
+1309937	Pyin Oo Lwin	08	MM	22.04	96.46	
+4151316	Clearwater	FL	US	27.97	-82.80	
+1711718	Himamaylan	06	PH	10.10	122.87	
+4391812	Independence	MO	US	39.09	-94.42	
+1640581	Kedungwuni	07	ID	-6.97	109.65	
+3149318	Kristiansand	42	NO	58.15	8.00	
+2848273	Remscheid	07	DE	51.18	7.19	
+5640350	Billings	MT	US	45.78	-108.50	
+1308567	Möng Yang	11	MM	21.85	99.68	Moeng Yang
+4984247	Ann Arbor	MI	US	42.28	-83.74	
+1705536	Los Baños	40	PH	14.17	121.24	
+11611628	Higashikurume	40	JP	35.75	139.51	
+2520600	Cadiz	51	ES	36.53	-6.29	
+3100796	Dąbrowa Górnicza	83	PL	50.33	19.20	
+1684681	Tacurong	12	PH	6.69	124.68	
+1862302	Hōfu	45	JP	34.05	131.57	
+2082539	Merauke	PS	ID	-8.50	140.41	
+1858794	Kōnosu	34	JP	36.07	139.52	
+1626560	Soreang	30	ID	-7.03	107.52	
+5345743	El Monte	CA	US	34.07	-118.03	
+3176746	Forlì	05	IT	44.22	12.04	
+1584784	Cờ Đỏ	92	VN	10.09	105.43	Co GJo
+7026999	Thung Khru	40	TH	13.63	100.51	
+1614295	Pattaya	46	TH	12.93	100.88	
+2989317	Orléans	24	FR	47.90	1.90	
+2982652	Rouen	28	FR	49.44	1.10	
+5443910	Westminster	CO	US	39.84	-105.04	
+1714956	Digos	11	PH	6.75	125.36	
+3130583	Alcobendas	29	ES	40.55	-3.64	
+1819283	San Tung Chung Hang	NIS	HK	22.28	113.94	
+4724129	Round Rock	TX	US	30.51	-97.68	
+4499379	Wilmington	NC	US	34.24	-77.95	
+2743856	Zoetermeer	11	NL	52.06	4.49	
+6822174	Nasushiobara	38	JP	36.98	140.07	
+6822152	Urasoe	47	JP	26.26	127.73	
+7026898	Suan Luang	40	TH	13.73	100.65	
+3114256	Parla	29	ES	40.24	-3.77	
+1574155	Mỹ Hào	33	VN	20.92	106.08	
+5412199	Arvada	CO	US	39.80	-105.09	
+2128574	Otaru	12	JP	43.19	141.00	
+1682659	Tayabas	40	PH	14.03	121.59	
+1710544	Iriga City	05	PH	13.43	123.41	
+6165683	Thornhill	08	CA	43.81	-79.42	
+4672989	Beaumont	TX	US	30.09	-94.10	
+1670106	Sanxia	03	TW	24.93	121.37	
+5780026	Provo	UT	US	40.23	-111.66	
+4905687	Peoria	IL	US	40.69	-89.59	
+1570863	Phong Điền	46	VN	16.58	107.36	Phong GJien
+7027001	Wang Thonglang	40	TH	13.79	100.61	
+5334223	Carlsbad	CA	US	33.16	-117.35	
+3098722	Gorzów Wielkopolski	76	PL	52.73	15.23	
+1692214	Quezon	10	PH	7.73	125.10	
+2112656	Ichinoseki	16	JP	38.92	141.13	
+1609776	Khon Kaen	22	TH	16.45	102.83	
+5527554	Odessa	TX	US	31.85	-102.37	
+4250542	Springfield	IL	US	39.80	-89.64	
+1632998	Pamanukan	30	ID	-6.28	107.81	
+1569684	Pleiku	52	VN	13.98	108.00	
+5343858	Downey	CA	US	33.94	-118.13	
+2188164	Lower Hutt	G2	NZ	-41.22	174.92	
+1863018	Hatsukaichi	11	JP	34.35	132.33	
+11101593	Tung Chung	NIS	HK	22.29	113.94	
+6822132	Akishima	40	JP	35.72	139.38	
+13546322	Rivière-des-Prairies–Pointe-aux-Trembles	10	CA	45.64	-73.58	
+2633521	Worthing	ENG	GB	50.82	-0.38	
+11612537	Tōkai	01	JP	35.02	136.91	
+1862636	Hikone	35	JP	35.25	136.25	
+1856243	Nagahama	35	JP	35.38	136.27	
+2651123	Doncaster	ENG	GB	53.52	-1.13	
+1714201	Dumaguete	07	PH	9.31	123.31	
+2516395	Jaén	51	ES	37.77	-3.79	
+3101619	Chorzów	83	PL	50.31	18.97	
+13562438	Hoàng Mai	40	VN	19.27	105.72	
+5339840	Costa Mesa	CA	US	33.64	-117.92	
+4164167	Miami Gardens	FL	US	25.94	-80.25	
+2653225	Chesterfield	ENG	GB	53.25	-1.42	
+4903976	North Peoria	IL	US	40.72	-89.58	
+5347335	Fairfield	CA	US	38.25	-122.04	
+6822184	Ōshū	16	JP	39.14	141.17	
+1848382	Youkaichi	35	JP	35.12	136.20	
+1859586	Kazo	34	JP	36.12	139.60	
+2702979	Jönköping	08	SE	57.78	14.16	Joenkoeping
+4998830	Lansing	MI	US	42.73	-84.56	
+2847736	Reutlingen	01	DE	48.49	9.20	
+1638284	Lawang	08	ID	-7.84	112.69	
+5043473	Rochester	MN	US	44.02	-92.47	
+1707404	Laoag	01	PH	18.20	120.60	
+4890864	Elgin	IL	US	42.04	-88.28	
+1821263	Taipa	11875159	MO	22.16	113.56	
+3164419	Vicenza	20	IT	45.55	11.55	
+2177091	Ballarat	07	AU	-37.57	143.85	
+5784549	West Jordan	UT	US	40.61	-111.94	
+1832743	Yeoju	13	KR	37.30	127.63	
+2657970	Winterthur	ZH	CH	47.51	8.72	
+1639094	Kuningan	30	ID	-6.98	108.48	
+5359488	Inglewood	CA	US	33.96	-118.35	
+6163012	Terrebonne	10	CA	45.70	-73.65	
+2653266	Chelmsford	ENG	GB	51.74	0.47	
+1646492	Cileunyi	30	ID	-6.94	107.75	
+2991214	Mulhouse	44	FR	47.75	7.33	
+1692565	Pulilan	03	PH	14.90	120.85	
+4094455	Tuscaloosa	AL	US	33.21	-87.57	
+3165771	Terni	18	IT	42.56	12.64	
+1732637	Maran	06	MY	3.59	102.77	
+2790471	Namur	WAL	BE	50.47	4.87	
+4722625	Richardson	TX	US	32.95	-96.73	
+2987914	Perpignan	76	FR	42.70	2.90	
+4942618	Lowell	MA	US	42.63	-71.32	
+3029241	Caen	28	FR	49.19	-0.36	
+1285173	Yenangyaung	15	MM	20.47	94.87	
+5729485	Gresham	OR	US	45.50	-122.43	
+5324200	Antioch	CA	US	38.00	-121.81	
+6324733	St. John's	05	CA	47.56	-52.71	
+1857470	Matsutō	15	JP	36.52	136.57	
+1725684	Bayugan	13	PH	8.76	125.77	
+4471025	High Point	NC	US	35.96	-80.01	
+5089178	Manchester	NH	US	43.00	-71.45	
+1639362	Kresek	30	ID	-6.13	106.38	
+5401395	Temecula	CA	US	33.49	-117.15	
+3170647	Pisa	16	IT	43.71	10.40	
+11611942	Kamagaya	04	JP	35.77	140.00	
+2636486	Sutton Coldfield	ENG	GB	52.57	-1.82	
+1701124	Maramag	10	PH	7.76	125.01	
+3050434	Kecskemét	01	HU	46.91	19.69	
+1647149	Ciamis	30	ID	-7.33	108.35	
+5375911	Murrieta	CA	US	33.55	-117.21	
+7026833	Lak Si	40	TH	13.89	100.58	
+2634910	Wakefield	ENG	GB	53.68	-1.50	
+5416541	Centennial	CO	US	39.58	-104.88	
+5387428	Richmond	CA	US	37.94	-122.35	
+1565157	Thới Lai	92	VN	10.07	105.56	
+1631733	Pelabuhanratu	30	ID	-6.99	106.55	
+1857665	Marugame	17	JP	34.28	133.78	
+6825496	Habikino	32	JP	34.55	135.59	
+5435464	Pueblo	CO	US	38.25	-104.61	
+1683877	Talisay	06	PH	10.74	122.97	
+1859405	Kiryū	10	JP	36.40	139.33	
+6166142	Thunder Bay	08	CA	48.38	-89.25	
+4718097	Pearland	TX	US	29.56	-95.29	
+1632694	Pangkalanbuun	13	ID	-2.68	111.63	
+4845193	Waterbury	CT	US	41.56	-73.05	
+5577592	Greeley	CO	US	40.42	-104.71	
+3096880	Kalisz	86	PL	51.76	18.09	
+1574507	Móng Cái	22	VN	21.52	107.97	
+1858910	Komatsu	15	JP	36.40	136.45	
+5407933	West Covina	CA	US	34.07	-117.94	
+5503766	Enterprise	NV	US	36.03	-115.24	
+1687801	Santiago	02	PH	16.69	121.55	
+2651621	Dagenham	ENG	GB	51.55	0.17	
+4589387	North Charleston	SC	US	32.85	-79.97	
+1688253	Santa Cruz	40	PH	14.28	121.42	
+5793933	Everett	WA	US	47.98	-122.20	
+3191648	Rijeka	12	HR	45.33	14.44	
+1665196	Douliu	04	TW	23.71	120.54	
+1717911	Catbalogan	08	PH	11.78	124.89	
+4682464	College Station	TX	US	30.63	-96.33	
+1856977	Mishima	37	JP	35.12	138.92	
+1851193	Tajimi	09	JP	35.32	137.13	
+4169014	Pompano Beach	FL	US	26.24	-80.12	
+2067119	Mandurah	08	AU	-32.53	115.72	
+2656192	Basingstoke	ENG	GB	51.26	-1.09	
+2643179	Maidstone	ENG	GB	51.27	0.52	
+1735076	Butterworth	09	MY	5.40	100.36	
+3095049	Koszalin	87	PL	54.19	16.17	
+3181913	Bolzano	17	IT	46.49	11.34	
+12541728	South Fulton	GA	US	33.59	-84.67	
+2886946	Koblenz	08	DE	50.35	7.58	
+2832495	Siegen	07	DE	50.87	8.02	
+5377995	Norwalk	CA	US	33.90	-118.08	
+1631992	Pati	07	ID	-6.76	111.04	
+1290596	Taungoo	16	MM	18.94	96.43	
+2656046	Bedford	ENG	GB	52.13	-0.47	
+5574991	Boulder	CO	US	40.01	-105.27	
+1607017	Rayong	47	TH	12.68	101.26	
+4531405	Broken Arrow	OK	US	36.05	-95.79	
+1646678	Cikarang	30	ID	-6.26	107.15	
+1568737	Ba Đồn	44	VN	17.75	106.42	Ba GJon
+1897118	Hwado	13	KR	37.65	127.31	
+1667027	Toufen	04	TW	24.69	120.91	
+1695097	Paniqui	03	PH	15.67	120.58	
+2950349	Bergisch Gladbach	07	DE	50.99	7.13	
+1567681	Sơn La	14	VN	21.33	103.92	
+3093692	Legnica	72	PL	51.21	16.16	
+3159016	Drammen	04	NO	59.74	10.20	
+1632358	Pare	08	ID	-7.77	112.20	
+6354908	Sydney	07	CA	46.14	-60.18	
+1700360	Mati	11	PH	6.96	126.22	
+1651226	Arjawinangun	30	ID	-6.65	108.41	
+2267827	Funchal	10	PT	32.67	-16.93	
+1671566	Nantou	04	TW	23.92	120.66	
+1733953	Lahad Datu	16	MY	5.02	118.33	
+6713355	Subulussalam	01	ID	2.66	97.88	
+6822179	Inzai	04	JP	35.83	140.16	
+4221333	Sandy Springs	GA	US	33.92	-84.38	
+5331835	Burbank	CA	US	34.18	-118.31	
+1580830	Hòa Bình	25	VN	20.82	105.34	
+3114965	Ourense	58	ES	42.34	-7.86	
+5254962	Green Bay	WI	US	44.52	-88.02	
+8355932	Bang Bon	40	TH	13.66	100.40	
+5393180	Santa Maria	CA	US	34.95	-120.44	
+2990999	Nancy	44	FR	48.68	6.18	
+1735572	Kuala Krai	03	MY	5.53	102.20	
+1861795	Ikeda	32	JP	34.82	135.43	
+6176823	Waterloo	08	CA	43.47	-80.52	
+2842150	Salzgitter	06	DE	52.16	10.42	
+1926054	Saijō	05	JP	33.92	133.18	
+2895044	Jena	15	DE	50.93	11.59	
+4741752	Wichita Falls	TX	US	33.91	-98.49	
+5907990	Brantford	08	CA	43.13	-80.27	
+2921232	Gera	15	DE	50.88	12.08	
+1563287	Tuyên Quang	08	VN	21.82	105.21	
+1645518	Depok	10	ID	-7.76	110.43	
+2110729	Toride	14	JP	35.90	140.08	
+5989045	Kamloops	02	CA	50.67	-120.32	
+4161438	Lakeland	FL	US	28.04	-81.95	
+2706767	Helsingborg	27	SE	56.05	12.69	
+5338122	Clovis	CA	US	36.83	-119.70	
+4706057	Lewisville	TX	US	33.05	-96.99	
+2633709	Woking	ENG	GB	51.32	-0.56	
+2644487	Lincoln	ENG	GB	53.23	-0.54	
+4738214	Tyler	TX	US	32.35	-95.30	
+1282027	Male	38	MV	4.18	73.51	
+5345529	El Cajon	CA	US	32.79	-116.96	
+3171058	Piacenza	05	IT	45.05	9.69	
+5392423	San Mateo	CA	US	37.56	-122.33	
+2732265	Viseu	22	PT	40.66	-7.91	
+2870221	Moers	07	DE	51.45	6.63	
+4148757	Brandon	FL	US	27.94	-82.29	
+3111933	Reus	56	ES	41.16	1.11	
+1631393	Prabumulih	32	ID	-3.43	104.23	
+1861449	Isehara	19	JP	35.40	139.31	
+2264268	Queluz	14	PT	38.76	-9.25	
+1864572	Chikushino-shi	07	JP	33.50	130.52	
+1668295	Taitung	04	TW	22.76	121.14	
+6053154	Lethbridge	01	CA	49.70	-112.82	
+5387288	Rialto	CA	US	34.11	-117.37	
+1624877	Tanjung Pandan	35	ID	-2.73	107.63	
+2904789	Hildesheim	06	DE	52.15	9.95	
+2176187	Bendigo	07	AU	-36.76	144.28	
+1214073	Rantauprapat	26	ID	2.10	99.83	
+3071961	Liberec	83	CZ	50.77	15.06	
+1215412	Belawan	26	ID	3.78	98.68	
+2929567	Erlangen	02	DE	49.59	11.01	
+4853423	Davenport	IA	US	41.52	-90.58	
+5097529	Edison	NJ	US	40.52	-74.41	
+5731371	Hillsboro	OR	US	45.52	-122.99	
+1849519	Tsuyama	31	JP	35.05	134.00	
+2962943	Limerick	M	IE	52.66	-8.62	
+1625929	Sungai Penuh	05	ID	-2.06	101.39	
+1151933	Nakhon Si Thammarat	64	TH	8.43	99.97	
+6822216	Kani	09	JP	35.40	137.06	
+2745641	Venlo	05	NL	51.37	6.17	
+3172189	Novara	12	IT	45.45	8.62	
+6825498	Kawachi-Nagano	32	JP	34.44	135.58	
+2650497	Eastbourne	ENG	GB	50.77	0.28	
+5937615	Delta	02	CA	49.09	-123.05	
+2633563	Worcester	ENG	GB	52.19	-2.22	
+5475352	Las Cruces	NM	US	32.31	-106.78	
+3044774	Székesfehérvár	08	HU	47.19	18.41	
+2656173	Bath	ENG	GB	51.38	-2.36	
+1861864	Iida	26	JP	35.52	137.82	
+4926563	South Bend	IN	US	41.68	-86.25	
+5921356	Chilliwack	02	CA	49.17	-121.95	
+3037044	Argenteuil	11	FR	48.95	2.25	
+1710470	Isulan	12	PH	6.63	124.61	
+2513076	Orihuela	60	ES	38.08	-0.94	
+1837706	Sangju	14	KR	36.42	128.16	
+5106834	Albany	NY	US	42.65	-73.76	
+9534547	Ngã Bảy	92	VN	9.81	105.82	
+2648657	Gillingham	ENG	GB	51.39	0.55	
+1580400	Hồng Ngự	82	VN	10.80	105.35	
+1850152	Tokuyama	45	JP	34.05	131.82	
+1892823	Donghae City	06	KR	37.54	129.11	
+1860112	Kanoya	18	JP	31.38	130.85	
+4945121	New Bedford	MA	US	41.64	-70.93	
+2792482	Leuven	VLG	BE	50.88	4.70	
+1710141	Jolo	14	PH	6.05	121.00	
+1769014	Ijok	12	MY	3.32	101.40	
+5406602	Vista	CA	US	33.20	-117.24	
+4152820	Davie	FL	US	26.06	-80.23	
+6118158	Red Deer	01	CA	52.27	-113.80	
+6822097	Chikusei	14	JP	36.32	139.98	
+1625958	Sungailiat	35	ID	-1.85	106.12	
+3182884	Arezzo	16	IT	43.46	11.88	
+1720508	Calasiao	01	PH	16.01	120.36	
+1560349	Yên Bái	15	VN	21.72	104.91	
+1606291	Si Maha Phot	74	TH	13.97	101.51	
+1581052	Hà Tiên	91	VN	10.38	104.49	
+2774326	Klagenfurt am Wörthersee	02	AT	46.62	14.31	Klagenfurt am Woerthersee
+1853209	Sakado	34	JP	35.96	139.39	
+1853140	Sakata	44	JP	38.92	139.85	
+3121456	Girona	56	ES	41.98	2.82	
+5808189	Renton	WA	US	47.48	-122.22	
+3165072	Udine	06	IT	46.07	13.24	
+1861091	Izumisano	32	JP	34.42	135.32	
+2821164	Trier	08	DE	49.76	6.64	
+1863627	Ginowan	47	JP	26.26	127.76	
+1634266	Negara	02	ID	-8.36	114.62	
+4782167	Roanoke	VA	US	37.27	-79.94	
+7792200	Seri Manjung	07	MY	4.20	100.67	
+13061022	Bandar Mahkota Cheras	12	MY	3.05	101.80	
+1724767	Bislig	13	PH	8.22	126.32	
+1634614	Nabire	PT	ID	-3.36	135.50	
+1611269	Chanthaburi	48	TH	12.61	102.10	
+1480266	San Chaung	17	MM	17.10	96.10	
+1674504	Hualien City	04	TW	23.98	121.60	
+12750644	Taman Melawati	12	MY	3.21	101.75	
+1853081	Saku	26	JP	36.22	138.48	
+1830194	Paoy Paet	25	KH	13.66	102.56	
+11612341	Itoshima	07	JP	33.54	130.18	
+1252416	Thimphu	20	BT	27.47	89.64	
+1724489	Bocaue	03	PH	14.80	120.93	
+3374036	Bridgetown	08	BB	13.11	-59.62	
+1570864	Phong Điền	92	VN	10.00	105.67	Phong GJien
+9533392	Vĩnh Thạnh	92	VN	10.22	105.40	
+1292037	Thayetmyo	15	MM	19.32	95.18	
+1645154	Dukuhturi	07	ID	-6.90	109.08	
+2130452	Chitose	12	JP	42.82	141.65	
+1839726	Asan	17	KR	36.78	127.00	
+1717926	Catarman	08	PH	12.50	124.64	
+1581529	Gò Công	82	VN	10.37	106.67	
+2639272	Rochdale	ENG	GB	53.62	-2.16	
+1860635	Kameoka	22	JP	35.00	135.58	
+11611614	Munakata	07	JP	33.80	130.56	
+1713818	Escalante	06	PH	10.84	123.50	
+1312609	Magway	15	MM	20.15	94.93	
+1666855	Caotun	04	TW	23.98	120.69	
+1912209	Wabu	13	KR	37.59	127.22	
+1626183	Sumber	30	ID	-6.76	108.48	
+1677053	Zhudong	04	TW	24.73	121.09	
+1699323	Monkayo	11	PH	7.82	126.05	
+1852607	Shibata	29	JP	37.95	139.33	
+2129101	Muroran	12	JP	42.32	140.99	
+2647138	Hemel Hempstead	ENG	GB	51.75	-0.45	
+1620755	Bang Na	40	TH	13.67	100.64	
+1852472	Shimada	37	JP	34.82	138.18	
+6822103	Kamisu	14	JP	35.90	140.67	
+1854093	Ōmura	27	JP	32.92	129.95	
+1732859	Pagoh	01	MY	2.15	102.77	
+1733782	Labuan	15	MY	5.28	115.25	
+1716388	Daanbantayan	07	PH	11.25	124.01	
+2639192	Romford	ENG	GB	51.58	0.19	
+1860098	Kanuma	38	JP	36.55	139.73	
+2112823	Hanamaki	16	JP	39.38	141.12	
+1852984	Sanjō	29	JP	37.62	138.95	
+2110498	Yonezawa	44	JP	37.91	140.12	
+1668467	Daxi	04	TW	24.88	121.29	
+6822111	Azumino	26	JP	36.29	137.89	
+1835447	Boryeong	17	KR	36.35	126.60	
+1674199	Yilan	04	TW	24.76	121.75	
+1567723	Sông Cầu	66	VN	13.46	109.22	
+1765769	Pendang	02	MY	6.00	100.48	
+2647261	Hayes	ENG	GB	51.52	-0.42	
+1604870	Yala	70	TH	6.54	101.28	
+1714674	Dipolog	09	PH	8.57	123.33	
+12534340	Kuala Nerus	13	MY	5.37	103.02	
+2647461	Harlow	ENG	GB	51.78	0.11	
+1709632	Kalibo	06	PH	11.71	122.36	
+11612578	Inagi	40	JP	35.63	139.50	
+1854803	Ōbu	01	JP	35.02	136.95	
+1696899	Ozamiz City	10	PH	8.15	123.84	
+2139521	Nouméa	02	NC	-22.27	166.45	
+2112227	Kitakami	16	JP	39.28	141.12	
+1325259	Heho	11	MM	20.72	96.82	
+1321275	Kalaw	11	MM	20.63	96.56	
+1621395	Wonosobo	07	ID	-7.36	109.90	
+2647356	Hastings	ENG	GB	50.86	0.58	
+1860765	Kaizuka	32	JP	34.45	135.35	
+1633056	Palimanan	30	ID	-6.71	108.42	
+1734798	Semenyih	12	MY	2.95	101.84	
+1857766	Maizuru	22	JP	35.45	135.33	
+1627957	Selong	17	ID	-8.65	116.53	
+1150954	Ratchaburi	52	TH	13.54	99.82	
+1632978	Pamekasan	08	ID	-7.16	113.47	
+1852736	Sendai	18	JP	31.82	130.30	
+2651513	Darlington	ENG	GB	54.52	-1.55	
+1632823	Pandeglang	33	ID	-6.31	106.11	
+1213855	Sibolga	26	ID	1.74	98.78	
+11611626	Sakai	06	JP	36.15	136.19	
+1632334	Pariaman	24	ID	-0.62	100.12	
+1639215	Kudus	07	ID	-6.80	110.84	
+1840982	Muan	16	KR	34.99	126.48	
+1647298	Caringin	30	ID	-6.71	106.82	
+6822209	Nisshin	01	JP	35.14	137.05	
+6822162	Higashi-Matsuyama	34	JP	36.03	139.42	
+2636940	Stevenage	ENG	GB	51.90	-0.20	
+2637343	Southport	ENG	GB	53.65	-3.01	
+1569901	Phú Thọ	25	VN	21.40	105.22	
+1727401	Banga	12	PH	6.42	124.78	
+1685230	Surallah	12	PH	6.38	124.75	
+1691280	Sablayan	41	PH	12.83	120.77	
+6822199	Daisen	02	JP	39.44	140.49	
+1307741	Myitkyina	04	MM	25.38	97.40	
+1327659	Chauk	15	MM	20.90	94.82	
+1655199	Thakhèk	15	LA	17.41	104.83	
+1897122	Namyangju	13	KR	37.64	127.21	
+6822125	Imizu	42	JP	36.77	137.13	
+1857334	Mihara	11	JP	34.40	133.08	
+2653228	Chester	ENG	GB	53.19	-2.89	
+1623197	Tual	28	ID	-5.63	132.75	
+1607542	Phra Khanong	40	TH	13.70	100.60	
+1692747	Prosperidad	13	PH	8.58	125.90	
+1731744	Alabel	12	PH	6.10	125.29	
+1737919	Marudi	11	MY	4.18	114.32	
+3570675	Fort-de-France	MQ	MQ	14.60	-61.07	
+1308937	Mogok	08	MM	22.92	96.51	
+7026889	Saphan Sung	40	TH	13.77	100.68	
+2648182	Grays	ENG	GB	51.48	0.33	
+1720464	Calauan	40	PH	14.15	121.32	
+1303406	Nyaunglebin	16	MM	17.95	96.72	
+6822117	Kōka	35	JP	34.98	136.16	
+1841775	Kwangyang	16	KR	34.98	127.59	
+1693136	Polangui	05	PH	13.29	123.49	
+1844174	Hongseong	17	KR	36.60	126.66	
+1308415	Mudon	13	MM	16.26	97.72	
+2647428	Harrogate	ENG	GB	53.99	-1.54	
+1650232	Banjar	02	ID	-8.19	114.97	
+1646893	Cicurug	30	ID	-6.78	106.78	
+2010985	Kartasura	07	ID	-7.55	110.74	
+1720793	Calabanga	05	PH	13.71	123.21	
+1296736	Shwebo	10	MM	22.57	95.70	
+11468270	Iga	23	JP	34.76	136.13	
+2647400	Hartlepool	ENG	GB	54.69	-1.21	
+1701872	Mangaldan	01	PH	16.07	120.40	
+2641157	Nuneaton	ENG	GB	52.52	-1.47	
+7026817	Khan Na Yao	40	TH	13.83	100.68	
+1733331	Val Dor	09	MY	5.25	100.49	
+1850892	Takayama	09	JP	36.13	137.25	
+1863945	Fukuroi	37	JP	34.75	137.92	
+1639925	Klangenan	30	ID	-6.71	108.44	
+2111855	Mobara	04	JP	35.43	140.30	
+1897926	Laem Chabang	46	TH	13.09	100.88	
+1728772	Bais	07	PH	9.59	123.12	
+1295087	Taikkyi	17	MM	17.31	95.96	
+1730225	Arayat	03	PH	15.15	120.77	
+2639557	Redditch	ENG	GB	52.31	-1.95	
+1685218	Surigao	13	PH	9.79	125.50	
+1684553	Tagaytay	40	PH	14.10	120.93	
+1635815	Maumere	18	ID	-8.62	122.21	
+1715542	Dapitan	09	PH	8.66	123.42	
+1704271	Maco	11	PH	7.36	125.86	
+1621399	Wonosari	10	ID	-7.97	110.60	
+1564956	Thượng Cát	01	VN	21.09	105.73	
+1727043	Bantayan	07	PH	11.17	123.72	
+1644932	Ende	18	ID	-8.84	121.66	
+1601579	Ban Mai	68	TH	7.20	100.55	
+1863528	Gotemba	37	JP	35.32	138.94	
+1648451	Bojonegoro	08	ID	-7.15	111.88	
+1680007	Victorias	06	PH	10.90	123.07	
+1863293	Hamakita	37	JP	34.80	137.78	
+1684497	Tagbilaran City	07	PH	9.66	123.85	
+1670310	Puli	04	TW	23.97	120.97	
+1863482	Gyōda	34	JP	36.14	139.46	
+1671971	Miaoli	04	TW	24.56	120.82	
+1650298	Bangkalan	08	ID	-7.05	112.74	
+1859908	Kashiwazaki	29	JP	37.37	138.55	
+2647878	Grimsby	ENG	GB	53.57	-0.08	
+2653883	Cannock	ENG	GB	52.69	-2.03	
+2964180	Galway	C	IE	53.27	-9.05	
+2111258	Ryūgasaki	14	JP	35.90	140.18	
+2110506	Yokote	02	JP	39.32	140.55	
+1650319	Bangil	08	ID	-7.60	112.82	
+1856569	Moriyama	35	JP	35.07	135.98	
+8616016	Sóc Sơn	01	VN	21.26	105.85	
+1315056	Lakang	04	MM	24.66	97.19	
+1852775	Sekimachi	09	JP	35.48	136.92	
+2129870	Iwamizawa	12	JP	43.20	141.76	
+1581834	Gia Nghĩa	68	VN	12.00	107.69	
+1699088	Muñoz	03	PH	15.72	120.90	
+1626887	Sintang	11	ID	0.07	111.50	
+1855757	Nakatsu	30	JP	33.60	131.19	
+1583477	Điện Biên Phủ	11	VN	21.39	103.02	
+1626099	Sumenep	08	ID	-7.01	113.86	
+2110629	Ushiku	14	JP	35.97	140.13	
+1832384	Yeongju	14	KR	36.82	128.63	
+1683088	Tanjay	07	PH	9.52	123.16	
+2638867	St Albans	ENG	GB	51.75	-0.33	
+6822211	Chita	01	JP	35.00	136.86	
+1763999	Kampung Sungai Kajang	12	MY	3.42	101.17	
+1724933	Binonga	06	PH	10.77	122.98	
+11611642	Ayase	19	JP	35.44	139.43	
+2637329	South Shields	ENG	GB	55.00	-1.43	
+2643736	Derry	NIR	GB	55.00	-7.31	
+1832830	Yangp'yŏng	13	KR	37.49	127.49	
+1912205	Ungsang	20	KR	35.41	129.17	
+11611477	Yamatokōriyama	28	JP	34.61	135.77	
+1700917	Marilao	03	PH	14.76	120.95	
+6698269	Owariasahi	01	JP	35.21	137.03	
+1723066	Bulacan	03	PH	14.79	120.88	
+7424125	Amakusa	21	JP	32.46	130.19	
+11612457	Echizen	06	JP	35.89	136.17	
+1907307	Kimitsu	04	JP	35.35	139.87	
+1644605	Galesong	38	ID	-5.32	119.37	
+1690033	San Fernando	01	PH	16.62	120.32	
+2634308	Weston-super-Mare	ENG	GB	51.35	-2.98	
+11612345	Shikokuchūō	05	JP	33.98	133.55	
+2647632	Halifax	ENG	GB	53.72	-1.85	
+1703051	Malapatan	12	PH	5.97	125.29	
+1882056	Sinhyeon	20	KR	34.88	128.63	
+1732945	Cukai	13	MY	4.25	103.42	
+1732680	Parit Sulung	01	MY	1.98	102.88	
+1608527	Nakhon Sawan	16	TH	15.70	100.14	
+1863451	Ōmihachiman	35	JP	35.13	136.10	
+1651103	Atambua	18	ID	-9.11	124.89	
+1696614	Pagbilao	40	PH	13.97	121.70	
+2650209	Edmonton	ENG	GB	51.63	-0.06	
+2636276	Tamworth	ENG	GB	52.63	-1.70	
+1706361	Limay	03	PH	14.56	120.60	
+2648272	Gosport	ENG	GB	50.80	-1.13	
+11612343	Akiruno	40	JP	35.73	139.23	
+1841810	Gwangju	13	KR	37.41	127.26	
+1594402	An Khê	52	VN	13.95	108.65	
+2638324	Scunthorpe	ENG	GB	53.58	-0.65	
+1634680	Muntilan	07	ID	-7.58	110.29	
+1707812	Lambayong	12	PH	6.52	125.04	
+1850559	Tatebayashi	10	JP	36.25	139.53	
+1840379	Nangen	03	KR	35.41	127.39	
+1836553	Sokcho	06	KR	38.21	128.59	
+2961284	Tallaght	L	IE	53.29	-6.37	
+1925936	Naesŏ	20	KR	35.25	128.52	
+1592832	Lai Vung	82	VN	10.26	105.59	
+1858681	Kōtari	22	JP	34.92	135.71	
+2653305	Chatham	ENG	GB	51.38	0.53	
+1722267	Bustos	03	PH	14.96	120.92	
+1863183	Hannō	34	JP	35.85	139.32	
+1640585	Kedungwaru	08	ID	-8.07	111.92	
+1863693	Gamagōri	01	JP	34.83	137.23	
+8340760	Cung Kiệm	24	VN	21.19	106.16	
+2636876	Stockton-on-Tees	ENG	GB	54.57	-1.32	
+1690019	San Francisco	13	PH	8.54	125.95	
+1644178	Genteng	08	ID	-8.37	114.15	
+1708824	Kidapawan	12	PH	7.01	125.09	
+1151254	Phuket	62	TH	7.89	98.40	
+1155656	Nong Prue	50	TH	14.61	99.46	
+1644349	Gedangan	08	ID	-7.39	112.73	
+6930887	Cyberjaya	12	MY	2.92	101.66	
+1630798	Ponorogo	08	ID	-7.87	111.46	
+1855753	Nakatsugawa	09	JP	35.48	137.50	
+1153669	Chiang Rai	03	TH	19.91	99.83	
+1298482	Sagaing	10	MM	21.88	95.98	
+2111836	Mooka	38	JP	36.43	140.02	
+2111669	Natori-shi	24	JP	38.17	140.88	
+1680613	Tupi	12	PH	6.33	124.95	
+1862198	Honjō	34	JP	36.24	139.19	
+2653775	Carlisle	ENG	GB	54.90	-2.94	
+1849831	Toyooka	13	JP	35.54	134.82	
+1727681	Bamban	03	PH	15.27	120.57	
+2637490	Southall	ENG	GB	51.51	-0.37	
+1716287	Daet	05	PH	14.11	122.96	
+2638978	Rugby	ENG	GB	52.37	-1.26	
+6822120	Kashiba	28	JP	34.53	135.71	
+1733438	Donggongon	16	MY	5.91	116.10	
+1654379	Pakse	02	LA	15.12	105.80	
+11611941	Tome	24	JP	38.71	141.16	
+1964032	Ciranjang-hilir	30	ID	-6.82	107.26	
+1725983	Bauang	01	PH	16.53	120.33	
+1855395	Nikkō	38	JP	36.75	139.62	
+1734098	Keningau	16	MY	5.34	116.16	
+2644411	Lisburn	NIR	GB	54.52	-6.04	
+1849788	Tsubame	29	JP	37.66	138.93	
+2198148	Suva	01	FJ	-18.14	178.43	
+1864009	Fukuchiyama	22	JP	35.30	135.12	
+1840886	Mungyeong	14	KR	36.59	128.20	
+2640677	Paisley	SCT	GB	55.83	-4.43	
+1856293	Nabari	23	JP	34.62	136.08	
+1849561	Tsurusaki	30	JP	33.25	131.69	
+2637891	Shrewsbury	ENG	GB	52.71	-2.75	
+1723763	Brookes Point	41	PH	8.77	117.84	
+2960316	Luxembourg	LU	LU	49.61	6.13	
+2648970	Fylde	ENG	GB	53.83	-2.92	
+1852502	Shiki	34	JP	35.83	139.58	
+2652002	Crewe	ENG	GB	53.10	-2.44	
+7026994	Thawi Watthana	40	TH	13.78	100.38	
+11611646	Aira	18	JP	31.77	130.59	
+2112899	Furukawa	24	JP	38.57	140.96	
+1623180	Tuban	08	ID	-6.90	112.06	
+1606790	Sakon Nakhon	20	TH	17.16	104.15	
+934985	Mbabane	01	SZ	-26.32	31.13	
+2655009	Bracknell	ENG	GB	51.41	-0.75	
+1852595	Shibukawa	10	JP	36.48	139.00	
+6822202	Yurihonjō	02	JP	39.39	140.06	
+1640765	Kebomas	08	ID	-7.17	112.63	
+1641184	Karangsembung	30	ID	-6.85	108.64	
+1850872	Takefu	06	JP	35.90	136.17	
+1624668	Tarub	07	ID	-6.93	109.17	
+1857276	Miki	13	JP	34.80	134.98	
+1738294	Ulu Tiram	01	MY	1.60	103.82	
+1326703	Dawbon	03	MM	16.52	95.60	
+11612336	Kai	46	JP	35.68	138.51	
+2650405	East Kilbride	SCT	GB	55.76	-4.18	
+1844191	Hongch’ŏn	06	KR	37.69	127.89	
+1831167	Kampong Chhnang	03	KH	12.25	104.67	
+1679802	Virac	05	PH	13.58	124.24	
+1854371	Okegawa	34	JP	36.00	139.56	
+1584661	Củ Chi	79	VN	10.97	106.49	
+2110959	Sukagawa	08	JP	37.28	140.38	
+1668353	Xinying	04	TW	23.31	120.31	
+1622846	Ubud	02	ID	-8.51	115.27	
+921772	Moroni	02	KM	-11.70	43.26	
+2656719	Aylesbury	ENG	GB	51.82	-0.81	
+1731486	Alicia	02	PH	16.78	121.70	
+6903078	Changnyeong	20	KR	35.54	128.50	
+11611939	Jōyō	22	JP	34.84	135.81	
+2112319	Katori-shi	04	JP	35.90	140.50	
+1861095	Izumiōtsu	32	JP	34.50	135.40	
+11612326	Tatsuno	13	JP	34.83	134.54	
+1835895	Seosan	17	KR	36.78	126.45	
+1861528	Inuyama	01	JP	35.38	136.94	
+1636806	Majene	41	ID	-3.54	118.97	
+1686102	Sipalay	06	PH	9.75	122.40	
+11612555	Kyōtanabe	22	JP	34.80	135.77	
+2112343	Kasama	14	JP	36.38	140.27	
+1643776	Gresik	08	ID	-7.15	112.66	
+1714441	Don Carlos	10	PH	7.68	125.00	
+1627357	Sewon	10	ID	-7.88	110.36	
+1214965	Kabanjahe	26	ID	3.10	98.49	
+1586185	Cao Bằng	04	VN	22.67	106.26	
+1626649	Solok	24	ID	-0.80	100.66	
+1732741	Taman Senai	01	MY	1.60	103.64	
+7422816	Dazaifu	07	JP	33.51	130.52	
+2112571	Ishioka	14	JP	36.18	140.27	
+1636816	Majalengka	30	ID	-6.84	108.23	
+1831142	Sihanoukville	28	KH	10.61	103.53	
+1642726	Jatibarang	30	ID	-6.47	108.32	
+1842859	Koch'ang	03	KR	35.43	126.70	
+1728523	Balanga	03	PH	14.68	120.54	
+1609395	Krathum Baen	55	TH	13.65	100.26	
+1580092	Hương Trà	46	VN	16.53	107.48	
+1862912	Hekinan	01	JP	34.88	136.98	
+1842616	Gongju	17	KR	36.46	127.12	
+1864549	Chiryū	01	JP	35.00	137.03	
+1691150	Sagay	06	PH	10.94	123.42	
+1842754	Kyosai	20	KR	34.85	128.59	
+2111325	Ōtawara	38	JP	36.87	140.03	
+1574873	Mạo Khê	22	VN	21.06	106.59	Thị Trấn Mạo Khê
+2639842	Purley	ENG	GB	51.34	-0.11	
+13118224	Bandar Saujana Utama	12	MY	3.21	101.48	
+1707324	La Paz	03	PH	15.44	120.73	
+2647793	Guildford	ENG	GB	51.24	-0.57	
+1848439	Yawata	22	JP	34.87	135.70	
+11205269	Minami-Alps	46	JP	35.62	138.46	
+1626498	Sragen	07	ID	-7.43	111.02	
+1685880	Solana	02	PH	17.65	121.69	
+2656284	Barnsley	ENG	GB	53.55	-1.48	
+1723893	Borongan	08	PH	11.61	125.43	
+1848087	Yukuhashi	07	JP	33.73	130.98	
+1697006	Oroquieta	10	PH	8.49	123.80	
+2643490	Lowestoft	ENG	GB	52.48	1.75	
+1154770	Ban Ko Sire	62	TH	7.89	98.43	
+1735148	Serendah	12	MY	3.36	101.60	
+1850396	Tenri	28	JP	34.58	135.83	
+1850708	Tanabe	43	JP	33.73	135.37	
+6822130	Musashimurayama	40	JP	35.74	139.43	
+1926020	Uwajima	05	JP	33.22	132.56	
+1723481	Buenavista	13	PH	8.98	125.41	
+1845020	Tongyeong	20	KR	34.85	128.43	
+2653148	Chingford	ENG	GB	51.63	0.00	
+1700980	Mariano	10	PH	8.83	125.12	
+1633308	Pagar Alam	32	ID	-4.03	103.25	
+2643186	Maidenhead	ENG	GB	51.52	-0.72	
+1857844	Maebaru-chūō	07	JP	33.56	130.20	
+11127679	Eniwa	12	JP	42.89	141.58	
+6822115	Rittō	35	JP	35.03	136.00	
+1865309	Anan	39	JP	33.92	134.65	
+1715804	Danao	07	PH	10.52	124.03	
+1585660	Châu Đốc	91	VN	10.70	105.12	Chau GJoc
+2637142	Stafford	ENG	GB	52.81	-2.12	
+1700179	Mauban	40	PH	14.19	121.73	
+6822165	Tsurugashima	34	JP	35.96	139.40	
+1294041	Taungdwingyi	15	MM	20.01	95.55	
+1710770	Indang	40	PH	14.20	120.88	
+2635042	Uxbridge	ENG	GB	51.55	-0.48	
+9292220	Duyên Hải	86	VN	9.63	106.49	
+8668557	Núi Thành	48	VN	15.43	108.66	
+1572565	Nghĩa Lộ	15	VN	21.60	104.52	
+1606418	Saraburi	37	TH	14.53	100.92	
+1150007	Trang	65	TH	7.56	99.61	
+8628059	Thái Hòa	40	VN	18.92	104.97	
+1569856	Từ Sơn	24	VN	21.10	105.97	
+1606386	Sattahip	46	TH	12.67	100.90	
+11244752	Ban Khoan	22	LA	20.35	100.09	
+426272	Gitega	13	BI	-3.43	29.92	
+1825978	Preaek Prasab	09	KH	12.35	106.04	
+1820906	Bandar Seri Begawan	02	BN	4.89	114.94	
+1563241	Uông Bí	22	VN	21.03	106.77	Thành Phố Uông Bí
+1153081	Kanchanaburi	50	TH	14.00	99.55	
+1608232	Nong Khai	17	TH	17.88	102.74	
+1606588	Samut Sakhon	55	TH	13.55	100.27	
+1607708	Phitsanulok	12	TH	16.82	100.26	
+1575703	Long Mỹ	92	VN	9.68	105.57	
+1606147	Songkhla	68	TH	7.20	100.60	
+1831173	Kampong Cham	02	KH	11.99	105.46	
+3382160	Cayenne	GF	GF	4.94	-52.33	
+1612696	Ban Tha Kham	40	TH	13.64	100.44	
+1617111	Ban Lam Luk Ka	39	TH	13.98	100.78	
+285787	Kuwait City	02	KW	29.37	47.97	
+1607284	Prachantakham	74	TH	14.06	101.52	
+1153090	Kamphaeng Phet	11	TH	16.48	99.52	
+13535606	Ngã Năm	92	VN	9.57	105.60	
+1611407	Chaiyaphum	26	TH	15.81	102.03	
+1605215	Uttaradit	10	TH	17.63	100.09	
+1609032	Lop Buri	34	TH	14.80	100.65	
+1562176	Trảng Bom	75	VN	10.95	107.01	
+1155139	Ban Pong	52	TH	13.82	99.88	
+1616464	Na Di	74	TH	14.12	101.78	
+1607512	Phra Phutthabat	37	TH	14.73	100.80	
+1831898	Anlong Veaeng	27	KH	14.23	104.08	
+1652203	Xam Nua	03	LA	20.42	104.05	
+1585639	Châu Phong	91	VN	10.72	105.13	
+2108502	Honiara	14	SB	-9.43	159.95	
+9643221	Trần Văn Thời	96	VN	9.08	104.98	
+1153557	Chumphon	58	TH	10.50	99.18	
+1609610	Klaeng	47	TH	12.78	101.65	
+1581349	Hà Giang	08	VN	22.82	104.98	
+1586288	Cần Giờ	79	VN	10.41	106.95	
+1610469	Kalasin	23	TH	16.43	103.51	
+1655559	Luang Prabang	17	LA	19.89	102.15	
+921815	Mamoudzou	97611	YT	-12.78	45.23	
+1561907	Xóm Cái Nước	91	VN	9.80	105.10	
+1570819	Phong Thạnh	96	VN	9.32	105.35	
+1587919	Bỉm Sơn	38	VN	20.08	105.86	
+1606033	Suphan Buri	51	TH	14.47	100.12	
+2410763	São Tomé	02	ST	0.34	6.73	
+1566346	Thái Bình	33	VN	20.45	106.34	
+1150275	Tha Maka	50	TH	13.90	99.77	
+7910088	Tân Uyên	79	VN	11.08	106.79	
+1822768	Pursat	12	KH	12.54	103.92	
+1117652	Ban Talat Yai	62	TH	7.88	98.40	
+1576757	Phước Bửu	79	VN	10.53	107.40	Thị Trấn Phước Bửu
+3576022	Saint John’s	04	AG	17.12	-61.84	
+1608900	Maha Sarakham	24	TH	16.18	103.30	
+1582367	Đố Sơn	31	VN	20.71	106.79	GJo Son
+1607532	Phra Nakhon Si Ayutthaya	36	TH	14.35	100.58	
+1607737	Phetchabun	14	TH	16.42	101.16	
+1586295	Cần Đước	80	VN	10.51	106.60	Can GJuoc
+7304197	Mũi Né	68	VN	10.93	108.28	
+1154689	Ko Samui	60	TH	9.54	99.94	
+1611439	Chachoengsao	44	TH	13.69	101.07	
+13680012	Yên Nghĩa	01	VN	20.95	105.73	
+1153807	Cha-am	56	TH	12.80	99.97	
+1572696	Ngải Giao	79	VN	10.65	107.25	Thị Trấn Ngải Giao
+3573890	Port of Spain	05	TT	10.67	-61.52	
+1608057	Pak Chong	27	TH	14.71	101.42	
+7828758	Saipan	110	MP	15.21	145.75	
+1150452	Takua Pa	61	TH	8.87	98.34	
+1608409	Narathiwat	31	TH	6.43	101.82	
+1151063	Pran Buri	57	TH	12.38	99.90	
+1572614	Nga Sơn	38	VN	20.01	105.97	
+1584023	Đầm Hà	22	VN	21.35	107.60	Thị Trấn Đầm Hà|Thi Tran GJam Ha
+1606030	Surin	29	TH	14.88	103.49	
+1149698	Phetchaburi	56	TH	13.11	99.94	
+1611026	Chum Phae	22	TH	16.54	102.10	
+1606939	Sadao	68	TH	6.64	100.42	
+1591538	Bắc Kạn	19	VN	22.15	105.83	
+1606239	Si Sa Ket	30	TH	15.11	104.33	
+8550302	Sao Vàng	38	VN	19.89	105.46	Thị Trấn Sao Vàng
+1152188	Mae Sot	08	TH	16.72	98.57	
+1822827	Phumĭ Yoŭl Toŭng	19	KH	11.28	104.74	
+1829516	Bavet	18	KH	11.06	106.14	
+1607978	Pattani	69	TH	6.87	101.25	
+1587406	Hoàn Lão	44	VN	17.58	106.53	
+1607779	Phatthalung	66	TH	7.62	100.08	
+1152468	Lamphun	05	TH	18.58	99.01	
+1605069	Warin Chamrap	75	TH	15.19	104.86	
+8456741	Lai Châu	12	VN	22.40	103.46	
+1606050	Su-ngai Kolok	31	TH	6.03	101.97	
+9534593	Ấp Một	92	VN	9.84	105.54	
+1605467	Tha Yang	56	TH	12.96	99.91	
+1614465	Ban Phaeo	55	TH	13.59	100.11	
+1619602	Bang Bua Thong	38	TH	13.92	100.42	
+1608239	Nong Khae	37	TH	14.34	100.87	
+4035413	Apia	10	WS	-13.83	-171.77	
+2110257	Tarawa	01	KI	1.33	172.98	
+1156257	Ban Na	09	TH	17.02	99.73	
+1583882	Đan Phượng	01	VN	21.09	105.66	GJan Phuong
+13405688	Óc Eo	91	VN	10.24	105.16	
+1566545	Tây Tựu	01	VN	21.07	105.73	
+8612792	Lương Bằng	33	VN	20.74	106.06	
+1580160	Hưng Mỹ	96	VN	8.90	104.98	
+1565164	Thới Bình	96	VN	9.36	105.10	
+2413876	Banjul	01	GM	13.45	-16.58	
+1563683	Hồng Lĩnh	42	VN	18.53	105.71	
+1561914	Cái Đôi Vàm	96	VN	8.86	104.81	Cai GJoi Vam
+1568759	Quán Hàu	44	VN	17.40	106.64	
+2135171	Port-Vila	18	VU	-17.74	168.31	
+9081358	Dương Minh Châu	80	VN	11.38	106.23	
+1562278	Long Hải	79	VN	10.39	107.24	Xã Long Hải
+8701253	A Yun Pa	52	VN	13.40	108.44	
+1568616	Đông Phú	48	VN	15.67	108.22	GJong Phu
+1581225	Hàm Ninh	91	VN	10.18	104.05	
+1577859	Lam Sơn	38	VN	19.90	105.41	Thị Trấn Lam Sơn
+2993458	Monaco	00	MC	43.74	7.42	
+1570880	Phố Lu	15	VN	22.32	104.19	Thị Trấn Phố Lu
+1580541	Hội An	48	VN	15.88	108.33	
+10126715	Gành Hào	96	VN	9.03	105.42	
+1584725	Cô Tô	91	VN	10.35	105.02	
+1573570	Năm Căn	96	VN	8.76	104.99	
+1586384	Cam Lộ	44	VN	16.81	106.99	
+1586052	Cát Bà	31	VN	20.73	107.05	
+3577154	Oranjestad		AW	12.52	-70.03	
+1563490	Tu Bông	56	VN	12.77	109.30	
+3580661	George Town	10346796	KY	19.29	-81.37	
+1594188	An Trạch	96	VN	9.07	105.40	
+1579019	Kiến An	91	VN	10.57	105.37	
+3042091	Saint Helier	3237864	JE	49.19	-2.10	
+1575655	Long Thành	75	VN	10.79	106.95	
+8725037	Quảng Phú	66	VN	12.82	108.08	
+2411585	Gibraltar		GI	36.14	-5.35	
+4033936	Papeete	01	PF	-17.53	-149.57	
+3042237	Douglas	9782170	IM	54.15	-4.48	
+8336885	Núi Sập	91	VN	10.26	105.27	
+2113779	Majuro	190	MH	7.09	171.38	
+1579635	Khánh Hòa	91	VN	10.68	105.17	
+9000266	Phú Quý	68	VN	10.52	108.93	
+1570243	Phước An	66	VN	12.71	108.30	
+1560551	Xuân Mai	01	VN	20.90	105.58	
+12382295	Quang Minh	01	VN	21.19	105.77	
+3577887	Kingstown	04	VC	13.16	-61.23	
+1578904	Kim Liên	40	VN	18.88	105.32	
+1562538	Vị Thanh	92	VN	9.78	105.47	
+1573844	Na Dương	20	VN	21.70	106.96	Thị Trấn Na Dương
+8549745	Vân Du	38	VN	20.15	105.73	Thị Trấn Vân Du
+1574109	Mỹ Lại	51	VN	15.19	108.89	
+1574113	Mỹ Khê	51	VN	15.15	108.90	
+1567523	Nha Bích	75	VN	11.49	106.69	
+1586798	Buôn Trấp	66	VN	12.48	108.03	
+12261368	Quảng Trị	44	VN	16.75	107.18	thị xã Quảng Trị
+1567167	Tam Giang	96	VN	8.80	105.18	
+11496088	Kiên Hải	91	VN	9.97	104.85	
+241131	Victoria	26	SC	-4.62	55.46	
+1564075	Tràm Chim	82	VN	10.67	105.56	
+4032402	Nuku‘alofa	02	TO	-21.14	-175.20	
+8673396	Lý Sơn	51	VN	15.37	109.12	
+1564589	Tiên Yên	22	VN	21.33	107.41	Thị Trấn Tiên Yên
+1592500	Ấp Phước Tĩnh	79	VN	10.40	107.18	
+1583475	Diễn Thành	40	VN	18.98	105.60	
+8724987	Ea Drăng	66	VN	13.20	108.21	
+1574257	Mường Lay	11	VN	22.00	103.13	
+3041563	Andorra la Vella	07	AD	42.51	1.52	
+1571725	Nước Hai	04	VN	22.74	106.15	Thị Trấn Nước Hai
+1583752	Đất Đỏ	79	VN	10.49	107.27	Thị Trấn Đất Đỏ|Thi Tran GJat GJo
+1565969	Thất Khê	20	VN	22.26	106.47	Thị Trấn Thất Khê
+3576812	Castries	03	LC	14.00	-61.01	
+4795467	Charlotte Amalie	030	VI	18.34	-64.93	
+8637813	Nghèn	42	VN	18.45	105.78	
+1563704	Trùng Khánh	04	VN	22.84	106.52	Thị Trấn Trùng Khánh
+1570909	Ba Chẽ	22	VN	21.27	107.28	Thị Trấn Ba Chẽ
+1572249	Nhà Bè	79	VN	10.70	106.74	
+8628018	Bản Na Hỷ	40	VN	19.56	104.53	
+3575635	Roseau	04	DM	15.30	-61.39	
+3042287	Saint Peter Port	6417228	GG	49.46	-2.54	
+1590225	Ít Ong	14	VN	21.52	104.03	
+8473997	Việt Quang	08	VN	22.42	104.81	Thị Trấn Việt Quang
+1587026	Ea Pốc	66	VN	12.78	108.07	
+8993961	Khánh Hải	56	VN	11.59	109.04	
+1570209	Phước Hòa	75	VN	12.10	107.12	
+8551473	Bo	25	VN	20.67	105.54	
+1593889	Ấp Bình Châu	79	VN	10.55	107.55	
+8746448	Ea T’ling	68	VN	12.59	107.90	
+1591236	Bà Nà	48	VN	15.98	107.98	
+1566029	Phú Lộc	92	VN	9.43	105.74	
+3421319	Nuuk	07	GL	64.18	-51.72	
+3582672	Belmopan	02	BZ	17.25	-88.76	
+4035715	Avarua	11695425	CK	-21.21	-159.78	
+2611396	Tórshavn	ST	FO	62.01	-6.77	
+3575551	Basseterre	03	KN	17.30	-62.72	
+5881576	Pago Pago	010	AS	-14.28	-170.70	
+3579732	Basse-Terre	GP	GP	16.00	-61.73	
+3041732	Mariehamn	211	AX	60.10	19.93	
+3513563	Kralendijk	BO	BQ	12.15	-68.27	
+3577430	Road Town		VG	18.43	-64.62	
+3579925	Saint George's	03	GD	12.05	-61.75	
+2081986	Palikir	02	FM	6.92	158.16	
+2562305	Valletta	60	MT	35.90	14.51	
+2110394	Funafuti	FUN	TV	-8.52	179.19	
+3424934	Saint-Pierre	97502	PM	46.78	-56.18	
+3579132	Gustavia		BL	17.90	-62.85	
+3578851	Marigot		MF	18.07	-63.08	
+3042030	Vaduz	11	LI	47.14	9.52	
+3168070	San Marino	07	SM	43.94	12.45	
+3576994	Cockburn Town		TC	21.46	-71.14	
+2729907	Longyearbyen	21	SJ	78.22	15.65	
+3426691	Stanley		FK	-51.69	-57.86	
+3573374	The Valley	11205396	AI	18.22	-63.06	
+12226438	Ciudad de la Paz	10	GQ	1.59	10.82	
+3513392	Philipsburg		SX	18.03	-63.05	
+2078127	Flying Fish Cove		CX	-10.42	105.68	
+4034821	Mata-Utu	98613	WF	-13.28	-176.17	
+7626461	Yaren	14	NR	-0.55	166.93	
+4044012	Hagåtña	AN	GU	13.48	144.75	
+3573197	Hamilton	03	BM	32.29	-64.78	
+2161314	Kingston		NF	-29.05	167.97	
+3370903	Jamestown	02	SH	-15.92	-5.72	
+4036284	Alofi		NU	-19.05	-169.92	
+7304591	West Island		CC	-12.16	96.82	
+4030723	Adamstown		PN	-25.07	-130.10	
+1546102	Port-aux-Français	03	TF	-49.35	70.22	
+3426466	Grytviken		GS	-54.28	-36.51	
+3578069	Plymouth	01	MS	16.71	-62.21	
+8063361	Ngerulmud	07	PW	7.50	134.62	
+vn1	Sa Pa	15	VN	22.34	103.84	
+vn2	Côn Đảo	79	VN	8.68	106.61	
+vn3	Mộc Châu	14	VN	20.85	104.64	
+vn4	Mai Châu	25	VN	20.66	105.08	
+vn6	Tam Đảo	25	VN	21.46	105.65	
+vn7	Đồng Văn	08	VN	23.28	105.36	
+vn9	Cù Lao Chàm	48	VN	15.95	108.51	
+vn10	Phong Nha	44	VN	17.59	106.28	
+vn12	Tam Cốc	37	VN	20.22	105.92	

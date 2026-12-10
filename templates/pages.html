@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Mọi trang · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">tree</span></p>
+<h1>Mọi trang</h1>
+<p class="lead">Mọi trang trên hoangphucle.com, mỗi trang một dòng. Trang nào chưa có nội dung thì chưa hiện ở đây.</p>
+<ul class="pages-list">
+  {% for page in pages %}
+  <li><a href="{{ page.url }}"><span class="pages-path">{{ page.path }}</span> <span class="pages-name">{{ page.name }}</span></a><span class="pages-about">{{ page.about }}</span></li>
+  {% endfor %}
+</ul>
+{% endblock %}

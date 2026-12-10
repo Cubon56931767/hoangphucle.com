@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Trợ lý AI trên web · Quản trị · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1>Trợ lý AI trên web</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="meta">Khách nhắn ở <a href="{{ url_for('tro_ly_page') }}">/tro-ly</a>, lễ tân AI trả lời. Lễ tân: {% if dang_truc %}<strong>đang trực</strong>{% else %}<strong>đang nghỉ</strong> (không hỏi trang trong 90 giây qua){% endif %}.{% if not co_token %} Chưa có <code>TRO_LY_WEB_TOKEN</code> trong .env nên lễ tân chưa nối được.{% endif %} Bạn trả lời ở đây thì khách thấy nếu còn mở trang hoặc quay lại trong cùng phiên trình duyệt; khách không để lại cách liên hệ thì đây là cách duy nhất. Tin tự xoá sau {{ giu_ngay }} ngày.</p>
+{% if cuoc %}
+{% for c in cuoc %}
+<article class="admin-item" id="p-{{ c.phien }}">
+  <h2>Cuộc trò chuyện từ {{ c.bat_dau|vn_time }}</h2>
+  <p class="meta">{{ c.so_tin }} tin · mã <code>{{ c.phien[:8] }}</code></p>
+  <ol class="tro-ly-tin">
+    {% for item in c.tin %}
+    <li class="tro-ly-dong tro-ly-dong-{{ item.ai }}"><span class="tro-ly-ai">{{ 'Khách' if item.ai == 'khach' else item.ten }} · {{ item.luc|vn_time }}</span><p>{{ item.noi_dung }}</p></li>
+    {% endfor %}
+  </ol>
+  <form class="stack" method="post" action="{{ url_for('admin_tro_ly_tra_loi', phien=c.phien) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="sr-only" for="tra-{{ c.phien }}">Trả lời</label>
+    <textarea id="tra-{{ c.phien }}" name="noi_dung" rows="2" placeholder="Trả lời với tư cách Phúc..."></textarea>
+    <div class="admin-actions">
+      <button class="btn" type="submit">Gửi</button>
+    </div>
+  </form>
+  <form method="post" action="{{ url_for('admin_tro_ly_xoa', phien=c.phien) }}" data-confirm="Xoá hẳn cuộc trò chuyện này?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-quiet" type="submit">Xoá cuộc trò chuyện</button>
+  </form>
+</article>
+{% endfor %}
+{% else %}
+<p>Chưa có ai nhắn.</p>
+{% endif %}
+{% endblock %}

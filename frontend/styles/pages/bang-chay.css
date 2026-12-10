@@ -1,0 +1,337 @@
+/* ==========================================================================
+   Bảng giá chạy dưới thanh menu (templates/_bang_chay.html, frontend/src/bang-chay.ts)
+   Chỉ dùng biến màu (--board-up, --board-down, --board-ref, --ink, --muted, --rule, --panel), nên hợp cả
+   giao diện tối, giao diện sáng, và mọi kiểu sáng sau này chỉ đổi biến.
+   Chạy bằng transform: hai bản giống nhau nối đuôi, dịch đúng nửa chiều dài thì quay về đầu, không thấy chỗ nối.
+   Cao cố định để trang không giật khi chữ đổi hay font tải xong.
+   ========================================================================== */
+
+.bang-chay {
+  --bc-cao: 2.125rem;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: var(--bc-cao);
+  margin-top: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-mono, var(--mono));
+  font-size: var(--fs-xs);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  contain: layout paint;
+}
+
+/* Khách bấm × (site.js đặt dấu này ngay trong <head>), chế độ đọc, bản in: không có dải. */
+html[data-bang-chay="an"] .bang-chay,
+html.reader .bang-chay {
+  display: none;
+}
+
+@media print {
+  .bang-chay {
+    display: none;
+  }
+}
+
+/* Chấm trạng thái: xanh nhấp nháy trong giờ giao dịch, xám ngoài giờ. Bấm vào là tới trang Thị trường. */
+.bc-tt {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.7rem;
+  border-right: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.92em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bc-tt:hover {
+  color: var(--ink);
+}
+
+.bc-cham {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.7;
+}
+
+.bang-chay[data-live="1"] .bc-cham {
+  background: var(--board-up);
+  box-shadow: 0 0 6px var(--board-up);
+  opacity: 1;
+}
+
+/* Điện thoại hẹp: chỉ để chấm, chữ trạng thái vẫn còn cho trình đọc màn hình. */
+@media (max-width: 30rem) {
+  .bc-tt {
+    padding: 0 0.6rem;
+  }
+
+  .bc-tt-chu {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Khung nhìn: mờ dần ở hai mép, theo màu nền nào cũng được (dùng mask, không dùng màu). */
+.bc-khung {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1.25rem), transparent);
+}
+
+.bc-chay {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: bc-chay var(--bc-thoi-gian, 40s) linear infinite;
+  will-change: transform;
+}
+
+/* Rê chuột, bấm Tab tới, hay dải đã cuộn khuất: dừng lại. */
+.bang-chay:hover .bc-chay,
+.bang-chay:focus-within .bc-chay,
+.bang-chay.bc-khuat .bc-chay {
+  animation-play-state: paused;
+}
+
+@keyframes bc-chay {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.bc-day,
+.bc-ds {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mỗi bản dài ít nhất bằng khung nhìn, để dải ít ô vẫn liền mạch, không hở khoảng trống ở mép phải. */
+.bc-day {
+  flex: none;
+  height: 100%;
+  min-width: 100cqi;
+}
+
+.bc-day > li,
+.bc-ds > li {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.bc-day > li::after,
+.bc-ds > li::after {
+  content: "";
+  width: 1px;
+  height: 0.9rem;
+  background: var(--rule);
+}
+
+.bc-o {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: var(--radius-s);
+}
+
+.bc-o:hover .bc-ten {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.bc-o:focus-visible,
+.bc-tt:focus-visible,
+.bc-an:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.bc-ten {
+  color: var(--bright, var(--ink));
+  font-weight: 600;
+}
+
+.bc-ghi {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+
+.bc-doi {
+  color: var(--board-ref);
+}
+
+.bc-o[data-dir="up"] .bc-doi {
+  color: var(--board-up);
+}
+
+.bc-o[data-dir="down"] .bc-doi {
+  color: var(--board-down);
+}
+
+/* Mũi tên cho người khó phân biệt màu. Dòng thứ hai bảo trình đọc màn hình bỏ qua (chữ tăng, giảm đã có). */
+.bc-o[data-dir="up"] .bc-doi::before {
+  content: "▲ ";
+  content: "▲ " / "";
+}
+
+.bc-o[data-dir="down"] .bc-doi::before {
+  content: "▼ ";
+  content: "▼ " / "";
+}
+
+.bc-ghi:empty,
+.bc-doi:empty {
+  display: none;
+}
+
+/* Danh sách đứng yên: trình đọc màn hình đọc một lần (bản chạy bị aria-hidden). Bình thường ẩn khỏi mắt;
+   khách bấm Tab tới thì hiện ra thay cho bản chạy, cuộn ngang được, để thấy rõ ô đang chọn. */
+.bc-ds {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  clip-path: inset(50%);
+}
+
+.bc-ds::-webkit-scrollbar {
+  display: none;
+}
+
+.bc-ds:focus-within {
+  clip-path: none;
+}
+
+.bc-khung:focus-within {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.bc-khung:focus-within .bc-chay {
+  visibility: hidden;
+}
+
+/* Giảm chuyển động (theo máy hoặc nút trong Tuỳ chỉnh hiển thị): không chạy, chỉ một hàng đứng yên kéo ngang được. */
+@media (prefers-reduced-motion: reduce) {
+  .bc-chay {
+    display: none;
+  }
+
+  .bc-ds {
+    clip-path: none;
+    scrollbar-width: thin;
+  }
+
+  .bc-khung {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), transparent);
+  }
+}
+
+html[data-motion="reduce"] .bc-chay {
+  display: none;
+}
+
+html[data-motion="reduce"] .bc-ds {
+  clip-path: none;
+  scrollbar-width: thin;
+}
+
+html[data-motion="reduce"] .bc-khung {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), transparent);
+}
+
+/* Nút ẩn dải. Bật lại trong hộp Tuỳ chỉnh hiển thị (nút ⚙). */
+.bc-an {
+  flex: none;
+  width: var(--bc-cao);
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-base);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bc-an:hover {
+  color: var(--ink);
+}
+
+/* Số vừa đổi thì nháy nền: xanh khi tăng, đỏ khi giảm. Giảm chuyển động thì không nháy, không nhấp nháy chấm. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .bang-chay[data-live="1"] .bc-cham {
+    animation: bc-dap 2s ease-in-out infinite;
+  }
+
+  html:not([data-motion="reduce"]) .bc-o.bc-nhay {
+    animation: bc-nhay 1.2s ease-out;
+  }
+
+  html:not([data-motion="reduce"]) .bc-o.bc-nhay-len {
+    animation: bc-nhay-len 1.2s ease-out;
+  }
+
+  html:not([data-motion="reduce"]) .bc-o.bc-nhay-xuong {
+    animation: bc-nhay-xuong 1.2s ease-out;
+  }
+}
+
+@keyframes bc-dap {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes bc-nhay {
+  from {
+    background-color: color-mix(in srgb, var(--board-ref) 28%, transparent);
+  }
+}
+
+@keyframes bc-nhay-len {
+  from {
+    background-color: color-mix(in srgb, var(--board-up) 30%, transparent);
+  }
+}
+
+@keyframes bc-nhay-xuong {
+  from {
+    background-color: color-mix(in srgb, var(--board-down) 30%, transparent);
+  }
+}

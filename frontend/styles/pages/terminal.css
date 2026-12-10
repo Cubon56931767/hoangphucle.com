@@ -1,0 +1,356 @@
+/* ==========================================================================
+   Dòng lệnh gõ được ở đầu mỗi trang (static/terminal.js)
+   - Nút "›_" trên thanh trên cùng (.tty-header-btn, kiểu ở pages/menu-gon.css) hay phím ` mở khung .tty ở đầu <main>.
+     Hai giao diện Studio giấu dòng "visitor@hoangphucle.com:~$ ..." (legacy.css); nếu dòng đó hiện thì khung mở
+     ngay dưới nó. Khung là cửa sổ Terminal sáng kiểu macOS như trang chủ (Studio Đêm tự tạo bản tối từ đây).
+   - Ô gõ luôn từ 16px trở lên, để iPhone không tự phóng to trang khi chạm vào.
+   - Không có JavaScript thì không có nút, không có khung.
+   ========================================================================== */
+
+/* --- Khung dòng lệnh --- */
+
+.tty {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 54rem;
+  min-width: 0;
+  margin: -0.25rem 0 1.75rem;
+  border: 1px solid var(--field-rule);
+  background: rgba(3, 6, 3, 0.96);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55), 0 0 44px rgba(61, 255, 122, 0.06);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.tty[hidden] {
+  display: none;
+}
+
+.tty:focus-within {
+  border-color: var(--accent);
+}
+
+.tty-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.3rem 0.4rem 0.3rem 0.8rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* Ba chấm của thanh tiêu đề, chỉ một phần tử (giống cửa sổ ở trang chủ). */
+.tty-dots {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 1rem 0 0 var(--field-rule), 2rem 0 0 var(--rule);
+}
+
+.tty-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tty-close,
+.tty-chips button {
+  min-height: 2rem;
+  padding: 0.1rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.tty-close {
+  flex: none;
+}
+
+.tty-close:hover,
+.tty-chips button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tty-close:focus-visible,
+.tty-chips button:focus-visible,
+.tty-body a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Kết quả cuộn trong khung, phần còn lại của trang không nhảy. Điện thoại: không cao quá nửa màn hình. */
+.tty-body {
+  max-height: min(22rem, 52vh);
+  min-height: 5rem;
+  padding: 0.8rem 1rem 0.2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tty-block {
+  margin: 0 0 0.6rem;
+}
+
+.tty-line {
+  margin: 0 0 0.2rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tty-cmd {
+  color: var(--accent);
+}
+
+.tty-ps {
+  margin-right: 0.2ch;
+  color: var(--muted);
+}
+
+.tty-dim {
+  color: var(--muted);
+}
+
+.tty-err {
+  color: var(--error-ink);
+}
+
+.tty-head {
+  color: var(--bright);
+  font-weight: 700;
+}
+
+.tty-links a {
+  display: inline-block;
+}
+
+.tty-rows {
+  display: grid;
+  grid-template-columns: fit-content(14ch) minmax(0, 1fr);
+  gap: 0.1rem 1.25rem;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.tty-rows dt {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.tty-rows dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.tty-pre {
+  margin: 0.2rem 0 0.4rem;
+  overflow-x: auto;
+  color: var(--soft);
+  font: inherit;
+  line-height: 1.25;
+  white-space: pre;
+}
+
+.tty-form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 1rem 0.5rem;
+}
+
+.tty-ps1 {
+  flex: none;
+  color: var(--accent);
+}
+
+.tty-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.2rem 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bright);
+  caret-color: var(--accent);
+  font: inherit;
+  /* Dưới 16px thì iPhone tự phóng to trang khi chạm vào ô, kể cả khi khách chọn cỡ chữ nhỏ. */
+  font-size: max(16px, 1rem);
+}
+
+.tty-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.tty-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0 1rem 0.8rem;
+}
+
+.tty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tty-tip {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+}
+
+/* Máy cảm ứng: không có phím Tab hay Esc, và nút cần to hơn cho ngón tay. */
+@media (hover: none) {
+  .tty-tip {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .tty-close,
+  .tty-chips button {
+    min-height: 2.75rem;
+    padding: 0.1rem 0.85rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .tty-dots {
+    display: none;
+  }
+
+  .tty-body,
+  .tty-form,
+  .tty-foot {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .tty-rows {
+    grid-template-columns: fit-content(11ch) minmax(0, 1fr);
+    gap: 0.1rem 0.9rem;
+  }
+}
+
+/* Mở khung và dòng mới: hiện nhẹ, không gõ từng chữ. Tắt hẳn khi máy bật giảm chuyển động hay chế độ đọc. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]):not(.reader) .tty:not([hidden]) {
+    animation: tty-in var(--dur-normal) var(--ease-out) both;
+  }
+
+  html:not([data-motion="reduce"]):not(.reader) .tty-block {
+    animation: tty-fade var(--dur-fast) ease-out both;
+  }
+}
+
+@keyframes tty-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes tty-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media print {
+  .tty {
+    display: none !important;
+  }
+}
+
+/* --- Giao diện sáng "Studio" --- */
+
+html[data-theme="light"] .tty {
+  --ink: var(--s-term-ink, #1f2430);
+  --bright: var(--s-term-ink, #1f2430);
+  --soft: var(--s-term-ink, #1f2430);
+  --muted: var(--s-term-muted, #575c6b);
+  --rule: var(--s-border, rgba(22, 22, 26, 0.07));
+  --field-rule: var(--s-border-strong, rgba(22, 22, 26, 0.15));
+  --accent: var(--s-term-accent, #4338ca);
+  margin-top: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  background: var(--s-term-bg, #ffffff);
+  box-shadow:
+    0 0 0 1px rgba(22, 22, 26, 0.06),
+    0 24px 60px -18px rgba(79, 70, 229, 0.3),
+    0 10px 30px rgba(30, 30, 60, 0.08);
+  color: var(--s-term-ink, #1f2430);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+}
+
+html[data-theme="light"] .tty:focus-within {
+  box-shadow:
+    0 0 0 2px rgba(67, 56, 202, 0.45),
+    0 24px 60px -18px rgba(79, 70, 229, 0.3),
+    0 10px 30px rgba(30, 30, 60, 0.08);
+}
+
+html[data-theme="light"] .tty-bar {
+  background: var(--s-term-bar, linear-gradient(180deg, #fdfdfe 0%, #f2f1f6 100%));
+  font-weight: 500;
+}
+
+html[data-theme="light"] .tty-title {
+  text-align: center;
+}
+
+/* Ba nút đỏ, vàng, xanh của cửa sổ macOS, như cửa sổ ở trang chủ (sang-a.css). */
+html[data-theme="light"] .tty-dots {
+  margin-right: 1.75rem;
+  background: #ff5f57;
+  box-shadow: 1rem 0 0 #febc2e, 2rem 0 0 #28c840;
+}
+
+html[data-theme="light"] .tty-close,
+html[data-theme="light"] .tty-chips button {
+  border: 1px solid var(--s-border-strong, rgba(22, 22, 26, 0.15));
+  border-radius: var(--radius-pill);
+  background: var(--s-surface, rgba(255, 255, 255, 0.7));
+  color: var(--s-term-ink, #1f2430);
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+html[data-theme="light"] .tty-close:hover,
+html[data-theme="light"] .tty-chips button:hover {
+  border-color: var(--accent);
+  background: var(--s-surface-2, #f5f3ef);
+  color: var(--s-term-ink, #1f2430);
+}
+
+/* Ô gõ không có khung riêng: cả cửa sổ đã sáng viền khi đang gõ (.tty:focus-within ở trên). */
+html[data-theme="light"][data-sang] .tty-input:focus-visible {
+  outline: 0;
+}
+
+html[data-theme="light"] .tty-err {
+  color: var(--error-ink, #b3261e);
+}

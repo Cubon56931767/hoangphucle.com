@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ ten }} · Hoàng Phúc{% endblock %}
+{% block description %}LaTeX Editor miễn phí: viết LaTeX trên trình duyệt, xem PDF bên cạnh, cùng sửa với bạn bè, gõ tiếng Việt được ngay.{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='latex/latex.css') }}">{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">latex --moi</span></p>
+<h1>{{ ten }}</h1>
+<p class="lead">Viết LaTeX ngay trên trình duyệt, xem PDF bên cạnh, rủ bạn cùng sửa một lúc. Không cần cài gì, gõ tiếng Việt được ngay.</p>
+
+<ul class="lx-tinh-nang">
+  <li><strong>Mã bên trái, PDF bên phải.</strong> Bấm Ctrl+S (hay Cmd+S) là dịch. Bấm đúp vào PDF là nhảy tới dòng mã tương ứng, và ngược lại.</li>
+  <li><strong>Cùng sửa một lúc.</strong> Thấy con trỏ của bạn bè, bình luận ngay trên đoạn chữ, trò chuyện trong dự án.</li>
+  <li><strong>Lỗi dễ hiểu.</strong> Nhật ký dịch được tách thành từng lỗi, có gợi ý tiếng Việt, bấm vào là tới đúng dòng.</li>
+  <li><strong>Lịch sử từng file.</strong> Xem ai sửa gì, so sánh, lấy lại bản cũ, đặt tên cho các mốc quan trọng.</li>
+  <li><strong>Mẫu có sẵn.</strong> {% for k, m in mau.items() %}{{ m.ten }}{{ ", " if not loop.last else "." }}{% endfor %}</li>
+  <li><strong>Mang đi được.</strong> Nhập dự án từ file zip, tải về zip hay PDF bất cứ lúc nào.</li>
+</ul>
+{% if not co_trinh %}<p class="notice">Máy chủ đang cài bộ dịch LaTeX. Bạn vẫn tạo tài khoản và soạn được, dịch ra PDF sẽ mở sớm.</p>{% endif %}
+
+<div class="lx-cua">
+  <form class="lx-o" method="post" action="{{ url_for('latex_dang_nhap') }}">
+    <h2>Đăng nhập</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if sau %}<input type="hidden" name="sau" value="{{ sau }}">{% endif %}
+    <label for="dn-ten">Tên đăng nhập</label>
+    <input id="dn-ten" name="ten_dang_nhap" autocomplete="username" required maxlength="30" autocapitalize="none">
+    <label for="dn-mk">Mật khẩu</label>
+    <input id="dn-mk" name="mat_khau" type="password" autocomplete="current-password" required maxlength="200">
+    <button class="btn" type="submit">Đăng nhập</button>
+  </form>
+  <form class="lx-o" id="dang-ky" method="post" action="{{ url_for('latex_dang_ky') }}">
+    <h2>Tạo tài khoản</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="dk-ten">Tên đăng nhập</label>
+    <input id="dk-ten" name="ten_dang_nhap" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9_.\-]{2,29}" autocapitalize="none" aria-describedby="dk-ten-goi-y">
+    <p class="meta" id="dk-ten-goi-y">Chữ thường không dấu, số, dấu chấm, gạch. Bạn bè dùng tên này để mời bạn vào dự án.</p>
+    <label for="dk-hien">Tên hiển thị</label>
+    <input id="dk-hien" name="ten_hien" maxlength="40" placeholder="Ví dụ: Minh Anh">
+    <label for="dk-mk">Mật khẩu</label>
+    <input id="dk-mk" name="mat_khau" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+    <div class="hp" aria-hidden="true"><label for="website">Đừng điền ô này</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <button class="btn" type="submit">Tạo tài khoản</button>
+    <p class="meta">Không cần email. Quên mật khẩu thì nhắn Phúc để đặt lại. Tạo tài khoản là bạn đồng ý với <a href="{{ url_for('terms') }}#latex">Điều khoản sử dụng</a> và <a href="{{ url_for('privacy') }}#latex">Quyền riêng tư</a>.</p>
+  </form>
+</div>
+<p class="meta">Tài khoản mới dùng được {{ 5 }} dự án, 50 MB. Bạn quen của Phúc nhắn <a href="{{ url_for('tro_ly_page') }}">trợ lý</a> hay lễ tân để xin mã mở rộng. Mỗi lần dịch chạy trong vùng cách ly trên máy của Phúc, không có mạng; đừng để mật khẩu hay dữ liệu nhạy cảm trong dự án.</p>
+{% endblock %}

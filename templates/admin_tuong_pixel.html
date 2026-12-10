@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Tường pixel · Quản trị · Hoàng Phúc{% endblock %}
+{% macro visitor_table(rows, label) %}
+{% if rows %}
+<div class="tp-bang-khung">
+<table class="tp-bang">
+  <thead><tr><th scope="col">{{ label }}</th><th scope="col">Lượt tô</th><th scope="col">Số ô</th><th scope="col">Lần cuối</th><th scope="col">Việc</th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td><code title="{{ row.code }}">{{ row.short }}</code></td>
+      <td>{{ row.paints }}</td>
+      <td>{{ row.cells }}</td>
+      <td>{{ row.last }}</td>
+      <td>
+        <form class="inline-form" method="post" action="{{ url_for('admin_tuong_pixel_visitor') }}" data-confirm="Bỏ mọi nét của mã {{ row.short }}? Ô nào người khác đã tô đè thì giữ nguyên.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="ma" value="{{ row.code }}">
+          <button class="btn btn-quiet" type="submit">Hoàn tác<span class="sr-only"> mã {{ row.short }}</span></button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Chưa ai tô trong 24 giờ qua.</p>
+{% endif %}
+{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Tường pixel</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="meta">Mỗi khách tô một ô mỗi {{ view.cooldown }} giây (<code>TUONG_PIXEL_GIAY</code>), một mã IP tối đa {{ view.same_ip }} ô trong khoảng đó (<code>TUONG_PIXEL_CUNG_IP</code>). Quá {{ view.spike }} lượt trong {{ view.spike_minutes }} phút (<code>TUONG_PIXEL_BAO</code>) thì bot Telegram nhắn, tối đa một tin mỗi giờ{% if view.noticed %}; lần báo gần nhất lúc {{ view.noticed }}{% endif %}. Nhật ký giữ {{ view.keep_days }} ngày. Mọi việc ở đây đều ghi vào nhật ký, nên hoàn tác nhầm thì hoàn tác lại được.</p>
+
+<ul class="tp-so">
+  <li><strong>{{ view.counts.ten_minutes }}</strong> lượt trong 10 phút</li>
+  <li><strong>{{ view.counts.hour }}</strong> lượt trong 1 giờ</li>
+  <li><strong>{{ view.counts.day }}</strong> lượt trong 24 giờ</li>
+  <li><strong>{{ view.stats.painted }}</strong> trên {{ view.stats.cells }} ô có màu</li>
+  <li>Phiên <strong>{{ view.version }}</strong></li>
+</ul>
+
+<div class="tp-quan-tri">
+  <figure class="tp-quan-tri-anh">
+    <img class="tp-anh" src="{{ url_for('tuong_pixel_png', phien=view.version) }}" width="480" height="480" alt="Tường pixel lúc này">
+    <figcaption class="meta">Cột đánh số 1 tới {{ view.size }} từ trái sang phải, hàng 1 tới {{ view.size }} từ trên xuống. Trên <a href="{{ url_for('tuong_pixel_page') }}">trang tường</a>, chọn một ô là thấy số cột và hàng của nó.</figcaption>
+  </figure>
+
+  <form class="stack admin-item" method="post" action="{{ url_for('admin_tuong_pixel_area') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Hoàn tác một vùng</h2>
+    <p class="meta">Đưa mọi ô trong hình chữ nhật về đúng màu lúc đã chọn (giờ Việt Nam). Để nguyên 1, 1, {{ view.size }}, {{ view.size }} là cả tường.</p>
+    <div class="tp-o-so">
+      <div class="field"><label for="tp-x1">Từ cột</label><input id="tp-x1" name="x1" type="number" min="1" max="{{ view.size }}" value="1" required></div>
+      <div class="field"><label for="tp-y1">Từ hàng</label><input id="tp-y1" name="y1" type="number" min="1" max="{{ view.size }}" value="1" required></div>
+      <div class="field"><label for="tp-x2">Tới cột</label><input id="tp-x2" name="x2" type="number" min="1" max="{{ view.size }}" value="{{ view.size }}" required></div>
+      <div class="field"><label for="tp-y2">Tới hàng</label><input id="tp-y2" name="y2" type="number" min="1" max="{{ view.size }}" value="{{ view.size }}" required></div>
+    </div>
+    <div class="field"><label for="tp-luc">Về lúc</label><input id="tp-luc" name="luc" type="datetime-local" min="{{ view.time_min }}" max="{{ view.time_max }}" value="{{ view.time_default }}" required></div>
+    <button class="btn" type="submit">Hoàn tác vùng này</button>
+  </form>
+</div>
+
+<h2>Hoàn tác theo khách</h2>
+<p class="meta">Bỏ mọi nét của một mã trong {{ view.keep_days }} ngày qua: ô nào nét cuối là của mã đó thì về màu trước đó. Mã cookie đổi khi khách xoá cookie hay mở cửa sổ ẩn danh; mã IP thì có thể gồm nhiều người dùng chung mạng.</p>
+<form class="stack admin-item" method="post" action="{{ url_for('admin_tuong_pixel_visitor') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field"><label for="tp-ma">Mã cookie hay mã IP (đủ 32 ký tự)</label><input id="tp-ma" name="ma" type="text" autocomplete="off" spellcheck="false" minlength="32" maxlength="32" pattern="[0-9a-fA-F]{32}" required></div>
+  <button class="btn" type="submit">Hoàn tác mã này</button>
+</form>
+
+<h3>Tô nhiều nhất trong 24 giờ, theo cookie</h3>
+{{ visitor_table(view.tops.visitor, 'Mã cookie') }}
+<h3>Tô nhiều nhất trong 24 giờ, theo IP</h3>
+{{ visitor_table(view.tops.ip, 'Mã IP') }}
+
+<h2>Nhật ký gần đây</h2>
+{% if view.recent %}
+<div class="tp-bang-khung">
+<table class="tp-bang">
+  <thead><tr><th scope="col">Phiên</th><th scope="col">Lúc</th><th scope="col">Cột, hàng</th><th scope="col">Màu</th><th scope="col">Cookie</th><th scope="col">IP</th></tr></thead>
+  <tbody>
+    {% for row in view.recent %}
+    <tr>
+      <td>{{ row.id }}</td>
+      <td>{{ row.at }}</td>
+      <td>{{ row.x }}, {{ row.y }}</td>
+      <td>{{ row.name }}</td>
+      <td>{% if row.admin %}quản trị{% else %}<code>{{ row.visitor }}</code>{% endif %}</td>
+      <td>{% if not row.admin %}<code>{{ row.ip }}</code>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Chưa có ai tô.</p>
+{% endif %}
+
+<h2>Tua nhanh đã dựng</h2>
+{% if view.gallery %}
+<ul>
+  {% for item in view.gallery %}
+  <li><a href="{{ url_for('tuong_pixel_day', day=item.day, kind='gif') }}">{{ item.label }}</a> <span class="meta">{{ item.painters }} người, {{ item.paints }} lượt</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">Chưa có. Vòng nền trong serve.py dựng tua nhanh của hôm trước sau nửa đêm, lưu ở <code>content/tuong-pixel/</code>.</p>
+{% endif %}
+
+<h2>Xoá trắng cả tường</h2>
+<form class="admin-actions" method="post" action="{{ url_for('admin_tuong_pixel_clear') }}" data-confirm="Xoá trắng cả tường? Vẫn lấy lại được bằng Hoàn tác vùng về lúc trước khi xoá.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-quiet" type="submit">Xoá trắng tường</button>
+</form>
+{% endblock %}

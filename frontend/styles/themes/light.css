@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Giao diện sáng: phần nền còn lại của bản "sticker" đầu tiên.
+   Phần lớn kiểu sticker (viền mực 2px, bóng cứng, giấy dán) đã gỡ ngày 17/11/2026 vì luật Studio
+   (sang-chung.css, sang-a.css) luôn đè lên: static/site.js đặt data-sang="a" trước khi bật nền sáng.
+   File này chỉ giữ những khai báo Studio không ghi đè. Mỗi luật ở đây cũng được chép sang Studio Đêm
+   (frontend/dem.mjs). tests/test_don_css.py giữ cho phần đã gỡ không quay lại.
+   ========================================================================== */
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --accent-line: #141414;
+
+  /* Giấy dán: vài trang (pages.css, hop-thu.css...) còn dùng các màu này. */
+  --pop-yellow: #ffd43b;
+  --pop-mint: #74e8bd;
+  --pop-orange: #ffb27a;
+  --pop-red: #ff8a8a;
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 22px;
+}
+
+html[data-theme="light"] body {
+  background-attachment: scroll;
+  font-family: var(--font-sans);
+}
+
+html[data-theme="light"] .rain {
+  display: none;
+}
+
+/* --- Chữ --- */
+
+html[data-theme="light"] main h1,
+html[data-theme="light"] .hero h1 {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+html[data-theme="light"] .eyebrow {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  flex: 0 0 auto;
+  border: 0;
+}
+
+/* --- Danh sách --- */
+
+html[data-theme="light"] .entries > li {
+  margin-bottom: 12px;
+}
+
+html[data-theme="light"] .facts {
+  overflow: hidden;
+}
+
+html[data-theme="light"] .display-settings::backdrop {
+  background: rgba(255, 248, 236, 0.7);
+}
+
+/* --- Chân trang --- */
+
+html[data-theme="light"] .site-footer a {
+  text-decoration-line: underline;
+  text-decoration-color: var(--pop-yellow);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* --- Chuyển động riêng của giao diện sáng. Tắt khi người xem muốn giảm chuyển động. --- */
+
+@keyframes studio-wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  30% { transform: rotate(4deg) scale(1.06); }
+  60% { transform: rotate(-4deg); }
+}
+
+@keyframes studio-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="light"]:not([data-motion="reduce"]):not(.reader) .tile:hover .eyebrow {
+    animation: studio-wiggle 520ms var(--ease-out);
+  }
+
+  html[data-theme="light"]:not([data-motion="reduce"]):not(.reader) .error-digit {
+    display: inline-block;
+    animation: studio-float 3.2s ease-in-out infinite;
+  }
+
+  html[data-theme="light"]:not([data-motion="reduce"]):not(.reader) .error-digit:nth-child(2) {
+    animation-delay: -1s;
+  }
+
+  html[data-theme="light"]:not([data-motion="reduce"]):not(.reader) .error-digit:nth-child(3) {
+    animation-delay: -2s;
+  }
+}
+
+/* --- Sửa sau lượt rà toàn bộ trang ngày 03/11/2026 --- */
+
+/* Khung Spotify luôn chữ trắng trên nền đen, kể cả khi nằm trong cửa sổ dòng lệnh chữ đậm. */
+html[data-theme="light"] .spotify-credit,
+html[data-theme="light"] .spotify-credit * {
+  color: #ffffff;
+}
+
+/* Dòng thời gian trong "Vài điều về mình": chừa chỗ cho chấm tròn và vẽ lại đường nối. */
+html[data-theme="light"] .about .facts.facts-timeline {
+  margin-left: 24px;
+  overflow: visible;
+}
+
+/* Thẻ CV: các mục cách nhau. */
+html[data-theme="light"] .cv-section + .cv-section {
+  margin-top: 18px;
+}
+
+/* Khối Báo quốc tế ở trang Đọc tin: tên báo là nhãn nhỏ. */
+html[data-theme="light"] .world-source {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+html[data-theme="light"] .world-title {
+  color: var(--ink);
+}

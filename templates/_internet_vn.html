@@ -1,0 +1,48 @@
+{# Internet Việt Nam nhìn từ Cloudflare Radar (radar_vn.py), ở trang Máy chủ. Thiếu mã hay chưa có số thì không hiện gì.
+   Biểu đồ lưu lượng 7 ngày vẽ sẵn thành SVG; có static/bau-troi.js thì rê chuột hay chạm để xem từng giờ. #}
+{% macro so1(n) %}{{ ('%.1f' % n).replace('.', ',') }}{% endmacro %}
+{% if radar %}
+<section class="radar-vn" id="internet-vn" aria-labelledby="internet-vn-ten">
+  <h2 id="internet-vn-ten">Internet Việt Nam hôm nay</h2>
+  <p class="dien-mo-dau">Trang này đi qua Cloudflare, đơn vị cũng đứng trước khoảng một phần năm số trang web trên thế giới, nên họ thấy được nhịp lên mạng của cả nước. Đây là Việt Nam trong 7 ngày qua qua con mắt của họ.</p>
+  {% set c = radar.chart %}
+  {% if c %}
+  <figure class="radar-bieu-do" data-dt-line>
+    <svg class="radar-svg" viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" focusable="false"
+         aria-label="Lưu lượng web ở Việt Nam từng giờ trong 7 ngày qua, cao nhất khoảng {{ c.peak }} giờ, thấp nhất khoảng {{ c.low }} giờ sáng">
+      {% for d in c.days %}<line class="radar-ngay" x1="{{ d.x }}" y1="8" x2="{{ d.x }}" y2="{{ c.base }}"/>
+      <text class="radar-nhan" x="{{ d.x + 4 }}" y="{{ c.h - 5 }}">{{ d.label }}</text>{% endfor %}
+      <line class="radar-day" x1="0" y1="{{ c.base }}" x2="{{ c.w }}" y2="{{ c.base }}"/>
+      <polygon class="radar-vung" points="{{ c.area }}"/>
+      <polyline class="radar-duong" points="{{ c.line }}"/>
+      <line class="radar-tro" data-dt-cursor x1="0" y1="8" x2="0" y2="{{ c.base }}"/>
+      <g class="radar-diem">{% for p in c.dots %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="6" data-dt-tip="{{ p.label }}: {{ p.pct }}% so với giờ cao điểm của tuần"><title>{{ p.label }}: {{ p.pct }}%</title></circle>{% endfor %}</g>
+    </svg>
+    <figcaption class="meta" data-dt-tip-box aria-live="polite">Người Việt lên mạng nhiều nhất khoảng <strong>{{ c.peak }} giờ</strong>, vắng nhất khoảng <strong>{{ c.low }} giờ sáng</strong>, lúc đó lượng truy cập chỉ còn chừng {{ c.low_pct }}% so với giờ cao điểm. Rê chuột hay chạm vào đường để xem từng giờ.</figcaption>
+  </figure>
+  {% endif %}
+  <dl class="stat-grid radar-so">
+    {% if radar.mobile is not none %}<div><dt>Từ điện thoại</dt><dd>{{ so1(radar.mobile) }}%</dd></div>
+    <div><dt>Từ máy tính</dt><dd>{{ so1(radar.desktop) }}%</dd></div>{% endif %}
+    {% if radar.bot is not none %}<div><dt>Lượt là máy (bot)</dt><dd>{{ so1(radar.bot) }}%</dd></div>{% endif %}
+    {% if radar.down %}<div><dt>Tốc độ tải xuống</dt><dd>{{ radar.down|round|int }} Mbps</dd></div>{% endif %}
+    {% if radar.latency %}<div><dt>Độ trễ</dt><dd>{{ radar.latency|round|int }} ms</dd></div>{% endif %}
+  </dl>
+  {% if radar.down %}<p class="meta">Tốc độ và độ trễ là số trung vị của các lần người Việt tự đo tốc độ mạng ở speed.cloudflare.com: một nửa số lần đo nhanh hơn, một nửa chậm hơn.</p>{% endif %}
+  {% if radar.top %}
+  <h3>Mười tên miền được truy cập nhiều nhất</h3>
+  <ol class="radar-top">
+    {% for item in radar.top %}<li><code>{{ item.domain }}</code>{% if item.behind %} <span class="meta">chạy ngầm cho {{ item.behind }}</span>{% endif %}</li>{% endfor %}
+  </ol>
+  {% endif %}
+  {% if radar.outages is not none %}
+  <h3>Mất mạng diện rộng</h3>
+  {% if radar.outages %}
+  <ul class="legal-list">{% for o in radar.outages %}<li>{{ o.start[:10]|vn_date }}: {{ o.cause }}{% if o.scope %} ({{ o.scope }}){% endif %}</li>{% endfor %}</ul>
+  {% else %}
+  <p class="meta">Mười hai tháng qua Cloudflare không ghi nhận lần mất mạng diện rộng nào ở Việt Nam, kể cả do đứt cáp quang biển.</p>
+  {% endif %}
+  {% endif %}
+  <p class="meta">Số liệu: <a href="https://radar.cloudflare.com/vn" rel="noopener nofollow">Cloudflare Radar</a>, giấy phép CC BY-NC 4.0. Lưu lượng đã quy về thang 0 tới 100%, không phải số lượt thật. Cập nhật 3 giờ một lần{% if radar.updated %}, lần gần nhất lúc {{ radar.updated|gio_vn }}{% endif %}.</p>
+</section>
+{% endif %}

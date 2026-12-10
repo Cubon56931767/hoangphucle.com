@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}CV · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat cv.txt</span></p>
+<div class="cv">
+  <header class="cv-head">
+    <h1>Hoàng Phúc</h1>
+    {% if cv_links %}
+    <p class="cv-links">{% for link in cv_links %}<a href="{{ link.url }}"{% if not link.mail %} rel="noopener me"{% endif %}{% if link.social %} class="cv-social"{% endif %}>{% if link.social %}<img src="{{ url_for('static', filename='icons/' ~ link.social ~ '.svg') }}" alt="" width="14" height="14">{% endif %}{{ link.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
+    <p class="cv-actions">
+      {% if cv_file %}<a class="btn" href="{{ url_for('library_download', token=cv_file.token) }}" download>Tải CV ({{ cv_file.label }}, {{ cv_file.size_text }})</a>{% endif %}
+      <a class="btn btn-quiet" href="{{ url_for('contact') }}">Liên hệ với mình</a>
+      {% if has_rows('applications') %}<a class="btn btn-quiet" href="{{ url_for('du_hoc_page') }}">Hồ sơ du học</a>{% endif %}
+    </p>
+  </header>
+  {% if sections %}
+  {% for name, items in sections.items() %}
+  <section class="cv-section">
+    <h2>{{ name }}</h2>
+    {% for item in items %}
+    <div class="cv-item">
+      <p class="cv-title"><strong>{{ item.title }}</strong>{% if item.period %} <span class="cv-period">{{ item.period }}</span>{% endif %}</p>
+      {% if item.org %}<p class="cv-org">{{ item.org }}</p>{% endif %}
+      {% if item.detail %}<p class="entry-body cv-detail">{{ item.detail }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  {% else %}
+  <p class="empty empty-box">CV đang được cập nhật. Bạn quay lại sau nhé.</p>
+  {% endif %}
+  <p class="meta cv-print-hint">In trang này (Ctrl+P hoặc Cmd+P) sẽ ra bản đen trắng gọn gàng.</p>
+</div>
+{% endblock %}

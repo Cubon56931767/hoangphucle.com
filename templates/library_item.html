@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · Thư viện · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">file {{ item.filename }}</span></p>
+<h1>{{ item.title }}</h1>
+{% if item.note %}<p class="lead">{{ item.note }}</p>{% endif %}
+<dl class="stat-grid">
+  <div><dt>Tên file</dt><dd class="library-filename">{{ item.filename }}</dd></div>
+  <div><dt>Loại</dt><dd>{{ item.label }}</dd></div>
+  <div><dt>Dung lượng</dt><dd>{{ item.size_text }}</dd></div>
+  <div><dt>Đăng ngày</dt><dd>{{ item.created_at|vn_date }}</dd></div>
+</dl>
+<p class="library-actions">
+  <a class="btn" href="{{ url_for('library_download', token=item.token) }}" download>Tải về</a>
+  {% if item.viewable %}<a class="btn btn-quiet" href="{{ url_for('library_download', token=item.token, xem=1) }}" target="_blank" rel="noopener">Xem trong trình duyệt</a>{% endif %}
+</p>
+<p class="share-row"><button class="btn btn-quiet" type="button" data-share data-share-title="{{ item.title }}" hidden>Chia sẻ tài liệu này</button></p>
+<p class="meta">Mã kiểm tra SHA-256, để chắc file tải về không bị đổi giữa đường: <code class="library-hash">{{ item.sha256 }}</code></p>
+{% if item.visibility == 'public' %}
+<p class="meta"><a href="{{ url_for('library_page') }}">Xem các tài liệu khác trong Thư viện</a></p>
+{% else %}
+<p class="meta">Tài liệu này chỉ mở được bằng link mình gửi riêng, không nằm trong danh sách công khai.</p>
+{% endif %}
+{% endblock %}

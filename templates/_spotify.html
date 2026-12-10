@@ -1,0 +1,22 @@
+{# Quy định của Spotify: tên bài luôn đi kèm logo đầy đủ và link về đúng bài. Chữ trên link phải giữ nguyên tiếng Anh. #}
+{% macro now_playing(track) %}
+<a class="track-link" href="{{ track.url }}" target="_blank" rel="noopener nofollow">{{ track.song }} - {{ track.artist }}</a> {% if track.live %}<span class="live-tag">đang phát</span><span class="eq-bars" aria-hidden="true"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>{% elif track.paused %}<span class="live-tag live-tag-past">tạm dừng</span>{% else %}<span class="live-tag live-tag-past">vừa nghe, {{ track.played_at|time_ago }}</span>{% endif %}
+{% if track.duration_ms %}
+<span class="spotify-progress-wrap" data-spotify-progress data-progress-ms="{{ track.progress_ms }}" data-duration-ms="{{ track.duration_ms }}">
+  <progress class="spotify-progress" value="{{ track.progress_ms }}" max="{{ track.duration_ms }}"></progress>
+</span>
+{% endif %}
+<a class="spotify-credit" href="{{ track.url }}" target="_blank" rel="noopener nofollow" lang="en">
+  <img src="{{ url_for('static', filename='spotify-logo.svg') }}" alt="Spotify" width="96" height="26">
+  <span>LISTEN ON SPOTIFY</span>
+</a>
+{% set embed = track.url|spotify_embed %}
+{% if embed %}
+{# Trình phát chỉ được tạo khi khách bấm, nên khách không bấm thì trang không tải gì từ Spotify. #}
+<span class="spotify-play" data-spotify-wrap>
+  <button class="spotify-play-btn" type="button" data-spotify-play="{{ embed }}" data-spotify-title="{{ track.song }} - {{ track.artist }}" hidden>▶ Nghe bài này</button>
+</span>
+{% endif %}
+{% endmacro %}
+{# Ô Đang nghe: bài nhạc nếu có, không thì chữ đã gõ trong /admin. Trang và /dang-nghe.json cùng dùng khuôn này. #}
+{% macro listening_value(track, typed) %}{% if track %}{{ now_playing(track) }}{% elif typed %}{{ typed }}{% else %}<span class="empty">Chưa cập nhật</span>{% endif %}{% endmacro %}

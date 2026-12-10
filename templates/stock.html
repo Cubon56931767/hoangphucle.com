@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ stock.code }} · Thị trường · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">market {{ stock.code }}</span></p>
+<p class="meta"><a href="{{ url_for('market_page') }}">← Thị trường</a></p>
+<h1>{{ stock.code }}</h1>
+{% if stock.name %}<p class="lead">{{ stock.name }}{% if stock.floor %} · sàn {{ stock.floor }}{% endif %}</p>{% endif %}
+<p class="meta td-hang"><button class="td-sao td-sao-chu" type="button" data-theo-doi="{{ stock.code }}" aria-pressed="false" hidden><span aria-hidden="true">☆</span> <span data-chu>Theo dõi</span></button> <a href="{{ url_for('stock_compare', ma=stock.code) }}">So sánh {{ stock.code }} với mã khác →</a></p>
+<p class="meta" data-theo-doi-bao aria-live="polite"></p>
+
+{% if stock.price %}
+<p class="board-index"><span class="board-index-value">{{ stock.price }}</span> <span class="board-change board-{{ stock.direction }}">{{ stock.change }} ({{ stock.percent }})</span></p>
+<p class="meta">{{ stock.price_note }}. Giá tính bằng nghìn đồng.</p>
+{% endif %}
+
+<section id="bieu-do" class="board-section">
+  <h2>Biểu đồ giá</h2>
+  <nav class="board-tabs stock-tabs" aria-label="Khoảng thời gian">
+    {% for key, label in stock.spans %}<a href="{{ url_for('stock_page', code=stock.code, khung=key, ky=stock.kind) }}#bieu-do"{% if key == stock.span %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  {% if stock.chart %}
+  {% set c = stock.chart %}
+  <figure class="pf-chart stock-chart stock-{{ c.direction }}">
+    <svg viewBox="0 0 {{ c.width }} {{ c.height + c.volume_height + 6 }}" preserveAspectRatio="none" role="img" aria-label="Giá đóng cửa {{ stock.code }} từ {{ c.first }} tới {{ c.last }}, thay đổi {{ c.change }}">
+      <path class="stock-area" d="{{ c.area }}"/>
+      <path class="stock-line" d="{{ c.line }}" vector-effect="non-scaling-stroke"/>
+      <g transform="translate(0 {{ c.height + 6 }})">
+        {% for x, h in c.volumes %}<rect class="stock-volume" x="{{ x }}" y="{{ c.volume_height - h }}" width="{{ c.bar }}" height="{{ h }}"/>{% endfor %}
+      </g>
+    </svg>
+    <figcaption class="meta">Từ {{ c.first }} tới {{ c.last }}: <span class="board-{{ c.direction }}-text">{{ c.change }}</span>. Cao nhất {{ c.high }} ({{ c.high_on }}), thấp nhất {{ c.low }} ({{ c.low_on }}). Cột mờ bên dưới là khối lượng.</figcaption>
+  </figure>
+  {% else %}
+  <p class="empty empty-box">Chưa lấy được giá. Trang sẽ thử lại sau ít phút.</p>
+  {% endif %}
+</section>
+
+<section id="chi-so" class="board-section">
+  <h2>Chỉ số cơ bản</h2>
+  {% if stock.cards %}
+  <dl class="stat-grid stock-cards">
+    {% for card in stock.cards %}<div><dt>{{ card.label }}</dt><dd>{{ card.value }}</dd>{% if card.note %}<dd class="meta">{{ card.note }}</dd>{% endif %}</div>{% endfor %}
+  </dl>
+  {% else %}
+  <p class="empty empty-box">Chưa lấy được chỉ số. Trang sẽ thử lại sau ít phút.</p>
+  {% endif %}
+</section>
+
+{% if foreign %}
+<section id="khoi-ngoai" class="board-section">
+  <h2>Khối ngoại {{ foreign.count }} phiên</h2>
+  <figure class="pf-chart tt-ngoai-bieu-do">
+    <svg viewBox="0 0 {{ foreign.width }} {{ foreign.height }}" preserveAspectRatio="none" role="img" aria-label="Khối ngoại mua bán ròng {{ stock.code }} từ {{ foreign.first }} tới {{ foreign.last }}: tổng {{ foreign.total }} tỷ đồng">
+      <line class="tt-truc" x1="0" y1="{{ foreign.mid }}" x2="{{ foreign.width }}" y2="{{ foreign.mid }}" vector-effect="non-scaling-stroke"/>
+      {% for b in foreign.bars %}<rect class="tt-cot tt-{{ b.dir }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}"><title>{{ b.title }}</title></rect>{% endfor %}
+    </svg>
+    <figcaption class="meta">Từ {{ foreign.first }} tới {{ foreign.last }}: ròng <span class="board-{{ foreign.dir if foreign.dir != 'flat' else 'ref' }}-text">{{ foreign.total }} tỷ đồng</span>, {{ foreign.buy_days }} phiên mua ròng, {{ foreign.sell_days }} phiên bán ròng. Phiên gần nhất: {{ foreign.latest }} tỷ.{% if foreign.room %} Room ngoại còn trống {{ foreign.room }} (phần khối ngoại còn được mua thêm, so với mức tối đa).{% endif %} Cột xanh là mua ròng, cột đỏ là bán ròng. Nguồn: VNDirect.</figcaption>
+  </figure>
+</section>
+{% endif %}
+
+<section id="bctc" class="board-section">
+  <h2>Báo cáo tài chính</h2>
+  <nav class="board-tabs stock-tabs" aria-label="Kỳ báo cáo">
+    <a href="{{ url_for('stock_page', code=stock.code, khung=stock.span, ky='nam') }}#bctc"{% if stock.kind == 'nam' %} aria-current="page"{% endif %}>Theo năm</a><a href="{{ url_for('stock_page', code=stock.code, khung=stock.span, ky='quy') }}#bctc"{% if stock.kind == 'quy' %} aria-current="page"{% endif %}>Theo quý</a>
+  </nav>
+  {% set r = stock.report %}
+  {% if r %}
+  {% if r.charts %}
+  <div class="stock-charts">
+    {% for c in r.charts %}
+    <figure class="pf-chart stock-bars stock-bars-{{ c.key }}">
+      <figcaption class="meta">{{ c.title }} (tỷ đồng){% if c.bars|selectattr('loss')|list %}, cột đỏ là lỗ{% endif %}</figcaption>
+      <div class="stock-bars-grid">
+        {% for bar in c.bars %}
+        <div class="stock-bar-group" title="{{ bar.full }}: {{ bar.value }} tỷ đồng">
+          <div class="stock-bar-pair"><span class="stock-bar{% if bar.loss %} stock-bar-loss{% endif %} stock-h-{{ bar.step }}"></span></div>
+          <span class="stock-bar-label">{{ bar.period }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Số chính trong báo cáo tài chính, cuộn ngang được">
+  <table class="board stock-table">
+    <thead><tr><th scope="col">Tỷ đồng</th>{% for period in r.periods %}<th scope="col">{{ period }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in r.rows %}<tr{% if row.strong %} class="stock-strong"{% endif %}><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+      {% for row in r.ratios %}<tr class="stock-ratio"><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% for part in r.full %}
+  <details class="stock-full">
+    <summary>{{ part.title }} đầy đủ</summary>
+    <div class="board-scroll" tabindex="0" role="region" aria-label="{{ part.title }}, cuộn ngang được">
+    <table class="board stock-table">
+      <thead><tr><th scope="col">Tỷ đồng</th>{% for period in r.periods %}<th scope="col">{{ period }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for line in part.lines %}<tr class="stock-level-{{ line.level }}"><th scope="row">{{ line.label }}</th>{% for cell in line.cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+    </div>
+  </details>
+  {% endfor %}
+  {% else %}
+  <p class="empty empty-box">Chưa lấy được báo cáo tài chính. Trang sẽ thử lại sau ít phút.</p>
+  {% endif %}
+</section>
+
+<p class="meta stock-source">Nguồn: VNDirect (giá lịch sử, chỉ số và báo cáo tài chính), VPS (giá trong phiên). Số liệu có thể trễ hoặc chưa cập nhật kỳ báo cáo mới nhất. Đây chỉ là thông tin tham khảo, không phải lời khuyên đầu tư.</p>
+<script src="{{ url_for('static', filename='theo-doi.js') }}" defer></script>
+{% endblock %}

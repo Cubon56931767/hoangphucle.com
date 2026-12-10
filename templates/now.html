@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_apps.html" import app_card %}
+{% block title %}Đang diễn ra · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat dang-dien-ra.txt</span></p>
+<h1>Đang diễn ra</h1>
+<p class="lead">Những gì mình đang nghe, đọc và làm lúc này.</p>
+<dl class="now-list">
+  {% for field in fields %}
+  <div class="now-row">
+    <dt>{{ field.label }}</dt>
+    {% if field.key == 'listening' %}
+    <dd{% if listening.live %} data-listening="{{ url_for('listening_live') }}" data-listening-key="{{ listening.key }}"{% endif %}>{{ listening.html }}</dd>
+    {% elif field.value %}
+    <dd>{{ field.value }}</dd>
+    {% else %}
+    <dd class="empty">Chưa cập nhật</dd>
+    {% endif %}
+  </div>
+  {% endfor %}
+</dl>
+{% if updated_at %}
+<p class="meta">Cập nhật lần cuối: {{ updated_at|vn_time }}</p>
+{% endif %}
+{% if app_cards %}
+<h2>Ngoài giờ</h2>
+<section class="status-hub status-hub-apps" aria-label="Duolingo và YouTube">
+  {% for card in app_cards %}{{ app_card(card) }}{% endfor %}
+</section>
+<p class="meta">Tự lấy từ hồ sơ công khai của mình, 15 phút cập nhật một lần.</p>
+{% endif %}
+{% if history %}
+<h2>Trước đó</h2>
+<ol class="entries now-history">
+  {% for entry in history %}
+  <li>
+    <p class="meta"><strong>{{ entry.created_at|vn_date }}</strong></p>
+    <dl class="now-history-items">
+      {% if entry.reading %}<div><dt>Đang đọc</dt><dd>{{ entry.reading }}</dd></div>{% endif %}
+      {% if entry.working_on %}<div><dt>Đang làm</dt><dd>{{ entry.working_on }}</dd></div>{% endif %}
+      {% if entry.listening %}<div><dt>Đang nghe</dt><dd>{{ entry.listening }}</dd></div>{% endif %}
+    </dl>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+{% endblock %}

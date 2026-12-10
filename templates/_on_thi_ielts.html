@@ -1,0 +1,235 @@
+{# Phần thân app Ôn IELTS 4 tuần (chuyển từ artifact bằng tmp/on-thi/port.py). Đừng sửa tay: sửa port.py. #}
+<div class="ot-thanh">
+  <div class="sub" id="hdr-sub">Thi IELTS Academic trên máy</div>
+  <span class="pill" id="save-status" role="status"><span class="dot"></span><span id="save-text">Đang tải dữ liệu</span></span>
+</div>
+<nav class="tabs" aria-label="Các phần ôn tập">
+      <button class="tab" data-view="today">Hôm nay</button>
+      <button class="tab" data-view="speaking">Speaking<span class="prio-dot" title="Ưu tiên"></span></button>
+      <button class="tab" data-view="reading">Reading<span class="prio-dot" title="Ưu tiên"></span></button>
+      <button class="tab" data-view="writing">Writing</button>
+      <button class="tab" data-view="listening">Listening</button>
+      <button class="tab" data-view="cards">Thẻ ghi nhớ</button>
+      <button class="tab" data-view="scores">Điểm và lỗi sai</button>
+    </nav>
+<div class="ot-than">
+
+<!-- HÔM NAY -->
+<section class="view" id="view-today">
+  <div class="grid-2">
+    <div class="panel">
+      <h2 id="today-title">Việc hôm nay</h2>
+      <p class="note" id="today-phase"></p>
+      <ul class="tasks" id="today-tasks"></ul>
+    </div>
+    <div class="panel">
+      <h2>Ngày thi</h2>
+      <div class="row" data-s="s1">
+        <div><div class="big" id="countdown">0</div><div class="note" id="countdown-label">ngày nữa</div></div>
+      </div>
+      <label class="lbl" for="test-date">Ngày thi của bạn</label>
+      <input type="date" id="test-date" value="2026-12-14">
+      <p class="note" data-s="s2">Lộ trình chạy từ 17/11 đến 13/12. Nếu bạn đổi ngày thi, các việc vẫn giữ theo ngày cũ.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Mục tiêu điểm</h2>
+      <div class="tbl-wrap">
+        <table class="t">
+          <thead><tr><th></th><th class="num">Listening</th><th class="num">Reading <span class="prio">Ưu tiên</span></th><th class="num">Writing</th><th class="num">Speaking <span class="prio">Ưu tiên</span></th><th class="num">Overall</th></tr></thead>
+          <tbody>
+            <tr><td>Mục tiêu đề xuất</td><td class="num">8.5</td><td class="num">7.5</td><td class="num">7.5</td><td class="num">7.0</td><td class="num">7.5+</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Mỗi ngày khoảng 2 giờ</h2>
+      <div class="routine">
+        <b>30 phút</b><span>Speaking (ngày nào cũng có)</span>
+        <b>30 phút</b><span>Reading (hầu hết các ngày)</span>
+        <b>40 phút</b><span>Writing</span>
+        <b>20 phút</b><span>Listening, thẻ ghi nhớ, sổ lỗi sai</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="row"><h2 data-s="s3">Lộ trình 4 tuần</h2><span class="spacer"></span><span class="note" id="plan-total"></span></div>
+    <div class="bar" data-s="s4"><span id="plan-bar" data-s="s5"></span></div>
+    <div class="ot-tuan" id="weeks"></div>
+  </div>
+</section>
+
+<!-- SPEAKING -->
+<section class="view" id="view-speaking" hidden>
+  <div class="panel">
+    <div class="row">
+      <div class="seg" id="sp-parts" role="group" aria-label="Chọn phần thi Speaking">
+        <button data-part="1" aria-pressed="true">Part 1</button>
+        <button data-part="2" aria-pressed="false">Part 2</button>
+        <button data-part="3" aria-pressed="false">Part 3</button>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn btn-quiet ot-ghost" id="sp-next">Đề khác</button>
+    </div>
+    <p class="note" id="sp-howto" data-s="s6"></p>
+    <div class="paper" id="sp-question" data-s="s2"></div>
+    <div class="row" data-s="s6">
+      <button class="btn btn-quiet" id="sp-listen" hidden>Nghe câu hỏi</button>
+      <span id="sp-timer-box" class="row" hidden>
+        <span class="timer" id="sp-timer">1:00</span>
+        <span class="note" id="sp-timer-label">Chuẩn bị</span>
+        <button class="btn btn-quiet" id="sp-timer-btn">Bắt đầu 1 phút chuẩn bị</button>
+      </span>
+    </div>
+    <div id="sp-notes-wrap" hidden>
+      <label class="lbl" for="sp-notes">Ghi chú nhanh trong 1 phút chuẩn bị</label>
+      <textarea id="sp-notes" data-s="s7" placeholder="Ghi vài từ khóa cho từng gạch đầu dòng trên thẻ."></textarea>
+    </div>
+    <label class="lbl" for="sp-answer">Câu trả lời của bạn</label>
+    <div class="row" data-s="s8">
+      <button class="btn btn-quiet" id="sp-mic" hidden>Bật micro</button>
+      <span class="partial" id="sp-partial"></span>
+    </div>
+    <textarea id="sp-answer" data-s="s9" placeholder="Bấm Bật micro rồi nói, hoặc gõ câu trả lời vào đây."></textarea>
+    <div class="row" data-s="s2">
+      <span class="note" id="sp-wc">0 từ</span><span class="spacer"></span>
+      <button class="btn btn-quiet" id="sp-clear">Xóa câu trả lời</button>
+      <button class="btn" id="sp-grade" hidden>Nhận xét bằng Claude</button>
+    </div>
+    <p class="msg" id="sp-msg"></p>
+    <div id="sp-feedback"></div>
+  </div>
+  <div class="panel">
+    <h3>Các lần luyện Speaking</h3>
+    <ul class="hist" id="sp-history"></ul>
+  </div>
+</section>
+
+<!-- READING -->
+<section class="view" id="view-reading" hidden>
+  <div class="panel">
+    <div class="row">
+      <div class="seg" id="r-pick" role="group" aria-label="Chọn bài đọc"></div>
+      <span class="spacer"></span>
+      <span class="timer" id="r-timer">20:00</span>
+      <button class="btn btn-quiet" id="r-timer-btn">Bấm giờ 20 phút</button>
+    </div>
+    <p class="note" data-s="s2">Mỗi bài khoảng 20 phút, giống một passage trong đề thật. Làm xong bấm Kiểm tra để xem giải thích.</p>
+  </div>
+  <div id="r-body" class="view"></div>
+</section>
+
+<!-- WRITING -->
+<section class="view" id="view-writing" hidden>
+  <div class="panel">
+    <div class="row">
+      <div class="seg" id="w-pick" role="group" aria-label="Chọn Task">
+        <button data-task="t1" aria-pressed="false">Task 1</button>
+        <button data-task="t2" aria-pressed="true">Task 2</button>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn btn-quiet ot-ghost" id="w-new">Đề khác</button>
+    </div>
+    <div class="paper" id="w-prompt" data-s="s10"></div>
+    <div class="row" data-s="s10">
+      <span class="timer" id="w-timer">40:00</span>
+      <button class="btn btn-quiet" id="w-timer-btn">Bắt đầu</button>
+      <button class="btn btn-quiet ot-ghost" id="w-timer-reset">Đặt lại giờ</button>
+      <span class="spacer"></span>
+      <span class="note" id="w-count">Words: 0</span>
+    </div>
+    <label class="lbl" for="w-text">Bài viết (gõ như thi trên máy)</label>
+    <textarea id="w-text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Gõ bài viết của bạn ở đây."></textarea>
+    <p class="note">Ô viết đã tắt gạch đỏ chính tả để bạn tự soát lỗi. Bản nháp được giữ trên trình duyệt này.</p>
+    <div class="row">
+      <button class="btn btn-quiet" id="w-clear">Xóa bài</button>
+      <span class="spacer"></span>
+      <button class="btn" id="w-grade" hidden>Chấm bài bằng Claude</button>
+    </div>
+    <p class="msg" id="w-msg"></p>
+    <div id="w-feedback"></div>
+  </div>
+  <div class="panel">
+    <h3>Bài đã chấm</h3>
+    <ul class="hist" id="w-history"></ul>
+  </div>
+</section>
+
+<!-- LISTENING -->
+<section class="view" id="view-listening" hidden>
+  <div class="panel">
+    <div class="row">
+      <div class="seg" id="l-pick" role="group" aria-label="Chọn bài nghe"></div>
+    </div>
+    <div class="row" data-s="s6">
+      <label class="row note" data-s="s11"><input type="checkbox" id="l-exam" checked> Như thi thật: chỉ nghe 1 lần</label>
+      <label class="row note" data-s="s11" for="l-rate">Tốc độ
+        <select id="l-rate"><option value="0.9">Chậm hơn</option><option value="1" selected>Bình thường</option><option value="1.1">Nhanh hơn</option></select>
+      </label>
+    </div>
+    <p class="note" id="l-tts-note" data-s="s2"></p>
+  </div>
+  <div id="l-body" class="view"></div>
+</section>
+
+<!-- THẺ GHI NHỚ -->
+<section class="view" id="view-cards" hidden>
+  <div class="panel">
+    <div class="seg" id="c-decks" role="group" aria-label="Chọn nhóm thẻ"></div>
+    <div class="row" data-s="s6">
+      <label class="row note" data-s="s11"><input type="checkbox" id="c-unknown"> Chỉ ôn thẻ chưa nhớ</label>
+      <span class="spacer"></span>
+      <span class="note" id="c-count"></span>
+    </div>
+  </div>
+  <button class="card" id="c-card" aria-live="polite"></button>
+  <div class="row">
+    <button class="btn btn-quiet" id="c-prev">Thẻ trước</button>
+    <button class="btn btn-quiet" id="c-speak" hidden>Nghe</button>
+    <span class="spacer"></span>
+    <button class="btn btn-quiet" id="c-again">Chưa nhớ</button>
+    <button class="btn" id="c-known">Đã nhớ</button>
+  </div>
+  <p class="note">Bấm vào thẻ (hoặc phím cách) để lật. Phím mũi tên trái, phải để chuyển thẻ.</p>
+</section>
+
+<!-- ĐIỂM VÀ LỖI SAI -->
+<section class="view" id="view-scores" hidden>
+  <div class="panel">
+    <h2>Ghi điểm sau mỗi đề</h2>
+    <p class="note">Listening và Reading ghi số câu đúng trên 40. Writing và Speaking ghi band ước tính.</p>
+    <form id="s-form" class="form-grid" autocomplete="off">
+      <label for="s-date">Ngày<input type="date" id="s-date"></label>
+      <label for="s-test">Đề<input type="text" id="s-test" placeholder="Cambridge 20, Test 2"></label>
+      <label for="s-l">Listening (/40)<input type="number" id="s-l" min="0" max="40" step="1"></label>
+      <label for="s-r">Reading (/40)<input type="number" id="s-r" min="0" max="40" step="1"></label>
+      <label for="s-w">Writing (band)<input type="number" id="s-w" min="0" max="9" step="0.5"></label>
+      <label for="s-s">Speaking (band)<input type="number" id="s-s" min="0" max="9" step="0.5"></label>
+      <label for="s-note" data-s="s12">Ghi chú<input type="text" id="s-note" placeholder="Sai nhiều ở True/False/Not Given"></label>
+      <div class="row" data-s="s12"><button class="btn" type="submit">Lưu điểm</button><span class="msg" id="s-msg"></span></div>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Listening và Reading qua các đề</h2>
+    <div class="chart" id="s-chart"></div>
+    <div class="tbl-wrap" data-s="s10"><table class="t" id="s-table"></table></div>
+  </div>
+  <div class="panel">
+    <h2>Sổ lỗi sai</h2>
+    <p class="note">Mỗi lỗi một dòng. Xem lại trong 20 phút cuối mỗi ngày.</p>
+    <form id="e-form" class="form-grid" autocomplete="off">
+      <label for="e-skill">Kỹ năng<select id="e-skill"><option>Speaking</option><option>Reading</option><option>Writing</option><option>Listening</option></select></label>
+      <label for="e-wrong" data-s="s13">Lỗi<input type="text" id="e-wrong" placeholder="informations"></label>
+      <label for="e-fix" data-s="s13">Cách sửa<input type="text" id="e-fix" placeholder="information không có số nhiều"></label>
+      <div class="row" data-s="s12"><button class="btn" type="submit">Thêm lỗi</button><span class="msg" id="e-msg"></span></div>
+    </form>
+    <div class="tbl-wrap" data-s="s10"><table class="t" id="e-table"></table></div>
+  </div>
+</section>
+
+</div>
+<p class="meta ot-chan">Bài đọc, bài nghe và đề luyện trên trang này do Claude viết để luyện tập, không phải đề thi thật. Điểm Claude chấm chỉ là ước tính, không phải điểm chính thức. Đề thật để luyện: <a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test">đề mẫu IELTS.org</a> và sách Cambridge IELTS 20 Academic.</p>

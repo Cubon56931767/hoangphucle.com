@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Tiền điện của Mac Mini (thẻ "Tiền điện" ở /may-chu: templates/_dien_nang.html, dien_nang.py)
+   - Ba ô số dùng lại .stat-grid; dòng tiền và khoảng giá nhạt hơn số kWh.
+   - Biểu đồ 12 tháng là SVG vẽ sẵn ở máy chủ (toạ độ nằm trong viewBox, không có style trong trang).
+     Màu lấy theo biến của giao diện. Cột tháng này đậm hơn, khung nét đứt là số dự kiến cả tháng.
+   - "Mình tính thế nào" là <details>, chạy được khi tắt JavaScript.
+   ========================================================================== */
+
+.dien-mo-dau {
+  max-width: 44rem;
+  color: var(--soft);
+}
+
+.dien-so {
+  margin-top: 1rem;
+}
+
+.stat-grid.dien-so dd.dien-tien {
+  margin-top: 0.15rem;
+  color: var(--ink);
+  font-weight: normal;
+}
+
+.stat-grid.dien-so dd.dien-khoang {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: normal;
+}
+
+.dien-vui {
+  margin: 1.25rem 0 0.35rem;
+  color: var(--ink);
+}
+
+.dien-vui strong {
+  color: var(--accent);
+}
+
+/* --- Biểu đồ 12 tháng --- */
+
+.dien-bieu-do {
+  max-width: 44rem;
+  margin: 1.25rem 0 0;
+  padding: 0.9rem 1rem 0.75rem;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.dien-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dien-truc {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+/* Vùng trong suốt cao bằng cả cột: rê chuột hay chạm vào chỗ trống trên cột thấp cũng thấy số. */
+.dien-vung {
+  fill: transparent;
+}
+
+.dien-cot {
+  fill: var(--accent);
+  opacity: 0.55;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.dien-thang:hover .dien-cot,
+.dien-thang-nay .dien-cot {
+  opacity: 1;
+}
+
+.dien-du-kien {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* Cỡ chữ tính theo viewBox (360 đơn vị): điện thoại co SVG lại nên chữ to hơn, màn hình rộng thì nhỏ lại. */
+.dien-so-cot,
+.dien-nhan {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+@media (min-width: 48rem) {
+  .dien-so-cot,
+  .dien-nhan {
+    font-size: 8px;
+  }
+}
+
+.dien-so-cot {
+  fill: var(--ink);
+}
+
+.dien-thang-nay .dien-nhan,
+.dien-thang-nay .dien-so-cot {
+  fill: var(--accent);
+  font-weight: bold;
+}
+
+.dien-chua-ghi .dien-nhan {
+  opacity: 0.55;
+}
+
+.dien-bieu-do figcaption {
+  margin-top: 0.5rem;
+}
+
+/* --- Cách tính --- */
+
+.dien-cach-tinh {
+  max-width: 44rem;
+  margin: 1rem 0 0;
+}
+
+.dien-cach-tinh summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.dien-cach-tinh summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dien-cach-tinh .legal-list {
+  margin-top: 0.5rem;
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+
+/* --- Giao diện sáng "Studio" --- */
+
+/* Giao diện sáng in đậm mọi dd của .stat-grid: chỉ giữ đậm số kWh, dòng tiền và khoảng giá viết thường. */
+html[data-theme="light"] .stat-grid.dien-so dd.dien-tien,
+html[data-theme="light"] .stat-grid.dien-so dd.dien-khoang {
+  font-weight: 400;
+}
+
+html[data-theme="light"] .stat-grid.dien-so dd.dien-tien {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .stat-grid.dien-so dd.dien-khoang {
+  color: var(--muted);
+}
+
+html[data-theme="light"][data-sang] .dien-bieu-do {
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius);
+  background: var(--s-surface);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .dien-cot {
+  opacity: 0.4;
+}
+
+html[data-theme="light"][data-sang] .dien-thang:hover .dien-cot,
+html[data-theme="light"][data-sang] .dien-thang-nay .dien-cot {
+  opacity: 1;
+}
+
+html[data-theme="light"][data-sang] .dien-so-cot,
+html[data-theme="light"][data-sang] .dien-nhan {
+  font-family: var(--font-sans);
+}
+
+html[data-theme="light"][data-sang] .dien-thang-nay .dien-nhan,
+html[data-theme="light"][data-sang] .dien-thang-nay .dien-so-cot,
+html[data-theme="light"][data-sang] .dien-vui strong,
+html[data-theme="light"][data-sang] .dien-cach-tinh summary {
+  fill: var(--accent-deep);
+  color: var(--accent-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dien-cot {
+    transition: none;
+  }
+}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Du học thạc sĩ · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat du-hoc.txt</span></p>
+<div class="cv">
+  <header class="cv-head">
+    <h1>Hồ sơ thạc sĩ {{ enrol[0] }}</h1>
+    <p class="lead">Mình đang nộp hồ sơ thạc sĩ Tài chính ở Anh để nhập học tháng {{ '%02d' % enrol[1] }}/{{ enrol[0] }}. Đây là các trường đã nộp và kết quả tới giờ.</p>
+    {% if rows %}<p class="meta">{{ counts.total }} hồ sơ đã nộp · {{ counts.offers }} offer · {{ counts.waiting }} đang chờ kết quả</p>{% endif %}
+  </header>
+  {% if rows %}
+  <section class="cv-section">
+    <h2>Các trường đã nộp</h2>
+    {% for row in rows %}
+    <div class="cv-item">
+      <p class="cv-title"><strong>{{ row.school }}</strong> <span class="live-tag{% if row.status in ('tu-choi', 'rut') %} live-tag-miss{% elif row.status not in ('trung-tuyen', 'offer-dk') %} live-tag-past{% endif %}">{{ labels[row.status] }}</span></p>
+      {% if row.program %}<p class="cv-org">{{ row.program }}</p>{% endif %}
+      {% if row.scholarship %}<p class="entry-body cv-detail">Học bổng: {{ row.scholarship }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% else %}
+  <p class="empty empty-box">Mình chưa cập nhật danh sách trường. Bạn quay lại sau nhé.</p>
+  {% endif %}
+  <p class="meta"><a href="{{ url_for('cv_page') }}">Xem CV của mình</a></p>
+</div>
+{% endblock %}

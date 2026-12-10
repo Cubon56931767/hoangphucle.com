@@ -1,0 +1,46 @@
+{# Bản đồ nhiệt thị trường (ban_do_nhiet.page). Trang /thi-truong nhúng phần này; static/ban-do-nhiet.js lấy lại đúng
+   phần này qua /thi-truong/ban-do-nhiet.json khi khách đổi sàn, để không tải lại cả trang.
+   Hai bản vẽ SVG (rộng, hẹp), CSS chọn bản theo bề ngang màn hình. Không có style viết trong thẻ. #}
+<section id="ban-do-nhiet" class="board-section bdn" data-bdn data-bdn-json="{{ url_for('market_heat_json') }}">
+  <h2>Bản đồ nhiệt thị trường</h2>
+  <nav class="bdn-loc" aria-label="Chọn sàn cho bản đồ nhiệt">
+    {% for key, label in heat.filters %}<a class="pt-chip pt-chip-nho" href="{{ url_for('market_page', san=key) if key != 'hose' else url_for('market_page') }}#ban-do-nhiet" data-bdn-san="{{ key }}"{% if key == heat.choice %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <p class="meta bdn-tuoi">{{ heat.age }}. {% if heat.count %}{{ heat.count }} mã có khớp lệnh, {{ heat.sectors }} ngành.{% endif %}</p>
+  {% if heat.maps %}
+  <a class="bdn-bo-qua" href="#bdn-chu-giai">Bỏ qua các ô, tới chú giải và danh sách</a>
+  <div class="bdn-khung">
+    {% for key, m in heat.maps.items() %}
+    <svg class="bdn-hinh bdn-hinh-{{ key }}" viewBox="0 0 {{ m.width }} {{ m.height }}" role="group" aria-label="Bản đồ nhiệt {{ heat.label }}, mỗi ô một mã, gom theo ngành">
+      {% for s in m.sectors %}<text class="bdn-nganh" x="{{ s.x }}" y="{{ s.y }}" aria-hidden="true">{{ s.label }}</text>
+      {% endfor %}
+      {% for t in m.tiles %}
+      {% if t.href %}<a class="bdn-o bdn-{{ t.cls }}" href="{{ t.href }}">{% else %}<g class="bdn-o bdn-khac bdn-{{ t.cls }}">{% endif %}<title>{{ t.title }}</title><rect x="{{ t.x }}" y="{{ t.y }}" width="{{ t.w }}" height="{{ t.h }}" rx="2"/>{% if t.label %}<text class="bdn-ma" x="{{ t.label.x }}" y="{{ t.label.code_y }}" font-size="{{ t.label.code_size }}">{{ t.code }}</text>{% if t.label.pct_y %}<text class="bdn-pt" x="{{ t.label.x }}" y="{{ t.label.pct_y }}" font-size="{{ t.label.pct_size }}">{{ t.pct }}</text>{% endif %}{% endif %}{% if t.href %}</a>{% else %}</g>{% endif %}
+      {% endfor %}
+    </svg>
+    {% endfor %}
+    <div class="bdn-tip" data-bdn-tip hidden></div>
+  </div>
+  {% endif %}
+  <div class="bdn-chu-giai" id="bdn-chu-giai">
+    <ul class="bdn-thang" aria-label="Thang màu theo % tăng giảm trong phiên, từ giá sàn tới giá trần">
+      {% for cls, text in heat.scale %}<li class="bdn-{{ cls }}"><span class="sr-only">{{ text }}</span></li>{% endfor %}
+    </ul>
+    <p class="bdn-thang-chu" aria-hidden="true"><span>Sàn</span><span>-3%</span><span>-1%</span><span>0%</span><span>+1%</span><span>+3%</span><span>Trần</span></p>
+  </div>
+  {% if heat.count %}
+  <p class="meta">Màu theo % tăng giảm so với giá tham chiếu, đúng quy ước bảng giá: tím là trần, xanh là tăng, vàng là đứng giá, đỏ là giảm, xanh lơ là sàn; càng đậm biến động càng mạnh.
+  {% if heat.by == 'cap' %}Ô càng to thì vốn hoá thị trường càng lớn (vốn hoá do VNDirect tính, mình lấy lại mỗi ngày).{% else %}Ô càng to thì giá trị khớp lệnh trong phiên càng lớn (tạm thời chưa lấy được vốn hoá).{% endif %}
+  Mã nhỏ trong mỗi ngành gom thành ô "Khác". Rê chuột hay chạm vào ô để xem giá, bấm vào mã để xem biểu đồ và báo cáo tài chính. Chỉ tính mã có khớp lệnh trong phiên.</p>
+  <details class="bdn-ds">
+    <summary>Xem dạng danh sách, đủ {{ heat.count }} mã</summary>
+    {% for g in heat.list %}
+    <h3 class="bdn-ds-nganh">{{ g.name }} <span class="meta">{{ g['items']|length }} mã, bình quân {{ g.pct }}</span></h3>
+    <ul class="bdn-ds-ma">{% for i in g['items'] %}<li><a class="bdn-chip bdn-{{ i.cls }}" href="/thi-truong/{{ i.code }}">{{ i.code }} <span>{{ i.pct }}</span></a></li>{% endfor %}</ul>
+    {% endfor %}
+  </details>
+  {% else %}
+  <p class="empty">Chưa có mã nào trên sàn này khớp lệnh trong phiên.</p>
+  {% endif %}
+  <p class="meta">Nguồn: VNDirect (giá, nhóm ngành, vốn hoá).</p>
+</section>

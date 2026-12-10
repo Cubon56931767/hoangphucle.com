@@ -1,0 +1,106 @@
+{#- Các phần của trang Phòng mô hình (/mo-hinh) đổi theo số khách nhập.
+    mo_hinh.html gọi các macro này khi dựng trang; khi khách sửa số, static/mo-hinh.js hỏi bản JSON của trang
+    (/mo-hinh?...&dang=json) và app.py dựng lại đúng các macro này để thay vào chỗ cũ. -#}
+
+{% macro nguon(field) -%}
+{%- if field.error %}<span class="mh-loi">{{ field.error }}</span> {% endif -%}
+{%- if field.own and field.sourced -%}
+<span class="mh-tu-nhap">Số bạn tự nhập.</span> Xoá trắng ô để lấy lại số theo nguồn.
+{%- elif field.note -%}
+<span class="{{ 'mh-mac-dinh' if field.note.fallback else 'mh-nguon-chu' }}">{% if field.note.link %}<a href="{{ field.note.link }}" rel="noopener nofollow">{{ field.note.text }}</a>{% else %}{{ field.note.text }}{% endif %}</span>
+{%- if field.note.when %} <span class="mh-ngay">· {{ field.note.when }}</span>{% endif %}
+{%- if field.note.stale %} <span class="live-tag live-tag-miss">số cũ</span>{% endif %}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro ket_qua_cip(m) -%}
+{%- set r = m.cip -%}
+<dl class="stat-grid mh-so">
+  <div><dt>Tỷ giá kỳ hạn hợp lý F</dt><dd>{{ r.forward }} <small>đồng/USD</small></dd></div>
+  <div><dt>Điểm kỳ hạn F − S</dt><dd>{{ r.points }} <small>đồng</small></dd></div>
+  <div><dt>Tính theo năm</dt><dd>{{ r.premium }}<small>/năm</small></dd></div>
+  <div><dt>Kỳ hạn</dt><dd>{{ r.days }} <small>ngày, tới {{ r.maturity }}</small></dd></div>
+</dl>
+<h3 class="mh-h3">Từng bước</h3>
+<ol class="mh-buoc">{% for step in r.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+{% if r.compare -%}
+<div class="mh-so-sanh mh-so-sanh-{{ r.compare.state }}">
+  <h3 class="mh-h3">So với giá kỳ hạn bạn nhập: {{ r.compare.forward }} đồng/USD</h3>
+  <dl class="stat-grid mh-so">
+    <div><dt>Lệch so với F</dt><dd>{{ r.compare.gap }} <small>đồng</small></dd></div>
+    <div><dt>Tính theo năm</dt><dd>{{ r.compare.gap_annual }}<small>/năm</small></dd></div>
+    <div><dt>Lãi suất đồng ngầm định</dt><dd>{{ r.compare.implied }}<small>/năm</small></dd></div>
+  </dl>
+  <ul class="mh-dong">{% for line in r.compare.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+  <p class="meta">Ngoài đời phần chênh này hay còn đó vì phí, chênh lệch giá mua bán, hạn mức giữa các ngân hàng và quy định ngoại hối. Cá nhân ở Việt Nam gần như không làm được giao dịch này.</p>
+</div>
+{%- else -%}
+<p class="meta">Có giá kỳ hạn thật, ví dụ giá NHNN chào bán USD kỳ hạn hay giá hoán đổi của một ngân hàng? Nhập vào ô cuối để xem nó lệch mức ngang giá bao nhiêu.</p>
+{%- endif %}
+{%- endmacro %}
+
+{% macro ket_qua_fisher(m) -%}
+{%- set r = m.fisher -%}
+<dl class="stat-grid mh-so">
+  <div><dt>Lãi suất thực</dt><dd>{{ r.exact }}<small>/năm</small></dd></div>
+  <div><dt>Tính nhanh i − π</dt><dd>{{ r.approx }}</dd></div>
+  <div><dt>Hai cách lệch nhau</dt><dd>{{ r.gap }} <small>điểm %</small></dd></div>
+</dl>
+{% if r.negative %}<p class="mh-canh-bao">Lãi suất thực âm: tiền gửi ở mức lãi này không giữ được sức mua.</p>{% endif %}
+<h3 class="mh-h3">Từng bước</h3>
+<ol class="mh-buoc">{% for step in r.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+<p class="meta">Lạm phát dùng ở đây là CPI so với cùng kỳ năm trước, tức lạm phát đã xảy ra. Lãi suất thực đúng nghĩa cần lạm phát kỳ vọng cho năm tới, nên con số trên chỉ là ước chừng.</p>
+{% if r.chart %}{{ r.chart }}{% endif %}
+{%- endmacro %}
+
+{% macro ket_qua_trai_phieu(m) -%}
+{%- set r = m.trai_phieu -%}
+<dl class="stat-grid mh-so">
+  <div><dt>Giá (gồm lãi dồn)</dt><dd>{{ r.dirty }}</dd></div>
+  {% if r.has_accrued %}<div><dt>Lãi dồn</dt><dd>{{ r.accrued }}</dd></div>
+  <div><dt>Giá yết (giá sạch)</dt><dd>{{ r.clean }}</dd></div>{% endif %}
+  <div><dt>Giá yết so với mệnh giá</dt><dd>{{ r.percent }}</dd></div>
+  <div><dt>Duration Macaulay</dt><dd>{{ r.macaulay }} <small>năm</small></dd></div>
+  <div><dt>Duration sửa đổi</dt><dd>{{ r.modified }}</dd></div>
+  <div><dt>Độ lồi</dt><dd>{{ r.convexity }}</dd></div>
+  <div><dt>Giá đổi mỗi 0,01 điểm %</dt><dd>{{ r.dv01 }}</dd></div>
+</dl>
+<h3 class="mh-h3">Lợi suất lên hay xuống 1 điểm %</h3>
+<div class="bang-cuon" tabindex="0" role="region" aria-label="Giá khi lợi suất đổi 1 điểm %, cuộn ngang được">
+  <table class="du-doan-bang mh-bang">
+    <thead><tr><th scope="col">Lợi suất</th><th scope="col">Giá mới</th><th scope="col">Tính lại</th><th scope="col">Theo duration</th><th scope="col">Thêm độ lồi</th><th scope="col">Duration lệch</th></tr></thead>
+    <tbody>
+      {%- for row in r.shocks %}
+      <tr><td>{{ row.label }}</td><td>{{ row.price }}</td><td>{{ row.exact }}</td><td>{{ row.duration }}</td><td>{{ row.convexity }}</td><td>{{ row.error }} <small>điểm %</small></td></tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="meta">Cột "Tính lại" định giá lại trái phiếu ở lợi suất mới. Ước theo duration là đường thẳng nên luôn thấp hơn giá thật; chênh lệch đó là phần độ lồi bù lại.</p>
+<h3 class="mh-h3">Từng bước</h3>
+<ol class="mh-buoc">{% for step in r.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+{{ r.chart }}
+{%- endmacro %}
+
+{% macro ket_qua_uip(m) -%}
+{%- set r = m.uip -%}
+<p class="mh-dung-lai">Dùng lại số ở mô hình 1: S = {{ r.spot }} đồng/USD, i_VND = {{ r.i_vnd }}, i_USD = {{ r.i_usd }}. Sửa ở đó thì phần này đổi theo.</p>
+<dl class="stat-grid mh-so">
+  <div><dt>Đồng kỳ vọng {{ r.word }}</dt><dd>{{ r.exact }}<small>/năm</small></dd></div>
+  <div><dt>Tính nhanh i_VND − i_USD</dt><dd>{{ r.approx }}</dd></div>
+  <div><dt>Tỷ giá kỳ vọng sau {{ r.years }} năm</dt><dd>{{ r.end }} <small>đồng/USD</small></dd></div>
+</dl>
+<div class="bang-cuon" tabindex="0" role="region" aria-label="Tỷ giá kỳ vọng theo năm, cuộn ngang được">
+  <table class="du-doan-bang mh-bang mh-bang-hep">
+    <thead><tr><th scope="col">Sau</th><th scope="col">Tỷ giá kỳ vọng</th><th scope="col">So với hôm nay</th></tr></thead>
+    <tbody>
+      {%- for row in r.path %}
+      <tr><td>{{ row.year }} năm</td><td>{{ row.rate }}</td><td>{{ row.change }}</td></tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+</div>
+<h3 class="mh-h3">Từng bước</h3>
+<ol class="mh-buoc">{% for step in r.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+<p class="meta">Nếu cả CIP lẫn UIP cùng đúng thì giá kỳ hạn F = {{ m.cip.forward }} ở mô hình 1 cũng là dự báo tốt nhất cho tỷ giá sau {{ m.cip.months }} tháng.</p>
+{%- endmacro %}

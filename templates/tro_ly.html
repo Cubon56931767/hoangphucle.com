@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Hỏi trợ lý AI · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">chat tro-ly</span></p>
+<h1>Hỏi trợ lý AI</h1>
+<p class="lead">Đây là trợ lý AI của mình, không phải mình. Bạn có thể hỏi chung về mình, xem mình đang rảnh hay bận, để lại lời nhắn hay báo việc gấp: trợ lý sẽ chuyển cho mình. Không cần tên hay email.</p>
+
+<section class="tro-ly" data-tro-ly data-gui="{{ url_for('tro_ly_gui') }}" data-tin="{{ url_for('tro_ly_tin') }}">
+  <p class="tro-ly-trang-thai meta" data-tro-ly-trang-thai>
+    {% if dang_truc %}<span class="tro-ly-den tro-ly-den-bat" aria-hidden="true"></span> Trợ lý đang trực, thường trả lời trong vài giây.
+    {% else %}<span class="tro-ly-den" aria-hidden="true"></span> Trợ lý đang nghỉ. Tin của bạn vẫn được lưu và chuyển cho mình.{% endif %}
+  </p>
+  <ol class="tro-ly-tin" data-tro-ly-ds aria-live="polite">
+    {% if not tin %}
+    <li class="tro-ly-dong tro-ly-dong-tro-ly" data-mau><span class="tro-ly-ai">Trợ lý AI</span><p>Chào bạn, mình là trợ lý AI của Phúc. Bạn cần gì cứ nhắn nhé.</p></li>
+    {% endif %}
+    {% for item in tin %}
+    <li class="tro-ly-dong tro-ly-dong-{{ item.ai }}" data-id="{{ item.id }}"><span class="tro-ly-ai">{{ item.ten }}</span><p>{{ item.noi_dung }}</p></li>
+    {% endfor %}
+  </ol>
+  <p class="tro-ly-dang-go meta" data-tro-ly-dang-go hidden>Trợ lý đang trả lời...</p>
+  <div class="notice notice-error" role="alert" data-tro-ly-loi hidden><p></p></div>
+  <form class="tro-ly-o" method="post" action="{{ url_for('tro_ly_gui') }}" data-tro-ly-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="sr-only" for="tro-ly-noi-dung">Tin nhắn</label>
+    <textarea id="tro-ly-noi-dung" name="noi_dung" rows="3" required maxlength="{{ toi_da }}" placeholder="Viết tin nhắn..."></textarea>
+    <div class="hp" aria-hidden="true">
+      <label for="website">Đừng điền ô này</label>
+      <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <button class="btn" type="submit">Gửi</button>
+  </form>
+  <noscript><p class="notice">Khung trò chuyện cần JavaScript. Bạn có thể gửi lời nhắn ở <a href="{{ url_for('contact') }}">trang Liên hệ</a>.</p></noscript>
+</section>
+
+<p class="meta">Trợ lý dùng mô hình Claude của Anthropic. Đừng gửi mật khẩu, số tài khoản hay thông tin nhạy cảm. Tin nhắn lưu 30 ngày rồi tự xoá; mình có thể đọc lại để trả lời bạn. Xem thêm <a href="{{ url_for('privacy') }}">quyền riêng tư</a>. Muốn gửi riêng cho chính mình thì dùng <a href="{{ url_for('contact') }}">trang Liên hệ</a>.</p>
+<script src="{{ url_for('static', filename='tro-ly.js') }}" defer></script>
+{% endblock %}

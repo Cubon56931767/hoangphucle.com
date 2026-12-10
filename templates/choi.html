@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_choi.html" import head %}
+{% block title %}Góc trò chơi · Hoàng Phúc{% endblock %}
+{% block head_extra %}{{ head() }}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls choi/</span></p>
+<h1>Góc trò chơi</h1>
+<p class="lead">Mấy trò nhỏ về kinh tế và chứng khoán, chơi vài phút là xong. Không cần đăng ký; muốn lên bảng xếp hạng thì gõ một cái tên bất kỳ.</p>
+<ul class="choi-luoi">
+  <li><a href="{{ url_for('san_ao_page') }}"><span class="choi-the-ten">Sàn ảo</span><span class="choi-the-mo">500 triệu đồng ảo, giá thật vài giây một lần: cổ phiếu, ETF, chứng quyền, trái phiếu, phái sinh VN30. Có bảng xếp hạng.</span></a></li>
+  <li><a href="{{ url_for('doan_chu_page') }}"><span class="choi-the-ten">Đoán chữ kinh tế</span><span class="choi-the-mo">Mỗi ngày một thuật ngữ, 6 lần đoán, chia sẻ kết quả bằng ô màu.</span></a></li>
+  <li><a href="{{ url_for('doan_vni_page') }}"><span class="choi-the-ten">Đoán VN-Index ngày mai</span><span class="choi-the-mo">Đoán giá đóng cửa phiên tới, sáng hôm sau trang tự chấm, có bảng tuần.</span></a></li>
+  <li><a href="{{ url_for('danh_bai_page') }}"><span class="choi-the-ten">Đánh bại thị trường</span><span class="choi-the-mo">Một mã VN30 giấu tên, giấu năm. Mua hay bán từng phiên, rồi xem bạn thắng hay thua.</span></a></li>
+  <li><a href="{{ url_for('thoi_gian_page') }}"><span class="choi-the-ten">Cỗ máy thời gian đầu tư</span><span class="choi-the-mo">Nếu vài năm trước bạn bỏ tiền vào một mã, VN-Index hay gửi tiết kiệm thì giờ thành bao nhiêu.</span></a></li>
+  <li><a href="{{ url_for('thong_doc_page') }}"><span class="choi-the-ten">Làm Thống đốc một ngày</span><span class="choi-the-mo">Ba năm điều hành lãi suất, tỷ giá, thanh khoản giữa những cú sốc bất ngờ.</span></a></li>
+  <li><a href="{{ url_for('go_phim_page') }}"><span class="choi-the-ten">Gõ tiếng Việt nhanh</span><span class="choi-the-mo">Gõ lại câu trong bài phân tích, đo tốc độ và độ chính xác.</span></a></li>
+  <li><a href="{{ url_for('tet_page') }}"><span class="choi-the-ten">Tết Đinh Mùi</span><span class="choi-the-mo">Đếm ngược tới Giao thừa, bắn pháo hoa mọi người cùng thấy, làm thiệp Tết gửi bạn bè.</span></a></li>
+</ul>
+{% endblock %}

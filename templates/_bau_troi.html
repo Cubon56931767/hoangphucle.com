@@ -1,0 +1,148 @@
+{# Các khối của trang Bầu trời (bau_troi.py). Khối máy bay dùng lại khi static/bau-troi.js hỏi ?dang=json để làm mới.
+   Mọi hình vẽ sẵn ở máy chủ thành SVG, không có style trong trang; màu nằm hết trong pages/bau-troi.css. #}
+
+{% macro so(n) %}{{ '{:,}'.format(n).replace(',', '.') }}{% endmacro %}
+
+{% macro may_bay_khoi(v) %}
+{% if not v.has_data %}
+<p class="empty empty-box">{% if not v.quota %}Hôm nay trang đã hỏi adsb.lol đủ số lượt miễn phí. Mai bạn quay lại nhé.{% else %}Chưa lấy được số từ adsb.lol. Trang sẽ tự thử lại sau ít phút.{% endif %}</p>
+{% else %}
+{% set c = v.counts %}
+<p class="bt-tom-tat">{% if v.planes %}Có <strong>{{ v.planes|length }} máy bay</strong> trong vòng {{ v.radius_km }} km quanh {{ v.place.label if v.place else 'Tân Sơn Nhất' }}{% set parts = [] %}{% if c.len %}{% set _ = parts.append(c.len ~ ' đang lên') %}{% endif %}{% if c.ha %}{% set _ = parts.append(c.ha ~ ' đang hạ cánh dần') %}{% endif %}{% if c.bay %}{% set _ = parts.append(c.bay ~ ' đang bay bằng') %}{% endif %}{% if c.dat %}{% set _ = parts.append(c.dat ~ ' dưới đất') %}{% endif %}: {{ parts|join(', ') }}.{% else %}Lúc này không bắt được máy bay nào quanh {{ v.place.label if v.place else 'Tân Sơn Nhất' }}. Đêm khuya ít chuyến, hoặc máy thu gần đó đang tắt.{% endif %}</p>
+<div class="bt-radar-hang">
+  <figure class="bt-radar">
+    <svg class="bt-radar-svg" viewBox="0 0 {{ v.size }} {{ v.size }}" role="img" focusable="false"
+         aria-label="Mặt radar quanh {{ v.place.label if v.place else 'sân bay Tân Sơn Nhất' }}, hướng Bắc ở trên: {{ v.planes|length }} máy bay. Danh sách đầy đủ ở bảng bên dưới.">
+      <circle class="bt-radar-nen" cx="{{ v.center }}" cy="{{ v.center }}" r="{{ v.plot_r }}"/>
+      {% for ring in v.rings %}<circle class="bt-radar-vong" cx="{{ v.center }}" cy="{{ v.center }}" r="{{ ring.r }}"/>
+      <text class="bt-radar-chu" x="{{ v.center + 3 }}" y="{{ ring.label_y }}">{{ ring.km }} km</text>{% endfor %}
+      <line class="bt-radar-truc" x1="{{ v.center }}" y1="{{ v.center - v.plot_r }}" x2="{{ v.center }}" y2="{{ v.center + v.plot_r }}"/>
+      <line class="bt-radar-truc" x1="{{ v.center - v.plot_r }}" y1="{{ v.center }}" x2="{{ v.center + v.plot_r }}" y2="{{ v.center }}"/>
+      <text class="bt-radar-huong" x="{{ v.center }}" y="{{ v.center - v.plot_r - 6 }}">B</text>
+      <text class="bt-radar-huong" x="{{ v.center + v.plot_r + 9 }}" y="{{ v.center + 4 }}">Đ</text>
+      <text class="bt-radar-huong" x="{{ v.center }}" y="{{ v.center + v.plot_r + 15 }}">N</text>
+      <text class="bt-radar-huong" x="{{ v.center - v.plot_r - 9 }}" y="{{ v.center + 4 }}">T</text>
+      {% if v.place %}
+      <circle class="bt-ban" cx="{{ v.center }}" cy="{{ v.center }}" r="5"/>
+      <text class="bt-radar-chu bt-radar-san-bay" x="{{ v.center + 8 }}" y="{{ v.center + 16 }}">Bạn</text>
+      {% if v.airport %}<circle class="bt-trung-tam" cx="{{ v.airport[0] }}" cy="{{ v.airport[1] }}" r="3"/>
+      <text class="bt-radar-chu" x="{{ v.airport[0] + 6 }}" y="{{ v.airport[1] + 4 }}">Tân Sơn Nhất</text>{% endif %}
+      {% else %}
+      <line class="bt-duong-bang" x1="{{ v.runway[0][0] }}" y1="{{ v.runway[0][1] }}" x2="{{ v.runway[1][0] }}" y2="{{ v.runway[1][1] }}"/>
+      <text class="bt-radar-chu bt-radar-san-bay bt-phai" x="{{ v.center - 10 }}" y="{{ v.center + 4 }}">Tân Sơn Nhất</text>
+      {% endif %}
+      {% if v.city and not (v.place and v.airport and (v.city[0] - v.airport[0])|abs < 30 and (v.city[1] - v.airport[1])|abs < 14) %}<circle class="bt-trung-tam" cx="{{ v.city[0] }}" cy="{{ v.city[1] }}" r="3"/>
+      <text class="bt-radar-chu" x="{{ v.city[0] + 6 }}" y="{{ v.city[1] + 4 }}">Quận 1</text>{% endif %}
+      {% for p in v.marks %}
+      <g class="bt-mb bt-mb-{{ p.phase }}" transform="translate({{ p.x }} {{ p.y }})" tabindex="0"
+         data-bt-tip="{{ p.flight }}{% if p.airline %}, {{ p.airline }}{% endif %}{% if p.type %}, {{ p.type }}{% endif %}{% if p.alt_m is not none %}, cao {{ so(p.alt_m) }} m{% endif %}, {{ p.doing|lower }}, cách {{ 'bạn' if v.place else 'sân bay' }} {{ p.km|round|int }} km về phía {{ p.where }}">
+        <title>{{ p.flight }}{% if p.airline %} · {{ p.airline }}{% endif %} · {{ p.doing }}{% if p.alt_m is not none %} · {{ so(p.alt_m) }} m{% endif %}</title>
+        <circle class="bt-mb-vung" r="14"/>
+        {% if p.phase == 'dat' %}<rect class="bt-mb-hinh" x="-4" y="-4" width="8" height="8" rx="2"/>{% else %}<path class="bt-mb-hinh" d="M0 -8 L5.5 6 L0 3 L-5.5 6 Z" transform="rotate({{ p.rotate }})"/>{% endif %}
+        {% if p.label %}<text class="bt-mb-nhan" x="{{ -9 if p.label_left else 9 }}" y="-6"{% if p.label_left %} text-anchor="end"{% endif %}>{{ p.flight }}</text>{% endif %}
+      </g>
+      {% endfor %}
+    </svg>
+    <figcaption class="meta">Hướng Bắc ở trên. Mũi tên chỉ hướng bay; ô vuông là máy bay dưới đất. Chỉ ghi số hiệu vài chuyến gần nhất, bảng bên dưới có đủ.</figcaption>
+  </figure>
+  <div class="bt-radar-ben">
+    <ul class="bt-chu-giai" aria-label="Chú thích màu">
+      <li><span class="bt-o bt-o-len" aria-hidden="true"></span>Đang lên</li>
+      <li><span class="bt-o bt-o-ha" aria-hidden="true"></span>Đang hạ</li>
+      <li><span class="bt-o bt-o-bay" aria-hidden="true"></span>Bay bằng</li>
+      <li><span class="bt-o bt-o-dat" aria-hidden="true"></span>Dưới đất</li>
+    </ul>
+    <p class="bt-tip meta" data-bt-tip-box aria-live="polite">Rê chuột hay chạm vào một máy bay để xem chuyến nào.</p>
+    {% if v.updated %}<p class="meta">Số lúc {{ v.updated|gio_vn }}, tự làm mới 3 phút một lần khi bạn đang xem.</p>{% endif %}
+  </div>
+</div>
+{% if v.planes %}
+<div class="bang-cuon" tabindex="0" role="region" aria-label="Danh sách máy bay, cuộn ngang được">
+<table class="du-doan-bang bt-bang">
+  <thead><tr><th>Chuyến</th><th>Đang</th><th>Độ cao</th><th>Cách {{ 'bạn' if v.place else 'sân bay' }}</th><th>Hãng</th><th>Máy bay</th><th>Tốc độ</th></tr></thead>
+  <tbody>
+  {% for p in v.planes %}
+    <tr>
+      <td class="bt-so-hieu">{{ p.flight }}</td>
+      <td><span class="bt-o bt-o-{{ p.phase }}" aria-hidden="true"></span>{{ p.doing }}</td>
+      <td class="bt-so">{% if p.alt_m is not none %}{{ so(p.alt_m) }} m{% endif %}</td>
+      <td class="bt-so">{{ p.km|round|int }} km, {{ p.where }}</td>
+      <td>{{ p.airline or '' }}</td>
+      <td>{{ p.type or '' }}</td>
+      <td class="bt-so">{% if p.speed_kmh is not none %}{{ so(p.speed_kmh) }} km/h{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{% macro ban_do_bao(m, label) %}
+<figure class="bd-hinh bt-bao-hinh">
+  <svg class="bd-svg bt-bao-svg" viewBox="0 0 {{ m.w }} {{ m.h }}" role="img" aria-label="{{ label }}" focusable="false">
+    <rect class="bd-bien" width="{{ m.w }}" height="{{ m.h }}"/>
+    <path class="bd-dat" d="{{ m.land }}"/>
+    <g class="bd-dao bd-dao-to">{% for x, y in m.islands %}<circle cx="{{ x }}" cy="{{ y }}" r="1.6"/>{% endfor %}</g>
+    {% for item in m.labels %}<text class="bd-nhan {{ item.kind }}" x="{{ item.x }}" y="{{ item.y }}">{{ item.text }}</text>{% endfor %}
+    {% for s in m.storms %}
+    <g class="bt-bao bt-bao-{{ s.key }}">
+      {% for z in s.zones %}<path class="bt-gio bt-gio-{{ z.speed }}" d="{{ z.d }}"><title>Vùng gió từ {{ z.speed }} km/h</title></path>{% endfor %}
+      {% for seg in s.segments %}<path class="bt-duong bt-duong-{{ seg.key }}" d="{{ seg.d }}"/>{% endfor %}
+      {% if s.forecast %}<path class="bt-du-bao" d="{{ s.forecast }}"/>{% endif %}
+      {% for mk in s.marks if mk.inside %}<circle class="bt-moc" cx="{{ mk.x }}" cy="{{ mk.y }}" r="3"/><text class="bt-moc-chu" x="{{ mk.x + 6 }}" y="{{ mk.y + 4 }}">{{ mk.label }}</text>{% endfor %}
+      {% if s.inside %}<circle class="bt-tam" cx="{{ s.x }}" cy="{{ s.y }}" r="7"><title>{{ s.title }}</title></circle>
+      <text class="bt-tam-chu" x="{{ s.x + 11 }}" y="{{ s.y - 9 }}">{{ s.title }}</text>{% endif %}
+    </g>
+    {% endfor %}
+  </svg>
+</figure>
+{% endmacro %}
+
+{% macro bao_ds(st) %}
+  {% if not st.has_data %}
+  <p class="empty empty-box">Chưa lấy được tin bão từ GDACS. Trang sẽ tự thử lại sau ít phút.</p>
+  {% elif not st.storms %}
+  <p class="bt-tom-tat">Lúc này không có cơn bão hay áp thấp nhiệt đới nào trên Biển Đông và vùng biển Tây Thái Bình Dương gần Việt Nam.</p>
+  {% else %}
+  <ul class="bt-bao-ds">
+    {% for s in st.storms %}
+    <li class="bt-bao-the">
+      <p class="bt-bao-ten"><span class="bt-o bt-o-{{ s.key }}" aria-hidden="true"></span><strong>{{ s.title }}</strong>{% if s.level_text %} · {{ s.level_text }}{% endif %}{% if s.wind %} · gió mạnh nhất khoảng {{ s.wind }} km/h{% endif %}</p>
+      <p class="meta">{{ s.where|capitalize }}{% if s.you %}, {{ s.you }}{% endif %}.{% if not s.near %} Bão đang ở ngoài khung bản đồ, phía đông Biển Đông.{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endmacro %}
+
+{% macro iss_khoi(i) %}
+{% set noi = i.place.label if i.place else 'TP.HCM' %}
+  {% if not i.has_data %}
+  <p class="empty empty-box">Chưa lấy được quỹ đạo ISS từ CelesTrak. Trang sẽ tự thử lại sau.</p>
+  {% else %}
+  {% if i.now %}<p class="bt-tom-tat">Lúc này ISS đang bay ở độ cao khoảng {{ so(i.now.height) }} km, tốc độ {{ so(i.now.speed) }} km/h, {% if i.now.above %}ở trên bầu trời {{ noi }} ({{ i.now.elev }} độ){% else %}ở phía bên kia Trái Đất so với {{ noi }}{% endif %}. Mỗi vòng quanh Trái Đất mất khoảng 92 phút.</p>{% endif %}
+  {% if i.visible %}
+  {% set n = i.visible[0] %}
+  <div class="bt-iss-lan-toi">
+    <p class="bt-iss-nhan">Lần tới nhìn thấy được</p>
+    <p class="bt-iss-gio"><time datetime="{{ n.iso }}">{{ n.date }}, {{ n.time }}</time></p>
+    <p>Hiện ra ở hướng <strong>{{ n.from }}</strong>, lên cao {{ n.max }} độ, đi về hướng <strong>{{ n.to }}</strong>, thấy trong khoảng {{ n.minutes }} phút. {{ n.ease }}.{% if n.fades %} ISS sẽ mờ dần rồi tắt giữa trời khi bay vào bóng Trái Đất.{% endif %}</p>
+  </div>
+  {% if not i.soon %}<p class="meta">Mười ngày tới ISS chỉ bay qua lúc trời còn sáng, hoặc lúc nó đang nằm trong bóng Trái Đất, nên chưa nhìn thấy được. Lượt trên là lượt gần nhất.</p>{% endif %}
+  {% if i.visible|length > 1 %}
+  <div class="bang-cuon" tabindex="0" role="region" aria-label="Các lần ISS bay qua sau đó, cuộn ngang được">
+  <table class="du-doan-bang bt-bang">
+    <caption class="sr-only">Các lần nhìn thấy ISS tiếp theo</caption>
+    <thead><tr><th>Ngày</th><th>Giờ</th><th>Từ hướng</th><th>Cao nhất</th><th>Về hướng</th><th>Thấy trong</th></tr></thead>
+    <tbody>{% for p in i.visible[1:] %}<tr><td>{{ p.date }}</td><td class="bt-so">{{ p.time }}</td><td>{{ p.from }}</td><td class="bt-so">{{ p.max }} độ</td><td>{{ p.to }}</td><td class="bt-so">{{ p.minutes }} phút</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="bt-tom-tat">Ba mươi ngày tới ISS không bay qua {{ noi }} vào lúc nhìn thấy được.</p>
+  {% endif %}
+  <p class="meta">Cách nhìn: ISS trông như một ngôi sao rất sáng, không nhấp nháy, trôi đều qua bầu trời trong vài phút. Không cần ống nhòm. Chỉ thấy được lúc trời vừa tối hay sắp sáng, khi mặt đất đã tối mà ISS trên cao còn được nắng chiếu. {% if i.place %}Giờ tính cho {{ noi }}, toạ độ làm tròn tới cấp quận nên có thể lệch chừng một phút.{% else %}Giờ tính cho Quận 1, ở các quận khác lệch chừng một phút.{% endif %} Mình tính ngay trên máy chủ từ quỹ đạo do <a href="https://celestrak.org" rel="noopener nofollow">CelesTrak</a> công bố, lấy lại 12 giờ một lần.</p>
+  {% endif %}
+{% endmacro %}

@@ -1,0 +1,475 @@
+/* ==========================================================================
+   Trang Thị trường: thẻ bốn chỉ số (.cs-*) và bản đồ nhiệt cả thị trường (.bdn-*), đi cùng ban_do_nhiet.py,
+   templates/market.html, templates/_ban_do_nhiet.html và static/ban-do-nhiet.js.
+   - Màu ô lấy từ các biến --s-heat-* của từng giao diện (sang-a.css, dem-a.css), đã kiểm chữ trên mọi ô đạt 4.5:1
+     (tests/test_tuong_phan.py). Giá trị sau dấu phẩy trong var() chỉ dùng khi chưa có giao diện (tắt JavaScript):
+     chép đúng bộ màu Studio Đêm.
+   - Luật có [data-theme="light"] được frontend/dem.mjs chép sang Studio Đêm; chỉ dùng biến, nên bản tối tự đúng màu.
+   ========================================================================== */
+
+/* --- Thẻ chỉ số --- */
+
+.cs {
+  margin: 1.25rem 0 0;
+}
+
+.cs-the {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-o {
+  min-width: 0;
+  padding: 0.75rem 0.85rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+}
+
+.cs-ten {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+/* Số lớn đứng riêng: chữ số tỷ lệ, không tabular-nums. */
+.cs-gia {
+  margin: 0.15rem 0 0;
+  color: var(--bright);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cs-doi {
+  margin: 0.1rem 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.cs-doi span + span {
+  margin-left: 0.2rem;
+}
+
+.cs-bieu-do {
+  position: relative;
+  margin: 0.55rem 0 0;
+  touch-action: pan-y;
+}
+
+.cs-svg {
+  display: block;
+  width: 100%;
+  height: 3.25rem;
+  overflow: visible;
+}
+
+.cs-duong {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.cs-vung {
+  stroke: none;
+  fill-opacity: 0.12;
+}
+
+/* Nét đứt: mức giá của phiên đầu, để thấy phiên cuối cao hay thấp hơn. */
+.cs-goc {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.cs-up .cs-duong { stroke: var(--board-up); }
+.cs-up .cs-vung { fill: var(--board-up); }
+.cs-down .cs-duong { stroke: var(--board-down); }
+.cs-down .cs-vung { fill: var(--board-down); }
+.cs-flat .cs-duong { stroke: var(--board-ref); }
+.cs-flat .cs-vung { fill: var(--board-ref); }
+
+.cs-ngay {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vạch dọc, chấm và chú thích của phiên đang chỉ (static/ban-do-nhiet.js đặt --x, --y từ 0 tới 1). */
+.cs-moc,
+.cs-cham {
+  position: absolute;
+  left: calc(var(--x, 0) * 100%);
+  pointer-events: none;
+}
+
+.cs-moc {
+  top: 0;
+  width: 1px;
+  height: 3.25rem;
+  background: var(--muted);
+}
+
+.cs-cham {
+  top: calc(var(--y, 0) * 3.25rem);
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--bright);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.cs-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.3rem);
+  left: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: var(--fs-2xs);
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.cs-tip strong,
+.cs-tip span {
+  display: block;
+}
+
+.cs-tip strong {
+  color: var(--bright);
+  font-size: var(--fs-sm);
+}
+
+.cs-bieu-do:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cs-chu {
+  margin: 0.6rem 0 0;
+}
+
+.cs .board-meta {
+  margin-top: 0.15rem;
+}
+
+html[data-theme="light"][data-sang] .cs-o {
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius-s);
+  background: var(--s-surface);
+}
+
+html[data-theme="light"][data-sang] .cs-tip {
+  border-color: var(--s-border-strong);
+  background: var(--s-surface-2);
+  box-shadow: var(--s-shadow);
+}
+
+@media (max-width: 47.99rem) {
+  .cs-the {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .cs-o {
+    padding: 0.6rem 0.65rem 0.45rem;
+  }
+
+  .cs-gia {
+    font-size: 1.15rem;
+  }
+
+  .cs-doi {
+    font-size: var(--fs-xs);
+  }
+}
+
+/* --- Đọc tin: dòng VN-Index dẫn sang trang Thị trường --- */
+
+.market-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.market-xem {
+  margin-left: 0.25rem;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+html[data-theme="light"][data-sang] main p a.market-link {
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] .market-xem {
+  color: var(--accent-deep);
+}
+
+/* --- Bản đồ nhiệt: màu từng bậc --- */
+
+.bdn-c { --bdn-nen: var(--s-heat-ceil, #ab73e4); --bdn-chu: var(--s-heat-ink-strong, #0b0b10); }
+.bdn-u3 { --bdn-nen: var(--s-heat-up-3, #007f58); --bdn-chu: var(--s-heat-ink, #fafafc); }
+.bdn-u2 { --bdn-nen: var(--s-heat-up-2, #046a49); --bdn-chu: var(--s-heat-ink, #fafafc); }
+.bdn-u1 { --bdn-nen: var(--s-heat-up-1, #00563a); --bdn-chu: var(--s-heat-ink, #fafafc); }
+.bdn-0 { --bdn-nen: var(--s-heat-flat, #393115); --bdn-chu: var(--s-heat-ink, #fafafc); }
+.bdn-d1 { --bdn-nen: var(--s-heat-down-1, #762c26); --bdn-chu: var(--s-heat-ink, #fafafc); }
+.bdn-d2 { --bdn-nen: var(--s-heat-down-2, #96332b); --bdn-chu: var(--s-heat-ink, #fafafc); }
+.bdn-d3 { --bdn-nen: var(--s-heat-down-3, #b53b32); --bdn-chu: var(--s-heat-ink, #fafafc); }
+.bdn-f { --bdn-nen: var(--s-heat-floor, #24a0cc); --bdn-chu: var(--s-heat-ink-strong, #0b0b10); }
+
+/* --- Bản đồ nhiệt: bộ lọc, khung, ô --- */
+
+.bdn-loc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+}
+
+.bdn-tuoi {
+  margin: 0.5rem 0 0;
+}
+
+.bdn-khung {
+  position: relative;
+  margin: 0.6rem 0 0;
+}
+
+/* Đang lấy sàn khác: giữ bản cũ, mờ đi, không nhảy khung. */
+.bdn[aria-busy="true"] .bdn-khung {
+  opacity: 0.55;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.bdn-hinh {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bdn-hinh-hep {
+  display: none;
+}
+
+.bdn-o rect {
+  fill: var(--bdn-nen);
+}
+
+.bdn-o text {
+  fill: var(--bdn-chu);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.bdn-o .bdn-pt {
+  font-weight: 500;
+}
+
+.bdn-o:hover rect,
+.bdn-o.bdn-chon rect {
+  stroke: var(--bright);
+  stroke-width: 1.5;
+}
+
+.bdn-o:focus {
+  outline: none;
+}
+
+.bdn-o:focus-visible rect {
+  stroke: var(--bright);
+  stroke-width: 3;
+}
+
+.bdn-nganh {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bdn-hinh-hep .bdn-nganh {
+  font-size: 10px;
+}
+
+/* Chỉ hiện khi bấm Tab tới: bỏ qua cả trăm ô để tới chú giải. */
+.bdn-bo-qua:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bdn-bo-qua:focus {
+  display: inline-block;
+  margin: 0.4rem 0 0;
+}
+
+.bdn-tip {
+  position: absolute;
+  top: var(--y, 0);
+  left: var(--x, 0);
+  z-index: 5;
+  max-width: 17rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.bdn-tip strong {
+  display: block;
+  color: var(--bright);
+  font-size: var(--fs-sm);
+}
+
+.bdn-tip span {
+  display: block;
+}
+
+/* Nền đặc: chữ của ô bên dưới không được lộ qua khung chú thích. */
+html[data-theme="light"][data-sang] .bdn-tip {
+  border-color: var(--s-border-strong);
+  background: var(--s-surface-2);
+  box-shadow: var(--s-shadow);
+}
+
+/* --- Chú giải: thang màu từ sàn tới trần, nhãn đặt đúng ranh giới các bậc --- */
+
+.bdn-chu-giai {
+  max-width: 26rem;
+  margin: 0.9rem 0 0;
+}
+
+.bdn-thang,
+.bdn-thang-chu {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+
+.bdn-thang {
+  gap: 2px;
+  list-style: none;
+}
+
+.bdn-thang li {
+  height: 0.75rem;
+  background: var(--bdn-nen);
+}
+
+.bdn-thang li:first-child { border-radius: var(--radius-s) 0 0 var(--radius-s); }
+.bdn-thang li:last-child { border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+
+.bdn-thang-chu {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bdn-thang-chu span { grid-row: 1; }
+.bdn-thang-chu span:nth-child(1) { grid-column: 1; }
+.bdn-thang-chu span:nth-child(2) { grid-column: 2 / span 2; }
+.bdn-thang-chu span:nth-child(3) { grid-column: 3 / span 2; }
+.bdn-thang-chu span:nth-child(4) { grid-column: 5; }
+.bdn-thang-chu span:nth-child(5) { grid-column: 6 / span 2; }
+.bdn-thang-chu span:nth-child(6) { grid-column: 7 / span 2; }
+.bdn-thang-chu span:nth-child(7) { grid-column: 9; }
+
+/* --- Bản danh sách: mỗi ngành một hàng mã, màu như ô --- */
+
+.bdn-ds {
+  margin: 0.9rem 0 0;
+}
+
+.bdn-ds summary {
+  padding: 0.6rem 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.bdn-ds-nganh {
+  margin: 1rem 0 0.4rem;
+  font-size: var(--fs-md);
+}
+
+.bdn-ds-nganh .meta {
+  font-weight: 400;
+}
+
+.bdn-ds-ma {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bdn-chip,
+.bdn-chip:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-s);
+  background: var(--bdn-nen);
+  color: var(--bdn-chu);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bdn-chip span {
+  font-weight: 500;
+}
+
+/* Luật chung "main li a" của Studio gạch chân và đổi màu link khi rê chuột: chip giữ màu ô. */
+html[data-theme="light"][data-sang] main .bdn-ds-ma a.bdn-chip,
+html[data-theme="light"][data-sang] main .bdn-ds-ma a.bdn-chip:hover {
+  background: var(--bdn-nen);
+  color: var(--bdn-chu);
+  text-decoration-line: none;
+}
+
+/* Điện thoại: bản vẽ hẹp (ít ô hơn, chữ to hơn so với bề ngang). */
+@media (max-width: 47.99rem) {
+  .bdn-hinh-rong {
+    display: none;
+  }
+
+  .bdn-hinh-hep {
+    display: block;
+  }
+}

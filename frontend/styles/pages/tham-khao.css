@@ -1,0 +1,461 @@
+/* ==========================================================================
+   Tài liệu tham khảo (/tham-khao, templates/tham_khao.html, static/tham-khao.js).
+   Thanh chọn dự án và kiểu, ô tra, kết quả tra, danh mục (thụt dòng treo như trong bài luận), hộp sửa (dialog).
+   Màu lấy từ biến chung nên tự theo giao diện tối, sáng và Studio.
+   ========================================================================== */
+
+.tk {
+  margin: var(--space-5) 0;
+}
+
+/* .notice, .btn có display riêng, nên thuộc tính hidden phải thắng rõ ràng. */
+.tk [hidden] {
+  display: none !important;
+}
+
+.tk-thanh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.tk-chon {
+  margin: 0;
+  min-width: 12rem;
+}
+
+.tk-thanh-nut,
+.tk-nut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.tk-tra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.tk-tra input {
+  flex: 1 1 18rem;
+  min-width: 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-m);
+  background: var(--bg-2);
+  color: var(--fg);
+  font: inherit;
+}
+
+.tk-tra input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tk-kq {
+  margin: var(--space-3) 0 var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-l);
+  background: var(--accent-wash);
+}
+
+.tk-kq h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-md);
+}
+
+.tk-kq-ds {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+
+.tk-kq-the {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tk-kq-the:last-child {
+  border-bottom: 0;
+}
+
+.tk-kq-the .meta {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.tk-dau-ds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.tk-dau-ds h2 {
+  margin: 0;
+}
+
+.tk-ds {
+  list-style: none;
+  margin: var(--space-3) 0;
+  padding: 0;
+}
+
+.tk-muc {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Thụt dòng treo: dòng đầu sát lề, các dòng sau lùi vào, như danh mục tài liệu trong bài luận. */
+.tk-trich {
+  margin: 0;
+  padding-left: 2rem;
+  text-indent: -2rem;
+  font-family: var(--font-sans);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+
+.tk-phu {
+  margin: var(--space-1) 0 0 2rem;
+}
+
+.tk-canh-bao {
+  margin: var(--space-2) 0 0 2rem;
+  padding-left: 1.1rem;
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+}
+
+.tk-canh-bao li::marker {
+  content: "! ";
+  color: var(--accent);
+}
+
+.tk-muc .tk-nut {
+  margin: var(--space-2) 0 0 2rem;
+}
+
+.tk-muc .btn,
+.tk-kq .btn-quiet {
+  padding: 0.3rem 0.65rem;
+  font-size: var(--fs-sm);
+}
+
+.tk-bao {
+  margin: var(--space-2) 0;
+  color: var(--accent);
+}
+
+.tk-them {
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+.tk-them summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tk-hop {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: var(--space-5);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-l);
+  background: var(--bg-2);
+  color: var(--fg);
+  box-shadow: var(--shadow-lg);
+}
+
+.tk-hop::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.tk-sua h2 {
+  margin-top: 0;
+}
+
+.tk-hang {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-3);
+}
+
+.tk-hang[hidden],
+.tk-sua [hidden] {
+  display: none;
+}
+
+.tk-nhom-nguoi {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+
+.tk-nhom-nguoi ol {
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+}
+
+.tk-nguoi {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.tk-nguoi input[type="text"] {
+  min-width: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-s);
+  background: var(--bg-3);
+  color: var(--fg);
+  font: inherit;
+}
+
+.tk-nhom {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .tk-nguoi {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tk-trich {
+    padding-left: 1.2rem;
+    text-indent: -1.2rem;
+  }
+
+  .tk-phu,
+  .tk-canh-bao,
+  .tk-muc .tk-nut {
+    margin-left: 1.2rem;
+  }
+}
+
+.tk-sua .field {
+  margin-bottom: var(--space-3);
+}
+
+/* Tài khoản (chung với LaTeX Editor) và người cùng làm. */
+.tk-tai-khoan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+}
+
+.tk-tai-khoan p,
+.tk-tai-khoan form {
+  margin: 0;
+}
+
+.tk-dang-nhap {
+  display: block;
+}
+
+.tk-dang-nhap summary,
+.tk-chia-se summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tk-dang-nhap > p {
+  margin-top: var(--space-2);
+}
+
+.tk-o-tai-khoan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-3);
+}
+
+.tk-o-tai-khoan h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-base);
+}
+
+.tk-o-tai-khoan small {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.tk-chuyen {
+  margin: 0 0 var(--space-4);
+}
+
+.tk-chia-se {
+  margin: 0 0 var(--space-4);
+}
+
+.tk-thanh-vien {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-5);
+}
+
+.tk-thanh-vien li {
+  margin: var(--space-1) 0;
+}
+
+.tk-moi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.tk-moi .field {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Bố cục gọn (10/12/2026): ô tra là việc chính nên to và rõ nhất. Thanh dự án, kiểu trích dẫn là phần
+   cài đặt, nên nhỏ và nhẹ. Các nút xuất chỉ có một nút chính (Sao chép tất cả), còn lại là nút chữ.
+   -------------------------------------------------------------------------- */
+
+.tk-thanh {
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--space-4);
+}
+
+.tk-thanh .field label {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.tk-thanh select {
+  padding-block: 0.45rem;
+}
+
+.tk-thanh > .tk-chon:last-child {
+  margin-left: auto;
+}
+
+.tk-thanh-nut {
+  gap: 0;
+  padding-bottom: 0.15rem;
+}
+
+html .tk .tk-thanh .tk-thanh-nut .btn.btn-quiet,
+html .tk .tk-dau-ds .tk-nut .btn.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  padding: 0.4rem 0.7rem;
+  min-height: 0;
+  font-size: var(--fs-sm);
+}
+
+html .tk .tk-thanh .tk-thanh-nut .btn.btn-quiet:hover,
+html .tk .tk-dau-ds .tk-nut .btn.btn-quiet:hover {
+  background: var(--accent-wash);
+  color: var(--accent-deep);
+}
+
+html .tk .tk-thanh .tk-thanh-nut .btn.btn-quiet[data-tk-du-an-xoa]:hover {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.tk-tra {
+  align-items: center;
+  padding: 0.35rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--s-radius-s, var(--radius-l));
+  background: var(--bg-2);
+  box-shadow: var(--s-shadow, none);
+}
+
+.tk-tra:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.tk-tra input,
+.tk-tra input:focus {
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: var(--fs-lg);
+  padding: 0.6rem 0.7rem;
+}
+
+html .tk .tk-tra .btn.btn-quiet {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.tk-dau-ds {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.tk-dau-ds .tk-nut {
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.tk-dau-ds .tk-nut > .btn:not(.btn-quiet) {
+  margin-right: var(--space-2);
+  padding: 0.45rem 0.9rem;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 560px) {
+  .tk-thanh > .tk-chon:last-child {
+    margin-left: 0;
+  }
+
+  .tk-thanh .tk-chon {
+    flex: 1 1 100%;
+  }
+
+  .tk-thanh select {
+    width: 100%;
+  }
+
+  .tk-tra input {
+    flex-basis: 100%;
+  }
+
+  .tk-tra .btn {
+    flex: 1;
+  }
+
+  /* Nút xuất: một hàng trượt ngang thay vì ba hàng nút to. */
+  .tk-dau-ds .tk-nut {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .tk-dau-ds .tk-nut > * {
+    flex: none;
+  }
+}

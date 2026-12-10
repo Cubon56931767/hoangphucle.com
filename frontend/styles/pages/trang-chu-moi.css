@@ -1,0 +1,145 @@
+/* ==========================================================================
+   Trang chủ dẫn tới mục Phân tích (templates/home.html, app.home_analysis)
+   - Dòng link nhỏ "Xem mình đang làm gì" dưới hai nút ở đầu trang.
+   - Khối "Phân tích mới": ba thẻ bài mới nhất, dùng lại thẻ .hub-card của hàng trạng thái ngay phía trên
+     (kính mờ, viền, rê chuột nổi lên, viền sáng theo chuột ở Studio Đêm), nhãn loại bài .pt-nhan của /phan-tich.
+   - Cửa sổ dòng lệnh trên điện thoại: cao theo nội dung, không còn khoảng trống dưới dòng gõ lệnh.
+   Luật có [data-theme="light"] được frontend/dem.mjs tự chép sang Studio Đêm.
+   ========================================================================== */
+
+/* --- Link "Xem mình đang làm gì" dưới hai nút --- */
+
+.hero-them {
+  margin: 0.9rem 0 0;
+  font-size: 0.95rem;
+}
+
+/* --- Khối Phân tích mới --- */
+
+/* Cách khối sau ("Vài điều về mình" là một thẻ không có lề trên) bằng đúng khoảng hàng trạng thái để lại. */
+.home-pt {
+  margin-bottom: 26px;
+}
+
+.home-pt-dau {
+  margin-top: 2.25rem;
+}
+
+.home-pt-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Máy tính: các thẻ nằm một hàng, có ít hơn ba bài thì thẻ giãn ra cho đủ hàng. */
+@media (min-width: 54rem) {
+  .home-pt-list {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+.home-pt-the {
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+  padding: 16px 18px 14px;
+}
+
+.home-pt-nhan {
+  margin-bottom: 0.5rem;
+}
+
+.home-pt-ngay {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+:root h3.home-pt-tieu-de {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 0.4rem;
+  font-size: 1.06rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Cả thẻ bấm được (dễ chạm trên điện thoại), nhưng chỉ có một link cho bàn phím và trình đọc màn hình. */
+.home-pt-tieu-de a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.home-pt-tom-tat {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 0.8rem;
+  color: var(--fg-2, var(--muted));
+  font-family: var(--pt-chu);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.home-pt-phu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin: auto 0 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* Studio: thẻ ngả màu loại bài ở góc trên, như thẻ trạng thái phía trên ngả màu riêng của từng thẻ. */
+html[data-theme="light"][data-sang] .home-pt-list > .home-pt-the {
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--pt-mau) 12%, transparent), transparent 60%),
+    rgba(255, 255, 255, 0.66);
+}
+
+/* Tiêu đề không gạch chân sẵn (luật chung "main li a" của Studio gạch mọi link trong danh sách), rê chuột mới gạch. */
+html[data-theme="light"][data-sang] main .home-pt-the .home-pt-tieu-de a {
+  color: var(--bright);
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] main .home-pt-the:hover .home-pt-tieu-de a,
+html[data-theme="light"][data-sang] main .home-pt-the .home-pt-tieu-de a:focus-visible {
+  color: var(--accent-deep);
+  text-decoration-line: underline;
+}
+
+/* --- Cửa sổ dòng lệnh trên điện thoại ---
+   legacy.css đặt chiều cao cố định để trang không nhảy khi gõ lệnh. Ở máy tính cửa sổ nằm cạnh phần giới thiệu nên
+   vẫn giữ vậy. Trên điện thoại cửa sổ nằm riêng một hàng: cao theo nội dung, tối đa bằng chiều cao cũ rồi mới cuộn,
+   nên không còn khoảng trống dưới dòng "gõ help rồi Enter". */
+@media (max-width: 53.99rem) {
+  .term-body,
+  .term-body-playing {
+    height: auto;
+    max-height: 13rem;
+  }
+
+  .term-body-playing {
+    max-height: 24.5rem;
+  }
+}
+
+@media (min-width: 34rem) and (max-width: 53.99rem) {
+  .term-body-playing {
+    max-height: 21.5rem;
+  }
+}

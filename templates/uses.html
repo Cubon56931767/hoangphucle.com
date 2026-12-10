@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Mình dùng gì · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat dung-gi.txt</span></p>
+<h1>Mình dùng gì</h1>
+{% if sections %}
+<p class="lead">Máy móc, phần mềm và công cụ mình dùng hằng ngày.</p>
+{% for section, items in sections.items() %}
+<h2>{{ section }}</h2>
+<ul class="facts">
+  {% for item in items %}
+  <li><span class="fact-key">{% if item.link %}<a href="{{ item.link }}" target="_blank" rel="noopener nofollow">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</span><span>{{ item.note }}</span></li>
+  {% endfor %}
+</ul>
+{% endfor %}
+{% else %}
+<p class="empty empty-box">Mình đang liệt kê. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

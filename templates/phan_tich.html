@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Phân tích · Hoàng Phúc{% endblock %}
+{% macro kind_badge(post) %}<span class="pt-nhan pt-nhan-{{ post.kind }}">{{ post.kind_name }}</span>{% if post.draft %} <span class="pt-nhan pt-nhan-nhap">Bản nháp</span>{% endif %}{% if post.english %} <a class="pt-nhan-en" href="{{ url_for('phan_tich_post', slug=post.english) }}" hreflang="en" lang="en" title="Read in English">EN</a>{% endif %}{% endmacro %}
+{% macro tag_list(post) %}{% if post.tags %}<ul class="pt-the" aria-label="Chủ đề">{% for name in post.tags %}<li><a href="{{ url_for('phan_tich_page', the=name) }}">{{ name }}</a></li>{% endfor %}</ul>{% endif %}{% endmacro %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls phan-tich/</span></p>
+<h1>Phân tích</h1>
+<p class="lead">Bài phân tích vĩ mô và chứng khoán Việt Nam. <strong>Bài tuần</strong> tổng kết cả tuần, <strong>cập nhật nhanh</strong> ra mỗi 2 đến 3 ngày khi có tin mới, <strong>kiến thức</strong> giải thích một khái niệm cho rõ gốc rễ.</p>
+<p class="meta pt-theo-doi"><a href="{{ url_for('phan_tich_feed') }}">Theo dõi bằng RSS</a> · <a href="{{ url_for('market_page') }}">Bảng giá thị trường</a>{% if has_glossary %} · <a href="{{ url_for('glossary_page') }}">Thuật ngữ</a>{% endif %}</p>
+
+{% if total %}
+<nav class="pt-loc" aria-label="Lọc bài phân tích">
+  <div class="pt-loc-hang">
+    <a class="pt-chip" href="{{ url_for('phan_tich_page') }}"{% if not kind and not tag %} aria-current="page"{% endif %}>Tất cả <span class="pt-chip-so">{{ total }}</span></a>
+    {% for key, name in kinds.items() %}{% if counts[key] %}
+    <a class="pt-chip pt-chip-{{ key }}" href="{{ url_for('phan_tich_page', loai=key) }}"{% if kind == key %} aria-current="page"{% endif %}>{{ name }} <span class="pt-chip-so">{{ counts[key] }}</span></a>
+    {% endif %}{% endfor %}
+  </div>
+  {% if tags %}
+  <div class="pt-loc-hang">
+    <span class="pt-loc-ten">Chủ đề</span>
+    {% for name, count in tags %}<a class="pt-chip pt-chip-nho" href="{{ url_for('phan_tich_page', the=name) }}"{% if tag == name %} aria-current="page"{% endif %}>{{ name }} <span class="pt-chip-so">{{ count }}</span></a>{% endfor %}
+  </div>
+  {% endif %}
+</nav>
+{% if kind or tag %}<p class="meta pt-dang-loc">{{ shown_count }} bài{% if kind %} loại {{ kinds[kind]|lower }}{% endif %}{% if tag %} về {{ tag }}{% endif %}. <a href="{{ url_for('phan_tich_page') }}">Bỏ lọc</a></p>{% endif %}
+{% endif %}
+
+{% if featured %}
+<article class="pt-noi-bat pt-loai-{{ featured.kind }}">
+  <p class="pt-nhan-dong">{{ kind_badge(featured) }} <span class="pt-moi-nhat">Mới nhất</span></p>
+  <h2 class="pt-noi-bat-tieu-de"><a href="{{ url_for('phan_tich_post', slug=featured.slug) }}">{{ featured.title }}</a></h2>
+  <p class="pt-tom-tat">{{ featured.summary }}</p>
+  <ul class="pt-thong-so">
+    <li><span class="pt-thong-so-ten">Ngày đăng</span><time datetime="{{ featured.date.isoformat() }}">{{ featured.date|thu }}, {{ featured.date.strftime('%d/%m/%Y') }}</time></li>
+    {% if featured.data_until %}<li><span class="pt-thong-so-ten">Số liệu tính đến</span>{{ featured.data_until }}</li>{% endif %}
+    <li><span class="pt-thong-so-ten">Đọc khoảng</span>{{ featured.minutes }} phút</li>
+  </ul>
+  {{ tag_list(featured) }}
+  <p><a class="btn" href="{{ url_for('phan_tich_post', slug=featured.slug) }}">Đọc bài</a></p>
+</article>
+{% endif %}
+
+{% for label, items in groups %}
+<section class="pt-thang" aria-label="{{ label }}">
+  <h2 class="pt-thang-ten">{{ label }}</h2>
+  <ol class="pt-danh-sach">
+    {% for post in items %}
+    <li class="pt-muc pt-loai-{{ post.kind }}">
+      <time class="pt-ngay" datetime="{{ post.date.isoformat() }}"><span class="pt-ngay-so">{{ post.date.strftime('%d') }}</span><span class="pt-ngay-thu">{{ post.date|thu(true) }}</span></time>
+      <div class="pt-muc-than">
+        <p class="pt-nhan-dong">{{ kind_badge(post) }} <span class="meta">Đọc khoảng {{ post.minutes }} phút</span></p>
+        <h3 class="pt-muc-tieu-de"><a href="{{ url_for('phan_tich_post', slug=post.slug) }}">{{ post.title }}</a></h3>
+        <p class="pt-tom-tat">{{ post.summary }}</p>
+        {{ tag_list(post) }}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endfor %}
+
+{% if not featured and not groups %}
+<p class="empty empty-box">{% if kind or tag %}Chưa có bài nào khớp với bộ lọc này. <a href="{{ url_for('phan_tich_page') }}">Xem mọi bài</a>{% else %}Chưa có bài phân tích nào. Bài đầu tiên sẽ lên sớm.{% endif %}</p>
+{% endif %}
+{% include "_nhan_bai_form.html" %}
+{% endblock %}

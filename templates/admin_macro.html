@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Bảng vĩ mô · Quản trị · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1>Bảng vĩ mô: số nhập tay</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="meta">Các số này hiện ở <a href="{{ url_for('macro_page') }}">trang Bảng vĩ mô</a>, phần "Tiền tệ Việt Nam". Số nào chưa điền thì không hiện. Mỗi số phải có ngày và nguồn. Bỏ trống ô Mức rồi bấm Lưu là gỡ số đó khỏi trang. Agent viết bài cũng gửi được các số này bằng file <code>vi-mo.json</code> (xem HUONG-DAN-PHAN-TICH.md, mục 8.4).</p>
+{% for item in items %}
+<form class="stack admin-item" id="{{ item.key }}" method="post" action="{{ url_for('admin_save_macro') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="key" value="{{ item.key }}">
+  <h2>{{ item.label }}</h2>
+  <div class="field"><label for="v-{{ item.key }}">Mức (ví dụ 4,50% hay +12.000 tỷ đồng)</label><input id="v-{{ item.key }}" name="value" type="text" maxlength="{{ limits.value }}" value="{{ item.value }}"></div>
+  <div class="field"><label for="d-{{ item.key }}">Số liệu của ngày</label><input id="d-{{ item.key }}" name="as_of" type="date" max="{{ today }}" value="{{ item.as_of or today }}"></div>
+  <div class="field"><label for="s-{{ item.key }}">Nguồn (tên báo hay cơ quan)</label><input id="s-{{ item.key }}" name="source" type="text" maxlength="{{ limits.source }}" value="{{ item.source }}"></div>
+  <div class="field"><label for="l-{{ item.key }}">Link nguồn (không bắt buộc, https://)</label><input id="l-{{ item.key }}" name="link" type="url" maxlength="{{ limits.link }}" value="{{ item.link }}"></div>
+  <button class="btn" type="submit">Lưu</button>
+</form>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Lịch hẹn · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cal --status</span></p>
+<h1>Lịch hẹn của bạn</h1>
+<dl class="stat-grid">
+  <div><dt>Thời gian</dt><dd>{{ when }}</dd></div>
+  {% if item.place %}<div><dt>Nơi gặp</dt><dd>{{ item.place }}</dd></div>{% endif %}
+  <div><dt>Tình trạng</dt><dd>{% if item.status == 'pending' %}<span class="live-tag live-tag-past">đang chờ mình xác nhận</span>{% elif item.status == 'accepted' %}<span class="live-tag">đã xác nhận</span>{% else %}<span class="live-tag live-tag-miss">mình bận giờ này</span>{% endif %}</dd></div>
+</dl>
+{% if item.reply %}<p class="lead">Lời nhắn của mình: {{ item.reply }}</p>{% endif %}
+{% if item.status == 'pending' %}<p class="meta">Lưu lại link trang này để xem kết quả. Mình cũng có thể liên lạc qua {{ item.contact }}.</p>{% endif %}
+{% if item.status == 'declined' %}<p class="meta"><a href="{{ url_for('meeting_page') }}">Chọn khung giờ khác</a></p>{% endif %}
+{% endblock %}

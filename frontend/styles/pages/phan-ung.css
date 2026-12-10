@@ -1,0 +1,319 @@
+/* ==========================================================================
+   Thị trường phản ứng với sự kiện (/lich/phan-ung, phan_ung.py) và câu ngắn cạnh Fed họp, CPI ở /lich.
+   - Biểu đồ SVG dựng sẵn trên máy chủ: đường trung bình (màu chuỗi 1 của bảng màu dataviz, cùng bộ với
+     biểu đồ trong bài phân tích), dải phân vị 25 đến 75 cùng màu nhưng mờ, đường chấm "mọi phiên" màu chữ phụ.
+     Chữ trên biểu đồ luôn dùng màu chữ, không dùng màu chuỗi.
+   - Hai bản vẽ: .pu-rong cho màn hình rộng, .pu-hep cho điện thoại; CSS chỉ hiện một bản.
+   - Số tăng, giảm trong bảng có dấu + và − nên không chỉ dựa vào màu.
+   ========================================================================== */
+
+:root {
+  --pu-1: #3987e5;
+  --pu-nen: var(--bg);
+  --pu-luoi: color-mix(in srgb, var(--ink) 13%, transparent);
+  --pu-goc: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+html[data-theme="light"] {
+  --pu-1: #2a78d6;
+  --pu-nen: #ffffff;
+  --pu-luoi: #e6e5df;
+  --pu-goc: #8a897f;
+}
+
+/* --- Đầu trang --- */
+
+.pu-tom {
+  max-width: 46rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.pu-tom p {
+  margin: 0 0 0.75rem;
+  color: var(--soft);
+}
+
+.pu-nhay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pu-nhay a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-md);
+  text-decoration: none;
+}
+
+.pu-nhay a span {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+html[data-theme="light"] .pu-nhay a {
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  box-shadow: var(--hard-sm);
+}
+
+/* --- Mỗi loại sự kiện --- */
+
+/* Đầu trang dính ở trên, cao khoảng 6rem: chừa chỗ để bấm link #fomc, #cpi không bị che tiêu đề. */
+.pu-phan,
+.pu-cach {
+  scroll-margin-top: 7.5rem;
+}
+
+.pu-phan {
+  margin: 2.75rem 0 0;
+}
+
+.pu-phan h3 {
+  margin: 1.75rem 0 0.6rem;
+}
+
+.pu-cau {
+  max-width: 46rem;
+  margin: 0 0 0.35rem;
+  color: var(--bright);
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.pu-hinh {
+  max-width: 48rem;
+  margin: 1.25rem 0 0;
+}
+
+.pu-hinh figcaption {
+  margin: 0 0 0.6rem;
+}
+
+.pu-hinh-ten {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.pu-hinh-phu {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.pu-khung {
+  padding: 0.85rem 0.9rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--pu-nen);
+}
+
+html[data-theme="light"] .pu-khung {
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--hard-sm);
+}
+
+.pu-chu-giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.pu-chu-giai li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pu-mau {
+  flex: none;
+  width: 1.1rem;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.pu-mau-tb { background: var(--pu-1); }
+
+.pu-mau-dai {
+  height: 0.7rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--pu-1) 22%, transparent);
+}
+
+.pu-mau-thuong {
+  height: 0;
+  border-top: 2px dotted var(--muted);
+  border-radius: 0;
+}
+
+/* --- Biểu đồ --- */
+
+.pu-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pu-hep { display: none; }
+
+@media (max-width: 40rem) {
+  .pu-rong { display: none; }
+  .pu-hep { display: block; }
+  .pu-khung { padding: 0.7rem 0.55rem 0.45rem; }
+}
+
+.pu-svg text {
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pu-svg .pu-truc-0,
+.pu-svg .pu-nhan {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.pu-luoi,
+.pu-goc {
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.pu-luoi { stroke: var(--pu-luoi); }
+.pu-goc { stroke: var(--pu-goc); }
+.pu-moc { stroke: var(--pu-goc); }
+
+.pu-dai {
+  fill: var(--pu-1);
+  fill-opacity: 0.16;
+}
+
+html[data-theme="light"] .pu-dai { fill-opacity: 0.2; }
+
+.pu-thuong { stroke: var(--muted); }
+.pu-tb { stroke: var(--pu-1); }
+
+/* Chấm có vòng màu nền 2 điểm ảnh, để vẫn rõ khi nằm đè lên dải. */
+.pu-diem {
+  fill: var(--pu-1);
+  stroke: var(--pu-nen);
+  stroke-width: 2;
+}
+
+.pu-vung rect {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.pu-vung line {
+  stroke: var(--pu-goc);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+.pu-vung:hover line { opacity: 1; }
+
+.pu-so-lieu {
+  margin-top: 0.6rem;
+}
+
+.pu-so-lieu summary {
+  width: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* --- Bảng --- */
+
+.pu-cuon {
+  max-width: 48rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pu-so-lieu .pu-cuon { margin-top: 0.6rem; }
+
+.pu-cuon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pu-bang td:first-child { white-space: normal; min-width: 10rem; }
+.pu-bang-so .pu-dam td { color: var(--bright); font-weight: 600; }
+.pu-bang .pu-tang { color: var(--board-up); }
+.pu-bang .pu-giam { color: var(--board-down); }
+
+.pu-lan {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.pu-lan-phu {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.pu-y {
+  max-width: 46rem;
+  margin: 0.75rem 0 0;
+  color: var(--soft);
+}
+
+/* --- Cách tính --- */
+
+.pu-cach {
+  max-width: 46rem;
+  margin: 3rem 0 0;
+}
+
+.pu-cach dl {
+  display: grid;
+  gap: 0.35rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.pu-cach dt {
+  color: var(--bright);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.pu-cach dd {
+  margin: 0 0 0.5rem;
+  color: var(--soft);
+}
+
+@media (min-width: 40rem) {
+  .pu-cach dl { grid-template-columns: 10rem minmax(0, 1fr); }
+  .pu-cach dd { margin: 0; }
+}
+
+/* --- Câu ngắn ở trang Lịch, cạnh lần Fed họp hay công bố CPI sắp tới --- */
+
+.lich-phan-ung {
+  margin-top: 0.3rem;
+  font-size: 0.88rem;
+}
+
+.lich-phan-ung a {
+  color: var(--soft);
+  text-decoration-style: dotted;
+  text-underline-offset: 0.22em;
+}
+
+.lich-phan-ung a:hover,
+.lich-phan-ung a:focus-visible { color: var(--accent); }

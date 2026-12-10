@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Tài khoản · {{ ten }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='latex/latex.css') }}">{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('latex_trang_chu') }}">← Dự án</a></p>
+<h1>Tài khoản</h1>
+<p class="lead">{{ nguoi.ten_hien }} · @{{ nguoi.ten_dang_nhap }} · mức <strong>{{ cac_muc[muc].ten }}</strong></p>
+
+<table class="lx-bang lx-muc">
+  <thead><tr><th>Mức</th><th>Dự án</th><th>Dung lượng</th><th>Mỗi lần dịch</th><th>Lần dịch mỗi giờ</th></tr></thead>
+  <tbody>
+  {% for k, m in cac_muc.items() if k not in ('chu', 'khong-gioi-han') or muc == k %}
+  {% if m.vo_han %}<tr class="lx-dang-dung"><td>{{ m.ten }}</td><td>không giới hạn</td><td>không giới hạn</td><td>{{ m.giay }} giây</td><td>không giới hạn</td></tr>
+  {% else %}<tr{% if k == muc %} class="lx-dang-dung"{% endif %}><td>{{ m.ten }}</td><td>{{ m.du_an }}</td><td>{{ m.mb }} MB</td><td>{{ m.giay }} giây</td><td>{{ m.dich_gio }}</td></tr>{% endif %}
+  {% endfor %}
+  </tbody>
+</table>
+<p class="meta">Đang dùng {{ dung_mb }} MB.</p>
+
+<section class="lx-o">
+  <h2>Nhập mã nhãn</h2>
+  <p>Bạn quen của Phúc nhắn trợ lý (Telegram, iMessage, Discord, email) câu "cho mình mã LaTeX". Trợ lý gửi một mã dùng một lần, có hạn 7 ngày. Nhập vào đây để lên mức cao hơn. Phúc cũng có thể đưa bạn một mã riêng.</p>
+  <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="viec" value="ma-nhan">
+    <label for="ma">Mã</label>
+    <input id="ma" name="ma" required maxlength="20" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+    <button class="btn" type="submit">Mở khoá</button>
+  </form>
+</section>
+
+<section class="lx-o" id="thong-bao">
+  <h2>Nhận thông báo khi được nhắc</h2>
+  <p>Khi ai đó gõ <code>@{{ nguoi.ten_dang_nhap }}</code> trong trò chuyện hay bình luận của một dự án bạn tham gia, trang nhắn cho bạn qua các kênh dưới đây, kèm link mở thẳng dự án. Mỗi giờ tối đa 20 tin.</p>
+  {% set tb_form %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endset %}
+
+  <h3>Discord</h3>
+  {% if nguoi.tb_discord %}
+  <p>Đã nối webhook <code>…{{ nguoi.tb_discord[-6:] }}</code>.</p>
+  <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}" class="lx-dong">{{ tb_form }}<input type="hidden" name="viec" value="tb-discord-go"><button class="btn btn-nho" type="submit">Gỡ Discord</button></form>
+  {% else %}
+  <p class="meta">Trong Discord, vào máy chủ của bạn (tạo một máy chủ riêng cũng được), mở Cài đặt kênh, chọn Tích hợp, Webhook, Webhook mới, rồi Sao chép URL Webhook và dán vào đây.</p>
+  <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}">{{ tb_form }}<input type="hidden" name="viec" value="tb-discord">
+    <label for="tb-discord">URL webhook</label>
+    <input id="tb-discord" name="url" type="url" required maxlength="300" placeholder="https://discord.com/api/webhooks/..." autocomplete="off">
+    <button class="btn" type="submit">Lưu</button>
+  </form>
+  {% endif %}
+
+  <h3>Telegram</h3>
+  {% if nguoi.tb_telegram %}
+  <p>Đã nối Telegram.</p>
+  <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}" class="lx-dong">{{ tb_form }}<input type="hidden" name="viec" value="tb-telegram-go"><button class="btn btn-nho" type="submit">Gỡ Telegram</button></form>
+  {% elif noi_tg %}
+  <p><a class="btn" href="{{ noi_tg }}" target="_blank" rel="noopener">Mở bot trên Telegram</a></p>
+  <p class="meta">Bấm Start (Bắt đầu) trong Telegram. Bot trả lời "Đã nối" là xong, rồi tải lại trang này. Link dùng được 30 phút.</p>
+  {% elif co_telegram %}
+  <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}" class="lx-dong">{{ tb_form }}<input type="hidden" name="viec" value="tb-telegram"><button class="btn" type="submit">Nối Telegram</button></form>
+  {% else %}
+  <p class="meta">Bot Telegram của trang chưa bật.</p>
+  {% endif %}
+
+  <h3>Email</h3>
+  {% if nguoi.tb_email %}
+  <p>Đang nhận qua <strong>{{ nguoi.tb_email }}</strong>.</p>
+  <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}" class="lx-dong">{{ tb_form }}<input type="hidden" name="viec" value="tb-email-go"><button class="btn btn-nho" type="submit">Gỡ email</button></form>
+  {% elif co_email %}
+  {% if nguoi.tb_email_cho %}<p class="meta">Đang chờ bạn bấm link trong thư gửi tới {{ nguoi.tb_email_cho }}.</p>{% endif %}
+  <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}">{{ tb_form }}<input type="hidden" name="viec" value="tb-email">
+    <label for="tb-email">Email</label>
+    <input id="tb-email" name="email" type="email" required maxlength="200" autocomplete="email">
+    <button class="btn" type="submit">Gửi thư xác nhận</button>
+  </form>
+  {% else %}
+  <p class="meta">Email chưa bật trên trang này. Dùng Discord hay Telegram nhé.</p>
+  {% endif %}
+
+  {% if nguoi.tb_discord or nguoi.tb_telegram or nguoi.tb_email %}
+  <div class="lx-hang-nut">
+    <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}" class="lx-dong">{{ tb_form }}<input type="hidden" name="viec" value="tb-thu"><button class="btn btn-nho" type="submit">Gửi thử</button></form>
+    <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}" class="lx-dong">{{ tb_form }}<input type="hidden" name="viec" value="tb-tat"><button class="btn btn-nho" type="submit">{{ 'Bật lại thông báo' if nguoi.tb_tat else 'Tạm tắt thông báo' }}</button></form>
+  </div>
+  {% if nguoi.tb_tat %}<p class="meta">Thông báo đang tạm tắt.</p>{% endif %}
+  {% endif %}
+</section>
+
+<section class="lx-o">
+  <h2>Tên hiển thị</h2>
+  <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="viec" value="ten">
+    <label for="ten-hien">Tên bạn bè thấy khi cùng sửa</label>
+    <input id="ten-hien" name="ten_hien" maxlength="40" value="{{ nguoi.ten_hien }}" required>
+    <button class="btn" type="submit">Lưu</button>
+  </form>
+</section>
+
+{% if nguoi.mat_khau != '!' %}
+<section class="lx-o">
+  <h2>Đổi mật khẩu</h2>
+  <form method="post" action="{{ url_for('latex_tai_khoan_luu') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="viec" value="mat-khau">
+    <label for="mk-cu">Mật khẩu cũ</label><input id="mk-cu" name="cu" type="password" autocomplete="current-password" required>
+    <label for="mk-moi">Mật khẩu mới</label><input id="mk-moi" name="moi" type="password" autocomplete="new-password" minlength="8" required>
+    <button class="btn" type="submit">Đổi mật khẩu</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

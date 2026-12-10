@@ -1,0 +1,22 @@
+/* ==========================================================================
+   Studio Đêm, phần nạp TRƯỚC các luật tự tạo (frontend/dem.mjs).
+   Gỡ những hiệu ứng chỉ nền Terminal mới có (vân màn hình CRT, chữ phát sáng), vì bản sáng chưa từng
+   phải gỡ chúng nên phần tự tạo không có luật nào làm việc này. Luật tự tạo nạp sau vẫn ghi đè được.
+   ========================================================================== */
+
+html[data-dem]:not([data-theme="light"]) {
+  color-scheme: dark;
+}
+
+html[data-dem]:not([data-theme="light"]) body::before {
+  background: none;
+  opacity: 1;
+}
+
+html[data-dem]:not([data-theme="light"]) .rain {
+  display: none;
+}
+
+html[data-dem]:not([data-theme="light"]) .hero h1 {
+  text-shadow: none;
+}

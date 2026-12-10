@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Không tìm thấy trang · Hoàng Phúc{% endblock %}
+{% block content %}
+{# Trang 404 (loi_404.py). Gợi ý chỉ lấy từ thứ đã công khai. Không có JavaScript thì trò chơi ở cuối trang ẩn đi. #}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cd {{ lost }}</span></p>
+<p class="l404-shell"><samp>cd: {{ lost }}: không có trang này</samp></p>
+<h1>Ôi, lỗi 404</h1>
+<p class="lead">Không tìm thấy trang bạn cần. Có thể địa chỉ bị gõ nhầm một chữ, hoặc trang đã dời đi chỗ khác.</p>
+
+{% if best %}
+<section class="l404-best" aria-labelledby="l404-best-ten">
+  <p id="l404-best-ten" class="l404-nhan">Có phải bạn muốn tìm</p>
+  <a class="l404-best-link" href="{{ best.url }}">
+    <span class="l404-best-title">{{ best.title }}</span>
+    <span class="l404-url">{{ best.url }}</span>
+  </a>
+  <p class="meta">{{ best.kind }}</p>
+</section>
+{% endif %}
+
+{% if items %}
+<section class="l404-goi-y" aria-labelledby="l404-goi-y-ten">
+  <h2 id="l404-goi-y-ten">{% if best %}Hoặc có thể là{% else %}Có phải bạn muốn tìm...{% endif %}</h2>
+  <ul class="l404-list">
+    {% for item in items %}
+    <li><a href="{{ item.url }}"><span class="l404-item-title">{{ item.title }}</span> <span class="l404-url">{{ item.url }}</span></a><span class="l404-kind">{{ item.kind }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% elif not best %}
+<p class="l404-chua-doan">Mình chưa đoán ra bạn cần trang nào. Bạn thử tìm nhanh bên dưới, hoặc xem danh sách mọi trang nhé.</p>
+{% endif %}
+
+<div class="error-404-stage l404-tim" data-error-stage>
+  <form class="error-search-form" method="get" action="{{ url_for('search_page') }}">
+    <label class="sr-only" for="error-q">Tìm trên trang</label>
+    <input id="error-q" name="q" type="search" maxlength="100" value="{{ words }}" placeholder="Tìm ghi chú, sách, tài liệu...">
+    <button class="btn" type="submit">Tìm</button>
+  </form>
+</div>
+<div class="hero-actions">
+  <a class="btn" href="{{ url_for('home') }}">Về trang chủ</a>
+  <a class="btn btn-quiet" href="{{ url_for('pages_index') }}">Mọi trang</a>
+  <a class="btn btn-quiet" href="{{ url_for('random_page') }}">Đi dạo ngẫu nhiên</a>
+</div>
+
+<section class="l404-tro" data-l404 data-l404-dich='{{ targets|tojson }}' aria-labelledby="l404-tro-ten" hidden>
+  <h2 id="l404-tro-ten">Trong lúc chờ: nhặt lại đường dẫn</h2>
+  <p class="l404-gioi-thieu">Địa chỉ bạn gõ đã vỡ thành từng chữ và rơi khỏi trang. Bạn lái chiếc Mac Mini <span class="l404-may-nho" aria-hidden="true">[·]</span> của mình hứng lại đúng chữ còn thiếu, theo thứ tự. Hứng nhầm chữ khác là thành lỗi gõ, phải hứng dấu <span class="l404-xoa-nho">&lt;</span> (phím xoá) để xoá đi.</p>
+  <p class="meta" id="l404-cach-choi" data-l404-cach-choi>Mỗi ván 60 giây. Phím ← → (hoặc A, D) để đi, phím cách để bắt đầu hay tạm dừng. Điện thoại: chạm nút ◀ ▶ hoặc chạm hai nửa bàn chơi.</p>
+  <div class="l404-khung">
+    <dl class="l404-so">
+      <div><dt>Điểm</dt><dd data-l404-diem>0</dd></div>
+      <div><dt>Kỷ lục</dt><dd data-l404-ky-luc>0</dd></div>
+      <div><dt>Còn</dt><dd data-l404-con>60 giây</dd></div>
+    </dl>
+    <p class="l404-muc"><span class="l404-muc-ten">Đang gom</span> <span class="l404-muc-chu" data-l404-muc></span> <span class="l404-nhay" data-l404-nhay aria-hidden="true"></span></p>
+    <div class="l404-ban" data-l404-ban tabindex="0" role="application" aria-roledescription="bàn chơi" aria-label="Bàn chơi nhặt lại đường dẫn" aria-describedby="l404-cach-choi">
+      <pre class="l404-luoi" data-l404-luoi aria-hidden="true"></pre>
+    </div>
+    <div class="l404-nut">
+      <button class="l404-di" type="button" data-l404-trai aria-label="Sang trái"><span aria-hidden="true">◀</span></button>
+      <button class="l404-di" type="button" data-l404-dung-yen aria-label="Đứng yên một nhịp" hidden><span aria-hidden="true">↓</span></button>
+      <button class="l404-di" type="button" data-l404-phai aria-label="Sang phải"><span aria-hidden="true">▶</span></button>
+    </div>
+    <div class="l404-lenh">
+      <button class="btn" type="button" data-l404-bat-dau>Bắt đầu</button>
+      <button class="btn btn-quiet" type="button" data-l404-tam-dung disabled>Tạm dừng</button>
+    </div>
+    <p class="l404-tin" data-l404-tin role="status" aria-live="polite">Bấm Bắt đầu (hay phím cách), hoặc chạm vào bàn chơi.</p>
+  </div>
+</section>
+<script src="{{ url_for('static', filename='loi-404.js') }}" defer></script>
+{% endblock %}

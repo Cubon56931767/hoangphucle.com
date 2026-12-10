@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Sơ đồ kiến thức CFA Level I · Hoàng Phúc{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='on-thi/on-thi.css') }}">{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cd on-thi/cfa</span></p>
+<h1>Sơ đồ kiến thức CFA Level I</h1>
+<p class="lead">Mười môn của chương trình 2027 cho kỳ thi tháng 2/2027: tỷ trọng, khái niệm, công thức, mẹo nhớ, bẫy hay gặp và câu hỏi thử. Chọn Song ngữ, Tiếng Việt hay English ở thanh dưới. <a href="{{ url_for('on_thi_page') }}">Góc ôn thi</a></p>
+<noscript><p class="notice">Trang này cần JavaScript để hiện các môn và câu hỏi thử.</p></noscript>
+<div class="ot ot-cfa">
+{% include "_on_thi_cfa.html" %}
+</div>
+<script src="{{ url_for('static', filename='on-thi/cfa.js') }}" defer></script>
+{% endblock %}

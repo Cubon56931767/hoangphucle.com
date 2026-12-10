@@ -1,0 +1,830 @@
+/* ==========================================================================
+   Lịch âm (/lich-am), cùng dòng âm lịch nhỏ ở trang chủ (.hub-am) và /ngay-nay
+   - Khối "Hôm nay" và "Ngày bạn chọn": một tờ lịch bloc (số ngày to, ngày âm bên dưới) cạnh phần chữ.
+     Điện thoại: tờ lịch nhỏ lại, nằm bên trái, chữ chảy quanh.
+   - Lưới tháng là bảng 7 cột, thứ Hai đầu hàng. Ô nào cũng là link (?ngay=) nên dùng được bằng bàn phím, tắt
+     JavaScript vẫn chạy. Màn hình hẹp chỉ còn số ngày và chấm màu, tên ngày lễ và tiết khí nằm ở danh sách dưới lưới.
+   - Màu chỉ để nhìn nhanh: ô nào cũng có chữ đầy đủ cho trình đọc màn hình, chú giải ghi ý nghĩa từng màu.
+   - Giao diện sáng Studio: ô trắng bo góc, hôm nay tô màu nhấn, đầu tờ lịch đỏ như lịch treo tường.
+   ========================================================================== */
+
+:root {
+  --la-do: #fb7185;
+  --la-vang: #fbbf24;
+  --la-trang: #fde68a;
+  --la-tiet: #5ad8ff;
+  --la-nen-o: rgba(61, 255, 122, 0.035);
+  --la-dau-to: rgba(251, 113, 133, 0.16);
+  --la-chu-dau-to: #fb7185;
+}
+
+html[data-theme="light"] {
+  --la-do: #be123c;
+  --la-vang: #b45309;
+  --la-trang: #d97706;
+  --la-tiet: #0369a1;
+  --la-nen-o: #ffffff;
+  --la-dau-to: #e11d48;
+  --la-chu-dau-to: #ffffff;
+}
+
+/* --- Dòng ngắn ở trang chủ và /ngay-nay --- */
+
+.hub-am {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.hub-am a {
+  color: var(--accent);
+}
+
+.la-dong-ngan {
+  margin: -0.5rem 0 1.5rem;
+}
+
+/* Mùng 1 và rằm trên lưới Lịch sự kiện (/lich). */
+.lich-o-am {
+  color: var(--la-vang);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* --- Khối Hôm nay, Ngày bạn chọn --- */
+
+.la-ngay {
+  display: flow-root;
+  margin: 1.75rem 0;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  scroll-margin-top: 4rem;
+}
+
+.la-ngay h2 {
+  margin: 0 0 0.35rem;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.la-ngay-chon {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+
+.la-to {
+  float: left;
+  width: 6.5rem;
+  margin: 0 1rem 0.5rem 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.la-to p {
+  margin: 0;
+}
+
+.la-to-dau {
+  padding: 0.2rem 0.25rem;
+  background: var(--la-dau-to);
+  color: var(--la-chu-dau-to);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.la-to-so {
+  padding-top: 0.15rem;
+  color: var(--bright);
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.la-to-thu {
+  color: var(--soft);
+  font-size: var(--fs-2xs);
+}
+
+.la-to .la-to-am {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+  padding: 0.3rem 0.25rem 0.4rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.la-to-am-so {
+  color: var(--la-vang);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.la-to-am-chu {
+  color: var(--muted);
+  font-size: 0.62rem;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.la-ngay-duong {
+  margin: 0;
+  color: var(--soft);
+  font-size: var(--fs-md);
+}
+
+.la-ngay-am {
+  margin: 0.15rem 0 0.75rem;
+  color: var(--bright);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Điện thoại: chỉ tiêu đề và ngày nằm cạnh tờ lịch, phần chi tiết xuống dưới cho đủ rộng. */
+.la-chi-tiet {
+  clear: both;
+  display: grid;
+  gap: 0.3rem;
+  margin: 0 0 0.75rem;
+  padding-top: 0.25rem;
+  font-size: var(--fs-md);
+}
+
+.la-chi-tiet div {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.la-chi-tiet dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.la-chi-tiet dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.la-dem {
+  clear: both;
+  margin: 0;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--rule);
+  color: var(--ink);
+  font-size: var(--fs-base);
+}
+
+.la-dem-so {
+  color: var(--accent);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.la-ngay .meta {
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .la-ngay {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .la-to {
+    float: none;
+    width: auto;
+    margin: 0;
+  }
+
+  .la-to-so {
+    font-size: 3.6rem;
+  }
+
+  .la-to-dau {
+    font-size: var(--fs-2xs);
+  }
+
+  .la-chi-tiet,
+  .la-dem {
+    clear: none;
+  }
+}
+
+/* --- Lưới tháng --- */
+
+.la-thang {
+  margin: 2rem 0;
+  scroll-margin-top: 4rem;
+}
+
+/* Điện thoại: tên tháng một hàng, hai nút tháng trước, tháng sau ở hàng dưới. Máy tính: cả ba trên một hàng. */
+.la-thang-dau {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "dau dau" "truoc sau";
+  align-items: center;
+  gap: 0.6rem 0.5rem;
+}
+
+.la-thang-dau h2 {
+  grid-area: dau;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.la-chuyen-truoc {
+  grid-area: truoc;
+}
+
+@media (min-width: 40rem) {
+  .la-thang-dau {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "truoc dau sau";
+  }
+}
+
+.la-chuyen {
+  justify-self: start;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.la-chuyen-sau {
+  grid-area: sau;
+  justify-self: end;
+}
+
+a.la-chuyen:hover,
+a.la-chuyen:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.la-thang-am {
+  margin: 0.6rem 0 0.9rem;
+  text-align: center;
+}
+
+.la-luoi {
+  width: calc(100% + 8px);
+  margin: 0 -4px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+.la-luoi th {
+  padding: 0 0 0.15rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xs);
+  font-weight: 600;
+  text-align: center;
+}
+
+.la-luoi abbr {
+  text-decoration: none;
+}
+
+.la-luoi th.la-cn {
+  color: var(--la-do);
+}
+
+.la-luoi td {
+  padding: 0;
+  vertical-align: top;
+}
+
+.la-o a {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 3.4rem;
+  padding: 0.25rem 0.3rem 0.2rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-s);
+  background: var(--la-nen-o);
+  color: var(--ink);
+  line-height: 1.15;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.la-duong {
+  grid-row: 1;
+  color: var(--bright);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.la-o-ten {
+  display: none;
+  grid-row: 2;
+}
+
+.la-am {
+  grid-row: 3;
+  justify-self: end;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+/* Mùng 1: vòng tròn rỗng (trăng mới). Rằm: tròn đầy (trăng tròn). */
+.la-am-moi,
+.la-am-ram {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.la-am-moi::before,
+.la-am-ram::before,
+.la-mau-moi,
+.la-mau-ram {
+  content: "";
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.la-am-ram::before,
+.la-mau-ram {
+  border-color: var(--la-trang);
+  background: var(--la-trang);
+}
+
+.la-cn .la-duong,
+.la-o-le .la-duong {
+  color: var(--la-do);
+}
+
+.la-o-le-am .la-am {
+  color: var(--la-vang);
+  font-weight: 700;
+}
+
+/* Chấm ngày lễ (góc trên bên phải) và vạch tiết khí (góc dưới bên trái), thay cho tên khi màn hình hẹp. */
+.la-o-le a::after,
+.la-mau-le {
+  content: "";
+  position: absolute;
+  top: 0.35rem;
+  right: 0.3rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--la-do);
+}
+
+.la-o-le-am a::after {
+  background: var(--la-vang);
+}
+
+.la-o-tiet a::before,
+.la-mau-tiet {
+  content: "";
+  position: absolute;
+  bottom: 0.3rem;
+  left: 0.3rem;
+  width: 0.6rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--la-tiet);
+}
+
+.la-o-nay a {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.la-o-nay .la-duong {
+  color: var(--accent);
+}
+
+.la-o-chon a {
+  outline: 2px dashed var(--accent);
+  outline-offset: 1px;
+}
+
+.la-o a:hover {
+  border-color: var(--accent);
+}
+
+.la-o a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Chú giải */
+
+.la-chu-giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  list-style: none;
+}
+
+.la-chu-giai li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.la-mau {
+  position: static;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+.la-mau-nay {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 3px;
+  background: var(--accent-wash);
+}
+
+.la-mau-moi {
+  color: var(--ink);
+}
+
+.la-mau-tiet {
+  width: 0.8rem;
+}
+
+/* Xem tháng khác */
+
+.la-tim,
+.la-doi-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.la-tim {
+  align-items: center;
+}
+
+.la-tim label,
+.la-o-nhap label {
+  color: var(--soft);
+  font-size: var(--fs-sm);
+}
+
+.la-tim select,
+.la-tim input,
+.la-o-nhap input[type="number"] {
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--field-rule);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--bright);
+  font: inherit;
+}
+
+.la-tim input {
+  width: 6.5rem;
+}
+
+.la-tim select:focus,
+.la-tim input:focus,
+.la-o-nhap input:focus {
+  border-color: var(--accent);
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* --- Danh sách dưới lưới --- */
+
+.la-danh-sach {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.25rem 2rem;
+  margin: 2rem 0;
+}
+
+.la-danh-sach h2 {
+  margin: 0 0 0.6rem;
+  font-size: var(--fs-base);
+}
+
+.la-ds {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-md);
+}
+
+.la-ds li {
+  display: grid;
+  grid-template-columns: 5.25rem 4.75rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.la-ds time {
+  color: var(--bright);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.la-ds-thu {
+  display: inline-block;
+  min-width: 1.6rem;
+  color: var(--muted);
+}
+
+.la-ds-am-ngay {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.la-ds-duong .la-ds-ten {
+  color: var(--la-do);
+}
+
+.la-ds-am .la-ds-ten {
+  color: var(--la-vang);
+}
+
+.la-ds-nay {
+  font-weight: 700;
+}
+
+/* --- Đổi ngày âm sang dương --- */
+
+.la-doi {
+  max-width: 46rem;
+  margin: 2rem 0;
+  scroll-margin-top: 4rem;
+}
+
+.la-o-nhap {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.la-o-nhap input[type="number"] {
+  width: 5.5rem;
+}
+
+.la-o-nhuan {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.6rem;
+}
+
+.la-o-nhuan input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.la-ket-qua {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-s);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.la-ket-qua strong {
+  color: var(--bright);
+}
+
+.la-doi .notice {
+  margin-top: 1rem;
+}
+
+/* --- Cách tính --- */
+
+.la-ghi-chu {
+  max-width: 46rem;
+}
+
+.la-ghi-chu ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  color: var(--soft);
+}
+
+.la-ghi-chu li {
+  margin: 0 0 0.4rem;
+}
+
+/* --- Màn hình rộng: ô to hơn, hiện tên ngày lễ và tiết khí trong ô --- */
+
+@media (min-width: 40rem) {
+  .la-luoi {
+    width: calc(100% + 12px);
+    margin: 0 -6px;
+    border-spacing: 6px;
+  }
+
+  .la-luoi th {
+    font-size: var(--fs-xs);
+  }
+
+  .la-o a {
+    min-height: 5.6rem;
+    padding: 0.4rem 0.5rem 0.35rem;
+  }
+
+  .la-duong {
+    font-size: 1.4rem;
+  }
+
+  .la-am {
+    font-size: 0.78rem;
+  }
+
+  .la-o-ten {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    align-self: center;
+    margin: 0.2rem 0;
+    overflow: hidden;
+    color: var(--la-do);
+    font-size: 0.68rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .la-o-le-am .la-o-ten {
+    color: var(--la-vang);
+  }
+
+  .la-o-ten-tiet {
+    color: var(--la-tiet);
+  }
+
+  /* Đã có tên trong ô thì không cần chấm. Ô vừa lễ vừa tiết khí chỉ ghi tên lễ, nên giữ vạch tiết khí. */
+  .la-o-le a::after,
+  .la-o-tiet:not(.la-o-le) a::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .la-o a,
+  a.la-chuyen {
+    transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+}
+
+/* --- Giao diện sáng --- */
+
+/* "Hôm nay", "Ngày bạn chọn" là nhãn nhỏ phía trên ngày âm, không phải tiêu đề to như các phần khác. */
+html[data-theme="light"] .la-ngay h2,
+html[data-theme="light"][data-sang] .la-ngay h2 {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+}
+
+html[data-theme="light"] .la-to {
+  background: #ffffff;
+}
+
+html[data-theme="light"] .la-o-nay a {
+  box-shadow: none;
+}
+
+html[data-theme="light"] .la-o-nay .la-duong,
+html[data-theme="light"] .la-o-nay .la-am,
+html[data-theme="light"] .la-o-nay .la-o-ten {
+  color: var(--accent-ink);
+}
+
+html[data-theme="light"] .la-o-nay.la-o-le a::after,
+html[data-theme="light"] .la-o-nay.la-o-tiet a::before {
+  background: var(--accent-ink);
+}
+
+html[data-theme="light"] .la-chuyen {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .la-tim select,
+html[data-theme="light"] .la-tim input,
+html[data-theme="light"] .la-o-nhap input[type="number"] {
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+html[data-theme="light"] .la-ket-qua {
+  background: var(--accent-wash);
+}
+
+/* Studio: bỏ viền mực và bóng cứng, dùng thẻ trắng bo tròn, bóng mềm. */
+html[data-theme="light"][data-sang] .la-ngay {
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius);
+  background: var(--s-surface);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .la-ngay-chon {
+  border: 1.5px dashed var(--accent);
+}
+
+html[data-theme="light"][data-sang] .la-to {
+  border: 1px solid var(--s-border-strong);
+  border-radius: var(--s-radius-s);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .la-o a {
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius-s);
+  background: var(--s-surface);
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang] .la-o a:hover {
+  border-color: var(--accent);
+}
+
+html[data-theme="light"][data-sang] .la-o-nay a {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+html[data-theme="light"][data-sang] .la-chuyen {
+  border: 1px solid var(--s-border-strong);
+  border-radius: var(--s-radius-btn);
+  background: var(--s-surface);
+}
+
+html[data-theme="light"][data-sang] a.la-chuyen:hover,
+html[data-theme="light"][data-sang] a.la-chuyen:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+
+html[data-theme="light"][data-sang] .la-ket-qua {
+  border: 1px solid var(--accent);
+  border-radius: var(--s-radius-s);
+}
+
+/* Link trong ô lịch không gạch chân như link trong bài. */
+html[data-theme="light"] .la-o a,
+html[data-theme="light"] .la-chuyen {
+  text-decoration: none;
+}

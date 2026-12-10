@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Quản trị tài chính · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Tài chính</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+
+<h2>Danh mục mô phỏng</h2>
+<p class="meta">Hiện ở <a href="{{ url_for('portfolio_page') }}">trang Danh mục</a> khi có lệnh đầu tiên. Lệnh nào làm bán quá số đang có, hay mua quá tiền đang có, sẽ bị từ chối.</p>
+<form class="stack" method="post" action="{{ url_for('admin_add_trade') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="tr-date">Ngày</label><input id="tr-date" name="traded_on" type="date" required max="{{ today }}" value="{{ today }}"></div>
+  <fieldset class="field">
+    <legend>Lệnh</legend>
+    <label class="check"><input type="radio" name="side" value="buy" checked> Mua</label>
+    <label class="check"><input type="radio" name="side" value="sell"> Bán</label>
+  </fieldset>
+  <div class="field"><label for="tr-code">Mã cổ phiếu</label><input id="tr-code" name="code" type="text" required maxlength="3" autocapitalize="characters" placeholder="FPT"></div>
+  <div class="field"><label for="tr-qty">Số lượng cổ phiếu</label><input id="tr-qty" name="qty" type="text" inputmode="numeric" required placeholder="100"></div>
+  <div class="field"><label for="tr-price">Giá, nghìn đồng (như trên bảng giá)</label><input id="tr-price" name="price" type="text" inputmode="decimal" required placeholder="120,5"></div>
+  <div class="field"><label for="tr-note">Vì sao mua hay bán (không bắt buộc, hiện công khai)</label><input id="tr-note" name="note" type="text" maxlength="{{ limits.trade_note }}"></div>
+  <button class="btn" type="submit">Ghi lệnh</button>
+</form>
+<form class="stack" method="post" action="{{ url_for('admin_set_capital') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="capital">Vốn ban đầu, triệu đồng</label><input id="capital" name="capital" type="text" inputmode="decimal" value="{{ (capital / 1000000)|round(1)|string|replace('.0', '') }}"></div>
+  <button class="btn btn-quiet" type="submit">Lưu vốn</button>
+</form>
+{% for trade in trades %}
+<article class="admin-item">
+  <p class="book-title">{{ 'Mua' if trade.side == 'buy' else 'Bán' }} {{ trade.qty }} {{ trade.code }} giá {{ trade.price }}</p>
+  <p class="meta">{{ trade.traded_on|vn_date }}{% if trade.note %} · {{ trade.note }}{% endif %}</p>
+  <div class="admin-actions">
+    <form method="post" action="{{ url_for('admin_delete_trade', trade_id=trade.id) }}" data-confirm="Xoá lệnh này?">{{ hidden_csrf() }}<button class="btn btn-quiet" type="submit">Xoá</button></form>
+  </div>
+</article>
+{% endfor %}
+
+<h2>Báo giá qua Telegram</h2>
+{% if not telegram_on %}<p class="notice notice-error">Chưa nối Telegram (TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID trong .env), nên báo giá chưa chạy.</p>{% endif %}
+<p class="meta">Giá chạm ngưỡng là bot nhắn riêng cho bạn, mỗi báo giá một lần. Máy kiểm tra 30 giây một lần. Chỉ bạn thấy phần này.</p>
+<form class="stack" method="post" action="{{ url_for('admin_add_alert') }}">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="al-kind">Loại</label>
+    <select id="al-kind" name="kind">{% for key, (name, unit) in kinds.items() %}<option value="{{ key }}">{{ name }} ({{ unit }})</option>{% endfor %}</select>
+  </div>
+  <div class="field"><label for="al-symbol">Mã: cổ phiếu (FPT), ngoại tệ (USD), hoặc tiền điện tử ({{ coins|join(', ') }}). Chỉ số và vàng thì bỏ trống.</label><input id="al-symbol" name="symbol" type="text" maxlength="5" autocapitalize="characters"></div>
+  <fieldset class="field">
+    <legend>Báo khi giá</legend>
+    <label class="check"><input type="radio" name="op" value="above" checked> Lên tới hoặc cao hơn</label>
+    <label class="check"><input type="radio" name="op" value="below"> Xuống tới hoặc thấp hơn</label>
+  </fieldset>
+  <div class="field"><label for="al-threshold">Ngưỡng (theo đơn vị ghi ở ô Loại)</label><input id="al-threshold" name="threshold" type="text" inputmode="decimal" required></div>
+  <div class="field"><label for="al-note">Ghi chú gửi kèm (không bắt buộc)</label><input id="al-note" name="note" type="text" maxlength="{{ limits.alert_note }}"></div>
+  <button class="btn" type="submit">Đặt báo giá</button>
+</form>
+{% for alert in alerts %}
+<article class="admin-item">
+  <p class="book-title">{{ alert.text }} {% if alert.fired_at %}<span class="live-tag live-tag-past">đã nhắn lúc {{ alert.fired_at|vn_time }}</span>{% else %}<span class="live-tag">đang canh</span>{% endif %}</p>
+  {% if alert.note %}<p class="meta">{{ alert.note }}</p>{% endif %}
+  <div class="admin-actions">
+    {% if alert.fired_at %}<form method="post" action="{{ url_for('admin_rearm_alert', alert_id=alert.id) }}">{{ hidden_csrf() }}<button class="btn btn-quiet" type="submit">Bật lại</button></form>{% endif %}
+    <form method="post" action="{{ url_for('admin_delete_note', kind='bao-gia', item_id=alert.id) }}" data-confirm="Xoá báo giá này?">{{ hidden_csrf() }}<button class="btn btn-quiet" type="submit">Xoá</button></form>
+  </div>
+</article>
+{% endfor %}
+{% endblock %}

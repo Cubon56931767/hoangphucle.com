@@ -1,0 +1,80 @@
+/* --- Sửa lỗi giao diện (rà soát ngày 16/11/2026) --- */
+
+/* Khung bảng "cuộn ngang được" ở /vi-mo và bảng độ khớp ở /du-doan: trước chỉ có kiểu trong bài phân tích,
+   nên trên điện thoại bảng đẩy cả trang rộng ra thay vì tự cuộn trong khung. */
+.bang-cuon {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Menu di động đang mở: nút Liên hệ ở góc nằm ở lớp trên (khung .page có z-index riêng) và che mất ô cuối của menu. */
+body:has(.mobile-nav[open]) .corner-contact {
+  visibility: hidden;
+}
+
+/* Hàng xóm, giao diện sáng: nút 88x31 nền đen nhưng chữ bị đổi thành màu mực (gần đen), không đọc được. */
+
+/* Số người đang xem ở chân trang: chân trang có nền riêng (xanh ở giao diện tối, đen ở giao diện sáng),
+   màu chữ mờ chung của trang gần như trùng nền. Lấy màu chữ của chân trang. */
+.site-footer .hien-dien {
+  color: inherit;
+}
+
+/* Bảng giá, giao diện sáng: mã cổ phiếu màu tím trên cột nền tím nhạt, độ tương phản chỉ khoảng 3,5:1. */
+html[data-theme="light"] .board th a {
+  color: var(--ink);
+}
+
+/* Bảng vĩ mô: dòng số cũ làm mờ cả ô bằng opacity, nên nhãn "số cũ" bên trong cũng mờ theo (opacity: 1 của nhãn
+   không gỡ được độ mờ của ô cha). Đổi sang màu chữ nhạt để nhãn giữ nguyên độ đậm. */
+.vm-cu td {
+  opacity: 1;
+  color: var(--muted);
+}
+
+.vm-bang .vm-cu .vm-muc,
+.vm-bang .vm-cu .vm-doi.tang,
+.vm-bang .vm-cu .vm-doi.giam {
+  color: var(--muted);
+}
+
+/* Cửa sổ dòng lệnh, giao diện sáng: nhãn "đang phát" chạy ánh sáng giữa màu nhấn xanh đậm và màu mực. Xanh #157a3d
+   trên nền bạc hà chỉ đạt 3,6:1, nên dùng xanh đậm hơn cho riêng nhãn này. */
+html[data-theme="light"] .term .live-tag {
+  --accent-deep: #0b4d24;
+}
+
+/* Cửa sổ dòng lệnh, giao diện tối: ô gõ lệnh tắt viền khi được chọn và không có gì thay thế, người dùng bàn phím
+   không thấy mình đang ở ô nào. Thêm một gạch dưới màu nhấn. */
+html:not([data-theme="light"]) .term-input:focus-within {
+  box-shadow: 0 1px 0 var(--accent);
+}
+
+/* Đặt lịch gặp, điện thoại nhỏ: ô ngày có kèm tháng ("23/11") rộng hơn ô, chữ đè lên viền. Xếp tháng xuống dưới. */
+@media (max-width: 400px) {
+  .cal-day .cal-num {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+  }
+}
+
+/* Tổng kết năm (/nam): cỡ chữ của con số tính theo bề ngang màn hình, không theo ô. Ô nhỏ có số 4 chữ số trở lên
+   (lượt xem trang) thì số tràn qua viền ô. Thu chữ theo bề ngang ô (cqi) và theo số chữ số. */
+.wrap-card {
+  container-type: inline-size;
+}
+
+.wrap-card:not(.wrap-big) .wrap-number[data-digits="4"] {
+  font-size: min(clamp(2.2rem, 7vw, 3.4rem), 34cqi);
+}
+
+.wrap-card:not(.wrap-big) .wrap-number[data-digits="5"] {
+  font-size: min(clamp(2.2rem, 7vw, 3.4rem), 27cqi);
+}
+
+.wrap-card:not(.wrap-big) .wrap-number[data-digits="6"],
+.wrap-card:not(.wrap-big) .wrap-number[data-digits="7"] {
+  font-size: min(clamp(2.2rem, 7vw, 3.4rem), 20cqi);
+}

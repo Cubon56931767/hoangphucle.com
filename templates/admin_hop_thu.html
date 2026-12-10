@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Quản trị Hộp thư thời gian · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro meta(item) -%}
+<p class="meta"><strong>{{ item.name }}</strong> · gửi {{ item.sent_text }} · mở {{ item.open_text }} ({{ item.countdown }}){% if item.private %} · <span class="live-tag live-tag-past">thư riêng</span>{% endif %}</p>
+{%- endmacro %}
+{% macro delete_button(item) -%}
+<form method="post" action="{{ url_for('admin_hop_thu_decide', letter_id=item.id, action='xoa') }}" data-confirm="Xoá hẳn lá thư này? Link riêng của khách sẽ không mở được nữa.">
+  {{ hidden_csrf() }}
+  <button class="btn btn-quiet" type="submit">Xoá</button>
+</form>
+{%- endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Hộp thư thời gian</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="lead">Khách viết ở <a href="{{ url_for('hop_thu_page') }}">/hop-thu-thoi-gian</a>. Thư bạn duyệt hiện thành phong bì niêm, khách chỉ thấy tên và ngày, tới ngày mở mới đọc được. Thư riêng thì chỉ bạn đọc. {% if telegram_on %}Có thư mới thì bot nhắn bạn (chỉ có số thư), và bản tin sáng ghi số lá mở hôm đó.{% else %}Chưa nối Telegram, nên xem và duyệt ở trang này.{% endif %}</p>
+
+<h2>Chờ duyệt ({{ lists.pending|length }})</h2>
+{% for item in lists.pending %}
+<article class="admin-item">
+  <p class="entry-body">{{ item.owner_text }}</p>
+  {{ meta(item) }}
+  <div class="admin-actions">
+    <form method="post" action="{{ url_for('admin_hop_thu_decide', letter_id=item.id, action='duyet') }}">
+      {{ hidden_csrf() }}
+      <button class="btn" type="submit">Duyệt</button>
+    </form>
+    <form method="post" action="{{ url_for('admin_hop_thu_decide', letter_id=item.id, action='tu-choi') }}" data-confirm="Từ chối lá thư này? Tên và nội dung sẽ bị xoá ngay.">
+      {{ hidden_csrf() }}
+      <button class="btn btn-quiet" type="submit">Từ chối</button>
+    </form>
+  </div>
+</article>
+{% else %}
+<p class="empty">Không có thư nào đang chờ.</p>
+{% endfor %}
+
+<h2>Đang niêm ({{ lists.sealed|length }})</h2>
+{% for item in lists.sealed %}
+<article class="admin-item">
+  <p class="entry-body">{{ item.owner_text }}</p>
+  {{ meta(item) }}
+  <div class="admin-actions">{{ delete_button(item) }}</div>
+</article>
+{% else %}
+<p class="empty">Chưa có lá nào đang niêm.</p>
+{% endfor %}
+
+<h2>Đã mở ({{ lists.opened|length }})</h2>
+{% for item in lists.opened %}
+<article class="admin-item">
+  <p class="entry-body">{{ item.owner_text }}</p>
+  {{ meta(item) }}
+  <div class="admin-actions">{{ delete_button(item) }}</div>
+</article>
+{% else %}
+<p class="empty">Chưa có lá nào tới ngày mở.</p>
+{% endfor %}
+
+{% if lists.rejected %}
+<details class="admin-now-log">
+  <summary>Đã từ chối ({{ lists.rejected|length }}), nội dung đã xoá</summary>
+  {% for item in lists.rejected %}
+  <article class="admin-item">
+    <p class="meta">Gửi {{ item.sent_text }} · hẹn mở {{ item.open_text }}</p>
+    <div class="admin-actions">{{ delete_button(item) }}</div>
+  </article>
+  {% endfor %}
+</details>
+{% endif %}
+{% endblock %}

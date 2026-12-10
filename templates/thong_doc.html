@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_choi.html" import head, back %}
+{% block title %}Làm Thống đốc một ngày · Hoàng Phúc{% endblock %}
+{% block head_extra %}{{ head() }}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">thong-doc --nhiem-ky 12-quy</span></p>
+<h1>Làm Thống đốc một ngày</h1>
+<p class="lead">Bạn điều hành ngân hàng trung ương trong 12 quý. Mỗi quý chọn lãi suất điều hành, cách giữ tỷ giá và bơm hay hút tiền. Mục tiêu: lạm phát dưới 4,5%, tăng trưởng trên 6%, tỷ giá không mất quá 3% mỗi năm và dự trữ ngoại hối đủ 3 tháng nhập khẩu.</p>
+{{ back() }}
+<div class="choi-khung td" data-td>
+  <div class="td-so" data-td-stats aria-live="polite"></div>
+  <p class="td-tin" data-td-news role="status" aria-live="polite"></p>
+  <form class="td-chon" data-td-form>
+    <fieldset><legend>Lãi suất điều hành</legend>
+      <label><input type="radio" name="lai" value="-0.5"> Giảm 0,5</label>
+      <label><input type="radio" name="lai" value="-0.25"> Giảm 0,25</label>
+      <label><input type="radio" name="lai" value="0" checked> Giữ</label>
+      <label><input type="radio" name="lai" value="0.25"> Tăng 0,25</label>
+      <label><input type="radio" name="lai" value="0.5"> Tăng 0,5</label>
+    </fieldset>
+    <fieldset><legend>Tỷ giá</legend>
+      <label><input type="radio" name="tg" value="ban"> Bán USD giữ giá đồng</label>
+      <label><input type="radio" name="tg" value="tha" checked> Để thị trường</label>
+      <label><input type="radio" name="tg" value="mua"> Mua USD thêm dự trữ</label>
+    </fieldset>
+    <fieldset><legend>Thanh khoản</legend>
+      <label><input type="radio" name="tk" value="bom"> Bơm tiền</label>
+      <label><input type="radio" name="tk" value="giu" checked> Giữ</label>
+      <label><input type="radio" name="tk" value="hut"> Hút tiền</label>
+    </fieldset>
+    <div class="td-nut"><button class="btn" type="submit">Qua quý</button> <button class="btn btn-quiet" type="button" data-td-reset>Làm lại</button></div>
+  </form>
+  <ol class="td-nhat-ky" data-td-log reversed></ol>
+  <noscript><p class="notice">Trò này cần JavaScript.</p></noscript>
+</div>
+<p class="meta">Mô hình rất đơn giản để chơi, phỏng theo hướng tác động trong sách giáo khoa: lãi suất cao kìm lạm phát và tăng trưởng, giữ tỷ giá tốn dự trữ, bơm tiền đẩy tăng trưởng lẫn lạm phát. Con số không phải dự báo cho Việt Nam.</p>
+<script src="{{ url_for('static', filename='choi/chung.js') }}" defer></script>
+<script src="{{ url_for('static', filename='choi/thong-doc.js') }}" defer></script>
+{% endblock %}

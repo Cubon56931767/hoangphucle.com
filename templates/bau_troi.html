@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_bau_troi.html" import may_bay_khoi, ban_do_bao, bao_ds, iss_khoi, so %}
+{% block title %}Bầu trời Sài Gòn · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="bd-trang bt-trang">
+{% include "_chu_quyen.html" %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">nhin-len-troi</span></p>
+<h1>Bầu trời Sài Gòn</h1>
+<p class="lead">Ngẩng đầu lên từ chỗ chiếc Mac Mini: máy bay nào đang bay quanh Tân Sơn Nhất, có cơn bão nào gần Việt Nam không, bao giờ nhìn thấy trạm vũ trụ ISS, và Trái Đất trông ra sao từ ngoài vũ trụ.</p>
+<nav class="bt-muc" aria-label="Các phần của trang">
+  <a href="#may-bay">Máy bay</a><a href="#bao">Bão</a><a href="#iss">Trạm vũ trụ ISS</a>{% if page.earth %}<a href="#trai-dat">Trái Đất hôm nay</a>{% endif %}
+</nav>
+<div class="bt-vi-tri" data-bt-vi-tri-khung hidden>
+  <button type="button" class="bt-nut-vi-tri" data-bt-vi-tri>Xem theo vị trí của tôi</button>
+  <p class="meta" data-bt-vi-tri-chu aria-live="polite">Xem máy bay quanh chỗ bạn và giờ trạm vũ trụ ISS bay qua chỗ bạn. Trang chỉ dùng vị trí làm tròn tới cấp quận và không lưu lại.</p>
+</div>
+
+<section class="bt-phan" id="may-bay" aria-labelledby="may-bay-ten">
+  <h2 id="may-bay-ten" data-bt-tieu-de="may-bay">Máy bay quanh Tân Sơn Nhất</h2>
+  <div data-may-bay data-url="{{ url_for('bau_troi_page', dang='json') }}">{{ may_bay_khoi(page.planes) }}</div>
+  <p class="meta">Số từ <a href="https://adsb.lol" rel="noopener nofollow">adsb.lol</a> (dữ liệu mở, giấy phép ODbL): máy bay tự phát tín hiệu ADS-B, người tình nguyện đặt máy thu bắt lại. Có lúc thiếu chuyến, nhất là máy bay đang ở dưới đất. Muốn bay đâu đó thì xem <a href="{{ url_for('ve_re_page') }}">vé máy bay rẻ</a>.</p>
+</section>
+
+{% set st = page.storms %}
+<section class="bt-phan" id="bao" aria-labelledby="bao-ten">
+  <h2 id="bao-ten">Bão gần Việt Nam</h2>
+  <div data-bt-bao>{{ bao_ds(st) }}</div>
+  {{ ban_do_bao(page.storm_map, 'Bản đồ Việt Nam và Biển Đông' ~ (': ' ~ (st.storms|map(attribute='short')|join('; ')) if st.storms else ', không có bão')) }}
+  {% if st.storms %}
+  <ul class="bt-chu-giai" aria-label="Chú thích bản đồ bão">
+    <li><span class="bt-vach bt-duong-ap-thap" aria-hidden="true"></span>Đã đi qua, áp thấp nhiệt đới</li>
+    <li><span class="bt-vach bt-duong-bao" aria-hidden="true"></span>Đã đi qua, bão</li>
+    <li><span class="bt-vach bt-duong-bao-manh" aria-hidden="true"></span>Đã đi qua, bão mạnh trở lên</li>
+    <li><span class="bt-vach bt-vach-du-bao" aria-hidden="true"></span>Hướng đi dự báo</li>
+    <li><span class="bt-o bt-gio-60" aria-hidden="true"></span>Vùng gió từ 60, 90, 120 km/h (càng đậm càng mạnh)</li>
+  </ul>
+  {% endif %}
+  <p class="meta">Số của <a href="https://www.gdacs.org" rel="noopener nofollow">GDACS</a> (Liên Hợp Quốc và Ủy ban châu Âu), lấy từ JTWC, cập nhật 30 phút một lần{% if st.updated %}, lần gần nhất lúc {{ st.updated|gio_vn }}{% endif %}. Sức gió là gió mạnh nhất duy trì trong 1 phút nên có thể nhỉnh hơn bản tin trong nước. Tin chính thức: <a href="https://nchmf.gov.vn" rel="noopener nofollow">Trung tâm Dự báo Khí tượng Thủy văn quốc gia</a>.</p>
+</section>
+
+{% set i = page.iss %}
+{% if i %}
+<section class="bt-phan" id="iss" aria-labelledby="iss-ten">
+  <h2 id="iss-ten" data-bt-tieu-de="iss">Trạm vũ trụ ISS bay qua TP.HCM</h2>
+  <div data-bt-iss>{{ iss_khoi(i) }}</div>
+</section>
+{% endif %}
+
+{% set e = page.earth %}
+{% if e %}
+<section class="bt-phan" id="trai-dat" aria-labelledby="trai-dat-ten">
+  <h2 id="trai-dat-ten">Trái Đất nhìn từ vũ trụ</h2>
+  <figure class="bt-trai-dat">
+    <img src="{{ url_for('earth_image', name=e.name) }}" width="1024" height="1024" loading="lazy" decoding="async"
+         alt="Ảnh chụp cả Trái Đất từ vệ tinh DSCOVR lúc {{ e.when }} giờ Việt Nam, khi Việt Nam và Biển Đông đang quay về phía vệ tinh">
+    <figcaption class="meta">Chụp lúc {{ e.when }} (giờ Việt Nam, {{ e.ago }}){% if e.distance %}, từ cách Trái Đất {{ e.distance }}{% endif %}, khi Việt Nam đang quay về phía vệ tinh. Ảnh của camera EPIC trên vệ tinh DSCOVR (<a href="https://epic.gsfc.nasa.gov" rel="noopener nofollow">NASA</a>), phạm vi công cộng. NASA đăng ảnh chậm vài ngày so với lúc chụp.</figcaption>
+  </figure>
+</section>
+{% endif %}
+
+<p class="meta">Mọi số trên trang do máy chủ tự hỏi các nguồn công khai rồi giữ lại, không gửi gì về bạn cho họ. Xem thêm <a href="{{ url_for('privacy') }}">quyền riêng tư</a>.</p>
+</div>
+<script src="{{ url_for('static', filename='bau-troi.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Thị trường phản ứng với sự kiện · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">phan-ung --su-kien fomc,cpi</span></p>
+<h1>Thị trường phản ứng với sự kiện</h1>
+<p class="lead">Mỗi lần Fed công bố lãi suất hay Việt Nam công bố CPI, VN-Index thường đi thế nào trong vài phiên trước và sau đó? Trang lấy giá đóng cửa của từng lần trong quá khứ rồi gộp lại, mỗi ngày tính lại một lần.</p>
+<p class="meta"><a href="{{ url_for('lich_page') }}">Lịch sự kiện sắp tới</a> · <a href="{{ url_for('macro_page') }}">Bảng vĩ mô</a> · <a href="{{ url_for('market_page') }}">Bảng giá thị trường</a></p>
+
+{% if page %}
+<div class="pu-tom">
+  <p>Mốc <strong>0</strong> là phiên đầu tiên thị trường Việt Nam kịp phản ứng với tin. Mọi con số tính so với giá đóng cửa phiên <strong>&minus;1</strong>, tức phiên ngay trước khi có tin. Đây là thống kê mô tả chuyện đã qua, không phải dự báo hay lời khuyên đầu tư.</p>
+  <nav class="pu-nhay" aria-label="Các loại sự kiện">
+    {% for section in page.sections %}<a href="#{{ section.anchor }}">{{ section.title }} <span>{{ section.n }} lần</span></a>{% endfor %}
+    <a href="#cach-tinh">Cách tính</a>
+  </nav>
+</div>
+
+{% for section in page.sections %}
+<section class="pu-phan" id="{{ section.anchor }}" aria-labelledby="{{ section.anchor }}-ten">
+  <h2 id="{{ section.anchor }}-ten">{{ section.title }}</h2>
+  <p class="pu-cau">{{ section.note }}</p>
+  <p class="meta">{{ section.n }} lần, phiên phản ứng từ tháng {{ section.first }} tới {{ section.last }}{% if section.key == 'fomc' %}, chỉ các kỳ họp theo lịch{% endif %}.</p>
+
+  <figure class="pu-hinh">
+    <figcaption><span class="pu-hinh-ten">VN-Index quanh các lần {{ 'Fed công bố' if section.key == 'fomc' else 'công bố CPI' }}</span> <span class="pu-hinh-phu">Lãi lỗ cộng dồn so với giá đóng cửa phiên &minus;1, đơn vị %.</span></figcaption>
+    <div class="pu-khung">
+      <ul class="pu-chu-giai" aria-label="Chú giải">
+        <li><span class="pu-mau pu-mau-tb" aria-hidden="true"></span>Trung bình các lần</li>
+        <li><span class="pu-mau pu-mau-dai" aria-hidden="true"></span>Một nửa số lần nằm trong dải này (phân vị 25 đến 75)</li>
+        <li><span class="pu-mau pu-mau-thuong" aria-hidden="true"></span>Mọi phiên, có tin hay không</li>
+      </ul>
+      {{ section.chart }}
+    </div>
+    <details class="pu-so-lieu">
+      <summary>Xem bảng số liệu của biểu đồ</summary>
+      <div class="pu-cuon" tabindex="0" role="region" aria-label="Số liệu biểu đồ {{ section.title }}, cuộn ngang được">
+        <table class="du-doan-bang pu-bang">
+          <thead><tr><th>Phiên</th><th>Trung bình</th><th>Trung vị</th><th>Phân vị 25</th><th>Phân vị 75</th><th>Mọi phiên</th></tr></thead>
+          <tbody>
+            {% for row in section.paths %}<tr><td>{{ row.day }}</td>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </figure>
+
+  <h3>Số liệu</h3>
+  <div class="pu-cuon" tabindex="0" role="region" aria-label="Bảng số {{ section.title }}, cuộn ngang được">
+    <table class="du-doan-bang pu-bang pu-bang-so">
+      <thead><tr><th>Chỉ tiêu</th>{% for head in section.stats.heads %}<th>{{ head }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for label, cells, look in section.stats.rows %}<tr{% if look %} class="{{ look }}"{% endif %}><td>{{ label }}</td>{% for cell in cells %}<td>{{ cell }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if section.verdict %}<p class="pu-y">{{ section.verdict }}</p>{% endif %}
+
+  {% if section.split %}
+  <h3>Theo quyết định của Fed</h3>
+  <div class="pu-cuon" tabindex="0" role="region" aria-label="VN-Index theo quyết định của Fed, cuộn ngang được">
+    <table class="du-doan-bang pu-bang">
+      <thead><tr><th>Quyết định</th><th>Số lần</th><th>0 đến +1, trung bình</th><th>0 đến +5, trung bình</th><th>0 đến +5, trung vị</th><th>Số lần tăng</th></tr></thead>
+      <tbody>
+        {% for row in section.split %}<tr><td>{{ row.name }}</td><td>{{ row.n }}</td>{% if row.cells %}{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}{% else %}<td colspan="4">chưa có lần nào</td>{% endif %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="meta">Nhóm nhỏ thì vài lần biến động mạnh đủ kéo lệch trung bình, nên xem cùng trung vị.{% if section.unscheduled %} {{ section.unscheduled|length }} kỳ họp bất thường không tính ở trên, vì Fed họp gấp giữa lúc thị trường đang hoảng loạn:{% for item in section.unscheduled %} {{ item.label }} ({{ item.detail|lower }}), VN-Index {{ item.r5 }} sau 5 phiên{{ ';' if not loop.last else '.' }}{% endfor %}{% endif %}</p>
+  {% endif %}
+
+  <h3>{{ section.recent|length }} lần gần nhất</h3>
+  <div class="pu-cuon" tabindex="0" role="region" aria-label="Các lần gần nhất, cuộn ngang được">
+    <table class="du-doan-bang pu-bang pu-bang-gan">
+      <thead><tr><th>Lần</th><th>Ngày phiên 0</th><th>Phiên 0</th><th>0 đến +1</th><th>0 đến +5</th></tr></thead>
+      <tbody>
+        {% for row in section.recent %}
+        <tr>
+          <td><span class="pu-lan">{{ row.label }}</span> <span class="pu-lan-phu">{{ row.detail }}{% if row.unscheduled %}, họp bất thường{% endif %}</span></td>
+          <td>{{ row.day0 }}</td>
+          {% for text, look in row.cells %}<td{% if look %} class="{{ look }}"{% endif %}>{{ text }}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% else %}
+<p class="empty empty-box">Chưa lấy được giá VN-Index từ VNDirect nên chưa tính được. Trang sẽ thử lại sau ít phút.</p>
+{% endif %}
+
+<section class="pu-cach" id="cach-tinh" aria-labelledby="cach-tinh-ten">
+  <h2 id="cach-tinh-ten">Cách tính</h2>
+  <dl>
+    <dt>Phiên phản ứng (0)</dt>
+    <dd>Fed công bố lúc 14 giờ ở Washington, tức khoảng 1 đến 2 giờ sáng hôm sau ở Việt Nam, nên phiên 0 là phiên đầu tiên sau ngày Fed công bố. Với CPI, phiên 0 là ngày Cục Thống kê đăng số liệu nếu hôm đó có phiên và số liệu lên trước 14 giờ 30 (lúc khớp lệnh liên tục đóng); đăng vào ngày nghỉ hay muộn hơn thì là phiên kế tiếp.</dd>
+    <dt>Đường và dải</dt>
+    <dd>Mỗi lần có tin cho một đường lãi lỗ cộng dồn từ phiên &minus;5 tới +5, so với giá đóng cửa phiên &minus;1. Đường đậm là trung bình của mọi lần, dải mờ là khoảng mà một nửa số lần nằm trong. Đường chấm tính y như vậy nhưng coi mọi phiên trong lịch sử là phiên 0, để biết một tuần bình thường trông ra sao.</dd>
+    <dt>0 đến +5</dt>
+    <dd>Từ giá đóng cửa phiên &minus;1 tới giá đóng cửa phiên +5: phiên phản ứng và 5 phiên sau đó. Số lần tăng là số lần con số này dương.</dd>
+    <dt>t thô</dt>
+    <dd>Chênh lệch trung bình giữa các lần có tin và mọi khoảng cùng độ dài, chia cho sai số chuẩn của trung bình các lần có tin. Khoảng từ 2 trở lên (bỏ dấu) mới đáng để ý, và vẫn chỉ là gợi ý: cùng tuần còn nhiều tin khác, nên con số không nói sự kiện gây ra biến động.</dd>
+    <dt>Dữ liệu</dt>
+    <dd>Giá đóng cửa VN-Index và VN30 từ VNDirect, có từ tháng 8/2017{% if page %}, lấy tới phiên {{ page.prices_to }}{% endif %}. Fed: các kỳ họp theo lịch từ tháng 9/2017 theo <a href="{{ sources.fed }}" rel="noopener nofollow">lịch họp của Fed</a>, quyết định lãi suất theo <a href="{{ sources.fed_rates }}" rel="noopener nofollow">bảng thay đổi lãi suất của Fed</a>, đã đọc lại từng thông cáo. CPI: ngày giờ đăng thật của từng tháng trên <a href="{{ sources.nso }}" rel="noopener nofollow">trang Cục Thống kê</a>, từ tháng 11/2019 (các tháng trước đó trang chỉ còn ngày đưa lên lại, không phải ngày công bố). Lịch công bố đã đổi hai lần: ngày 29 hằng tháng, rồi <a href="{{ sources.nso_rule }}" rel="noopener nofollow">ngày 06 tháng sau từ 8/2024</a>, rồi <a href="{{ sources.cpi_rule }}" rel="noopener nofollow">ngày 03 tháng sau từ 4/2026</a>.</dd>
+    <dt>Chưa tính</dt>
+    <dd>Tỷ giá USD/VND: nguồn giá lịch sử đang dùng không có chuỗi tỷ giá theo ngày. Ngày công bố CPI cũng là ngày có báo cáo kinh tế, xã hội (cuối quý thì có cả GDP) và thường rơi vào dịp chuyển tháng, nên con số là phản ứng với cả gói tin đó.</dd>
+  </dl>
+  <p class="meta">Số liệu để tự học, không phải lời khuyên đầu tư. Trong Terminal: <code>curl hoangphucle.com/lich/phan-ung</code>.</p>
+</section>
+{% endblock %}

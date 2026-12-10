@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Nghiên cứu · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls nghien-cuu/</span></p>
+<h1>Nghiên cứu</h1>
+{% if papers %}
+<ol class="entries">
+  {% for paper in papers %}
+  <li>
+    <p class="book-title">{{ paper.title }}</p>
+    {% if paper.role %}<p class="meta">{{ paper.role }}</p>{% endif %}
+    {% if paper.summary %}<p class="entry-body book-note">{{ paper.summary }}</p>{% endif %}
+    {% if paper.link %}<p class="meta"><a href="{{ paper.link }}" target="_blank" rel="noopener">Đọc bài</a></p>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="lead">Mình là tác giả chính của một bài working paper về phát triển kinh tế xanh ở Hàn Quốc và bài học cho Việt Nam.</p>
+{% endif %}
+<p class="meta">Muốn trao đổi về nghiên cứu này thì <a href="{{ url_for('contact') }}">gửi lời nhắn riêng cho mình</a>.</p>
+{% endblock %}

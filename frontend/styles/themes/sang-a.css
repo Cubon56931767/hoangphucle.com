@@ -1,0 +1,713 @@
+/* ==========================================================================
+   Bản A "Studio": góc làm việc sáng sủa, có ánh sáng.
+   Nền trắng ngà có hạt nhiễu rất nhẹ, một dải cực quang (xanh ngọc, tím nhạt, hồng đào, vàng bơ)
+   loang chậm phía sau đầu trang. Thẻ kính mờ trắng trong, bóng mềm nhiều lớp, bo góc lớn.
+   Tên ở trang chủ rất to, tô chuyển màu chàm sang tím sang hồng sang cam, màu trôi rất chậm.
+   Mỗi khu vực một màu riêng (Thị trường xanh biển, Vườn xanh lá, Gặp mình tím...).
+   Bật bằng data-sang="a" trên thẻ html, chỉ ở giao diện sáng. Phần chung ở sang-chung.css.
+   ========================================================================== */
+
+html[data-theme="light"][data-sang="a"] {
+  --bg: #fbfaf7;
+  --panel: rgba(255, 255, 255, 0.72);
+  --bg-2: #ffffff;
+  --bg-3: #f4f2ee;
+  --ink: #16161a;
+  --bright: #121216;
+  --fg: #16161a;
+  --fg-2: #3d3d48;
+  --soft: #3d3d48;
+  --muted: #5d5d6a;
+  --dim: #63636f;
+  --rule: rgba(22, 22, 26, 0.09);
+  --rule-soft: rgba(22, 22, 26, 0.06);
+  --line: rgba(22, 22, 26, 0.09);
+  --line-2: rgba(22, 22, 26, 0.14);
+  --field-rule: rgba(22, 22, 26, 0.2);
+  --accent: #4f46e5;
+  --accent-deep: #4338ca;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef0ff;
+  --accent-wash: #f5f5ff;
+  --glow: rgba(79, 70, 229, 0.22);
+  --grad-hero: linear-gradient(100deg, #3730a3 0%, #6d28d9 28%, #be185d 56%, #c2410c 78%, #6d28d9 100%);
+
+  --sec-now: #15803d;
+  --sec-market: #0369a1;
+  --sec-garden: #4d7c0f;
+  --sec-library: #b45309;
+  --sec-meet: #7e22ce;
+  --sec-server: #be123c;
+
+  --pt-tuan: #4338ca;
+  --pt-nhanh: #9a4a08;
+  --pt-kien-thuc: #0369a1;
+  --pt-nen-bang: rgba(255, 255, 255, 0.8);
+
+  --s-bg: #fbfaf7;
+  --s-bg-image: url("/static/art/noise.svg");
+  --s-surface: rgba(255, 255, 255, 0.7);
+  --s-surface-2: #f5f3ef;
+  --s-surface-pop: rgba(255, 255, 255, 0.9);
+  --s-border: rgba(22, 22, 26, 0.07);
+  --s-border-strong: rgba(22, 22, 26, 0.15);
+  --s-radius: 22px;
+  --s-radius-s: 14px;
+  --s-radius-btn: var(--radius-pill);
+  --s-shadow:
+    0 1px 1px rgba(16, 16, 40, 0.03),
+    0 6px 18px rgba(30, 30, 60, 0.05),
+    0 20px 48px rgba(30, 30, 60, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --s-shadow-hover:
+    0 1px 1px rgba(16, 16, 40, 0.03),
+    0 14px 32px rgba(40, 36, 90, 0.1),
+    0 32px 72px rgba(40, 36, 90, 0.1),
+    inset 0 1px 0 #ffffff;
+  --s-shadow-pop: 0 30px 80px rgba(30, 30, 70, 0.18), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --s-lift: translateY(-4px);
+  --s-head-weight: 800;
+  --s-head-track: -0.04em;
+  --s-btn-bg: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+  --s-btn-hover-bg: linear-gradient(135deg, #4338ca 0%, #5b21b6 100%);
+  --s-btn-ink: #ffffff;
+  --s-btn-border: transparent;
+  --s-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -8px rgba(79, 70, 229, 0.6);
+  --s-btn2-bg: rgba(255, 255, 255, 0.72);
+  --s-btn2-ink: #3730a3;
+  --s-btn2-border: rgba(79, 70, 229, 0.28);
+  --s-header-bg: rgba(255, 255, 255, 0.64);
+  --s-header-border: rgba(255, 255, 255, 0.85);
+  --s-header-shadow: 0 1px 0 rgba(22, 22, 26, 0.04), 0 12px 32px rgba(30, 30, 60, 0.08);
+  --s-nav-ink: #2b2b33;
+  --s-nav-hover-bg: rgba(255, 255, 255, 0.8);
+  --s-nav-active-bg: #ffffff;
+  --s-nav-active-ink: #3730a3;
+  --s-nav-glow: rgba(79, 70, 229, 0.09);
+  --s-footer-bg: rgba(255, 255, 255, 0.62);
+  --s-footer-ink: #3d3d48;
+  --s-footer-border: rgba(22, 22, 26, 0.07);
+  --s-footer-radius: 22px;
+  --s-th-bg: #f3f2fb;
+  --s-th-ink: #3d3d48;
+  --s-row-hover: rgba(79, 70, 229, 0.05);
+  --s-chip-bg: rgba(255, 255, 255, 0.78);
+  --s-chip-border: rgba(22, 22, 26, 0.12);
+  --s-chip-ink: #2b2b33;
+  --s-chip-active-bg: #4f46e5;
+  --s-chip-active-ink: #ffffff;
+  --s-tag-bg: #e3f6ea;
+  --s-tag-ink: #166534;
+  --s-field-bg: rgba(255, 255, 255, 0.9);
+  --s-field-border: rgba(22, 22, 26, 0.24);
+  --s-term-bg: rgba(255, 255, 255, 0.8);
+  --s-term-bar: linear-gradient(180deg, #fdfdfe 0%, #f2f1f6 100%);
+  --s-term-ink: #1f2430;
+  --s-term-muted: #575c6b;
+  --s-term-accent: #4338ca;
+  --s-heat-radius: 14px;
+  /* Bản đồ nhiệt VN30: biên độ đọc bằng độ sáng. Đứng giá là ô vàng nhạt, êm nhất; tăng và giảm đậm dần đối xứng
+     (OKLCH L 0.75, 0.69, 0.62 cho mỗi bên, cách nhau ít nhất 0.06); trần và sàn đậm nhất, chữ trắng.
+     Xanh ngả ngọc, đỏ ngả son để người khó phân biệt đỏ lục dễ tách hơn; dấu +/- vẫn là cách đọc chính. */
+  --s-heat-ink-strong: #ffffff;
+  --s-heat-ceil: #7f36bc;
+  --s-heat-up-3: #089f6f;
+  --s-heat-up-2: #23b481;
+  --s-heat-up-1: #6ac49b;
+  --s-heat-flat: #eddea5;
+  --s-heat-down-1: #ea9489;
+  --s-heat-down-2: #e47568;
+  --s-heat-down-3: #d8574b;
+  --s-heat-floor: #027396;
+  /* Màu bảng giá Việt Nam (trần tím, tăng xanh, tham chiếu vàng, giảm đỏ, sàn xanh lơ): đạt 4.5:1 cả trên ô tiêu đề
+     bảng #f3f2fb và nền nhãn pha 12% cùng màu. */
+  --board-ceil: #7e3bd0;
+  --board-up: #177a36;
+  --board-ref: #875b00;
+  --board-down: #c21f2b;
+  --board-floor: #0a64c2;
+  --s-reveal-from: translateY(24px) scale(0.985);
+  --s-reveal-dur: 900ms;
+}
+
+/* --- Nền: hạt nhiễu tĩnh và dải cực quang --- */
+
+html[data-theme="light"][data-sang="a"] body {
+  background-size: 160px 160px;
+}
+
+/* Cực quang: bốn mảng màu mềm, cố định phía sau đầu màn hình, mờ dần xuống dưới.
+   Dùng position: fixed nên không làm trang rộng ra (không có thanh cuộn ngang trên điện thoại). */
+html[data-theme="light"][data-sang="a"] body::before {
+  content: "";
+  position: fixed;
+  top: -18vh;
+  left: -12vw;
+  z-index: -1;
+  width: 124vw;
+  height: 92vh;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 46% at 18% 40%, rgba(165, 243, 252, 0.62), transparent 72%),
+    radial-gradient(34% 44% at 46% 22%, rgba(196, 181, 253, 0.58), transparent 72%),
+    radial-gradient(36% 42% at 76% 34%, rgba(254, 205, 211, 0.62), transparent 72%),
+    radial-gradient(30% 38% at 92% 64%, rgba(253, 230, 138, 0.52), transparent 72%);
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  opacity: 1;
+  transform-origin: 50% 40%;
+  transition: opacity 1.2s ease;
+  will-change: transform;
+}
+
+/* Hạt nhiễu phủ lên cực quang, để màu không trông như ảnh nền rẻ tiền. */
+html[data-theme="light"][data-sang="a"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("/static/art/noise.svg") 0 0 / 160px 160px;
+  opacity: 0.9;
+}
+
+html[data-theme="light"][data-sang="a"].sang-xa body::before {
+  opacity: 0.45;
+}
+
+/* --- Chữ --- */
+
+html[data-theme="light"][data-sang="a"] main h1:not(.banner) {
+  font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.1rem);
+  line-height: 1.16;
+}
+
+html[data-theme="light"][data-sang="a"] main h1.pt-tieu-de {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.2rem);
+  line-height: 1.2;
+}
+
+html[data-theme="light"][data-sang="a"] h2 {
+  letter-spacing: -0.025em;
+}
+
+html[data-theme="light"][data-sang="a"] .lead {
+  color: var(--fg-2);
+  font-size: 1.12rem;
+}
+
+html[data-theme="light"][data-sang="a"] .wow-line::after {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #06b6d4, #6366f1 45%, #ec4899);
+}
+
+/* Trang chủ: tên rất to, tô chuyển màu. Hiệu ứng đặt trên chính phần tử chữ (wow.ts làm hiện dần phần tử này). */
+html[data-theme="light"][data-sang="a"] .banner {
+  margin-bottom: 1.4rem;
+}
+
+/* Giữ phần tử ở dạng inline: wow.ts làm động transform tới "none", Motion ra scale(0) nếu phần tử là khối. */
+html[data-theme="light"][data-sang="a"] .banner .sr-only {
+  font-size: clamp(3.3rem, 1.6rem + 7.4vw, 6.4rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  background: var(--grad-hero);
+  background-size: 240% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="light"][data-sang="a"] .tagline {
+  max-width: 32rem;
+  color: var(--bright);
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+
+html[data-theme="light"][data-sang="a"] .hero-split {
+  align-items: center;
+}
+
+/* --- Thanh trên cùng --- */
+
+html[data-theme="light"][data-sang="a"] .brand {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+html[data-theme="light"][data-sang="a"] .brand span {
+  background: linear-gradient(90deg, #4338ca, #be185d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="light"][data-sang="a"] .site-nav a[aria-current="page"] {
+  box-shadow: 0 1px 2px rgba(22, 22, 26, 0.06), 0 4px 12px rgba(79, 70, 229, 0.12);
+}
+
+html[data-theme="light"][data-sang="a"] .theme-toggle [data-theme-icon] {
+  display: inline-block;
+  transition: transform var(--dur-normal) var(--ease-out);
+}
+
+html[data-theme="light"][data-sang="a"] .theme-toggle:hover [data-theme-icon] {
+  transform: rotate(40deg) scale(1.1);
+}
+
+/* --- Nút: chuyển màu chàm tím, có vệt sáng lướt qua khi rê chuột --- */
+
+html[data-theme="light"][data-sang="a"] .btn:not(.btn-quiet) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+html[data-theme="light"][data-sang="a"] .btn:not(.btn-quiet)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 0.7s var(--ease-out);
+  pointer-events: none;
+}
+
+html[data-theme="light"][data-sang="a"] .btn:not(.btn-quiet):hover::after {
+  transform: translateX(110%);
+}
+
+html[data-theme="light"][data-sang="a"] .btn-quiet {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* --- Kính mờ: chỉ dùng cho vài khối nằm trên cực quang (đỡ nặng máy điện thoại) --- */
+
+html[data-theme="light"][data-sang="a"] .hub-card,
+html[data-theme="light"][data-sang="a"] .term,
+html[data-theme="light"][data-sang="a"] .display-settings,
+html[data-theme="light"][data-sang="a"] .palette,
+html[data-theme="light"][data-sang="a"] .mobile-nav-sheet,
+html[data-theme="light"][data-sang="a"] .corner-panel {
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+}
+
+/* --- Cửa sổ dòng lệnh: Terminal sáng kiểu macOS --- */
+
+html[data-theme="light"][data-sang="a"] .term {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px rgba(22, 22, 26, 0.06),
+    0 24px 60px -18px rgba(79, 70, 229, 0.35),
+    0 10px 30px rgba(30, 30, 60, 0.08);
+  overflow: hidden;
+}
+
+html[data-theme="light"][data-sang="a"] .term-bar {
+  justify-content: center;
+  position: relative;
+  font-weight: 500;
+}
+
+html[data-theme="light"][data-sang="a"] .term-dots {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  margin: -0.3rem 0 0;
+  background: #ff5f57;
+  box-shadow: 1rem 0 0 #febc2e, 2rem 0 0 #28c840;
+}
+
+html[data-theme="light"][data-sang="a"] .term-cmd {
+  color: #4338ca;
+}
+
+/* --- Thẻ trạng thái: mỗi thẻ một màu ở góc trên --- */
+
+html[data-theme="light"][data-sang="a"] .status-hub > .hub-card {
+  --t: var(--accent);
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--t) 12%, transparent), transparent 60%),
+    rgba(255, 255, 255, 0.66);
+}
+
+html[data-theme="light"][data-sang="a"] .status-hub > .hub-card:nth-child(5n + 1) { --t: #16a34a; }
+html[data-theme="light"][data-sang="a"] .status-hub > .hub-card:nth-child(5n + 2) { --t: #0284c7; }
+html[data-theme="light"][data-sang="a"] .status-hub > .hub-card:nth-child(5n + 3) { --t: #f59e0b; }
+html[data-theme="light"][data-sang="a"] .status-hub > .hub-card:nth-child(5n + 4) { --t: #8b5cf6; }
+html[data-theme="light"][data-sang="a"] .status-hub > .hub-card:nth-child(5n + 5) { --t: #ec4899; }
+
+html[data-theme="light"][data-sang="a"] .hub-value {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* --- Ô lớn ở trang chủ: kính trắng, quầng màu khu vực ở góc, hình SVG nhỏ chuyển động --- */
+
+html[data-theme="light"][data-sang="a"] .tiles {
+  gap: 1.1rem;
+}
+
+html[data-theme="light"][data-sang="a"] .tile {
+  --t: var(--accent);
+  position: relative;
+  overflow: hidden;
+  justify-content: flex-start;
+  min-height: 15.5rem;
+  padding: 1.9rem 1.8rem 1.7rem;
+  text-align: left;
+}
+
+html[data-theme="light"][data-sang="a"] .tiles > .tile {
+  background:
+    radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--t) 16%, transparent), transparent 70%),
+    radial-gradient(60% 70% at 0% 100%, color-mix(in srgb, var(--t) 7%, transparent), transparent 70%),
+    rgba(255, 255, 255, 0.74);
+}
+
+html[data-theme="light"][data-sang="a"] .tile-market { --t: #0369a1; }
+html[data-theme="light"][data-sang="a"] .tile-garden { --t: #4d7c0f; }
+html[data-theme="light"][data-sang="a"] .tile-cv { --t: #9a4a08; }
+html[data-theme="light"][data-sang="a"] .tile-library { --t: #9a3412; }
+html[data-theme="light"][data-sang="a"] .tile-meet { --t: #7e22ce; }
+html[data-theme="light"][data-sang="a"] .tile-search { --t: #4338ca; }
+
+html[data-theme="light"][data-sang="a"] .tile .eyebrow {
+  align-self: flex-start;
+  margin-bottom: 0.9rem;
+  background: color-mix(in srgb, var(--t) 11%, #ffffff);
+  color: var(--t);
+}
+
+html[data-theme="light"][data-sang="a"] .tile .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.08em;
+}
+
+html[data-theme="light"][data-sang="a"] .tile-title {
+  max-width: 22ch;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+html[data-theme="light"][data-sang="a"] .tile-text {
+  max-width: 28rem;
+  margin-left: 0;
+  color: var(--fg-2);
+}
+
+html[data-theme="light"][data-sang="a"] .tile-links {
+  justify-content: flex-start;
+  margin-top: auto;
+}
+
+html[data-theme="light"][data-sang="a"] .tile .more-link {
+  color: var(--t);
+}
+
+html[data-theme="light"][data-sang="a"] .tile:hover {
+  box-shadow: var(--s-shadow-hover), 0 0 0 1px color-mix(in srgb, var(--t) 28%, transparent);
+}
+
+html[data-theme="light"][data-sang="a"] .tile-wide .tile-title {
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
+}
+
+/* Hình SVG nhỏ ở góc phải dưới, màu theo khu vực. Chữ có lề phải để không chồng lên hình. */
+html[data-theme="light"][data-sang="a"] .tile .sang-art {
+  display: block;
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1rem;
+  z-index: -1;
+  width: 9.5rem;
+  height: auto;
+  color: var(--t);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+html[data-theme="light"][data-sang="a"] .tile.co-sang-art {
+  isolation: isolate;
+}
+
+/* Ô có hình: xếp bằng lưới để hình nằm cùng hàng với các link ở đáy ô, không bao giờ đè lên chữ. */
+html[data-theme="light"][data-sang="a"] .tile.co-sang-art:not(.tile-wide) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto 1fr;
+  align-content: start;
+  column-gap: 1rem;
+}
+
+html[data-theme="light"][data-sang="a"] .tile.co-sang-art:not(.tile-wide) > * {
+  grid-column: 1 / -1;
+}
+
+html[data-theme="light"][data-sang="a"] .tile.co-sang-art:not(.tile-wide) > .tile-links {
+  grid-column: 1;
+  grid-row: 4;
+  align-self: end;
+}
+
+html[data-theme="light"][data-sang="a"] .tile.co-sang-art:not(.tile-wide) > .sang-art {
+  position: static;
+  grid-column: 2;
+  grid-row: 4;
+  align-self: end;
+  z-index: auto;
+  width: 7.5rem;
+  margin: 0.4rem -0.2rem -0.2rem 0;
+  opacity: 0.9;
+}
+
+html[data-theme="light"][data-sang="a"] .tile-wide .sang-art {
+  width: 14rem;
+}
+
+@media (max-width: 40rem) {
+  html[data-theme="light"][data-sang="a"] .tile .sang-art {
+    width: 7rem;
+    opacity: 0.55;
+  }
+}
+
+html[data-theme="light"][data-sang="a"] .sang-art-duong,
+html[data-theme="light"][data-sang="a"] .sang-art-duong-tron {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html[data-theme="light"][data-sang="a"] .sang-art-vung {
+  fill: currentColor;
+  opacity: 0.12;
+}
+
+html[data-theme="light"][data-sang="a"] .sang-art-luoi {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.18;
+}
+
+html[data-theme="light"][data-sang="a"] .sang-art-khoi {
+  fill: currentColor;
+  opacity: 0.16;
+}
+
+html[data-theme="light"][data-sang="a"] .sang-art-giay {
+  fill: #ffffff;
+  stroke: currentColor;
+  stroke-opacity: 0.35;
+  stroke-width: 1.5;
+}
+
+html[data-theme="light"][data-sang="a"] .sang-art-cham {
+  fill: currentColor;
+}
+
+/* --- Danh sách, thẻ phụ --- */
+
+html[data-theme="light"][data-sang="a"] .about,
+html[data-theme="light"][data-sang="a"] .fresh-col,
+html[data-theme="light"][data-sang="a"] .board-news,
+html[data-theme="light"][data-sang="a"] .cv-section {
+  padding: 1.4rem 1.6rem 1.5rem;
+}
+
+html[data-theme="light"][data-sang="a"] .facts.facts-timeline > li::before,
+html[data-theme="light"][data-sang="a"] .facts.facts-timeline > div::before {
+  border: 0;
+  background: linear-gradient(135deg, #06b6d4, #6366f1, #ec4899);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+}
+
+html[data-theme="light"][data-sang="a"] .fresh-col .entries > li {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--s-border);
+}
+
+/* Sổ lưu bút: giấy nhớ màu phấn nhạt. */
+html[data-theme="light"][data-sang="a"] .guest-grid > .gb-card:nth-child(4n + 1) { background: #fff8e1; }
+html[data-theme="light"][data-sang="a"] .guest-grid > .gb-card:nth-child(4n + 2) { background: #eef6ff; }
+html[data-theme="light"][data-sang="a"] .guest-grid > .gb-card:nth-child(4n + 3) { background: #fdf0f6; }
+html[data-theme="light"][data-sang="a"] .guest-grid > .gb-card:nth-child(4n + 4) { background: #effbf4; }
+
+/* --- Bảng giá, bản đồ nhiệt --- */
+
+html[data-theme="light"][data-sang="a"] .board-index-value {
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+html[data-theme="light"][data-sang="a"] .board-tabs a {
+  border-radius: var(--radius-pill);
+}
+
+/* --- Phân tích --- */
+
+html[data-theme="light"][data-sang="a"] .pt-noi-bat {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius);
+  background:
+    radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--pt-mau) 10%, transparent), transparent 70%),
+    rgba(255, 255, 255, 0.74);
+}
+
+html[data-theme="light"][data-sang="a"] .pt-noi-bat::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--pt-mau), #ec4899 60%, transparent);
+}
+
+html[data-theme="light"][data-sang="a"] .pt-muc {
+  margin: 0 -0.9rem;
+  padding: 1.1rem 0.9rem;
+  border-radius: var(--s-radius-s);
+  transition: background-color var(--dur-fast) ease, transform var(--dur-normal) var(--ease-out);
+}
+
+html[data-theme="light"][data-sang="a"] .pt-muc:hover {
+  background: rgba(255, 255, 255, 0.72);
+  transform: translateX(4px);
+}
+
+html[data-theme="light"][data-sang="a"] .pt-ngay {
+  border-radius: 14px;
+  box-shadow: var(--s-shadow);
+}
+
+html[data-theme="light"][data-sang="a"] .pt-noi-dung blockquote {
+  border-left: 3px solid #6366f1;
+  border-radius: 0 14px 14px 0;
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.08), rgba(236, 72, 153, 0.04));
+}
+
+html[data-theme="light"][data-sang="a"] .pt-muc-luc {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--s-shadow);
+}
+
+/* --- Chân trang --- */
+
+html[data-theme="light"][data-sang="a"] .site-footer {
+  position: relative;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--s-shadow);
+}
+
+/* --- Hiệu ứng chung (wow.ts) theo màu của bản này --- */
+
+html[data-theme="light"][data-sang="a"] .wow-spot::before {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -40%), color-mix(in srgb, var(--t, #6366f1) 14%, transparent), transparent 50%);
+}
+
+html[data-theme="light"][data-sang="a"] .wow-aura {
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.14), rgba(103, 232, 249, 0.06) 40%, transparent 62%);
+}
+
+html[data-theme="light"][data-sang="a"] .wow-progress {
+  height: 3px;
+  background: linear-gradient(90deg, #06b6d4, #6366f1 50%, #ec4899);
+  box-shadow: none;
+}
+
+/* --- Chuyển động: chỉ khi người xem không bật giảm chuyển động hay chế độ đọc --- */
+
+@keyframes sang-a-troi {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  33% { transform: translate3d(3vw, 2vh, 0) rotate(4deg) scale(1.06); }
+  66% { transform: translate3d(-2vw, 3vh, 0) rotate(-3deg) scale(1.03); }
+  100% { transform: translate3d(1vw, -1vh, 0) rotate(2deg) scale(1.08); }
+}
+
+@keyframes sang-a-mau {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+@keyframes sang-a-ve {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes sang-a-noi {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes sang-a-nhip {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.7; }
+}
+
+@keyframes sang-a-nhay {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="light"][data-sang="a"]:not([data-motion="reduce"]):not(.reader) body::before {
+    animation: sang-a-troi 36s ease-in-out infinite alternate;
+  }
+
+  html[data-theme="light"][data-sang="a"]:not([data-motion="reduce"]):not(.reader) .banner .sr-only {
+    animation: sang-a-mau 16s ease-in-out infinite alternate;
+  }
+
+  html[data-theme="light"][data-sang="a"]:not([data-motion="reduce"]):not(.reader) .sang-art-duong {
+    stroke-dasharray: 1;
+    animation: sang-a-ve 1.6s var(--ease-out) 0.3s both;
+  }
+
+  html[data-theme="light"][data-sang="a"]:not([data-motion="reduce"]):not(.reader) .sang-art {
+    animation: sang-a-noi 6s ease-in-out infinite;
+  }
+
+  html[data-theme="light"][data-sang="a"]:not([data-motion="reduce"]):not(.reader) .sang-art-cham {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sang-a-nhip 2.4s ease-in-out infinite;
+  }
+
+  html[data-theme="light"][data-sang="a"]:not([data-motion="reduce"]):not(.reader) .sang-art-nhay {
+    animation: sang-a-nhay 1.1s steps(1) infinite;
+  }
+
+  /* Dừng mọi vòng lặp khi tab bị ẩn, khi đã cuộn xa đầu trang, hay khi hình nằm ngoài màn hình. */
+  html[data-theme="light"][data-sang="a"].sang-nghi body::before,
+  html[data-theme="light"][data-sang="a"].sang-xa body::before,
+  html[data-theme="light"][data-sang="a"].sang-nghi .banner .sr-only,
+  html[data-theme="light"][data-sang="a"].sang-xa .banner .sr-only,
+  html[data-theme="light"][data-sang="a"].sang-nghi .sang-art,
+  html[data-theme="light"][data-sang="a"].sang-nghi .sang-art *,
+  html[data-theme="light"][data-sang="a"] .sang-art.sang-ngoai,
+  html[data-theme="light"][data-sang="a"] .sang-art.sang-ngoai * {
+    animation-play-state: paused;
+  }
+}

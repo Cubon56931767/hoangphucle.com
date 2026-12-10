@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_choi.html" import head, back %}
+{% block title %}Tết Đinh Mùi · Hoàng Phúc{% endblock %}
+{% block head_extra %}{{ head() }}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">tet --giao-thua</span></p>
+<h1>Tết Đinh Mùi</h1>
+<p class="lead">Đếm ngược tới Giao thừa, bắn pháo hoa cùng mọi người đang mở trang này, và làm thiệp Tết gửi bạn bè.</p>
+{{ back() }}
+<div class="choi-khung tet" data-tet data-giao-thua="{{ giao_thua }}" data-csrf="{{ csrf_token() }}" data-fire="{{ url_for('tet_fire') }}" data-list="{{ url_for('tet_fire_list') }}">
+  <p class="tet-dem" data-tet-count aria-live="polite">Còn ... tới Giao thừa</p>
+  <div class="tet-troi">
+    <canvas class="tet-canvas" data-tet-canvas width="900" height="420" aria-label="Bầu trời pháo hoa. Bấm vào trời để bắn một quả, mọi người đang xem đều thấy." role="img"></canvas>
+  </div>
+  <p class="meta" data-tet-online>Bấm vào bầu trời để bắn pháo hoa. Pháo của người khác hiện lên sau vài giây.</p>
+</div>
+<section class="choi-phan" aria-labelledby="tet-thiep">
+  <h2 id="tet-thiep">Làm thiệp Tết</h2>
+  <form class="choi-khung choi-form choi-form-ngang" method="get" action="{{ url_for('tet_card') }}" target="_blank">
+    <div class="field"><label for="tet-ten">Gửi tới</label><input id="tet-ten" name="ten" type="text" maxlength="24" placeholder="Tên người nhận" required></div>
+    <div class="field"><label for="tet-loi">Lời chúc</label><select id="tet-loi" name="loi">{% for index, wish in wishes %}<option value="{{ index }}">{{ wish }}</option>{% endfor %}</select></div>
+    <button class="btn" type="submit">Mở thiệp</button>
+  </form>
+  <p class="meta">Thiệp mở ra ở trang mới, bạn tải ảnh về hay chép link gửi qua Zalo, Messenger. Trang không lưu tên bạn gõ.</p>
+</section>
+<script src="{{ url_for('static', filename='choi/chung.js') }}" defer></script>
+<script src="{{ url_for('static', filename='choi/tet.js') }}" defer></script>
+{% endblock %}

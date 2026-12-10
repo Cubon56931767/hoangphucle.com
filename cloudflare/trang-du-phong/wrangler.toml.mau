@@ -1,0 +1,14 @@
+# Mẫu cấu hình nếu muốn đưa Worker lên bằng lệnh `npx wrangler deploy` (cần Node).
+# Cách dễ hơn không cần cài gì: dán worker.js vào dashboard, xem SANG-MAI-R2.md, phần 4.
+# Đổi tên file này thành wrangler.toml trước khi dùng.
+name = "hoangphucle-du-phong"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "hoangphucle.com/*", zone_name = "hoangphucle.com" },
+]
+
+[[r2_buckets]]
+binding = "DU_PHONG"
+bucket_name = "hoangphucle-du-phong"

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Thuật ngữ · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat thuat-ngu.md</span></p>
+<h1>Thuật ngữ</h1>
+<p class="lead">Các khái niệm kinh tế và tài chính đã giải thích trong mục <a href="{{ url_for('phan_tich_page') }}">Phân tích</a>, gom tự động từ bảng "Ôn lại khái niệm" cuối mỗi bài. Mỗi thuật ngữ có ý chính, ví dụ, và link về bài đã dùng nó.</p>
+
+{% if total %}
+<form class="search-form tn-tim" method="get" action="{{ url_for('glossary_page') }}" role="search">
+  <label class="sr-only" for="tn-tim-o">Tìm thuật ngữ</label>
+  <input id="tn-tim-o" name="q" type="search" value="{{ query }}" maxlength="60" placeholder="ví dụ: hoan doi (không cần gõ dấu)" autocomplete="off">
+  <button class="btn" type="submit">Tìm</button>
+</form>
+{% if query %}<p class="meta tn-dang-loc">{{ shown }} thuật ngữ khớp với "{{ query }}". <a href="{{ url_for('glossary_page') }}">Xem hết {{ total }} thuật ngữ</a></p>{% endif %}
+{% endif %}
+
+{% for section in sections %}
+<section class="tn-phan" lang="{{ section.lang }}" aria-label="{{ section.ui.heading }}">
+  {% if section.lang == 'en' %}<h2 class="tn-phan-ten">{{ section.ui.heading }}</h2>{% endif %}
+  {% if section.groups|length > 1 %}
+  <nav class="tn-chu-cai" aria-label="{{ section.ui.letters }}">
+    {% for group in section.groups %}<a href="#{{ group.anchor }}">{{ group.letter }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+  {% for group in section.groups %}
+  <div class="tn-nhom">
+    {% set tag = 'h3' if section.lang == 'en' else 'h2' %}<{{ tag }} class="tn-nhom-chu" id="{{ group.anchor }}">{{ group.letter }}</{{ tag }}>
+    <dl class="tn-danh-sach">
+      {% for entry in group['items'] %}
+      <div class="tn-muc" id="{{ entry.anchor }}">
+        <dt><dfn>{{ entry.term }}</dfn>{% if entry.aliases %} <span class="tn-ten-khac">({{ entry.aliases|join(', ') }})</span>{% endif %}</dt>
+        <dd>
+          {% if entry.definition %}<p class="tn-y-chinh">{{ entry.definition }}</p>{% endif %}
+          <ul class="tn-nguon">
+            {% for source in entry.sources %}
+            <li>
+              {% if source.example %}<p class="tn-vi-du"><span class="tn-vi-du-nhan">{{ section.ui.example }}</span> {{ source.example }}</p>{% endif %}
+              <p class="meta tn-bai">{{ section.ui.in }} <a href="{{ url_for('phan_tich_post', slug=source.slug, _anchor=source.section or None) }}">{{ source.title }}</a>, <time datetime="{{ source.date.isoformat() }}">{{ source.date.strftime('%d/%m/%Y') }}</time></p>
+            </li>
+            {% endfor %}
+          </ul>
+        </dd>
+      </div>
+      {% endfor %}
+    </dl>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+
+{% if not shown %}
+<p class="empty empty-box">{% if query %}Chưa có thuật ngữ nào khớp. Thử gõ ngắn hơn, hay <a href="{{ url_for('glossary_page') }}">xem hết thuật ngữ</a>.{% else %}Chưa có thuật ngữ nào. Thuật ngữ tự hiện ở đây khi bài phân tích có bảng "Ôn lại khái niệm".{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,225 @@
+{
+ "search_metadata": {
+  "status": "Success"
+ },
+ "best_flights": [
+  {
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Cảng hàng không quốc tế Tân Sơn Nhất",
+      "id": "SGN",
+      "time": "2027-02-03 05:45"
+     },
+     "arrival_airport": {
+      "name": "Cảng hàng không Quốc tế Nội Bài",
+      "id": "HAN",
+      "time": "2027-02-03 07:55"
+     },
+     "duration": 130,
+     "airplane": "Airbus A321",
+     "airline": "Vietravel Airlines",
+     "travel_class": "Economy",
+     "flight_number": "VU 102",
+     "extensions": [
+      "Carbon emissions estimate: 110 kg"
+     ]
+    }
+   ],
+   "total_duration": 130,
+   "carbon_emissions": {
+    "this_flight": 110000,
+    "typical_for_this_route": 111000,
+    "difference_percent": -1
+   },
+   "price": 3459021,
+   "type": "One way",
+   "booking_token": "WyJDalJJUVZKdWNrbElPRUZCZDFsQlFqUk5RbmRDUnkwdExTMHRMUzF2YTNCMU5pMXVNVUZCUVVGQlIzSTVlVE5CUzBwQlkwTkJFZ1ZXVlRFd01ob01DTTJQMHdFUUFCb0RWazVFT0J4d2wyaz0iLFtbIlNHTiIsIjIwMjctMDItMDMiLCJIQU4iLG51bGwsIlZVIiwiMTAyIl1dXQ=="
+  },
+  {
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Cảng hàng không quốc tế Tân Sơn Nhất",
+      "id": "SGN",
+      "time": "2027-02-03 11:00"
+     },
+     "arrival_airport": {
+      "name": "Cảng hàng không Quốc tế Nội Bài",
+      "id": "HAN",
+      "time": "2027-02-03 13:10"
+     },
+     "duration": 130,
+     "airplane": "Airbus A330",
+     "airline": "Sun PhuQuoc Airways",
+     "travel_class": "Economy",
+     "flight_number": "9G 832",
+     "legroom": "79 cm",
+     "extensions": [
+      "Average legroom (79 cm)",
+      "In-seat USB outlet",
+      "On-demand video",
+      "Carbon emissions estimate: 126 kg"
+     ]
+    }
+   ],
+   "total_duration": 130,
+   "carbon_emissions": {
+    "this_flight": 126000,
+    "typical_for_this_route": 111000,
+    "difference_percent": 14
+   },
+   "price": 3724181,
+   "type": "One way",
+   "booking_token": "WyJDalJJUVZKdWNrbElPRUZCZDFsQlFqUk5RbmRDUnkwdExTMHRMUzF2YTNCMU5pMXVNVUZCUVVGQlIzSTVlVE5CUzBwQlkwTkJFZ1U1Unpnek1ob01DSlduNHdFUUFCb0RWazVFT0J4d24zRT0iLFtbIlNHTiIsIjIwMjctMDItMDMiLCJIQU4iLG51bGwsIjlHIiwiODMyIl1dXQ=="
+  }
+ ],
+ "other_flights": [
+  {
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Cảng hàng không quốc tế Tân Sơn Nhất",
+      "id": "SGN",
+      "time": "2027-02-03 14:55"
+     },
+     "arrival_airport": {
+      "name": "Sân Bay Phú Quốc",
+      "id": "PQC",
+      "time": "2027-02-03 16:00"
+     },
+     "duration": 65,
+     "airplane": "Airbus A321neo",
+     "airline": "Sun PhuQuoc Airways",
+     "travel_class": "Economy",
+     "flight_number": "9G 1975",
+     "legroom": "71 cm",
+     "extensions": [
+      "Below average legroom (71 cm)",
+      "In-seat USB outlet",
+      "Stream media to your device",
+      "Carbon emissions estimate: 34 kg"
+     ]
+    },
+    {
+     "departure_airport": {
+      "name": "Sân Bay Phú Quốc",
+      "id": "PQC",
+      "time": "2027-02-03 21:35"
+     },
+     "arrival_airport": {
+      "name": "Cảng hàng không Quốc tế Nội Bài",
+      "id": "HAN",
+      "time": "2027-02-03 23:40"
+     },
+     "duration": 125,
+     "airplane": "Airbus A321neo",
+     "airline": "Sun PhuQuoc Airways",
+     "travel_class": "Economy",
+     "flight_number": "9G 1244",
+     "legroom": "71 cm",
+     "extensions": [
+      "Below average legroom (71 cm)",
+      "In-seat USB outlet",
+      "Stream media to your device",
+      "Carbon emissions estimate: 98 kg"
+     ]
+    }
+   ],
+   "layovers": [
+    {
+     "duration": 335,
+     "name": "Sân Bay Phú Quốc",
+     "id": "PQC"
+    }
+   ],
+   "total_duration": 525,
+   "carbon_emissions": {
+    "this_flight": 133000,
+    "typical_for_this_route": 111000,
+    "difference_percent": 20
+   },
+   "price": 3205181,
+   "type": "One way",
+   "booking_token": "WyJDalJJUVZKdWNrbElPRUZCZDFsQlFqUk5RbmRDUnkwdExTMHRMUzF2YTNCMU5pMXVNVUZCUVVGQlIzSTVlVE5CUzBwQlkwTkJFZzA1UnpFNU56VjhPVWN4TWpRMEdnd0l2ZEREQVJBQUdnTldUa1E0SEhDN1lRPT0iLFtbIlNHTiIsIjIwMjctMDItMDMiLCJQUUMiLG51bGwsIjlHIiwiMTk3NSJdLFsiUFFDIiwiMjAyNy0wMi0wMyIsIkhBTiIsbnVsbCwiOUciLCIxMjQ0Il1dXQ=="
+  },
+  {
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Cảng hàng không quốc tế Tân Sơn Nhất",
+      "id": "SGN",
+      "time": "2027-02-03 16:55"
+     },
+     "arrival_airport": {
+      "name": "Cảng hàng không Quốc tế Nội Bài",
+      "id": "HAN",
+      "time": "2027-02-03 19:05"
+     },
+     "duration": 130,
+     "airplane": "Airbus A321",
+     "airline": "Vietjet",
+     "travel_class": "Economy",
+     "flight_number": "VJ 162",
+     "legroom": "71 cm",
+     "extensions": [
+      "Below average legroom (71 cm)",
+      "Carbon emissions estimate: 111 kg"
+     ],
+     "often_delayed_by_over_30_min": true
+    }
+   ],
+   "total_duration": 130,
+   "carbon_emissions": {
+    "this_flight": 111000,
+    "typical_for_this_route": 111000,
+    "difference_percent": 0
+   },
+   "price": 3435581,
+   "type": "One way",
+   "booking_token": "WyJDalJJUVZKdWNrbElPRUZCZDFsQlFqUk5RbmRDUnkwdExTMHRMUzF2YTNCMU5pMXVNVUZCUVVGQlIzSTVlVE5CUzBwQlkwTkJFZ1ZXU2pFMk1ob01DTDNZMFFFUUFCb0RWazVFT0J4d3ZHZz0iLFtbIlNHTiIsIjIwMjctMDItMDMiLCJIQU4iLG51bGwsIlZKIiwiMTYyIl1dXQ=="
+  }
+ ],
+ "price_insights": {
+  "lowest_price": 3205181,
+  "price_level": "typical",
+  "typical_price_range": [
+   970000,
+   3500000
+  ],
+  "price_history": [
+   [
+    1794330000,
+    3097181
+   ],
+   [
+    1794416400,
+    3097181
+   ],
+   [
+    1794502800,
+    3097181
+   ],
+   [
+    1794589200,
+    3097181
+   ],
+   [
+    1794675600,
+    3097181
+   ],
+   [
+    1794762000,
+    3097181
+   ],
+   [
+    1794848400,
+    3205181
+   ],
+   [
+    1794934800,
+    3205181
+   ]
+  ]
+ }
+}

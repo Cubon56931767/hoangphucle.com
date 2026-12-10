@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Thẻ nhúng (/the): xem thử từng thẻ SVG ở hai nền, kèm đoạn mã để chép.
+   - Ảnh thẻ có bề ngang cố định (420px) nhưng co lại theo màn hình, không làm trang cuộn ngang ở 375px.
+   - Hai ô xem thử nằm cạnh nhau trên máy tính, chồng lên nhau trên điện thoại.
+   - Giao diện sáng theo kiểu sticker của Studio: viền mực, bóng cứng.
+   ========================================================================== */
+
+.tnh-muc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.tnh-muc a {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.tnh-the,
+.tnh-tuy-chon,
+.tnh-luu-y {
+  margin-top: 2.5rem;
+  scroll-margin-top: 5rem;
+}
+
+.tnh-xem {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.tnh-anh {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+}
+
+/* Nền của ô xem thử giống nơi thẻ hay được gắn: README nền tối và nền trắng. */
+.tnh-anh-toi { background: #0d1117; }
+.tnh-anh-sang { background: #ffffff; }
+
+.tnh-anh img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.tnh-anh figcaption {
+  font-size: var(--fs-xs);
+}
+
+.tnh-anh-toi figcaption { color: #9da7b3; }
+.tnh-anh-sang figcaption { color: #57606a; }
+
+.tnh-anh figcaption code {
+  color: inherit;
+}
+
+.tnh-nhan {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.tnh-ma {
+  margin-bottom: 0.75rem;
+}
+
+.tnh-bang-cuon {
+  margin: 1rem 0 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+}
+
+.tnh-bang {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+}
+
+.tnh-bang th,
+.tnh-bang td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tnh-bang th {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: normal;
+}
+
+.tnh-bang .tnh-ten,
+.tnh-bang .tnh-gia-tri {
+  white-space: nowrap;
+}
+
+.tnh-bang tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tnh-luu-y ul {
+  padding-left: 1.2rem;
+}
+
+.tnh-luu-y li + li {
+  margin-top: 0.5rem;
+}
+
+html[data-theme="light"] .tnh-muc a,
+html[data-theme="light"] .tnh-anh,
+html[data-theme="light"] .tnh-bang-cuon {
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--hard-sm);
+}
+
+html[data-theme="light"] .tnh-muc a {
+  background: var(--bg-2);
+  color: var(--ink);
+}

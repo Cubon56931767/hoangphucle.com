@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Nơi đã đến · Quản trị · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1>Nơi đã đến</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="meta">Trang công khai: <a href="{{ url_for('places_page') }}">/noi-da-di</a>. Trang chỉ hiện năm, không hiện tháng hay ngày. Năm nay (hay năm vừa qua) mới thêm thì chờ {{ delay_days }} ngày mới hiện, để không lộ là bạn vừa ở đó, trừ khi bạn đánh dấu chuyến đi đã qua hơn {{ delay_days }} ngày. Nơi bạn đang sống thì đừng thêm, hoặc để ẩn.</p>
+
+<h2>Thêm một nơi</h2>
+<form class="stack bd-tim" method="get" action="{{ url_for('admin_places') }}">
+  <div class="field">
+    <label for="bd-tim">Tìm thành phố (không cần dấu: da lat, hoi an, tokyo)</label>
+    <input id="bd-tim" name="tim" type="search" value="{{ query }}" maxlength="80" autocomplete="off" required>
+  </div>
+  <button class="btn" type="submit">Tìm</button>
+</form>
+
+{% if query %}
+{% if found %}
+<form class="stack bd-them" method="post" action="{{ url_for('admin_place_add') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset class="bd-ket-qua">
+    <legend>Chọn đúng nơi ({{ found|length }} kết quả cho "{{ query }}")</legend>
+    {% for city in found %}
+    <label class="check"><input type="radio" name="ma" value="{{ city.gid }}" required{% if loop.first %} checked{% endif %}> {{ city.name }}{% if city.region %}, {{ city.region }}{% endif %} <span class="meta">({{ city.country }})</span></label>
+    {% endfor %}
+  </fieldset>
+  <div class="field"><label for="bd-nam">Các năm đã đến</label><input id="bd-nam" name="nam" type="text" inputmode="numeric" maxlength="400" placeholder="2019, 2023" required></div>
+  <div class="field"><label for="bd-ghi">Ghi chú ngắn (không bắt buộc, không ghi ngày tháng)</label><input id="bd-ghi" name="ghi_chu" type="text" maxlength="{{ note_max }}"></div>
+  <label class="check"><input type="checkbox" name="da_lau" value="1"> Chuyến gần nhất đã qua hơn {{ delay_days }} ngày, cho hiện ngay</label>
+  <button class="btn" type="submit">Thêm nơi này</button>
+</form>
+{% else %}
+<p class="empty">Không thấy thành phố nào khớp "{{ query }}". Thử tên khác, hoặc tên thành phố lớn gần đó.</p>
+{% endif %}
+{% endif %}
+
+<h2>Đã ghi ({{ places|length }})</h2>
+<p class="meta">Nhập từ Google Maps Timeline: chạy <code>.venv/bin/python noi_da_di.py doc &lt;file.json&gt;</code> trên laptop, ghi y ở cột dang trong <code>tmp/noi-da-di/xem-lai.csv</code>, rồi chạy <code>noi_da_di.py day-len</code>. Nơi nhập từ Google có nhãn "Google".</p>
+{% if places %}
+<ul class="bd-admin-list">
+  {% for place in places %}
+  <li id="noi-{{ place.id }}" class="bd-admin-noi{% if not place.visible %} bd-an{% endif %}">
+    <p class="bd-admin-ten"><strong>{{ place.label }}</strong> <span class="meta">{{ place.country_name }}</span>
+      {% if place.source == 'google' %}<span class="live-tag">Google</span>{% endif %}
+      {% if not place.visible %}<span class="live-tag live-tag-miss">Đang ẩn</span>{% endif %}</p>
+    <p class="meta">Năm: {{ place.years }}{% if place.waiting %}. Năm {{ place.waiting }} hiện công khai từ {{ place.show_from.strftime('%d/%m/%Y') }}{% endif %}{% if place.note %}. Ghi chú: {{ place.note }}{% endif %}</p>
+    <details class="admin-more">
+      <summary>Sửa</summary>
+      <form class="stack" method="post" action="{{ url_for('admin_place_edit', place_id=place.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field"><label for="nam-{{ place.id }}">Các năm đã đến</label><input id="nam-{{ place.id }}" name="nam" type="text" inputmode="numeric" maxlength="400" value="{{ place.years }}" required></div>
+        <div class="field"><label for="ghi-{{ place.id }}">Ghi chú ngắn</label><input id="ghi-{{ place.id }}" name="ghi_chu" type="text" maxlength="{{ note_max }}" value="{{ place.note }}"></div>
+        <label class="check"><input type="checkbox" name="hien" value="1"{% if place.visible %} checked{% endif %}> Hiện công khai</label>
+        <label class="check"><input type="checkbox" name="da_lau" value="1"> Các chuyến đã qua hơn {{ delay_days }} ngày, cho hiện ngay mọi năm</label>
+        <button class="btn" type="submit">Lưu</button>
+      </form>
+    </details>
+    <div class="bd-admin-nut">
+      <form class="inline-form" method="post" action="{{ url_for('admin_place_toggle', place_id=place.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-quiet" type="submit">{{ 'Ẩn' if place.visible else 'Hiện lại' }}<span class="sr-only"> {{ place.label }}</span></button>
+      </form>
+      <form class="inline-form" method="post" action="{{ url_for('admin_place_delete', place_id=place.id) }}" data-confirm="Xoá {{ place.label }} khỏi danh sách?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-quiet" type="submit">Xoá<span class="sr-only"> {{ place.label }}</span></button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">Chưa có nơi nào. Tìm một thành phố ở trên để thêm.</p>
+{% endif %}
+<p class="meta">Bảng thành phố từ GeoNames (CC BY 4.0), tỉnh Việt Nam theo 34 đơn vị từ 1/7/2025. Toạ độ luôn là trung tâm thành phố.</p>
+{% endblock %}

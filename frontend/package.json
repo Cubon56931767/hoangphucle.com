@@ -1,0 +1,21 @@
+{
+  "name": "hoangphucle-animations",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@animate-ui/react": "2.4.1",
+    "motion": "14.9.0",
+    "preact": "11.0.1"
+  },
+  "devDependencies": {
+    "@codemirror/collab": "^6.1.1",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "codemirror": "^6.0.2",
+    "esbuild": "0.28.2",
+    "pdfjs-dist": "^6.5.438"
+  }
+}

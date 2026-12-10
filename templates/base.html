@@ -1,0 +1,210 @@
+{% set en = (lang|default('vi')) == 'en' %}
+<!doctype html>
+<html lang="{{ page_lang if page_lang is defined and page_lang else ('en' if en else 'vi') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set about_rieng = self.description()|trim %}
+  {% set about = about_rieng or ("Hoàng Phúc's corner of the Internet: business student, finance and markets, and small things running on a Mac Mini at home." if en else (page_about() or "Góc nhỏ của Hoàng Phúc trên Internet: mình đang đọc gì, đang làm gì, và những món tự dựng trên một chiếc Mac Mini ở nhà.")) %}
+  <meta name="description" content="{{ about }}">
+  <title>{% block title %}Hoàng Phúc{% endblock %}</title>{% if false %}{% block description %}{% endblock %}{% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="hoangphucle.com">
+  <meta property="og:locale" content="{{ 'en_GB' if en or (page_lang is defined and page_lang == 'en') else 'vi_VN' }}">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ about }}">
+  {% if alternate is defined and alternate %}
+  <link rel="alternate" hreflang="{{ 'vi' if en else 'en' }}" href="https://hoangphucle.com{{ alternate }}">
+  <link rel="alternate" hreflang="{{ 'en' if en else 'vi' }}" href="https://hoangphucle.com{{ request.path }}">
+  {% endif %}
+  <meta property="og:url" content="https://hoangphucle.com{{ request.path }}">
+  {% block og_image %}<meta property="og:image" content="{{ og_image_url() }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">
+  {% if google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">{% endif %}
+  <link rel="canonical" href="https://hoangphucle.com{{ request.path }}">
+  <link rel="alternate" type="application/atom+xml" title="Ghi chép của Hoàng Phúc" href="{{ url_for('feed') }}">
+  {% if lang_alternates is defined and lang_alternates %}{% for code, url in lang_alternates %}<link rel="alternate" hreflang="{{ code }}" href="https://hoangphucle.com{{ url }}">
+  {% endfor %}{% endif %}
+  {% if feed_alternate is defined and feed_alternate %}<link rel="alternate" type="application/atom+xml" title="{{ feed_alternate[0] }}" href="{{ feed_alternate[1] }}">{% endif %}
+  <link rel="icon" href="{{ url_for('favicon_ico') }}" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <link rel="webmention" href="{{ url_for('receive_webmention') }}">
+  <link rel="manifest" href="{{ url_for('web_manifest') }}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hoàng Phúc">
+  {% set old_design = chosen_design() %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='luu-tru/' ~ old_design ~ '.css') if old_design else url_for('static', filename='style.css') }}">
+  {% block head_extra %}{% endblock %}
+  <meta name="theme-color" content="#050805" data-theme-meta>
+  {# Đang xem giao diện lưu trữ thì site.js không bật Studio Đêm (CSS cũ không có lớp đó). #}
+  <script src="{{ url_for('static', filename='site.js') }}"{% if old_design %} data-luu-tru="{{ old_design }}"{% endif %}></script>
+  <script src="{{ url_for('static', filename='rain.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='anim.js') }}" defer></script>
+  {# Dòng lệnh gõ được: bấm dòng visitor@hoangphucle.com:~$ ở đầu trang hay phím ` (static/terminal.js, dong_lenh.py). #}
+  {% if not en and not old_design %}<script src="{{ url_for('static', filename='terminal.js') }}" defer data-index="{{ url_for('palette_index') }}" data-cat="{{ url_for('terminal_cat') }}" data-live="{{ url_for('status_hub_live') }}"></script>{% endif %}
+</head>
+<body data-palette-url="{{ url_for('palette_index') }}" data-shortcuts='{{ shortcut_links()|tojson }}'>
+  <canvas id="rain" class="rain" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">{{ 'Skip to content' if en else 'Bỏ qua, đến nội dung' }}</a>
+  <div class="page">
+    {% if owner_logged_in() %}
+    {# Chỉ hiện khi bạn đã đăng nhập: lối tắt tới các việc hay làm. Khách không bao giờ thấy. #}
+    <nav class="owner-bar" aria-label="Lối tắt quản trị">
+      <span class="owner-bar-who">Bạn đang đăng nhập</span>
+      <a href="{{ url_for('admin') }}">Quản trị</a>
+      <a class="owner-bar-main" href="{{ url_for('admin_library') }}">Tải file lên Thư viện</a>
+      <a href="{{ url_for('admin_notebook') }}">Viết ghi chép</a>
+      <a href="{{ url_for('admin_garden') }}">Vườn</a>
+      <a href="{{ url_for('admin_meetings') }}">Lịch hẹn</a>
+    </nav>
+    {% endif %}
+    {% if en %}
+    {% set links = [('en_home', 'Home'), ('en_cv', 'CV'), ('en_research', 'Research'), ('home', 'Tiếng Việt')] %}
+    {% else %}
+    {% set links = [('home', 'Trang chủ'), ('now', 'Đang diễn ra'), ('reading', 'Đọc tin')] %}
+    {% if has_analysis() %}{% set links = links + [('phan_tich_page', 'Phân tích')] %}{% endif %}
+    {% set links = links + [('market_page', 'Thị trường')] %}
+    {% if has_notebook() %}{% set links = links + [('notebook', 'Ghi chép')] %}{% endif %}
+    {% set links = links + [('guestbook', 'Sổ lưu bút'), ('contact', 'Liên hệ')] %}
+    {% endif %}
+    {% set current_section = {'phan_tich_post': 'phan_tich_page', 'stock_page': 'market_page', 'lich_page': 'market_page', 'garden_note': 'garden_page'}.get(request.endpoint, request.endpoint) %}
+    {# Từ 7 tab trở lên thì xếp hai hàng ở máy tính (xem components.css), cả hai giao diện cao bằng nhau. #}
+    {# Bài tiếng Anh: thẻ html là lang="en", còn khung trang (menu, chân trang) vẫn tiếng Việt nên ghi rõ lang="vi". #}
+    {% set chrome_vi = page_lang is defined and page_lang == 'en' %}
+    <header class="site-header{% if links|length >= 7 %} site-header-hai-hang{% endif %}"{% if chrome_vi %} lang="vi"{% endif %}>
+      <a class="brand" href="{{ url_for('en_home' if en else 'home') }}">hoangphucle<span>.com</span></a>
+      <nav class="site-nav" aria-label="{{ 'Main navigation' if en else 'Điều hướng chính' }}">
+        {% for endpoint, label in links %}
+        <a href="{{ url_for(endpoint) }}"{% if current_section == endpoint %} aria-current="page"{% endif %}{% if endpoint == 'home' and en %} lang="vi" hreflang="vi"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <button class="palette-open" type="button" data-palette-open hidden aria-label="{{ 'Quick search (Ctrl K)' if en else 'Tìm nhanh (Ctrl K)' }}" title="{{ 'Quick search (Ctrl K)' if en else 'Tìm nhanh (Ctrl K)' }}"><span aria-hidden="true">⌕</span></button>
+      <button class="theme-toggle" type="button" data-theme-toggle hidden
+              data-label-dark="{{ 'Dark' if en else 'Tối' }}" data-label-light="{{ 'Light' if en else 'Sáng' }}" data-label-auto="{{ 'Auto' if en else 'Tự động theo máy' }}"
+              data-title-prefix="{{ 'Theme: ' if en else 'Giao diện: ' }}" data-title-suffix="{{ ' (click to change)' if en else ' (bấm để đổi)' }}"><span aria-hidden="true" data-theme-icon>☾</span><span class="sr-only" data-theme-label>{{ 'Dark' if en else 'Tối' }}</span></button>
+      <button class="settings-btn" type="button" data-settings-open hidden aria-label="{{ 'Display settings' if en else 'Tuỳ chỉnh hiển thị' }}" title="{{ 'Display settings' if en else 'Tuỳ chỉnh hiển thị' }}"><span aria-hidden="true">⚙</span></button>
+      {# Điện thoại: menu thả xuống ngay dưới thanh trên cùng (frontend/styles/pages/menu-gon.css). Đứng sau các nút để thứ tự phím Tab khớp với thứ tự trên màn hình. Gọi là "Menu" để khỏi lẫn với trang Danh mục đầu tư (/danh-muc). #}
+      <details class="mobile-nav" data-mobile-nav>
+        <summary class="mobile-nav-summary" aria-label="Menu"><span aria-hidden="true">☰</span> <span class="mobile-nav-chu">Menu</span></summary>
+        <div class="mobile-nav-sheet">
+          {% for endpoint, label in links %}
+          <a href="{{ url_for(endpoint) }}"{% if current_section == endpoint %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>
+          {% endfor %}
+          {% if not en %}
+          <div class="mobile-nav-them">
+            <a href="{{ url_for('pages_index') }}">Mọi trang</a>
+            <a href="{{ url_for('random_page') }}">Đi dạo ngẫu nhiên</a>
+            <a href="{{ url_for('design_archive') }}">Lưu trữ giao diện</a>
+          </div>
+          {% endif %}
+        </div>
+      </details>
+    </header>
+    {# Bảng giá chạy (_bang_chay.html). Trang trình chiếu hay trang nào muốn tắt: ghi đè bằng {% block bang_chay %}{% endblock %}. #}
+    {% block bang_chay %}{% if not en and not old_design and not request.path.startswith(('/admin', '/offline')) %}{% include "_bang_chay.html" %}{% endif %}{% endblock %}
+    <main id="main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, text in messages %}
+      <p class="notice notice-{{ category }}" role="status">{{ text }}</p>
+      {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    {% if not en %}
+    {# Sơ đồ trang, học từ chân trang Apple.com. Điện thoại: bấm tên nhóm để mở. #}
+    <nav class="directory" aria-label="Sơ đồ trang" data-directory{% if chrome_vi %} lang="vi"{% endif %}>
+      {% for group in site_directory() %}
+      <details class="dir-group" open>
+        <summary>{{ group.title }}</summary>
+        <ul>{% for link in group.links %}<li><a href="{{ link.url }}"{% if link.url == '/en' %} lang="en" hreflang="en"{% endif %}>{{ link.name }}</a></li>{% endfor %}</ul>
+      </details>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <footer class="site-footer"{% if chrome_vi %} lang="vi"{% endif %}>
+      {% if en %}
+      <span>© hoangphucle.com · <a href="{{ url_for('home') }}" lang="vi" hreflang="vi">Tiếng Việt</a> · <a href="{{ url_for('en_cv') }}">CV</a> · <a href="{{ url_for('en_research') }}">Research</a> · <a href="{{ url_for('privacy') }}" lang="vi">Privacy (in Vietnamese)</a></span>
+      {% else %}
+      <span>© hoangphucle.com · <a href="{{ url_for('en_home') }}" lang="en" hreflang="en">English</a> · <a href="{{ url_for('search_page') }}">Tìm kiếm</a> · <a href="{{ url_for('privacy') }}">Quyền riêng tư</a> · <a href="{{ url_for('terms') }}">Điều khoản</a><span class="kbd-hint" data-kbd-hint hidden> · <kbd>Ctrl</kbd> <kbd>K</kbd> tìm nhanh, <kbd>?</kbd> phím tắt</span></span>
+      {% endif %}
+      <span class="site-footer-right">
+        {% if not request.path.startswith('/admin') %}<span class="hien-dien" data-presence="{{ url_for('presence_live') }}" data-presence-ma="{{ visit_mark() }}" data-presence-en="{{ '1' if en else '' }}" hidden></span>{% endif %}
+        {% if not en %}<a class="footer-live-badge" href="{{ url_for('server_page') }}"><span class="live-pulse-dot" aria-hidden="true"></span>Mac Mini đã chạy {{ server_uptime() }}</a>{% endif %}
+        {% set ring = webring() %}
+        {% if ring %}<span class="ring">{% if ring.prev %}<a href="{{ ring.prev }}" rel="noopener" aria-label="Trang trước trong webring">←</a> {% endif %}<a href="{{ ring.home }}" rel="noopener">{{ ring.name }}</a>{% if ring.next %} <a href="{{ ring.next }}" rel="noopener" aria-label="Trang sau trong webring">→</a>{% endif %}</span>{% endif %}
+        {% if not en %}<button class="footer-btn" type="button" data-reader-toggle hidden aria-pressed="false">Chế độ đọc</button>{% endif %}
+        <span data-weight hidden></span>
+        <span data-clock hidden></span>
+      </span>
+    </footer>
+  </div>
+  {% if not request.path.startswith('/admin') %}
+  {% set reach = corner_links() %}
+  <details class="corner-contact" data-corner-contact>
+    <summary><span aria-hidden="true">✉</span> <span class="corner-contact-text">{{ 'Contact' if en else 'Liên hệ' }}</span></summary>
+    <div class="corner-panel">
+      <p class="corner-title">{{ 'Get in touch' if en else 'Liên hệ với mình' }}</p>
+      <ul>
+        {% for link in reach %}
+        <li><a href="{{ link.url }}"{% if not link.mail %} target="_blank" rel="noopener me"{% endif %}{% if link.social %} class="corner-social"{% endif %}>{% if link.social %}<img src="{{ url_for('static', filename='icons/' ~ link.social ~ '.svg') }}" alt="" width="16" height="16">{% endif %}{{ link.label }}</a></li>
+        {% endfor %}
+        <li><a href="{{ url_for('contact') }}">{{ 'Private message (form in Vietnamese)' if en else 'Gửi lời nhắn riêng' }}</a></li>
+        <li><a href="{{ url_for('tro_ly_page') }}">{{ 'Chat with my AI assistant (in Vietnamese)' if en else 'Hỏi trợ lý AI của mình' }}</a></li>
+        <li><a href="{{ url_for('meeting_page') }}">{{ 'Book a meeting (in Vietnamese)' if en else 'Đặt lịch gặp' }}</a></li>
+      </ul>
+    </div>
+  </details>
+  {% endif %}
+  <dialog class="display-settings" data-settings-dialog aria-label="{{ 'Display settings' if en else 'Tuỳ chỉnh hiển thị' }}">
+    <div class="settings-head">
+      <h2>{{ 'Display settings' if en else 'Tuỳ chỉnh hiển thị' }}</h2>
+      <button class="footer-btn" type="button" data-settings-close>{{ 'Close' if en else 'Đóng' }}</button>
+    </div>
+    <div class="settings-group">
+      <span class="settings-label">{{ 'Theme' if en else 'Giao diện' }}</span>
+      <div class="seg-row">
+        <button class="seg-btn" type="button" data-theme-choice="dark" aria-pressed="false">{{ 'Dark' if en else 'Tối' }}</button>
+        <button class="seg-btn" type="button" data-theme-choice="light" aria-pressed="false">{{ 'Light' if en else 'Sáng' }}</button>
+        <button class="seg-btn" type="button" data-theme-choice="auto" aria-pressed="false">{{ 'Follow device' if en else 'Theo máy' }}</button>
+      </div>
+    </div>
+    <div class="settings-group">
+      <span class="settings-label">{{ 'Accent color' if en else 'Màu nhấn' }}</span>
+      <div class="swatch-row">
+        <button class="swatch-btn" type="button" data-accent-choice="indigo" aria-pressed="false"><span class="swatch-dot swatch-dot-indigo"></span>Indigo</button>
+        <button class="swatch-btn" type="button" data-accent-choice="emerald" aria-pressed="false"><span class="swatch-dot swatch-dot-emerald"></span>Xanh lá</button>
+        <button class="swatch-btn" type="button" data-accent-choice="cyan" aria-pressed="false"><span class="swatch-dot swatch-dot-cyan"></span>Xanh lam</button>
+        <button class="swatch-btn" type="button" data-accent-choice="amber" aria-pressed="false"><span class="swatch-dot swatch-dot-amber"></span>Hổ phách</button>
+        <button class="swatch-btn" type="button" data-accent-choice="rose" aria-pressed="false"><span class="swatch-dot swatch-dot-rose"></span>Hồng</button>
+      </div>
+    </div>
+    <div class="settings-group">
+      <span class="settings-label">{{ 'Font size' if en else 'Cỡ chữ' }}</span>
+      <div class="seg-row">
+        <button class="seg-btn" type="button" data-fontsize-choice="sm" aria-pressed="false">{{ 'Small' if en else 'Nhỏ' }}</button>
+        <button class="seg-btn" type="button" data-fontsize-choice="md" aria-pressed="true">{{ 'Default' if en else 'Vừa' }}</button>
+        <button class="seg-btn" type="button" data-fontsize-choice="lg" aria-pressed="false">{{ 'Large' if en else 'Lớn' }}</button>
+      </div>
+    </div>
+    <div class="settings-group">
+      <span class="settings-label">{{ 'Effects' if en else 'Hiệu ứng' }}</span>
+      <div class="seg-row">
+        <button class="seg-btn" type="button" data-motion-toggle aria-pressed="false">{{ 'Reduce motion' if en else 'Giảm chuyển động' }}</button>
+        <button class="seg-btn" type="button" data-sound-toggle aria-pressed="false">{{ 'UI Sound' if en else 'Tiếng gõ nhẹ' }}</button>
+      </div>
+    </div>
+    <div class="settings-archive-box">
+      {% if old_design %}
+      <span>Đang dùng giao diện cũ ({{ old_design }}).</span>
+      <a class="btn" href="{{ url_for('design_try', year='hien-tai') }}">Về giao diện hiện tại</a>
+      {% else %}
+      <span>Nhớ nền Terminal đen xanh có mưa ký tự?</span>
+      <a class="more-link" href="{{ url_for('design_try', year='2026-11-terminal') }}">Dùng lại giao diện Terminal</a>
+      {% endif %}
+    </div>
+  </dialog>
+</body>
+</html>

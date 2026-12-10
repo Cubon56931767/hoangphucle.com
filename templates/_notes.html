@@ -1,0 +1,43 @@
+{# Các mẩu dùng chung cho trang chủ, Đọc tin và mục Ghi chép. #}
+{% macro book_item(book) %}
+<li id="sach-{{ book.id }}">
+  <p class="book-title">{{ book.title }}{% if book.score is not none %} <span class="score-tag" title="Mức mình khuyên người khác đọc, từ 0 đến 10">{{ book.score }}/10</span>{% endif %}{% if book.favorite %} <span class="live-tag">rất hay</span>{% endif %}</p>
+  {% if book.author %}<p class="meta">{{ book.author }}</p>{% endif %}
+  {% if book.note %}<p class="entry-body book-note">{{ book.note }}</p>{% endif %}
+</li>
+{% endmacro %}
+
+{% macro question_item(question) %}
+<li id="q{{ question.id }}">
+  <p class="book-title">{{ question.body }}</p>
+  {% if question.note %}<p class="entry-body book-note">{{ question.note }}</p>{% endif %}
+</li>
+{% endmacro %}
+
+{% macro prediction_item(item, vote=false) %}
+<li id="d{{ item.id }}">
+  <p class="book-title">{{ item.claim }}
+    {% if item.outcome == 1 %}<span class="live-tag">đúng</span>
+    {% elif item.outcome == 0 %}<span class="live-tag live-tag-miss">sai</span>
+    {% elif item.overdue %}<span class="live-tag live-tag-past">đến hạn, chờ chấm</span>{% endif %}
+  </p>
+  <p class="meta">Độ tin {{ item.confidence }}% · Hạn {{ item.due_on|vn_date }} · Đăng ngày {{ item.created_at|vn_time }}</p>
+  {% if item.review %}<p class="entry-body book-note">{{ item.review }}</p>{% endif %}
+  {% if vote %}
+  {# Khách đấu với chủ trang: mỗi khách một phiếu xác suất, tới hạn thì so điểm Brier. #}
+  {% if item.mine %}
+  <p class="meta du-doan-phieu">Bạn đã đoán {{ item.mine }}%.{% if item.voters > 1 %} Trung bình {{ item.voters }} khách: {{ item.crowd }}%.{% endif %}</p>
+  {% elif item.outcome is none and not item.overdue %}
+  <form class="du-doan-form" method="post" action="{{ url_for('prediction_vote', prediction_id=item.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="prob-{{ item.id }}">Bạn nghĩ khả năng xảy ra là bao nhiêu phần trăm?</label>
+    <input id="prob-{{ item.id }}" name="prob" type="number" min="1" max="99" step="1" required inputmode="numeric" placeholder="1 đến 99">
+    <button class="btn btn-quiet" type="submit">Đoán cùng</button>
+    {% if item.voters %}<span class="meta">{{ item.voters }} khách đã đoán. Gửi xong mới thấy số của họ.</span>{% endif %}
+  </form>
+  {% elif item.voters %}
+  <p class="meta du-doan-phieu">Trung bình {{ item.voters }} khách: {{ item.crowd }}%.</p>
+  {% endif %}
+  {% endif %}
+</li>
+{% endmacro %}

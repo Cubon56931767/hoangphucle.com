@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_choi.html" import head, back %}
+{% block title %}Đoán chữ kinh tế số {{ puzzle.number }} · Hoàng Phúc{% endblock %}
+{% block head_extra %}{{ head() }}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">doan-chu --so {{ puzzle.number }}</span></p>
+<h1>Đoán chữ kinh tế</h1>
+<p class="lead">Mỗi ngày một thuật ngữ kinh tế, tài chính. Bạn có 6 lần đoán; gõ có dấu hay không dấu đều được. Sau mỗi lần, ô xanh là chữ đúng chỗ, ô vàng là chữ có trong đáp án nhưng sai chỗ, ô tối là chữ không có.</p>
+{{ back() }}
+<div class="choi-khung dc" data-dc data-secret="{{ puzzle.secret }}" data-number="{{ puzzle.number }}" data-day="{{ puzzle.day }}" data-pattern="{{ puzzle.pattern|join(',') }}">
+  <p class="dc-goi-y"><span class="dc-nhan">Gợi ý</span> {{ puzzle.hint }}</p>
+  <p class="meta">Đáp án gồm {{ puzzle.pattern|length }} từ: {% for size in puzzle.pattern %}{{ size }} chữ cái{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+  <div class="dc-luoi" data-dc-grid role="group" aria-label="Các lần đoán"></div>
+  <form class="dc-form" data-dc-form autocomplete="off">
+    <label class="sr-only" for="dc-o">Lần đoán của bạn</label>
+    <input id="dc-o" class="dc-o" type="text" maxlength="40" autocapitalize="off" spellcheck="false" placeholder="Gõ thuật ngữ, ví dụ lai suat" required>
+    <button class="btn" type="submit">Đoán</button>
+  </form>
+  <p class="dc-bao" data-dc-msg role="status" aria-live="polite"></p>
+  <div class="dc-xong" data-dc-done hidden>
+    <p class="dc-dap-an">Đáp án: <strong data-dc-answer></strong></p>
+    <p><button class="btn btn-quiet" type="button" data-dc-share>Chép kết quả để chia sẻ</button> <span class="meta" data-dc-copied></span></p>
+    <p class="meta" data-dc-stats></p>
+  </div>
+  <noscript><p class="notice">Trò này cần JavaScript.</p></noscript>
+</div>
+<p class="meta">Câu đố đổi lúc 0 giờ theo giờ Việt Nam. Kết quả và chuỗi ngày thắng chỉ lưu trên trình duyệt của bạn. Thuật ngữ lấy từ danh sách mình soạn và từ <a href="{{ url_for('glossary_page') }}">trang Thuật ngữ</a>.</p>
+<script src="{{ url_for('static', filename='choi/chung.js') }}" defer></script>
+<script src="{{ url_for('static', filename='choi/doan-chu.js') }}" defer></script>
+{% endblock %}

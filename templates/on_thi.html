@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Góc ôn thi · Hoàng Phúc{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='on-thi/on-thi.css') }}">{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls on-thi/</span></p>
+<h1>Góc ôn thi</h1>
+<p class="lead">Hai bộ ôn mình đang dùng cho kỳ thi IELTS tháng 12 và CFA Level I tháng 2. Ai cần cứ dùng chung: tiến độ, điểm và lỗi sai của bạn chỉ lưu trên trình duyệt của bạn, trang không giữ gì.</p>
+<ul class="ot-mon">
+  <li>
+    <h2>Ôn IELTS 4 tuần</h2>
+    <p class="ot-mon-so">{{ ielts_days }} ngày</p>
+    <p class="meta">tới ngày thi {{ ielts_date }}</p>
+    <p>Việc mỗi ngày theo lộ trình 4 tuần, luyện Speaking có bấm giờ, bài Reading và Listening có giải thích, đề Writing, thẻ ghi nhớ và sổ lỗi sai.</p>
+    <a class="btn" href="{{ url_for('on_thi_ielts') }}">Vào ôn IELTS</a>
+  </li>
+  <li>
+    <h2>Sơ đồ kiến thức CFA Level I</h2>
+    <p class="ot-mon-so">{{ cfa_days }} ngày</p>
+    <p class="meta">tới kỳ thi {{ cfa_date }}</p>
+    <p>Mười môn của chương trình 2027: tỷ trọng, khái niệm, công thức, mẹo nhớ, bẫy hay gặp và một câu hỏi thử mỗi môn, xem song ngữ Việt Anh.</p>
+    <a class="btn" href="{{ url_for('on_thi_cfa') }}">Vào ôn CFA</a>
+  </li>
+</ul>
+<p class="meta">Nội dung do mình soạn cùng Claude để tự ôn, không phải tài liệu chính thức của IELTS hay CFA Institute. Đề thật nên luyện thêm từ sách Cambridge IELTS và Learning Ecosystem của CFA Institute.</p>
+{% endblock %}

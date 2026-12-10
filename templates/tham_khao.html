@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Tài liệu tham khảo · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cite --style harvard</span></p>
+<h1>Tài liệu tham khảo</h1>
+<p class="lead">Dán DOI, ISBN, đường link, hay gõ tên bài, tên sách. Trang tra ở Crossref và Open Library rồi viết sẵn trích dẫn theo Harvard, APA, MLA, Chicago hay IEEE. Thiếu thông tin gì, trang báo để bạn tự kiểm tra, không đoán thêm.</p>
+
+<section class="tk" data-tk data-csrf="{{ csrf_token() }}" data-dang-nhap="{{ '1' if nguoi else '0' }}">
+  {% if nguoi %}
+  <div class="tk-tai-khoan">
+    <p>Đang dùng tài khoản <strong>{{ nguoi['ten_hien'] }}</strong> ({{ nguoi['ten_dang_nhap'] }}), chung với <a href="{{ url_for('latex_trang_chu') }}">LaTeX Editor</a>. Dự án lưu trên máy chủ, mở ở máy nào cũng thấy.</p>
+    <form method="post" action="{{ url_for('latex_dang_xuat') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="sau" value="/tham-khao">
+      <button class="btn btn-quiet" type="submit">Đăng xuất</button>
+    </form>
+  </div>
+  <p class="tk-chuyen" data-tk-chuyen hidden><button type="button" class="btn"></button></p>
+  {% else %}
+  <details class="tk-tai-khoan tk-dang-nhap">
+    <summary>Đăng nhập để lưu dự án trên máy chủ và chia sẻ cho người khác cùng làm</summary>
+    <p class="meta">Dùng chung tài khoản với <a href="{{ url_for('latex_trang_chu') }}">LaTeX Editor</a>. Không đăng nhập vẫn dùng được, danh mục khi đó chỉ nằm trên trình duyệt này.</p>
+    <div class="tk-o-tai-khoan">
+      <form method="post" action="{{ url_for('latex_dang_nhap') }}">
+        <h2>Đăng nhập</h2>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="sau" value="/tham-khao">
+        <div class="field"><label for="tk-dn-ten">Tên đăng nhập</label>
+          <input id="tk-dn-ten" name="ten_dang_nhap" autocomplete="username" required maxlength="30" autocapitalize="none"></div>
+        <div class="field"><label for="tk-dn-mk">Mật khẩu</label>
+          <input id="tk-dn-mk" name="mat_khau" type="password" autocomplete="current-password" required maxlength="200"></div>
+        <button class="btn" type="submit">Đăng nhập</button>
+      </form>
+      <form method="post" action="{{ url_for('latex_dang_ky') }}">
+        <h2>Tạo tài khoản</h2>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="sau" value="/tham-khao">
+        <div class="field"><label for="tk-dk-ten">Tên đăng nhập</label>
+          <input id="tk-dk-ten" name="ten_dang_nhap" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9_.\-]{2,29}" autocapitalize="none" aria-describedby="tk-dk-goi-y">
+          <small id="tk-dk-goi-y" class="meta">Chữ thường không dấu, số, dấu chấm, gạch. Người khác mời bạn bằng tên này.</small></div>
+        <div class="field"><label for="tk-dk-hien">Tên hiển thị</label>
+          <input id="tk-dk-hien" name="ten_hien" maxlength="40" placeholder="Ví dụ: Minh Anh"></div>
+        <div class="field"><label for="tk-dk-mk">Mật khẩu (ít nhất 8 ký tự)</label>
+          <input id="tk-dk-mk" name="mat_khau" type="password" autocomplete="new-password" required minlength="8" maxlength="200"></div>
+        <div class="hp" aria-hidden="true"><label for="tk-website">Đừng điền ô này</label><input id="tk-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn" type="submit">Tạo tài khoản</button>
+      </form>
+    </div>
+  </details>
+  {% endif %}
+  <div class="tk-thanh">
+    <div class="field tk-chon">
+      <label for="tk-du-an">Dự án</label>
+      <select id="tk-du-an" data-tk-du-an></select>
+    </div>
+    <div class="tk-thanh-nut">
+      <button type="button" class="btn btn-quiet" data-tk-du-an-moi>Dự án mới</button>
+      <button type="button" class="btn btn-quiet" data-tk-du-an-ten>Đổi tên</button>
+      <button type="button" class="btn btn-quiet" data-tk-du-an-xoa>Xoá dự án</button>
+    </div>
+    <div class="field tk-chon">
+      <label for="tk-kieu">Kiểu trích dẫn</label>
+      <select id="tk-kieu" data-tk-kieu>
+        {% for key, name in kieu.items() %}<option value="{{ key }}">{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+
+  {% if nguoi %}
+  <details class="tk-chia-se" data-tk-chia-se hidden>
+    <summary>Người cùng làm<span data-tk-so-nguoi></span></summary>
+    <p class="meta" data-tk-chi-xem hidden>Bạn chỉ có quyền xem dự án này: chép, tải về được, nhưng không thêm, sửa hay xoá.</p>
+    <ul class="tk-thanh-vien" data-tk-thanh-vien></ul>
+    <form class="tk-moi" data-tk-moi>
+      <div class="field"><label for="tk-moi-ten">Mời theo tên đăng nhập</label>
+        <input id="tk-moi-ten" name="ten_dang_nhap" required maxlength="30" autocapitalize="none" autocomplete="off" placeholder="ví dụ: minhanh"></div>
+      <div class="field"><label for="tk-moi-quyen">Quyền</label>
+        <select id="tk-moi-quyen" name="quyen"><option value="sua">Được sửa</option><option value="xem">Chỉ xem</option></select></div>
+      <button class="btn" type="submit">Mời</button>
+    </form>
+    <p class="meta">Người được mời cần có tài khoản ở trang này (hay ở LaTeX Editor). Họ thấy dự án ngay khi mở trang. Mời lại cùng tên để đổi quyền.</p>
+  </details>
+  {% endif %}
+
+  <form class="tk-tra" method="post" action="{{ url_for('tham_khao_tra') }}" data-tk-tra>
+    <label class="sr-only" for="tk-q">DOI, ISBN, đường link hay tên tài liệu</label>
+    <input id="tk-q" name="q" type="search" maxlength="500" autocomplete="off" required
+           placeholder="Ví dụ: 10.1038/nature14539, 9780262033848, https://..., hay Thinking, Fast and Slow">
+    <button class="btn" type="submit">Tìm</button>
+    <button class="btn btn-quiet" type="button" data-tk-nhap-tay>Nhập tay</button>
+  </form>
+  <p class="meta" data-tk-dang-tra hidden>Đang tra...</p>
+  <div class="notice notice-error" role="alert" data-tk-loi hidden><p></p></div>
+  <div class="tk-kq" data-tk-kq aria-live="polite" hidden></div>
+
+  <div class="tk-dau-ds">
+    <h2>Danh mục <span class="meta" data-tk-dem></span></h2>
+    <p class="tk-nut">
+      <button type="button" class="btn" data-tk-chep-het data-tk-can-ds>Sao chép tất cả</button>
+      <button type="button" class="btn btn-quiet" data-tk-word-nut data-tk-can-ds>Tải Word</button>
+      <button type="button" class="btn btn-quiet" data-tk-bib data-tk-can-ds>Tải BibTeX</button>
+      <button type="button" class="btn btn-quiet" data-tk-chep-bib data-tk-can-ds>Chép BibTeX</button>
+      <button type="button" class="btn btn-quiet" data-tk-ris data-tk-can-ds>Tải RIS</button>
+      <button type="button" class="btn btn-quiet" data-tk-txt data-tk-can-ds>Tải chữ (.txt)</button>
+      <button type="button" class="btn btn-quiet" data-tk-json data-tk-can-ds>Tải CSL-JSON</button>
+    </p>
+  </div>
+  <p class="tk-bao meta" role="status" data-tk-bao hidden></p>
+  <p data-tk-hoan-tac hidden><button type="button" class="btn btn-quiet">Hoàn tác</button></p>
+  <ol class="tk-ds" data-tk-ds></ol>
+  <p class="empty empty-box" data-tk-trong>Chưa có tài liệu nào. Tìm ở ô phía trên, hay bấm Nhập tay.</p>
+
+  <details class="tk-them" open>
+    <summary>Mang đi nơi khác, sao lưu, dùng với LaTeX</summary>
+    {% if nguoi %}<p>Dự án lưu trên máy chủ theo tài khoản của bạn. Vẫn nên thỉnh thoảng tải bản sao lưu.</p>
+    {% else %}<p>Danh sách nằm trên trình duyệt này, máy chủ không giữ. Đổi máy hay xoá dữ liệu trình duyệt thì mất, nên thỉnh thoảng tải bản sao lưu, hoặc đăng nhập để lưu trên máy chủ.</p>{% endif %}
+    <p class="tk-nut">
+      <button type="button" class="btn" data-tk-tat-ca>Tải tất cả dự án (.json)</button>
+      <button type="button" class="btn btn-quiet" data-tk-tat-ca-bib>Tải tất cả dự án (BibTeX)</button>
+      <button type="button" class="btn btn-quiet" data-tk-tat-ca-ris>Tải tất cả dự án (RIS)</button>
+      <button type="button" class="btn btn-quiet" data-tk-nhap>Nhập file .json</button>
+      <input type="file" accept=".json,application/json" data-tk-nhap-file hidden>
+    </p>
+    <p>Cần làm tiếp ở nơi khác: file RIS mở được bằng Zotero, Mendeley, EndNote; BibTeX dùng được ở Overleaf và mọi trình LaTeX; CSL-JSON nhập được vào Zotero. File .json tất cả dự án giữ nguyên tên dự án, kiểu trích dẫn, và nhập lại được vào trang này. Dữ liệu là của bạn, tải ra bao nhiêu lần cũng được.</p>
+    <p>File CSL-JSON mở được bằng Zotero và các trình quản lý tài liệu khác. Viết bài bằng LaTeX: bấm Chép BibTeX hay Tải BibTeX, rồi dán vào file <code>.bib</code> trong dự án ở <a href="{{ url_for('latex_trang_chu') }}">LaTeX Editor</a> và dùng <code>\cite{khoá}</code>.</p>
+  </details>
+
+  <form method="post" action="{{ url_for('tham_khao_word') }}" data-tk-word hidden>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="du_lieu">
+    <input type="hidden" name="ten">
+  </form>
+
+  <dialog class="tk-hop" data-tk-sua aria-labelledby="tk-sua-tieu-de">
+    <form class="tk-sua" data-tk-sua-form>
+      <h2 id="tk-sua-tieu-de" data-tk-sua-tieu-de>Nhập tay</h2>
+      <div class="field">
+        <label for="tk-loai">Loại tài liệu</label>
+        <select id="tk-loai" name="type">
+          <option value="article-journal">Bài báo khoa học (tạp chí)</option>
+          <option value="book">Sách</option>
+          <option value="chapter">Chương trong sách</option>
+          <option value="paper-conference">Bài trong kỷ yếu hội thảo</option>
+          <option value="webpage">Trang web</option>
+          <option value="article-newspaper">Bài báo, tin tức</option>
+          <option value="report">Báo cáo</option>
+          <option value="thesis">Luận văn, luận án</option>
+          <option value="dataset">Bộ dữ liệu</option>
+          <option value="article">Bản thảo (preprint), khác</option>
+        </select>
+      </div>
+      <fieldset class="tk-nhom-nguoi">
+        <legend>Tác giả</legend>
+        <ol data-tk-author></ol>
+        <button type="button" class="btn btn-quiet" data-tk-them-nguoi="author">Thêm tác giả</button>
+      </fieldset>
+      <div class="field"><label for="tk-ten">Tên tài liệu</label><input id="tk-ten" name="title" type="text" maxlength="500" required></div>
+      <div class="field" data-cho="article-journal chapter paper-conference webpage article-newspaper article">
+        <label for="tk-chua">Tên tạp chí, sách, kỷ yếu hay trang web</label><input id="tk-chua" name="container-title" type="text" maxlength="300">
+      </div>
+      <fieldset class="tk-nhom-nguoi" data-cho="book chapter paper-conference">
+        <legend>Người biên tập (nếu có)</legend>
+        <ol data-tk-editor></ol>
+        <button type="button" class="btn btn-quiet" data-tk-them-nguoi="editor">Thêm người biên tập</button>
+      </fieldset>
+      <div class="tk-hang">
+        <div class="field"><label for="tk-nam">Năm</label><input id="tk-nam" name="issued_nam" type="text" inputmode="numeric" maxlength="4"></div>
+        <div class="field"><label for="tk-thang">Tháng</label><input id="tk-thang" name="issued_thang" type="text" inputmode="numeric" maxlength="2"></div>
+        <div class="field"><label for="tk-ngay">Ngày</label><input id="tk-ngay" name="issued_ngay" type="text" inputmode="numeric" maxlength="2"></div>
+      </div>
+      <div class="tk-hang" data-cho="article-journal article-newspaper">
+        <div class="field"><label for="tk-tap">Tập (volume)</label><input id="tk-tap" name="volume" type="text" maxlength="40"></div>
+        <div class="field"><label for="tk-so">Số (issue)</label><input id="tk-so" name="issue" type="text" maxlength="40"></div>
+      </div>
+      <div class="field" data-cho="article-journal chapter paper-conference article-newspaper">
+        <label for="tk-trang">Trang (ví dụ 12-34)</label><input id="tk-trang" name="page" type="text" maxlength="40">
+      </div>
+      <div class="tk-hang" data-cho="book chapter paper-conference report thesis dataset article">
+        <div class="field"><label for="tk-nxb">Nhà xuất bản, cơ quan, trường</label><input id="tk-nxb" name="publisher" type="text" maxlength="200"></div>
+        <div class="field" data-cho="book chapter paper-conference report"><label for="tk-noi">Nơi xuất bản</label><input id="tk-noi" name="publisher-place" type="text" maxlength="120"></div>
+      </div>
+      <div class="tk-hang">
+        <div class="field" data-cho="book chapter"><label for="tk-ban">Lần xuất bản (số)</label><input id="tk-ban" name="edition" type="text" maxlength="20"></div>
+        <div class="field" data-cho="book"><label for="tk-isbn">ISBN</label><input id="tk-isbn" name="ISBN" type="text" maxlength="20"></div>
+        <div class="field" data-cho="thesis"><label for="tk-loai-lv">Loại (ví dụ: PhD thesis)</label><input id="tk-loai-lv" name="genre" type="text" maxlength="80"></div>
+        <div class="field" data-cho="report"><label for="tk-so-bc">Số báo cáo</label><input id="tk-so-bc" name="number" type="text" maxlength="40"></div>
+      </div>
+      <div class="field"><label for="tk-doi">DOI</label><input id="tk-doi" name="DOI" type="text" maxlength="200" placeholder="10.xxxx/..."></div>
+      <div class="field"><label for="tk-url">Đường link</label><input id="tk-url" name="URL" type="url" maxlength="1000"></div>
+      <div class="tk-hang" data-cho="webpage article-newspaper report dataset article">
+        <div class="field"><label for="tk-tc-nam">Ngày truy cập: năm</label><input id="tk-tc-nam" name="accessed_nam" type="text" inputmode="numeric" maxlength="4"></div>
+        <div class="field"><label for="tk-tc-thang">Tháng</label><input id="tk-tc-thang" name="accessed_thang" type="text" inputmode="numeric" maxlength="2"></div>
+        <div class="field"><label for="tk-tc-ngay">Ngày</label><input id="tk-tc-ngay" name="accessed_ngay" type="text" inputmode="numeric" maxlength="2"></div>
+      </div>
+      <p class="tk-nut">
+        <button class="btn" type="submit">Lưu</button>
+        <button class="btn btn-quiet" type="button" data-tk-huy>Huỷ</button>
+      </p>
+    </form>
+  </dialog>
+  <noscript><p class="notice">Trang này cần JavaScript để tra và lưu danh sách.</p></noscript>
+</section>
+
+<p class="meta">Trang chỉ gửi chữ bạn gõ vào ô tìm tới Crossref, Open Library, Google Books hay trang web bạn dán, để lấy thông tin nguồn. {% if nguoi %}Dự án lưu trên máy chủ theo tài khoản, chỉ bạn và người bạn mời thấy{% else %}Danh sách lưu trên trình duyệt của bạn{% endif %}; khi tải Word, danh sách đi qua máy chủ để dựng file rồi bỏ, không lưu lại. Kiểu Harvard theo cách Cite Them Right; trường bạn học có thể có quy định riêng, nên đối chiếu hướng dẫn của trường.</p>
+<script src="{{ url_for('static', filename='tham-khao.js') }}" defer></script>
+{% endblock %}

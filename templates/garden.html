@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Vườn ghi chú · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls vuon/</span></p>
+<h1>Vườn ghi chú</h1>
+<p class="lead">Ghi chú dài hơn, trỏ qua lại nhau. Mỗi ghi chú có nhãn độ chín, để bạn biết cái nào còn là bản nháp.</p>
+<ul class="stage-legend">
+  {% for key, label in stages.items() %}
+  <li><span class="stage stage-{{ key }}">{{ label }}</span> {{ hints[key] }}</li>
+  {% endfor %}
+</ul>
+{% if graph.nodes|length >= 2 %}
+<section class="garden-map" data-garden-map='{{ graph|tojson }}' hidden aria-label="Bản đồ kết nối các ghi chú">
+  <div class="garden-map-head">
+    <h2>Bản đồ kết nối</h2>
+    <span class="meta">Kéo để dịch chuyển, rê chuột để xem liên kết, bấm tên để mở bài</span>
+  </div>
+  <canvas class="garden-canvas" height="280"></canvas>
+</section>
+{% endif %}
+{% if notes %}
+<ol class="entries">
+  {% for note in notes %}
+  <li>
+    <p class="book-title"><a href="{{ url_for('garden_note', slug=note.slug) }}">{{ note.title }}</a> <span class="stage stage-{{ note.stage }}">{{ stages[note.stage] }}</span></p>
+    <p class="entry-body book-note">{{ previews[note.slug] }}</p>
+    <p class="meta">Gieo ngày {{ note.created_at|vn_date }}{% if note.updated_at[:10] != note.created_at[:10] %} · Sửa lần cuối {{ note.updated_at|vn_date }}{% endif %}</p>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty empty-box">Vườn chưa có ghi chú nào. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

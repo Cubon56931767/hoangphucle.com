@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_ban_do.html" import ban_do %}
+{% block title %}Nơi mình đã đến · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="bd-trang">
+{% include "_chu_quyen.html" %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">ls ~/da-den/</span></p>
+<h1>Nơi mình đã đến</h1>
+<p class="lead">Những tỉnh thành, những nước mình từng ghé, mỗi nơi kèm các năm đã đến. Có nơi chỉ ghé một ngày, có nơi ở lâu hơn.</p>
+
+{% if view.groups %}
+<p class="bd-tong">{{ view.summary }}</p>
+<dl class="bd-so">
+  {% if view.has_vn %}<div><dt>Tỉnh thành</dt><dd>{{ view.province_count }}</dd></div>{% endif %}
+  <div><dt>Nước</dt><dd>{{ view.country_count }}</dd></div>
+  <div><dt>Thành phố</dt><dd>{{ view.place_count }}</dd></div>
+  {% if view.first_year %}<div><dt>Từ năm</dt><dd>{{ view.first_year }}</dd></div>{% endif %}
+</dl>
+{% endif %}
+
+{{ ban_do(maps, 'Bản đồ nơi mình đã đến', 'noi', (view.place_count ~ ' thành phố, danh sách ở bên dưới') if view.place_count else 'chưa có chấm nào') }}
+
+{% if view.groups %}
+<ul class="bd-chu-giai" aria-label="Chú thích bản đồ">
+  <li><span class="bd-mau bd-mau-nuoc" aria-hidden="true"></span>Nước đã đến</li>
+  <li><span class="bd-co bd-co-1 bd-co-da-den" aria-hidden="true"></span>Đến một năm</li>
+  <li><span class="bd-co bd-co-2 bd-co-da-den" aria-hidden="true"></span>2-3 năm</li>
+  <li><span class="bd-co bd-co-3 bd-co-da-den" aria-hidden="true"></span>4 năm trở lên</li>
+</ul>
+
+<section class="bd-phan" aria-labelledby="bd-ds-dau">
+  <h2 id="bd-ds-dau">Danh sách</h2>
+  {% for group in view.groups %}
+  <section class="bd-nhom-nuoc" aria-labelledby="nuoc-{{ group.code|lower }}">
+    <h3 id="nuoc-{{ group.code|lower }}">{{ group.name }} <span class="bd-dem">{{ group.places|length }} nơi</span></h3>
+    <ul class="bd-the-list">
+      {% for place in group.places %}
+      <li>
+        <span class="bd-noi">{{ place.label }}</span>
+        <span class="bd-nam">{{ place.years_text }}</span>
+        {% if place.note %}<span class="bd-ghi">{{ place.note }}</span>{% endif %}
+        {% if place.ve_re %}<a class="bd-ve" href="{{ place.ve_re.href }}">{{ place.ve_re.text }}<span class="sr-only">: {{ place.label }}</span></a>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</section>
+{% else %}
+<div class="empty-box bd-chua-co">
+  <p>Mình chưa ghi nơi nào lên đây. Bạn quay lại sau nhé.</p>
+</div>
+{% endif %}
+
+<section class="bd-phan bd-luu-y" aria-labelledby="bd-luu-y-dau">
+  <h2 id="bd-luu-y-dau">Cách mình ghi</h2>
+  <ul>
+    <li>Trang chỉ ghi năm, không ghi tháng hay ngày, và những chuyến trong 30 ngày gần nhất chưa hiện ở đây.</li>
+    <li>Chấm nằm ở trung tâm thành phố, không phải chỗ mình đã ở. Nơi mình sống không được đánh dấu riêng.</li>
+    <li>Tỉnh thành ở Việt Nam tính theo 34 tỉnh, thành phố từ ngày 1/7/2025, nên một số nơi quen gọi (Vũng Tàu, Hội An, Đà Lạt) ghi kèm tên tỉnh, thành mới.</li>
+  </ul>
+  <p class="meta">Dữ liệu thành phố: <a href="https://www.geonames.org">GeoNames</a> (giấy phép CC BY 4.0). Bản đồ nền: Natural Earth. Trong Terminal: <code>curl hoangphucle.com/noi-da-di</code>. Xem thêm bản đồ <a href="{{ url_for('visitor_map') }}">khách ghé thăm</a>.</p>
+</section>
+</div>
+<script src="{{ url_for('static', filename='ban-do.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{# Ô số liệu từ app (hiện có Duolingo). Ô đang chờ số liệu thì site.js hỏi lại /song.json, không có số thì tự ẩn. #}
+{% macro app_card(card) %}
+<article class="hub-card hub-app hub-app-{{ card.key }}" data-hub-app="{{ card.key }}"{% if card.pending %} data-pending{% endif %}>
+  <div class="hub-head">
+    <span>{{ card.title }}</span>
+    <span class="hub-num" data-hub-app-badge>{{ card.badge }}</span>
+  </div>
+  <p class="hub-value" data-hub-app-value>{{ card.value }}</p>
+  <div class="hub-sub">
+    <span data-hub-app-sub>{{ card.sub }}</span>
+    <a href="{{ card.url }}" target="_blank" rel="noopener nofollow" data-hub-app-link>{{ card.link }}</a>
+  </div>
+</article>
+{% endmacro %}

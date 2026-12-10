@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Quản trị Thư viện · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Thư viện</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="lead">Tải tài liệu lên để bạn bè xem và tải về. Đang dùng {{ total }}, ổ đĩa còn trống {{ free }}.</p>
+
+<h2>Tải lên</h2>
+<form class="stack" method="post" action="{{ url_for('admin_upload_library') }}" enctype="multipart/form-data">
+  {{ hidden_csrf() }}
+  <div class="field"><label for="lib-file">Chọn file (tối đa {{ max_size }})</label><input id="lib-file" name="file" type="file" required accept="{{ accept }}"></div>
+  <p class="meta">Nhận: PDF, Word, Excel, PowerPoint, OpenDocument, EPUB, ZIP, RTF, TXT, Markdown, CSV, ảnh JPG và PNG. Không nhận HTML, SVG hay file chạy được.</p>
+  <div class="field"><label for="lib-title">Tên hiện ra (bỏ trống thì lấy tên file)</label><input id="lib-title" name="title" type="text" maxlength="{{ limits.title }}"></div>
+  <div class="field"><label for="lib-note">Vài dòng giới thiệu (không bắt buộc)</label><textarea id="lib-note" name="note" rows="2" maxlength="{{ limits.note }}"></textarea></div>
+  <fieldset class="field">
+    <legend>Ai xem được</legend>
+    <label class="check"><input type="radio" name="visibility" value="public" checked> Công khai: hiện trong trang Thư viện</label>
+    <label class="check"><input type="radio" name="visibility" value="link"> Chỉ người có link: không hiện trong danh sách, bạn gửi link riêng cho bạn bè</label>
+  </fieldset>
+  <button class="btn" type="submit">Tải lên</button>
+</form>
+<p class="meta">Không tải lên tài liệu có bản quyền của người khác (sách, giáo trình mua) hay thông tin cá nhân. Link "chỉ người có link" ai có cũng mở được, nên đừng dùng cho giấy tờ riêng tư.</p>
+
+{% if files %}
+<h2>Các file</h2>
+{% for item in files %}
+<article class="admin-item">
+  <p class="book-title">{{ item.title }} <span class="score-tag">{{ item.label }}</span> {% if item.visibility == 'public' %}<span class="live-tag">công khai</span>{% else %}<span class="live-tag live-tag-past">chỉ người có link</span>{% endif %}</p>
+  <p class="meta">{{ item.filename }} · {{ item.size_text }} · {{ item.downloads }} lượt tải · {{ item.created_at|vn_time }}</p>
+  <p class="meta">Link gửi bạn bè: <a href="{{ url_for('library_item', token=item.token) }}">{{ item.share }}</a></p>
+  <details class="admin-more">
+    <summary>Sửa</summary>
+    <form class="stack" method="post" action="{{ url_for('admin_change_library', file_id=item.id) }}">
+      {{ hidden_csrf() }}
+      <div class="field"><label for="t{{ item.id }}">Tên hiện ra</label><input id="t{{ item.id }}" name="title" type="text" required maxlength="{{ limits.title }}" value="{{ item.title }}"></div>
+      <div class="field"><label for="n{{ item.id }}">Giới thiệu</label><textarea id="n{{ item.id }}" name="note" rows="2" maxlength="{{ limits.note }}">{{ item.note }}</textarea></div>
+      <label class="check"><input type="radio" name="visibility" value="public"{% if item.visibility == 'public' %} checked{% endif %}> Công khai</label>
+      <label class="check"><input type="radio" name="visibility" value="link"{% if item.visibility == 'link' %} checked{% endif %}> Chỉ người có link</label>
+      <button class="btn" type="submit">Lưu</button>
+    </form>
+  </details>
+  <div class="admin-actions">
+    <form method="post" action="{{ url_for('admin_change_library', file_id=item.id) }}" data-confirm="Đổi link mới? Link cũ đã gửi cho bạn bè sẽ không mở được nữa.">{{ hidden_csrf() }}<input type="hidden" name="doi" value="link-moi"><button class="btn btn-quiet" type="submit">Đổi link</button></form>
+    <form method="post" action="{{ url_for('admin_delete_library', file_id=item.id) }}" data-confirm="Xoá hẳn file này khỏi Mac Mini?">{{ hidden_csrf() }}<button class="btn btn-quiet" type="submit">Xoá</button></form>
+  </div>
+</article>
+{% endfor %}
+{% endif %}
+{% endblock %}

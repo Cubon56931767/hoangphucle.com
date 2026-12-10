@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Nhận bài qua email · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">mail --subscribe</span></p>
+<h1>Nhận bài qua email</h1>
+{% if state == 'tat' %}
+<p class="lead">Phần gửi bài qua email chưa mở. Trong lúc chờ, bạn theo dõi bài mới qua <a href="{{ url_for('phan_tich_feed') }}">RSS</a> hoặc vào thẳng <a href="{{ url_for('phan_tich_page') }}">trang Phân tích</a>.</p>
+{% elif state == 'kiem-tra' %}
+<p class="lead">Bạn mở hộp thư và bấm nút xác nhận trong thư mình vừa gửi nhé. Không thấy thì xem thêm mục Thư rác hay Quảng cáo.</p>
+<p class="meta">Nếu email này đã nhận bài từ trước thì bạn sẽ không nhận thêm thư nào. Link xác nhận có hạn 7 ngày.</p>
+{% elif state == 'xac-nhan' %}
+<p class="lead">Còn một bước: bấm nút dưới đây để bắt đầu nhận bài mỗi sáng Chủ nhật.</p>
+<form method="post" action="{{ url_for('nhan_bai_xac_nhan', token=token) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn" type="submit">Xác nhận nhận bài</button>
+</form>
+{% elif state == 'da-nhan' %}
+<p class="lead">Xong rồi. Sáng Chủ nhật nào có bài mới, bạn sẽ nhận một thư tóm tắt. Cảm ơn bạn đã đọc.</p>
+<p class="meta">Đổi ý thì bấm "Huỷ nhận bài" ở cuối bất kỳ thư nào, hoặc <a href="{{ url_for('nhan_bai_huy', token=token) }}">huỷ ở đây</a>.</p>
+{% elif state == 'huy' %}
+<p class="lead">Bấm nút dưới đây để thôi nhận bài. Email của bạn được xoá khỏi danh sách ngay.</p>
+<form method="post" action="{{ url_for('nhan_bai_huy', token=token) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn" type="submit">Huỷ nhận bài</button>
+</form>
+{% elif state == 'da-huy' %}
+<p class="lead">Bạn đã thôi nhận bài, và email đã được xoá khỏi danh sách. Muốn nhận lại thì đăng ký lại ở <a href="{{ url_for('nhan_bai_page') }}">đây</a> bất cứ lúc nào.</p>
+{% else %}
+<p class="lead">Mỗi sáng Chủ nhật, một thư tóm tắt các bài phân tích vĩ mô và chứng khoán mình viết trong tuần, kèm link đọc đầy đủ. Tuần nào không có bài thì không có thư.</p>
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+<form class="nb-form nb-form-lon" method="post" action="{{ url_for('nhan_bai_dang_ky') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="sr-only" for="nb-email-trang">Email của bạn</label>
+  <div class="field nb-email"><input id="nb-email-trang" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="email@cua-ban.com" value="{{ typed or '' }}"></div>
+  <span class="nb-bay" aria-hidden="true"><label>Để trống ô này <input name="web" type="text" tabindex="-1" autocomplete="off"></label></span>
+  <button class="btn" type="submit">Nhận bài</button>
+</form>
+<ul class="meta">
+  <li>Mình gửi một thư xác nhận trước. Chưa bấm xác nhận thì không có thư nào khác, và sau 7 ngày email tự bị xoá.</li>
+  <li>Mình chỉ lưu email, ngày đăng ký và tuần gửi gần nhất. Không đếm mở thư, không gắn mã theo dõi, không đưa email cho ai.</li>
+  <li>Thư đi qua Resend, dịch vụ gửi thư. Chi tiết ở trang <a href="{{ url_for('privacy') }}#nhan-bai">Quyền riêng tư</a>.</li>
+</ul>
+{% endif %}
+{% endblock %}

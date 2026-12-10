@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Bộ lọc cổ phiếu · Thị trường · Hoàng Phúc{% endblock %}
+{% macro th(sort, label, extra='') %}<th scope="col"{% if extra %} class="{{ extra }}"{% endif %}{% if page.sort == sort %} aria-sort="{{ 'ascending' if page.order == 'tang' else 'descending' }}"{% endif %}><a class="loc-sap" href="{{ sort_links[sort] }}#ket-qua">{{ label }}{% if page.sort == sort %} <span aria-hidden="true">{{ '↑' if page.order == 'tang' else '↓' }}</span>{% endif %}</a></th>{% endmacro %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">market screen</span></p>
+<p class="meta"><a href="{{ url_for('market_page') }}">← Thị trường</a></p>
+<h1>Bộ lọc cổ phiếu</h1>
+<p class="lead">Lọc mọi mã có khớp lệnh theo P/E, P/B, ROE, tỷ suất cổ tức và vốn hoá. Ô nào để trống thì không lọc theo ô đó.</p>
+
+<p class="loc-mau"><span class="meta">Thử nhanh:</span>
+  {% for name, values in page.presets %}<a class="pt-chip pt-chip-nho" href="{{ url_for('stock_screen', san=page.floor, **values) }}#ket-qua">{{ name }}</a>{% endfor %}
+</p>
+
+<form class="loc-form" method="get" action="{{ url_for('stock_screen') }}">
+  <div class="field"><label for="loc-san">Sàn</label><select id="loc-san" name="san">{% for key, label in page.floors.items() %}<option value="{{ key }}"{% if key == page.floor %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  {% for name, label, key, side, unit, limits in page.fields %}
+  <div class="field"><label for="loc-{{ name }}">{{ label }} <span class="meta">({{ unit }})</span></label><input id="loc-{{ name }}" name="{{ name }}" type="text" inputmode="decimal" maxlength="20" autocomplete="off" value="{{ page.typed[name] }}"></div>
+  {% endfor %}
+  <input type="hidden" name="sap" value="{{ page.sort }}">
+  <input type="hidden" name="chieu" value="{{ page.order }}">
+  <div class="loc-nut"><button class="btn" type="submit">Lọc</button> <a href="{{ url_for('stock_screen') }}">Xoá bộ lọc</a></div>
+</form>
+
+{% if page.errors %}<div class="notice notice-warn" role="alert">{% for error in page.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+
+<section id="ket-qua" class="board-section">
+  {% if not page.ready %}
+  <p class="empty empty-box">Máy chủ đang lấy chỉ số của các mã (mất khoảng nửa phút, mỗi 12 tiếng một lần). Bạn tải lại trang sau ít phút nhé.</p>
+  {% else %}
+  <h2>{{ page.count }} mã khớp{% if page.active %} {{ page.active }} điều kiện{% endif %}</h2>
+  {% if page.count > page.rows_max %}<p class="meta">Trang hiện {{ page.rows_max }} mã đầu tiên theo cách xếp đang chọn. Thêm điều kiện để thu hẹp.</p>{% endif %}
+  {% if page.rows %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Kết quả lọc, cuộn ngang được">
+  <table class="board loc-bang">
+    <thead><tr>{{ th('ma', 'Mã') }}<th scope="col">Giá</th>{{ th('tang_giam', '%') }}{{ th('von_hoa', 'Vốn hoá (tỷ)') }}{{ th('pe', 'P/E') }}{{ th('pb', 'P/B') }}{{ th('roe', 'ROE') }}{{ th('co_tuc', 'Cổ tức', 'board-hide-sm') }}<th scope="col"><span class="sr-only">Theo dõi</span></th></tr></thead>
+    <tbody>
+      {% for row in page.rows %}
+      <tr>
+        <th scope="row"><a href="{{ url_for('stock_page', code=row.code) }}">{{ row.code }}</a>{% if row.name %}<span class="loc-ten">{{ row.name }}</span>{% endif %}</th>
+        <td>{{ row.close }}</td><td class="board-{{ row.direction }}-text">{{ row.pct }}</td><td>{{ row.cap }}</td>
+        <td>{{ row.pe }}</td><td>{{ row.pb }}</td><td>{{ row.roe }}</td><td class="board-hide-sm">{{ row.yield }}</td>
+        <td><button class="td-sao" type="button" data-theo-doi="{{ row.code }}" aria-pressed="false" hidden><span aria-hidden="true">☆</span><span class="sr-only">Theo dõi {{ row.code }}</span></button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty empty-box">Không mã nào khớp mọi điều kiện. Bạn thử nới bớt một ô.</p>
+  {% endif %}
+  <p class="meta">Giá và phần trăm của phiên {{ page.day }}, tính bằng nghìn đồng. Chỉ số là số mới nhất VNDirect công bố (P/E tính trên EPS 4 quý gần nhất), lấy lại mỗi 12 tiếng. Mã đang lỗ (P/E âm) không lọt qua ô P/E. Bấm tiêu đề cột để xếp lại. Nguồn: VNDirect.</p>
+  <p class="meta">Đây là công cụ để tìm hiểu, không phải lời khuyên mua bán.</p>
+  {% endif %}
+</section>
+<script src="{{ url_for('static', filename='theo-doi.js') }}" defer></script>
+{% endblock %}

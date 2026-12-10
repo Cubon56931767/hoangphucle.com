@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Ngày này năm trước · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">grep "{{ '%02d/%02d'|format(today.day, today.month) }}" -r .</span></p>
+<h1>Ngày này năm trước</h1>
+<p class="lead">Những gì mình viết đúng ngày {{ today.day }} tháng {{ today.month }} ở các năm trước.</p>
+{% if lunar %}<p class="meta la-dong-ngan">Âm lịch hôm nay là {{ lunar.full }}.{% if lunar.countdown %} {{ lunar.countdown }}.{% endif %} <a href="{{ url_for('lich_am_page') }}">Xem lịch âm</a></p>{% endif %}
+{% if items %}
+<ol class="entries">
+  {% for item in items %}
+  <li>
+    <p class="book-title"><a href="{{ item.url }}">{{ item.text }}</a></p>
+    <p class="meta"><strong>{{ item.year }}</strong> · {{ item.kind }}</p>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty empty-box">Ngày này các năm trước chưa có gì. Trang lên mạng ngày {{ launch.strftime('%d/%m/%Y') }}, nên mục này sẽ đầy dần theo từng năm.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,570 @@
+/* ==========================================================================
+   Vé máy bay rẻ (/ve-re)
+   - Tab nơi đi, tháng bay và cách xếp là link thường (?tu=, ?thang=, ?xep=), chạy được khi tắt JavaScript.
+   - Thẻ vé xếp lưới tự co: điện thoại một cột, máy tính ba bốn cột.
+   - Lịch giá 7 cột (thứ Hai đầu hàng), bốn mức màu từ rẻ tới đắt (ve-muc-1 tới ve-muc-4), ngày rẻ nhất có viền đậm.
+     Màu chỉ để nhìn nhanh: ô nào cũng ghi giá bằng chữ, chú giải ghi khoảng giá của từng màu.
+   - Giao diện sáng theo kiểu sticker của Studio: viền mực đen, nền trắng, bóng cứng.
+   ========================================================================== */
+
+:root {
+  --ve-muc-1: rgba(61, 255, 122, 0.3);
+  --ve-muc-2: rgba(190, 242, 100, 0.22);
+  --ve-muc-3: rgba(251, 191, 36, 0.24);
+  --ve-muc-4: rgba(251, 113, 133, 0.28);
+  --ve-vien-1: rgba(61, 255, 122, 0.7);
+  --ve-vien-2: rgba(190, 242, 100, 0.55);
+  --ve-vien-3: rgba(251, 191, 36, 0.6);
+  --ve-vien-4: rgba(251, 113, 133, 0.65);
+}
+
+html[data-theme="light"] {
+  --ve-muc-1: #9debc0;
+  --ve-muc-2: #dcf2a0;
+  --ve-muc-3: #ffe08a;
+  --ve-muc-4: #ffb0b0;
+  --ve-vien-1: #141414;
+  --ve-vien-2: #141414;
+  --ve-vien-3: #141414;
+  --ve-vien-4: #141414;
+}
+
+/* --- Chọn nơi đi, tháng, cách xếp --- */
+
+.ve-chon {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+}
+
+.ve-tab,
+.ve-xep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.ve-tab-nhan {
+  min-width: 4.5rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.ve-tab a,
+.ve-xep a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.ve-tab a:hover,
+.ve-xep a:hover,
+.ve-tab a:focus-visible,
+.ve-xep a:focus-visible {
+  border-color: var(--accent);
+}
+
+.ve-tab a[aria-current],
+.ve-xep a[aria-current] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+/* Điện thoại: chữ "Bay từ", "Tháng" nằm riêng một dòng để các nút thẳng hàng bên dưới. */
+@media (max-width: 40rem) {
+  .ve-tab-nhan { flex-basis: 100%; }
+}
+
+.ve-tab-ma {
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xs);
+  opacity: 0.75;
+}
+
+.ve-thanh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin: 0.6rem 0 0;
+}
+
+.ve-xep a {
+  min-height: 2rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.ve-hoa-hong {
+  margin: 0;
+}
+
+/* --- Chưa có giá --- */
+
+.ve-chuan-bi {
+  max-width: 40rem;
+  margin-top: 1.5rem;
+}
+
+.ve-chuan-bi p:last-child {
+  margin-bottom: 0;
+}
+
+.ve-chuan-bi-dau {
+  color: var(--bright);
+  font-weight: 700;
+}
+
+/* --- Thẻ vé --- */
+
+.ve-phan h2 {
+  margin-top: 2.5rem;
+}
+
+.ve-luoi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ve-the {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.ve-the p {
+  margin: 0;
+}
+
+.ve-noi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+}
+
+.ve-ma {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ve-thanh-pho {
+  color: var(--bright);
+  font-weight: 700;
+}
+
+.ve-nuoc {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.ve-gia {
+  color: var(--bright);
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.ve-dong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  color: var(--soft);
+  font-size: 0.88rem;
+}
+
+.ve-loai,
+.ve-gio {
+  color: var(--muted);
+}
+
+.ve-hang {
+  padding: 0 0.35rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-s);
+  color: var(--bright);
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xs);
+  font-weight: 700;
+}
+
+.ve-chang {
+  color: var(--muted);
+}
+
+.ve-chang-thang {
+  color: var(--board-up);
+}
+
+.ve-thay {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.ve-tron-goi,
+.ve-tet-ten {
+  color: var(--board-up);
+  font-weight: 700;
+}
+
+.ve-tet-dong {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.ve-tet-gia {
+  color: var(--bright);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ve-nut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
+/* Nút chung của trang (.btn), nhỏ hơn một chút cho vừa thẻ vé. */
+.ve-dat {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.88rem;
+}
+
+.ve-xem-lich {
+  font-size: var(--fs-sm);
+}
+
+/* --- Lịch giá --- */
+
+.ve-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.ve-form label {
+  color: var(--soft);
+  font-size: var(--fs-md);
+}
+
+.ve-form select {
+  flex: 1 1 12rem;
+  max-width: 22rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--field-rule);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--bright);
+  font: inherit;
+}
+
+.ve-form select:focus {
+  border-color: var(--accent);
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.ve-lich-chang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.ve-lich-chang strong {
+  color: var(--bright);
+  font-size: var(--fs-lg);
+}
+
+.ve-chu-giai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.ve-chu-giai li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ve-mau {
+  display: inline-block;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+
+.ve-mau.ve-muc-1 { background: var(--ve-muc-1); border-color: var(--ve-vien-1); }
+.ve-mau.ve-muc-2 { background: var(--ve-muc-2); border-color: var(--ve-vien-2); }
+.ve-mau.ve-muc-3 { background: var(--ve-muc-3); border-color: var(--ve-vien-3); }
+.ve-mau.ve-muc-4 { background: var(--ve-muc-4); border-color: var(--ve-vien-4); }
+
+.ve-mau-re-nhat {
+  border: 2px solid var(--bright);
+}
+
+.ve-lich {
+  display: grid;
+  gap: 4px;
+  max-width: 34rem;
+  margin: 0 0 1.25rem;
+}
+
+.ve-lich-hang {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.ve-lich-thu span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xs);
+  text-align: center;
+}
+
+.ve-o {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 3.1rem;
+  padding: 0.2rem 0.25rem;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-s);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  line-height: 1.2;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ve-o-ngoai {
+  border-color: transparent;
+}
+
+.ve-o-so {
+  font-size: 0.7rem;
+}
+
+.ve-o-gia {
+  color: var(--bright);
+  font-size: clamp(0.6rem, 2.5vw, 0.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.ve-o.ve-muc-1 { background: var(--ve-muc-1); border-color: var(--ve-vien-1); }
+.ve-o.ve-muc-2 { background: var(--ve-muc-2); border-color: var(--ve-vien-2); }
+.ve-o.ve-muc-3 { background: var(--ve-muc-3); border-color: var(--ve-vien-3); }
+.ve-o.ve-muc-4 { background: var(--ve-muc-4); border-color: var(--ve-vien-4); }
+
+a.ve-o:hover,
+a.ve-o:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ve-o-qua {
+  opacity: 0.35;
+}
+
+.ve-o-nay .ve-o-so {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ve-o.ve-o-re-nhat {
+  border: 2px solid var(--bright);
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.ve-o-re-nhat::after {
+  content: "★";
+  content: "★" / "";
+  position: absolute;
+  top: 0.1rem;
+  right: 0.25rem;
+  color: var(--bright);
+  font-size: 0.62rem;
+}
+
+.ve-ngay-re-dau {
+  margin: 1.5rem 0 0.6rem;
+  color: var(--bright);
+  font-size: var(--fs-base);
+}
+
+.ve-ngay-re {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ve-ngay-re li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+}
+
+.ve-ngay-re p {
+  margin: 0;
+}
+
+.ve-ngay-re .ve-nut {
+  margin: 0;
+  padding: 0;
+}
+
+.ve-ngay-re-dong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.ve-ngay-re-dong strong {
+  color: var(--bright);
+  font-family: var(--font-mono);
+}
+
+/* --- Lưu ý --- */
+
+.ve-luu-y {
+  max-width: 46rem;
+}
+
+.ve-luu-y ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  color: var(--soft);
+}
+
+.ve-luu-y li {
+  margin: 0 0 0.4rem;
+}
+
+/* --- Giao diện sáng: viền mực, nền trắng, bóng cứng --- */
+
+html[data-theme="light"] .ve-the,
+html[data-theme="light"] .ve-ngay-re li {
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-m);
+  background: #ffffff;
+  box-shadow: var(--hard-sm);
+}
+
+html[data-theme="light"] .ve-tab a,
+html[data-theme="light"] .ve-xep a {
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+html[data-theme="light"] .ve-tab a[aria-current],
+html[data-theme="light"] .ve-xep a[aria-current] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--hard-sm);
+}
+
+html[data-theme="light"] .ve-hang {
+  border: 1.5px solid var(--ink);
+  background: var(--pop-yellow);
+  color: var(--ink);
+}
+
+html[data-theme="light"] .ve-ma { color: var(--accent-deep); }
+
+html[data-theme="light"] .ve-o { border-color: rgba(20, 20, 20, 0.22); }
+
+html[data-theme="light"] .ve-o.ve-muc-1,
+html[data-theme="light"] .ve-o.ve-muc-2,
+html[data-theme="light"] .ve-o.ve-muc-3,
+html[data-theme="light"] .ve-o.ve-muc-4 {
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+
+html[data-theme="light"] .ve-o-ngoai { border-color: transparent; }
+
+html[data-theme="light"] .ve-o.ve-o-re-nhat {
+  border: 3px solid var(--ink);
+  box-shadow: var(--hard-sm);
+}
+
+html[data-theme="light"] .ve-mau-re-nhat { border: 3px solid var(--ink); }
+
+html[data-theme="light"] .ve-form select {
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+/* Nút nằm trong đoạn văn: bỏ gạch chân mà giao diện sáng thêm cho mọi link trong bài. */
+html[data-theme="light"] .ve-dat { text-decoration: none; }

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Lịch âm {{ view.title|lower }} · Hoàng Phúc{% endblock %}
+{% macro details(info) %}
+<dl class="la-chi-tiet">
+  <div><dt>Can Chi</dt><dd>Ngày {{ info.day_name }}, tháng {{ info.month_name }}, năm {{ info.year_name }}</dd></div>
+  {% if info.hour %}<div><dt>Giờ</dt><dd>Giờ {{ info.hour.chi }} ({{ info.hour.span }}), {{ info.hour.name }}</dd></div>{% endif %}
+  <div><dt>Tiết khí</dt><dd>{{ info.term }}</dd></div>
+  {% if info.holidays %}<div><dt>Ngày lễ</dt><dd>{{ info.holidays|join(', ') }}</dd></div>{% endif %}
+</dl>
+{% endmacro %}
+{% macro sheet(info) %}
+<div class="la-to" aria-hidden="true">
+  <p class="la-to-dau">{{ info.month_label }}</p>
+  <p class="la-to-so">{{ info.day }}</p>
+  <p class="la-to-thu">{{ info.weekday }}</p>
+  <p class="la-to-am"><span class="la-to-am-so">{{ info.lunar.day }}</span><span class="la-to-am-chu">tháng {{ info.lunar.month }}{% if info.lunar.leap %} nhuận{% endif %}<br>{{ info.year_name }}</span></p>
+</div>
+{% endmacro %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">lich-am --thang {{ view.value }}</span></p>
+<h1>Lịch âm</h1>
+<p class="lead">Lịch âm dương tính theo giờ Việt Nam: ngày âm, Can Chi, 24 tiết khí và các ngày lễ trong năm. Bấm vào một ngày trên lịch để xem chi tiết ngày đó.</p>
+
+{% if view.today %}
+{% set t = view.today %}
+<section id="hom-nay" class="la-ngay la-hom-nay" aria-labelledby="hom-nay-dau">
+  {{ sheet(t) }}
+  <div class="la-ngay-chu">
+    <h2 id="hom-nay-dau">Hôm nay</h2>
+    <p class="la-ngay-duong">{{ t.weekday }}, {{ t.solar }}</p>
+    <p class="la-ngay-am">{{ t.full_cap }}</p>
+    {{ details(t) }}
+    {% if t.countdown %}
+    <p class="la-dem">{% if t.countdown_days and t.countdown_days > 1 %}Còn <strong class="la-dem-so">{{ t.countdown_days }}</strong> ngày nữa là {{ t.tet_name }}{% else %}<strong>{{ t.countdown }}</strong>{% endif %}</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section id="thang" class="la-thang" aria-labelledby="thang-dau">
+  <div class="la-thang-dau">
+    <h2 id="thang-dau">{{ view.title }}</h2>
+    {% if view.prev %}<a class="la-chuyen la-chuyen-truoc" href="?thang={{ view.prev.value }}#thang" rel="prev"><span aria-hidden="true">‹</span> {{ view.prev.label }}</a>{% endif %}
+    {% if view.next %}<a class="la-chuyen la-chuyen-sau" href="?thang={{ view.next.value }}#thang" rel="next">{{ view.next.label }} <span aria-hidden="true">›</span></a>{% endif %}
+  </div>
+  <p class="meta la-thang-am">Âm lịch: {{ view.lunar_months|join(', ') }}. {{ view.year_note }}{% if not view.is_this_month %} <a href="{{ url_for('lich_am_page') }}#thang">Về tháng này</a>{% endif %}</p>
+
+  <table class="la-luoi">
+    <caption class="sr-only">Lịch {{ view.title|lower }}. Mỗi ô có ngày dương (số lớn) và ngày âm (số nhỏ). Bấm vào ngày để xem chi tiết.</caption>
+    <thead>
+      <tr>{% for name in view.weekdays %}<th scope="col"{% if loop.last %} class="la-cn"{% endif %}><abbr title="{{ view.weekdays_long[loop.index0] }}">{{ name }}</abbr></th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for week in view.weeks %}
+      <tr>
+        {% for cell in week %}
+        {% if cell %}
+        {% set look = 'la-o' ~ (' la-o-nay' if cell.today else '') ~ (' la-o-chon' if cell.picked else '') ~ (' la-cn' if loop.last else '') ~ (' la-o-le' if cell.holidays else '') ~ (' la-o-le-am' if cell.lunar_holiday else '') ~ (' la-o-tiet' if cell.term else '') %}
+        <td class="{{ look }}">
+          <a href="{{ cell.href }}"{% if cell.today %} aria-current="date"{% endif %}>
+            <span class="la-duong">{{ cell.number }}</span>
+            <span class="la-am{% if cell.moon %} la-am-{{ cell.moon }}{% endif %}" aria-hidden="true">{{ cell.lunar_mark }}</span>
+            {% if cell.holidays %}<span class="la-o-ten" aria-hidden="true">{{ cell.holidays[0] }}</span>{% elif cell.term %}<span class="la-o-ten la-o-ten-tiet" aria-hidden="true">{{ cell.term }}</span>{% endif %}
+            <span class="sr-only">: {{ cell.label }}{% if cell.today %}, hôm nay{% endif %}</span>
+          </a>
+        </td>
+        {% else %}
+        <td class="la-o-trong"></td>
+        {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <ul class="la-chu-giai" aria-label="Cách đọc lịch">
+    <li><span class="la-mau la-mau-nay" aria-hidden="true"></span>Hôm nay</li>
+    <li><span class="la-mau la-mau-moi" aria-hidden="true"></span>Mùng 1, có ghi tháng âm (N là tháng nhuận)</li>
+    <li><span class="la-mau la-mau-ram" aria-hidden="true"></span>Rằm (ngày 15 âm)</li>
+    <li><span class="la-mau la-mau-le" aria-hidden="true"></span>Ngày lễ</li>
+    <li><span class="la-mau la-mau-tiet" aria-hidden="true"></span>Ngày bắt đầu tiết khí</li>
+  </ul>
+
+  <form class="la-tim" method="get" action="{{ url_for('lich_am_page') }}#thang">
+    <label for="la-th">Xem tháng</label>
+    <select id="la-th" name="th">
+      {% for number in view.month_numbers %}<option value="{{ number }}"{% if number == view.month %} selected{% endif %}>Tháng {{ number }}</option>{% endfor %}
+    </select>
+    <label for="la-nam" class="sr-only">Năm</label>
+    <input id="la-nam" name="nam" type="number" inputmode="numeric" min="{{ view.first_year }}" max="{{ view.last_year }}" value="{{ view.year }}" required>
+    <button class="btn" type="submit">Xem</button>
+  </form>
+</section>
+
+{% if view.picked %}
+{% set p = view.picked %}
+<section id="ngay-chon" class="la-ngay la-ngay-chon" aria-labelledby="ngay-chon-dau">
+  {{ sheet(p) }}
+  <div class="la-ngay-chu">
+    <h2 id="ngay-chon-dau">Ngày bạn chọn</h2>
+    <p class="la-ngay-duong">{{ p.weekday }}, {{ p.solar }}</p>
+    <p class="la-ngay-am">{{ p.full_cap }}</p>
+    {{ details(p) }}
+    <p class="meta"><a href="?thang={{ view.value }}#thang">Bỏ chọn</a></p>
+  </div>
+</section>
+{% endif %}
+
+<div class="la-danh-sach">
+  <section aria-labelledby="le-dau">
+    <h2 id="le-dau">Ngày lễ</h2>
+    {% if view.events %}
+    <ul class="la-ds">
+      {% for item in view.events %}
+      <li class="{{ 'la-ds-am' if item.lunar_kind else 'la-ds-duong' }}{% if item.today %} la-ds-nay{% endif %}"><time datetime="{{ item.iso }}"><span class="la-ds-thu">{{ item.weekday }}</span> {{ item.date }}</time> <span class="la-ds-am-ngay">âm {{ item.lunar }}</span> <span class="la-ds-ten">{{ item.name }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="meta">Tháng này không có ngày lễ nào trong danh sách của trang.</p>
+    {% endif %}
+  </section>
+  <section aria-labelledby="tiet-dau">
+    <h2 id="tiet-dau">Tiết khí</h2>
+    <ul class="la-ds">
+      {% for item in view.terms %}
+      <li{% if item.today %} class="la-ds-nay"{% endif %}><time datetime="{{ item.iso }}"><span class="la-ds-thu">{{ item.weekday }}</span> {{ item.date }}</time> <span class="la-ds-am-ngay">âm {{ item.lunar }}</span> <span class="la-ds-ten">{{ item.name }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section aria-labelledby="trang-dau">
+    <h2 id="trang-dau">Mùng 1 và rằm</h2>
+    <ul class="la-ds">
+      {% for item in view.moons %}
+      <li{% if item.today %} class="la-ds-nay"{% endif %}><time datetime="{{ item.iso }}"><span class="la-ds-thu">{{ item.weekday }}</span> {{ item.date }}</time> <span class="la-ds-am-ngay">âm {{ item.lunar }}</span> <span class="la-ds-ten">{{ item.name }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section id="doi-ngay" class="la-doi" aria-labelledby="doi-ngay-dau">
+  <h2 id="doi-ngay-dau">Đổi ngày âm sang ngày dương</h2>
+  <p class="meta">Tiện để tìm ngày giỗ, sinh nhật âm lịch hay ngày rằm của một năm bất kỳ từ {{ view.first_year }} tới {{ view.last_year }}. Muốn đổi ngày dương sang âm thì bấm vào ngày đó trên lịch ở trên.</p>
+  {% set c = view.convert or {} %}
+  <form class="la-doi-form" method="get" action="{{ url_for('lich_am_page') }}#doi-ngay">
+    <input type="hidden" name="thang" value="{{ view.value }}">
+    <p class="la-o-nhap"><label for="am-ngay">Ngày âm</label><input id="am-ngay" name="am-ngay" type="number" inputmode="numeric" min="1" max="30" value="{{ c.day or '' }}" required></p>
+    <p class="la-o-nhap"><label for="am-thang">Tháng âm</label><input id="am-thang" name="am-thang" type="number" inputmode="numeric" min="1" max="12" value="{{ c.month or '' }}" required></p>
+    <p class="la-o-nhap"><label for="am-nam">Năm</label><input id="am-nam" name="am-nam" type="number" inputmode="numeric" min="{{ view.first_year }}" max="{{ view.last_year }}" value="{{ c.year or view.year }}" required></p>
+    <p class="la-o-nhap la-o-nhuan"><input id="am-nhuan" name="nhuan" type="checkbox" value="1"{% if c.leap %} checked{% endif %}><label for="am-nhuan">Tháng nhuận</label></p>
+    <p class="la-o-nhap"><button class="btn" type="submit">Đổi ngày</button></p>
+  </form>
+  {% if c.error %}
+  <p class="notice notice-warn" role="status">{{ c.error }}</p>
+  {% elif c.result %}
+  <p class="la-ket-qua" role="status">{{ c.result.lunar }} là <strong>{{ c.result.solar }}</strong>. <a href="{{ c.result.href }}">Xem trên lịch</a></p>
+  {% endif %}
+</section>
+
+<section class="la-ghi-chu" aria-labelledby="cach-tinh-dau">
+  <h2 id="cach-tinh-dau">Lịch này tính thế nào</h2>
+  <ul>
+    <li>Trang tự tính hết trong máy chủ, theo thuật toán thiên văn mà Hồ Ngọc Đức công bố cho âm lịch Việt Nam: ngày có trăng mới (điểm Sóc) là mùng 1, tháng chứa ngày Đông chí là tháng 11, năm có 13 tháng thì tháng nhuận là tháng đầu tiên sau tháng 11 không chứa trung khí.</li>
+    <li>Giờ tính là giờ Việt Nam (UTC+7), còn Trung Quốc dùng UTC+8, nên có năm hai bên ăn Tết khác ngày. Ví dụ Tết Đinh Hợi 2007 ở Việt Nam là 17/2, ở Trung Quốc là 18/2. Năm 1985 còn lệch cả tháng: Việt Nam ăn Tết ngày 21/1, Trung Quốc ngày 20/2.</li>
+    <li>Miền Nam dùng UTC+8 tới năm 1975, nên những năm trước đó lịch ở đây theo cách tính của miền Bắc. Tết Mậu Thân 1968 là ngày 29/1 ở miền Bắc, ngày 30/1 ở miền Nam.</li>
+    <li>Vài lần trăng mới rơi sát nửa đêm, chỉ cách vài phút. Khi đó các lịch dùng cách tính khác nhau có thể ghi mùng 1 lệch nhau một ngày. Ngày cúng giỗ, cưới hỏi quan trọng thì bạn xem lại lịch in hoặc hỏi người lớn trong nhà nhé.</li>
+    <li>Tiết khí ghi theo ngày mà mặt trời đi qua mốc của tiết đó, tính theo giờ Việt Nam.</li>
+  </ul>
+  <p class="meta">Trong Terminal: <code>curl hoangphucle.com/lich-am</code>. Trang chỉ đọc tháng, ngày bạn chọn trên đường dẫn, không lưu gì về bạn.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}CV · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat cv.en.txt</span></p>
+<div class="cv">
+  <header class="cv-head">
+    <h1>Hoàng Phúc</h1>
+    {% if cv_links %}
+    <p class="cv-links">{% for link in cv_links %}<a href="{{ link.url }}"{% if not link.mail %} rel="noopener me"{% endif %}{% if link.social %} class="cv-social"{% endif %}>{% if link.social %}<img src="{{ url_for('static', filename='icons/' ~ link.social ~ '.svg') }}" alt="" width="14" height="14">{% endif %}{{ link.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if cv_file %}<p class="cv-actions"><a class="btn" href="{{ url_for('library_download', token=cv_file.token) }}" download>Download CV ({{ cv_file.size_text|replace(',', '.') }})</a></p>{% endif %}
+  </header>
+  {% if sections %}
+  {% for name, items in sections.items() %}
+  <section class="cv-section">
+    <h2>{{ names.get(name, name) }}</h2>
+    {% for item in items %}
+    <div class="cv-item">
+      <p class="cv-title"><strong{% if not item.title_en %} lang="vi"{% endif %}>{{ item.title_en or item.title }}</strong>{% if item.period_en or item.period %} <span class="cv-period">{{ item.period_en or item.period }}</span>{% endif %}</p>
+      {% if item.org_en or item.org %}<p class="cv-org"{% if not item.org_en %} lang="vi"{% endif %}>{{ item.org_en or item.org }}</p>{% endif %}
+      {% if item.detail_en %}<p class="entry-body cv-detail">{{ item.detail_en }}</p>
+      {% elif item.detail %}<p class="entry-body cv-detail" lang="vi">{{ item.detail }} <span class="meta">(in Vietnamese)</span></p>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  {% else %}
+  <p class="empty empty-box">My CV is being updated. Please check back soon.</p>
+  {% endif %}
+  <p class="meta cv-print-hint">Printing this page (Ctrl+P or Cmd+P) gives a clean black-and-white copy.</p>
+</div>
+{% endblock %}

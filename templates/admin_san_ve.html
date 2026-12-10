@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_san_ve_form.html" import watch_form, level_badge with context %}
+{% block title %}Săn vé máy bay · Quản trị · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1>Săn vé máy bay</h1>
+  <a class="btn" href="{{ url_for('tim_ve_page') }}">Tìm chuyến, gợi ý, nơi bán</a>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+{% if not engine_on %}
+<div class="notice sv-chua-bat" role="status">
+  <p><strong>Chưa bật nguồn giá vé.</strong> Thêm dòng <code>TRAVELPAYOUTS_TOKEN</code> (mã API lấy ở tài khoản Travelpayouts, miễn phí) vào file <code>.env</code> trên Mac Mini rồi khởi động lại trang. Trong lúc chờ, các chặng vẫn được lưu, có mã là trang bắt đầu kiểm giá.</p>
+</div>
+{% endif %}
+<p class="meta">Chỉ mình thấy trang này. Trang kiểm giá mỗi chặng khoảng 3 giờ một lần (giá lưu sẵn của nguồn vé, lúc đặt có thể đã khác) và giữ lịch sử giá 180 ngày. Vé được chấm là đáng mua thì bot Telegram nhắn ngay, kèm nút mở trang đặt vé; cùng một chặng chỉ nhắn lại khi giá rẻ thêm ít nhất 5%, hoặc sau 48 giờ mà giá vẫn thấp hơn. Trên Telegram: <code>/sanve</code> xem, <code>/sanve HAN SGN 12/2026 1tr5</code> thêm, <code>/vere HAN</code> xem bay đâu rẻ.</p>
+
+<h2>Đang theo dõi <span class="sv-dem">{{ running }} đang chạy, tối đa {{ watches_max }}</span></h2>
+{% if watches %}
+<div class="sv-bang-khung">
+<table class="sv-bang">
+  <thead>
+    <tr><th scope="col">Số</th><th scope="col">Chặng và ngày</th><th scope="col">Rẻ nhất hiện tại</th><th scope="col">Mức giá</th><th scope="col">Kiểm lúc</th><th scope="col">Việc</th></tr>
+  </thead>
+  <tbody>
+    {% for item in watches %}
+    <tr class="sv-dong sv-dong-{{ item.status }}">
+      <td class="sv-so" data-nhan="Số"><div>{{ item.id }}</div></td>
+      <td data-nhan="Chặng"><div>
+        <a class="sv-chang" href="{{ url_for('admin_san_ve_detail', watch_id=item.id) }}" title="Xem giá, biểu đồ và sửa">{{ item.route }}</a>
+        <span class="sv-ngay">{{ item.dates }}</span>
+        {% if item.max_price or item.transfers %}<span class="sv-dieu-kien">{% if item.max_price %}dưới {{ item.max_price }}{% endif %}{% if item.max_price and item.transfers %}, {% endif %}{{ item.transfers }}</span>{% endif %}
+        {% if item.note %}<span class="sv-ghi-chu">{{ item.note }}</span>{% endif %}
+        {% if item.status != 'chay' %}<span class="sv-tt sv-tt-{{ item.status }}">{{ item.status_text }}</span>{% endif %}
+      </div></td>
+      <td class="sv-gia" data-nhan="Rẻ nhất"><div>
+        {% if item.best %}<strong>{{ item.best.price }}</strong>
+        <span class="sv-phu">{{ item.best.depart }}{% if item.best['return'] %}, về {{ item.best['return'] }}{% endif %}{% if item.best.airline %} · {{ item.best.airline }}{% endif %}</span>
+        {% if item.google_href %}<a class="sv-phu" href="{{ url_for('tim_ve_page') }}{{ item.google_href }}#tv-ngay">Tìm giá trọn gói và nơi bán</a>{% endif %}
+        {% elif item.checked %}<span class="sv-phu">Chưa thấy vé</span>
+        {% else %}<span class="sv-phu">Chưa kiểm</span>{% endif %}
+      </div></td>
+      <td data-nhan="Mức giá"><div>{{ level_badge(item) }}{% if not item.level %}<span class="sv-phu">Chưa có</span>{% endif %}</div></td>
+      <td class="sv-luc" data-nhan="Kiểm lúc"><div>{{ item.checked or 'Chưa kiểm' }}</div></td>
+      <td class="sv-viec" data-nhan="Việc"><div>
+        {% if item.status != 'het' %}
+        <form class="inline-form" method="post" action="{{ url_for('admin_toggle_san_ve', watch_id=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="active" value="{{ '0' if item.status == 'chay' else '1' }}">
+          <button class="btn btn-quiet" type="submit">{{ 'Tạm dừng' if item.status == 'chay' else 'Chạy lại' }}</button>
+        </form>
+        {% endif %}
+        <form class="inline-form" method="post" action="{{ url_for('admin_delete_san_ve', watch_id=item.id) }}" data-confirm="Xoá theo dõi số {{ item.id }} và lịch sử giá của nó?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-quiet" type="submit">Xoá</button>
+        </form>
+      </div></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Chưa săn chặng nào. Thêm chặng đầu tiên ở dưới, hoặc nhắn bot <code>/sanve ha noi - phu quoc 20/12-31/12 2tr</code>.</p>
+{% endif %}
+
+<h2 id="them">Thêm chặng</h2>
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+{{ watch_form(url_for('admin_add_san_ve'), values, 'moi', 'Bắt đầu săn', airports, transfer_choices, today, note_max) }}
+{% endblock %}

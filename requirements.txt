@@ -1,0 +1,13 @@
+Flask>=3.1.1,<4
+waitress>=3.0.1,<4
+python-dotenv>=1,<2
+# Vẽ ảnh xem trước riêng cho từng trang khi chia sẻ. Thiếu thì trang dùng ảnh chung static/og.png.
+Pillow>=10.3,<14
+# Tra IP ra nước, thành phố, nhà mạng ở trang Thống kê (đọc file DB-IP trên máy). Thiếu thì phần đó tự tắt.
+maxminddb>=2.6,<4
+# Dựng bài phân tích (/phan-tich) từ file Markdown, tắt HTML thô. Thiếu thì mục Phân tích tự ẩn.
+markdown-it-py>=3,<5
+# Tính giờ trạm vũ trụ ISS bay qua (iss.py). Thiếu thì phần ISS ở /bau-troi tự ẩn.
+sgp4>=2.23,<3
+# Mã hoá bản sao lưu trước khi gửi lên Cloudflare R2 (sao_luu_r2.py). Thiếu thì phần R2 báo lỗi, sao lưu trong máy vẫn chạy.
+cryptography>=42,<52

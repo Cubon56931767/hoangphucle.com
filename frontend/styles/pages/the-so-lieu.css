@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Nút tải ảnh số liệu ở cuối bài phân tích (the_so_lieu.py)
+   - Chữ "Tải ảnh số liệu" một dòng riêng, dưới là hai nút khổ dọc và khổ ngang (nền tối), rồi link nhỏ cho bản
+     nền sáng. Hẹp quá thì link nền sáng xuống dòng, hai nút luôn đi cùng nhau, không tràn ngang trên điện thoại.
+   ========================================================================== */
+
+.tsl-tai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: -0.5rem 0 1.5rem;
+}
+
+.tsl-tai-ten {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
+
+.tsl-tai .btn {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+}
+
+.tsl-tai-sang a {
+  white-space: nowrap;
+}

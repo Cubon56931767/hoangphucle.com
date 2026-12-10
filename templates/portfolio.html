@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Danh mục mô phỏng · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat danh-muc.txt</span></p>
+<h1>Danh mục mô phỏng</h1>
+<p class="lead">Mình tập đầu tư bằng tiền ảo: ghi lệnh mua bán như thật, trang tính lãi lỗ theo giá thị trường. Không có tiền thật, không phải lời khuyên đầu tư.</p>
+{% if result %}
+<dl class="stat-grid">
+  <div><dt>Vốn ban đầu</dt><dd>{{ money(result.capital) }} đ</dd></div>
+  <div><dt>Tổng tài sản</dt><dd>{{ money(result.total) }} đ</dd></div>
+  <div><dt>Lãi lỗ</dt><dd class="board-{{ 'up' if result.return_pct > 0 else 'down' if result.return_pct < 0 else 'ref' }}-text">{{ signed(result.return_pct, 2, '%') }}</dd></div>
+  <div><dt>Tiền mặt</dt><dd>{{ money(result.cash) }} đ</dd></div>
+  <div><dt>Lãi lỗ đã chốt</dt><dd>{{ signed(result.realized, 0) }} đ</dd></div>
+  <div><dt>Phí và thuế đã trả</dt><dd>{{ money(result.fees) }} đ</dd></div>
+</dl>
+{% if result.rows %}
+<h2>Đang nắm giữ</h2>
+<div class="board-scroll" tabindex="0" role="region" aria-label="Cổ phiếu đang nắm giữ">
+<table class="board">
+  <thead><tr><th scope="col">Mã</th><th scope="col">Số lượng</th><th scope="col">Giá vốn</th><th scope="col">Giá hiện tại</th><th scope="col">Lãi lỗ</th><th scope="col">%</th><th scope="col" class="board-hide-sm">Tỷ trọng</th></tr></thead>
+  <tbody>
+    {% for row in result.rows %}
+    <tr>
+      <th scope="row">{{ row.code }}</th>
+      <td>{{ money(row.qty) }}</td>
+      <td>{{ money(row.avg, 2) }}</td>
+      <td class="board-{{ row.state }}-text">{{ money(row.price, 2) if row.price else 'chưa có' }}</td>
+      <td class="{{ 'board-up-text' if row.pnl and row.pnl > 0 else 'board-down-text' if row.pnl and row.pnl < 0 else '' }}">{{ signed(row.pnl, 0) if row.pnl is not none else '-' }}</td>
+      <td>{{ signed(row.pnl_pct, 2, '%') if row.pnl_pct is not none else '-' }}</td>
+      <td class="board-hide-sm">{{ money(row.weight, 1) }}%</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="meta">Giá tính bằng nghìn đồng. Giá vốn đã gồm phí mua.{% if result.unpriced %} Mã chưa có giá được tạm tính bằng giá vốn.{% endif %}</p>
+{% endif %}
+{% else %}
+<p class="empty empty-box">Chưa tính được danh mục. Mình đang sửa lại các lệnh.</p>
+{% endif %}
+
+<h2>So với VN30</h2>
+{% if chart %}
+<figure class="pf-chart">
+  <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" preserveAspectRatio="none" role="img" aria-label="Danh mục {{ signed(chart.mine_end, 2, '%') }}, VN30 {{ signed(chart.market_end, 2, '%') }} kể từ {{ chart.first|vn_date }}">
+    <polyline class="pf-line-market" points="{{ chart.market }}" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <polyline class="pf-line-mine" points="{{ chart.mine }}" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <figcaption class="meta"><span class="pf-key pf-key-mine"></span>Danh mục {{ signed(chart.mine_end, 2, '%') }} · <span class="pf-key pf-key-market"></span>VN30 {{ signed(chart.market_end, 2, '%') }} · từ {{ chart.first|vn_date }} tới {{ chart.last|vn_date }}, {{ chart.days }} phiên. Mỗi ngày giao dịch máy ghi một lần sau 15:05.</figcaption>
+</figure>
+{% else %}
+<p class="empty">Biểu đồ hiện từ phiên thứ hai có danh mục. Máy ghi tổng tài sản và chỉ số VN30 sau 15:05 mỗi ngày giao dịch.</p>
+{% endif %}
+
+<h2>Lịch sử lệnh</h2>
+{% if trades %}
+<div class="board-scroll" tabindex="0" role="region" aria-label="Lịch sử lệnh">
+<table class="board">
+  <thead><tr><th scope="col">Ngày</th><th scope="col">Lệnh</th><th scope="col">Mã</th><th scope="col">Số lượng</th><th scope="col">Giá</th><th scope="col" class="board-hide-sm">Ghi chú</th></tr></thead>
+  <tbody>
+    {% for trade in trades %}
+    <tr>
+      <th scope="row">{{ trade.traded_on|vn_date }}</th>
+      <td class="{{ 'board-up-text' if trade.side == 'buy' else 'board-down-text' }}">{{ 'Mua' if trade.side == 'buy' else 'Bán' }}</td>
+      <td>{{ trade.code }}</td>
+      <td>{{ money(trade.qty) }}</td>
+      <td>{{ money(trade.price, 2) }}</td>
+      <td class="board-hide-sm board-name">{{ trade.note }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Chưa có lệnh nào.</p>
+{% endif %}
+<p class="meta">Phí giao dịch {{ money(fee, 2) }}% mỗi lần mua hoặc bán, thuế {{ money(tax, 1) }}% khi bán. Giá lấy từ bảng giá ở <a href="{{ url_for('market_page') }}">trang Thị trường</a>, có thể trễ.</p>
+{% endblock %}

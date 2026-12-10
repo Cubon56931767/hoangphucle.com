@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Thị trường theo ngày · Hoàng Phúc{% endblock %}
+{% macro tone(dir) %}board-{{ 'ref' if dir == 'flat' else dir }}-text{% endmacro %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">tail -n {{ window }} thi-truong.log</span></p>
+<h1>Thị trường theo ngày</h1>
+<p class="lead">Cuối mỗi phiên, máy chủ lưu lại độ rộng, nhóm ngành và giao dịch khối ngoại của toàn thị trường. Xếp các phiên cạnh nhau thì thấy được dòng tiền đi đâu qua nhiều tuần, điều mà bảng giá một ngày không cho thấy.</p>
+<p class="meta"><a href="{{ url_for('market_page') }}">Bảng giá hôm nay</a> · <a href="{{ url_for('macro_page') }}">Bảng vĩ mô</a> · <a href="{{ url_for('lich_page') }}">Lịch sự kiện</a></p>
+
+{% if page %}
+<div class="ls-dau">
+  <nav class="ls-chon" aria-label="Chọn số phiên">
+    {% for size in windows %}<a href="{{ url_for('market_history_page', phien=size) }}"{% if size == window %} aria-current="page"{% endif %}>{{ size }} phiên</a>{% endfor %}
+  </nav>
+  <p class="meta">Từ {{ page.first.strftime('%d/%m/%Y') }} đến {{ page.last.strftime('%d/%m/%Y') }}, {{ page.count }} phiên.{% if page.short %} Mới lưu được {{ page.count }} phiên, chưa đủ {{ window }}.{% endif %}</p>
+</div>
+
+<nav class="board-tabs" aria-label="Các phần trên trang">
+  <a href="#tuan-qua">Tuần qua</a>{% if page.foreign %}<a href="#khoi-ngoai">Khối ngoại</a>{% endif %}{% if page.breadth %}<a href="#do-rong">Độ rộng</a>{% endif %}{% if page.sectors %}<a href="#nganh">Nhóm ngành</a>{% endif %}{% if page.codes %}<a href="#ma">Mã gom, mã xả</a>{% endif %}
+</nav>
+
+<section id="tuan-qua" class="board-section">
+  <h2>Tuần qua bằng số</h2>
+  {% set week = page.week %}
+  <p class="meta">{{ week.count }} phiên gần nhất, từ {{ week.first.strftime('%d/%m') }} đến {{ week.last.strftime('%d/%m/%Y') }}.</p>
+  {% if page.tiles %}
+  <ul class="ls-tuan">
+    {% for tile in page.tiles %}
+    <li>
+      <span class="ls-tuan-nhan">{{ tile.label }}</span>
+      <span class="ls-tuan-so{% if tile.name %} ls-tuan-ten{% endif %}{% if tile.value_dir %} {{ tone(tile.dir) }}{% endif %}">{{ tile.value }}</span>
+      {% if tile.note %}<span class="ls-tuan-phu{% if tile.dir != 'flat' %} {{ tone(tile.dir) }}{% endif %}">{{ tile.note }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">Các phiên này chưa có đủ số liệu.</p>{% endif %}
+  <details class="ls-chep">
+    <summary>Bản chữ để chép vào bài viết</summary>
+    <pre>{{ page.week_text }}</pre>
+    <p class="meta">Bản chữ trơn: <a href="{{ url_for('market_history_text') }}">/thi-truong/lich-su.txt</a></p>
+  </details>
+</section>
+
+<section id="khoi-ngoai" class="board-section">
+  <h2>Khối ngoại ròng toàn thị trường</h2>
+  {% if page.foreign %}{% set f = page.foreign %}
+  <p class="ls-tong">
+    <span><span class="meta">{{ f.count }} phiên</span> <strong class="{{ tone(f.dir) }}">{{ f.total }} tỷ đồng</strong></span>
+    {% for t in f.floors %}<span><span class="meta">{{ t.floor }}</span> <span class="{{ tone(t.dir) }}">{{ t.net }}</span></span>{% endfor %}
+  </p>
+  <figure class="ls-hinh">
+    {{ f.chart }}
+    <figcaption class="meta">Cột xanh là phiên khối ngoại mua ròng, cột đỏ là phiên bán ròng, cộng cả HOSE, HNX và UPCOM. Đường bên dưới là tổng cộng dồn từ phiên đầu kỳ. Rê chuột lên một phiên để xem số từng sàn. {{ f.buy_days }} phiên mua ròng, {{ f.sell_days }} phiên bán ròng, bình quân {{ f.average }} tỷ mỗi phiên.</figcaption>
+  </figure>
+  <details class="ls-so-lieu">
+    <summary>Xem bảng số từng phiên</summary>
+    <div class="board-scroll" tabindex="0" role="region" aria-label="Khối ngoại ròng từng phiên, cuộn ngang được">
+    <table class="board">
+      <thead><tr><th scope="col">Phiên</th><th scope="col">HOSE</th><th scope="col">HNX</th><th scope="col">UPCOM</th><th scope="col">Cả ba sàn</th><th scope="col">Lũy kế</th></tr></thead>
+      <tbody>
+        {% for row in f.rows %}
+        <tr><th scope="row">{{ row.day }}</th>{% for value in row.floors %}<td>{{ value }}</td>{% endfor %}<td class="{{ tone(row.dir) if row.total else '' }}">{{ row.total }}</td><td>{{ row.cumulative }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </details>
+  <p class="meta">Giá trị mua trừ giá trị bán của nhà đầu tư nước ngoài, tính bằng tỷ đồng. Ô trống là phiên chưa lưu được số.</p>
+  {% else %}<p class="empty empty-box">Các phiên đã lưu chưa có số khối ngoại.</p>{% endif %}
+</section>
+
+<section id="do-rong" class="board-section">
+  <h2>Độ rộng thị trường</h2>
+  {% if page.breadth %}{% set b = page.breadth %}
+  <p class="ls-tong"><span><span class="meta">Bình quân {{ b.count }} phiên</span> <strong>{{ b.average }}</strong> <span class="meta">số mã trên HOSE tăng giá</span></span><span><span class="meta">Phiên trên mốc 50%</span> <strong>{{ b.above }}</strong></span></p>
+  <figure class="ls-hinh">
+    {{ b.chart }}
+    <figcaption class="meta">Phần trăm số mã có khớp lệnh trên HOSE tăng giá trong mỗi phiên. Vạch vàng là mốc 50%: trên vạch, số mã tăng nhiều hơn số mã giảm và đứng giá cộng lại. Chỉ số có thể tăng nhờ vài mã lớn trong khi phần đông cổ phiếu giảm; đường này cho thấy điều đó.</figcaption>
+  </figure>
+  <h3>{{ b.rows|length }} phiên gần nhất trên HOSE</h3>
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Độ rộng HOSE các phiên gần nhất, cuộn ngang được">
+  <table class="board">
+    <thead><tr><th scope="col">Phiên</th><th scope="col">Tăng</th><th scope="col">Giảm</th><th scope="col" class="board-hide-sm">Đứng giá</th><th scope="col">Trần</th><th scope="col">Sàn</th><th scope="col">% tăng</th>{% if b.has_index %}<th scope="col">VN-Index</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for row in b.rows %}
+      <tr>
+        <th scope="row">{{ row.day }}</th>
+        <td class="board-up-text">{{ row.up }}</td>
+        <td class="board-down-text">{{ row.down if row.down is not none else '' }}</td>
+        <td class="board-hide-sm board-ref-text">{{ row.flat if row.flat is not none else '' }}</td>
+        <td class="board-ceil-text">{{ row.ceil if row.ceil is not none else '' }}</td>
+        <td class="board-floor-text">{{ row.bottom if row.bottom is not none else '' }}</td>
+        <td{% if row.strong %} class="ls-dam"{% endif %}>{{ row.pct }}</td>
+        {% if b.has_index %}<td class="{{ tone(row.index_dir) if row.index else '' }}">{{ row.index }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="meta">Đếm số mã có khớp lệnh trong phiên. Màu theo bảng giá: <span class="board-up-text">tăng</span>, <span class="board-down-text">giảm</span>, <span class="board-ceil-text">trần</span>, <span class="board-floor-text">sàn</span>.</p>
+  {% else %}<p class="empty empty-box">Các phiên đã lưu chưa có số độ rộng.</p>{% endif %}
+</section>
+
+<section id="nganh" class="board-section">
+  <h2>Xoay vòng ngành</h2>
+  {% if page.sectors %}{% set s = page.sectors %}
+  <p>Nhóm ngành nào đang được dòng tiền tìm tới, nhóm nào đang bị rời bỏ. Xếp theo thay đổi {{ s.sessions }} phiên gần nhất.</p>
+  {% if s.rising or s.falling %}
+  <ul class="ls-xu">
+    {% if s.rising %}<li><span class="ls-nhan ls-nhan-up">▲ Đang mạnh lên</span> {{ s.rising|join(', ') }}</li>{% endif %}
+    {% if s.falling %}<li><span class="ls-nhan ls-nhan-down">▼ Đang yếu đi</span> {{ s.falling|join(', ') }}</li>{% endif %}
+  </ul>
+  {% endif %}
+  <div class="board-scroll" tabindex="0" role="region" aria-label="Bảng xoay vòng ngành, cuộn ngang được">
+  <table class="board ls-nganh">
+    <thead><tr><th scope="col">Hạng, nhóm ngành</th><th scope="col">5 phiên</th><th scope="col">{{ s.sessions }} phiên</th><th scope="col">Diễn biến</th><th scope="col">Khối ngoại</th>{% if s.compared %}<th scope="col">So với tuần trước</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for row in s.rows %}
+      <tr{% if row.trend %} class="ls-xu-{{ row.trend }}"{% endif %}>
+        <th scope="row" class="board-name"><span class="ls-hang">{{ row.rank }}</span> {{ row.name }}{% if row.sessions < s.sessions %} <span class="meta">({{ row.sessions }} phiên có số)</span>{% endif %}</th>
+        <td class="{{ tone(row.week_dir) if row.week_text else '' }}">{{ row.week_text }}</td>
+        <td class="{{ tone(row.month_dir) }}">{{ row.month_text }}</td>
+        <td class="ls-cot-spark">{{ row.spark }}</td>
+        <td class="{{ tone(row.net_dir) if row.net_text else '' }}">{{ row.net_text }}</td>
+        {% if s.compared %}<td>{% if row.move is none %}<span class="meta">mới</span>{% elif row.move > 0 %}▲ {{ row.move }} bậc{% elif row.move < 0 %}▼ {{ -row.move }} bậc{% else %}<span class="meta">giữ hạng</span>{% endif %}{% if row.trend == 'up' %} <span class="ls-nhan ls-nhan-up">đang mạnh lên</span>{% elif row.trend == 'down' %} <span class="ls-nhan ls-nhan-down">đang yếu đi</span>{% endif %}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="meta">Thay đổi mỗi phiên của một nhóm là bình quân % tăng giảm của các mã, mã khớp lệnh nhiều thì nặng ký hơn. Thay đổi nhiều phiên là các phiên đó gộp lại theo kiểu lãi kép. Đường nhỏ là thay đổi cộng dồn từ đầu kỳ. Khối ngoại là mua ròng cộng dồn {{ s.sessions }} phiên, tỷ đồng. Hạng so với tuần trước: xếp lại các nhóm theo thay đổi {{ s.sessions }} phiên tính tới 5 phiên trước, rồi so hai thứ hạng; lên hay xuống từ 3 bậc thì gắn nhãn. Nhóm ngành theo cách chia của VNDirect.</p>
+  {% else %}<p class="empty empty-box">Các phiên đã lưu chưa có số nhóm ngành.</p>{% endif %}
+</section>
+
+{% if page.codes %}{% set c = page.codes %}
+<section id="ma" class="board-section">
+  <h2>Mã khối ngoại gom và xả nhiều nhất {{ page.count }} phiên</h2>
+  <div class="tt-ngoai-cot">
+    {% for title, rows in (("Gom: mua ròng nhiều nhất", c.buy), ("Xả: bán ròng nhiều nhất", c.sell)) %}
+    <div>
+      <h3>{{ title }}</h3>
+      {% if rows %}
+      <ol class="ls-ma-ds">
+        {% for r in rows %}
+        <li>
+          <a class="tt-ma" href="{{ url_for('stock_page', code=r.code) }}">{{ r.code }}</a>
+          <svg class="tt-thanh tt-{{ r.dir }}" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="{{ r.w }}" height="6"/></svg>
+          <span class="{{ tone(r.dir) }}">{{ r.net_text }}</span>
+          <span class="meta" title="Số phiên khối ngoại mua ròng mã này">{{ r.buy_days }}/{{ c.sessions }} phiên</span>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}<p class="empty">Không có mã nào.</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="meta">Cộng giá trị mua ròng của khối ngoại qua {{ c.sessions }} phiên có số, tỷ đồng, cả ba sàn. Cột cuối là số phiên khối ngoại mua mã đó nhiều hơn bán, trên tổng số phiên. Bấm vào mã để xem biểu đồ giá và báo cáo tài chính.</p>
+</section>
+{% endif %}
+
+{% else %}
+<p class="empty empty-box">Chưa có dữ liệu. Cuối mỗi phiên máy chủ sẽ lưu số liệu toàn thị trường; sau vài phiên, trang này mới có biểu đồ. Trong lúc chờ, bạn xem <a href="{{ url_for('market_page') }}">bảng giá hôm nay</a> nhé.</p>
+{% endif %}
+
+<p class="meta">Nguồn: VNDirect, máy chủ tự lưu sau mỗi phiên. Trong Terminal: <code>curl hoangphucle.com/thi-truong/lich-su</code>. Số liệu để tự học, không phải lời khuyên đầu tư.</p>
+{% endblock %}

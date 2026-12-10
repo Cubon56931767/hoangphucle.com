@@ -1,0 +1,33 @@
+{#- Bảng giá chạy dưới thanh menu (bang_chay.py, static/bang-chay.js, frontend/styles/pages/bang-chay.css).
+    Vẽ sẵn ở máy chủ bằng số đang có, nên không có JavaScript vẫn đọc được. Không có số nào thì không vẽ gì.
+    Ba bản cùng nội dung: danh sách đứng yên cho trình đọc màn hình và bàn phím (.bc-ds, hiện ra khi bấm Tab tới,
+    hay khi máy giảm chuyển động), và hai bản chạy nối đuôi nhau (aria-hidden) để vòng chạy liền mạch. -#}
+{%- set tape = bang_chay() -%}
+{%- if tape -%}
+{%- macro bc_item(item, moving) -%}
+<a class="bc-o" href="{{ item.href }}" data-bc-key="{{ item.key }}" data-dir="{{ item.direction }}"{% if moving %} tabindex="-1"{% endif %}>
+<span class="bc-ten" data-f="label">{{ item.label }}</span> <span class="bc-ghi" data-f="note">{{ item.note }}</span> <span class="bc-gia" data-f="value">{{ item.value }}</span> <span class="bc-doi" data-f="change"{% if not moving %} aria-hidden="true"{% endif %}>{{ item.change }}</span>
+{%- if not moving %} <span class="sr-only" data-f="spoken">{{ (item.word ~ ' ' ~ item.change.lstrip('+-')) if item.word else item.change }}</span>{% endif -%}
+</a>
+{%- endmacro %}
+<div class="bang-chay" role="region" aria-label="Bảng giá chạy" data-bang-chay="{{ url_for('bang_chay_json') }}" data-refresh="{{ tape.refresh }}" data-live="{{ '1' if tape.live else '0' }}"{% if chrome_vi is defined and chrome_vi %} lang="vi"{% endif %}>
+  <a class="bc-tt" href="{{ url_for('market_page') }}"><span class="bc-cham" aria-hidden="true"></span><span class="bc-tt-chu" data-bc-status>{{ tape.status }}</span><span class="sr-only">, xem trang Thị trường</span></a>
+  <div class="bc-khung">
+    <ul class="bc-ds" data-bc-list>
+      {%- for item in tape["items"] %}
+      <li>{{ bc_item(item, false) }}</li>
+      {%- endfor %}
+    </ul>
+    <div class="bc-chay" aria-hidden="true" data-bc-track>
+      {%- for copy in range(2) %}
+      <ul class="bc-day">
+        {%- for item in tape["items"] %}
+        <li>{{ bc_item(item, true) }}</li>
+        {%- endfor %}
+      </ul>
+      {%- endfor %}
+    </div>
+  </div>
+  <button class="bc-an" type="button" data-bc-hide hidden aria-label="Ẩn bảng giá chạy" title="Ẩn bảng giá chạy (bật lại trong Tuỳ chỉnh hiển thị)"><span aria-hidden="true">×</span></button>
+</div>
+{%- endif %}

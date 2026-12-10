@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "_hop_thu.html" as ht %}
+{% block title %}Lá thư của bạn · Hộp thư thời gian · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">hop-thu --tinh-trang</span></p>
+<div class="hop-thu-rieng-dau">
+  {{ ht.envelope(open=(state == 'opened'), big=true) }}
+  <div>
+    <h1>Lá thư của bạn</h1>
+    <p class="lead">{% if state == 'pending' %}Mình sẽ đọc rồi duyệt sớm. Duyệt xong, thư hiện thành một phong bì niêm ở Hộp thư thời gian, chỉ có tên và ngày.{% elif state == 'sealed' %}Thư đã được duyệt và đang niêm. Trước ngày mở, không ai đọc được nội dung, kể cả trong mã nguồn trang.{% elif state == 'opened' %}Đã tới ngày, lá thư đã mở.{% else %}Mình không đăng lá thư này, và đã xoá nội dung của nó. Bạn có thể viết một lá khác.{% endif %}</p>
+  </div>
+</div>
+
+<dl class="stat-grid">
+  <div><dt>Người gửi</dt><dd>{{ item.name }}</dd></div>
+  <div><dt>Gửi ngày</dt><dd><time datetime="{{ item.sent_iso }}">{{ item.sent_text }}</time></dd></div>
+  <div><dt>Mở ngày</dt><dd><time datetime="{{ item.open_iso }}">{{ item.open_text }}</time></dd></div>
+  <div><dt>Tình trạng</dt><dd>{% if state == 'pending' %}<span class="live-tag live-tag-past">chờ duyệt</span>{% elif state == 'sealed' %}<span class="live-tag">đang niêm, {{ item.countdown }}</span>{% elif state == 'opened' %}<span class="live-tag">đã mở</span>{% else %}<span class="live-tag live-tag-miss">không đăng</span>{% endif %}</dd></div>
+</dl>
+
+{% if state in ('pending', 'sealed') %}
+<progress class="hop-thu-tien hop-thu-tien-lon" max="100" value="{{ item.progress }}" aria-label="Đã chờ được {{ item.progress }}% thời gian tới ngày mở">{{ item.progress }}%</progress>
+<p class="meta">Đã chờ được {{ item.progress }}% thời gian, {{ item.countdown }}.</p>
+{% endif %}
+{% if item.private and state != 'rejected' %}<p class="meta">Đây là thư riêng: tới ngày mở cũng chỉ mình đọc.</p>{% endif %}
+
+{% if state == 'opened' %}
+{% if item.private %}
+<p class="hop-thu-rieng">Thư riêng cho chủ trang đã mở.</p>
+{% else %}
+<article class="hop-thu-the hop-thu-the-mo hop-thu-mot">
+  <p class="entry-body hop-thu-loi">{{ item.text }}</p>
+</article>
+{% endif %}
+{% endif %}
+{% if state in ('pending', 'sealed') or (state == 'opened' and item.private) %}{{ ht.owner_peek(item, 'Đọc thư') }}{% endif %}
+
+{% if state != 'rejected' %}
+<div class="empty-box hop-thu-link">
+  <p><strong>Link riêng của lá thư</strong></p>
+  <p><code>{{ link }}</code></p>
+  <p class="meta">Lưu lại link này nhé. Trang không xin email, nên đây là cách duy nhất để xem lại thư của bạn. Muốn rút lại thư thì gửi link này cho mình ở <a href="{{ url_for('contact') }}">trang Liên hệ</a>.</p>
+</div>
+{% endif %}
+<p><a href="{{ url_for('hop_thu_page') }}">Về Hộp thư thời gian</a></p>
+{% endblock %}

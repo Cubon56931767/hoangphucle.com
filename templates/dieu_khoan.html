@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Điều khoản sử dụng · Hoàng Phúc{% endblock %}
+{% block description %}Những điều cần biết khi đọc trang, gửi lời nhắn và dùng các công cụ như LaTeX Editor trên hoangphucle.com.{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat dieu-khoan.txt</span></p>
+<h1>Điều khoản sử dụng</h1>
+<div class="legal">
+  <p class="lead">hoangphucle.com là trang cá nhân của Lê Hoàng Phúc, chạy trên một chiếc máy tính ở nhà. Khi đọc trang hay dùng các công cụ trên trang, bạn đồng ý với các điều dưới đây. Việc mình lưu gì về bạn được nói riêng ở trang <a href="{{ url_for('privacy') }}">Quyền riêng tư</a>.</p>
+
+  <h2>Nội dung trên trang</h2>
+  <ul>
+    <li><strong>Không phải lời khuyên đầu tư.</strong> Bài phân tích, bảng vĩ mô, giá cổ phiếu, bộ lọc và mọi con số trên trang chỉ để tham khảo và học hỏi. Đó là góc nhìn cá nhân, không phải khuyến nghị mua bán. Bạn tự chịu trách nhiệm với quyết định của mình.</li>
+    <li><strong>Số liệu có thể chậm hoặc sai.</strong> Phần lớn số liệu được lấy tự động từ nguồn bên ngoài (VNDirect, Ngân hàng Nhà nước, IMF, Ngân hàng Thế giới và các nguồn ghi ở từng trang). Mình cố giữ đúng nhưng không bảo đảm số liệu luôn đầy đủ, chính xác hay cập nhật.</li>
+    <li><strong>Sàn ảo và các trò chơi</strong> chỉ dùng tiền ảo, không có giá trị thật và không đổi được ra tiền.</li>
+    <li><strong>Trợ lý AI</strong> trả lời bằng mô hình máy, có thể sai. Đừng dựa vào câu trả lời cho việc quan trọng mà không kiểm tra lại.</li>
+    <li><strong>Bản quyền.</strong> Chữ, hình và mã do mình viết trên trang thuộc về mình, trừ chỗ ghi nguồn khác. Bạn được trích một đoạn ngắn nếu ghi rõ nguồn và để link về bài gốc. Muốn dùng nhiều hơn, hãy hỏi mình trước.</li>
+  </ul>
+
+  <h2>Nội dung bạn gửi lên</h2>
+  <ul>
+    <li>Lời nhắn ở Sổ lưu bút, Hộp thư thời gian, Liên hệ, ô tô ở Tường pixel, tin nhắn cho trợ lý AI và dự án ở LaTeX Editor vẫn là của bạn. Khi gửi, bạn cho phép trang lưu và hiện nội dung đó theo đúng cách bạn chọn (công khai, riêng tư hay chỉ người bạn mời).</li>
+    <li>Không gửi nội dung vi phạm pháp luật Việt Nam, xúc phạm hay quấy rối người khác, nội dung khiêu dâm, quảng cáo rác, mã độc, hay thông tin cá nhân của người khác khi họ chưa đồng ý. Không gửi thứ bạn không có quyền chia sẻ.</li>
+    <li>Mình có quyền duyệt, ẩn hay xoá bất kỳ nội dung nào vi phạm các điều trên, và chặn người gửi khi cần.</li>
+  </ul>
+
+  <h2 id="latex">LaTeX Editor</h2>
+  <ul>
+    <li>Tài khoản miễn phí, có giới hạn số dự án, dung lượng và thời gian dịch. Mỗi người chỉ nên dùng một tài khoản.</li>
+    <li>Chỉ dùng để soạn tài liệu. Không dùng để chạy mã độc, đào tiền ảo, dò lỗ hổng, tấn công máy khác, cố thoát khỏi vùng cách ly, hay làm máy chủ quá tải. Tài khoản làm những việc này sẽ bị khoá, có thể bị xoá mà không báo trước.</li>
+    <li>Bạn tự chịu trách nhiệm với nội dung dự án và với những ai bạn mời hay gửi link. Đừng để mật khẩu hay dữ liệu nhạy cảm trong dự án.</li>
+    <li>Đây là dịch vụ cá nhân, chạy "như hiện có". Máy có thể tắt, mất mạng, mất dữ liệu, hoặc mình có thể ngừng dịch vụ. Mình sẽ báo trước trên trang khi có thể. Hãy tự tải dự án về (zip hay PDF) để giữ bản sao.</li>
+    <li>Quên mật khẩu, muốn xoá tài khoản hay báo nội dung vi phạm, hãy nhắn mình ở <a href="{{ url_for('contact') }}">trang Liên hệ</a>.</li>
+  </ul>
+
+  <h2>Giới hạn trách nhiệm</h2>
+  <p>Trang được cung cấp miễn phí và "như hiện có", không kèm bảo đảm nào. Trong phạm vi pháp luật cho phép, mình không chịu trách nhiệm về thiệt hại phát sinh từ việc dùng trang, dùng số liệu trên trang, hay việc trang tạm ngừng hoạt động. Link sang trang khác thuộc về chủ trang đó, theo điều khoản riêng của họ. Điều khoản riêng cho ô Spotify nằm ở trang <a href="{{ url_for('privacy') }}">Quyền riêng tư</a>.</p>
+
+  <h2>Thay đổi và luật áp dụng</h2>
+  <p>Mình có thể sửa các điều khoản này. Ngày sửa gần nhất ghi ở cuối trang; tiếp tục dùng trang sau ngày đó nghĩa là bạn đồng ý với bản mới. Các điều khoản này theo pháp luật Việt Nam.</p>
+
+  <h2>Liên hệ</h2>
+  <p>Có câu hỏi về các điều khoản này, hãy gửi lời nhắn riêng ở <a href="{{ url_for('contact') }}">trang Liên hệ</a>.</p>
+
+  <p class="meta">Cập nhật lần cuối: 10/12/2026</p>
+</div>
+{% endblock %}

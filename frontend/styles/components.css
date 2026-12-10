@@ -1,0 +1,475 @@
+/* ==========================================================================
+   Components: Navbar, Mobile Drawer, Settings Panel, Badges, Sticky Tilts
+   ========================================================================== */
+
+/* Typography baseline overrides using new token fonts */
+body {
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  position: relative;
+}
+
+h1, h2, h3, .hero h1, .section-head h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+code, pre, kbd, .mono, .term, .tile-cmd, .hub-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Floating Pill Navbar refinement on desktop */
+@media (min-width: 860px) {
+  .site-header {
+    position: sticky;
+    top: 10px;
+    z-index: 40;
+    max-width: 1160px;
+    margin: 10px auto 0;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-2);
+    padding: 8px 18px;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+}
+
+/* Máy tính bảng và điện thoại gập khi mở ra (khoảng 721 đến 1079 px): tên trang, menu và hai nút không đủ chỗ
+   trên một hàng, nên nút ☾ và ⚙ từng rơi lẻ xuống hàng dưới, mỗi nút một đầu. Xếp gọn hai hàng:
+   tên trang và các nút ở hàng trên, menu ở hàng dưới. Giao diện tối cần khoảng 930 px cho một hàng,
+   thêm mục Ghi chép thì khoảng 1025 px, nên lấy mốc 1079 px cho dư. */
+@media (min-width: 721px) and (max-width: 1079px) {
+  .site-header .site-nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .site-header .theme-toggle {
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 860px) and (max-width: 1079px) {
+  .site-header {
+    border-radius: var(--radius-l);
+  }
+}
+
+/* Từ 7 tab trở lên (có tab Phân tích), giao diện tối với chữ máy đánh cần khoảng 1.010 px cho một hàng, mà thanh
+   trên cùng chỉ rộng tối đa bằng khung trang (62rem). Nên ở mọi khổ máy tính đều xếp hai hàng như trên. */
+@media (min-width: 1080px) {
+  .site-header.site-header-hai-hang {
+    border-radius: var(--radius-l);
+  }
+
+  .site-header.site-header-hai-hang .site-nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .site-header.site-header-hai-hang .theme-toggle {
+    margin-left: auto;
+  }
+}
+
+.site-nav a {
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
+}
+
+.nav-glow {
+  border-radius: var(--radius-pill);
+}
+
+.theme-toggle,
+.palette-open {
+  border-radius: var(--radius-pill);
+}
+
+/* Thanh trên cùng cao bằng nhau ở cả hai giao diện: các nút cùng cỡ, cùng kiểu chữ, viền cùng độ dày. */
+.site-header .theme-toggle,
+.site-header .settings-btn,
+.site-header .palette-open {
+  box-sizing: border-box;
+  height: 36px;
+  min-width: 36px;
+  font-family: var(--mono);
+  line-height: 1;
+}
+
+/* Tên trang dùng hai kiểu chữ khác nhau ở hai giao diện, nên cố định chiều cao dòng để thanh trên điện thoại không lệch. */
+.site-header .brand {
+  line-height: 28px;
+}
+
+.site-nav a.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-line);
+  font-weight: 600;
+}
+
+/* Mobile Menu Drawer (<details class="mobile-nav"> works without JS) */
+.mobile-nav {
+  display: none;
+  position: relative;
+}
+
+.mobile-nav-summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  user-select: none;
+}
+
+.mobile-nav-summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-nav-sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 16px;
+  z-index: 90;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-l);
+  padding: 16px;
+  box-shadow: var(--shadow-lg);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mobile-nav-sheet a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  background: var(--bg-3);
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mobile-nav-sheet a.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .mobile-nav {
+    display: inline-block;
+  }
+}
+
+/* Display Settings Trigger & Popover Dialog */
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.settings-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.display-settings {
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-l);
+  background: var(--bg-2);
+  color: var(--fg);
+  padding: 20px;
+  max-width: 380px;
+  width: calc(100vw - 32px);
+  box-shadow: var(--shadow-lg);
+}
+
+.display-settings::backdrop {
+  background: rgba(2, 6, 23, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-head h2 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.settings-group {
+  margin-bottom: 14px;
+}
+
+.settings-label {
+  display: block;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.swatch-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-2);
+  background: var(--bg-3);
+  color: var(--fg);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.swatch-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.swatch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.swatch-dot-indigo { background: #4f46e5; }
+.swatch-dot-emerald { background: #10b981; }
+.swatch-dot-cyan { background: #06b6d4; }
+.swatch-dot-amber { background: #f59e0b; }
+.swatch-dot-rose { background: #f43f5e; }
+
+.seg-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.seg-btn {
+  flex: 1 1 auto;
+  padding: 6px 10px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line-2);
+  background: var(--bg-3);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.seg-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.settings-archive-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+
+/* Corner Contact Button: collapses to icon on mobile scroll, hides when player open */
+.corner-contact {
+  transition:
+    transform var(--dur-normal) var(--ease-out-expo),
+    opacity var(--dur-fast) ease,
+    padding var(--dur-fast) ease,
+    border-radius var(--dur-fast) ease;
+}
+
+/* Trên điện thoại nút luôn là nút tròn 48 px chỉ có ✉, trượt đi khi cuộn xuống: xem pages/vung-bam.css. */
+.corner-contact > summary {
+  transition:
+    padding var(--dur-fast) ease,
+    border-radius var(--dur-fast) ease;
+}
+
+.corner-contact.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.9);
+}
+
+/* Equalizer Bars for Live Spotify Card */
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.eq-bar {
+  width: 3px;
+  background: #1ed760;
+  border-radius: 2px;
+  animation: eqBounce var(--dur-slower) ease-in-out infinite alternate;
+}
+
+.eq-bar:nth-child(1) { height: 5px; animation-duration: 0.65s; }
+.eq-bar:nth-child(2) { height: 11px; animation-duration: 0.85s; animation-delay: 0.15s; }
+.eq-bar:nth-child(3) { height: 7px; animation-duration: 0.75s; animation-delay: 0.3s; }
+.eq-bar:nth-child(4) { height: 10px; animation-duration: 0.95s; animation-delay: 0.1s; }
+
+@keyframes eqBounce {
+  0% { transform: scaleY(0.35); }
+  100% { transform: scaleY(1); }
+}
+
+/* Spotify Track Progress Bar (<progress> element, zero inline style needed) */
+.spotify-progress-wrap {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #a7f3d0;
+}
+
+.spotify-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 5px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.spotify-progress::-webkit-progress-bar {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-pill);
+}
+
+.spotify-progress::-webkit-progress-value {
+  background: #1ed760;
+  border-radius: var(--radius-pill);
+  transition: width 0.5s linear;
+}
+
+.spotify-progress::-moz-progress-bar {
+  background: #1ed760;
+  border-radius: var(--radius-pill);
+}
+
+/* Live Pulse Badge in Footer & Status Hub */
+.footer-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.live-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  animation: pulseHeartbeat 2s infinite;
+}
+
+@keyframes pulseHeartbeat {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Sticky Note Tilts for Guestbook (no inline styles) */
+.tilt-1 { transform: rotate(-0.9deg); }
+.tilt-2 { transform: rotate(0.8deg); }
+.tilt-3 { transform: rotate(-0.5deg); }
+.tilt-4 { transform: rotate(1.1deg); }
+.tilt-5 { transform: rotate(-0.3deg); }
+
+.gb-card:hover {
+  transform: rotate(0deg) translateY(-3px);
+}
+
+/* Staggered animation delay classes (no inline styles) */
+.d-1 { animation-delay: 40ms; }
+.d-2 { animation-delay: 80ms; }
+.d-3 { animation-delay: 120ms; }
+.d-4 { animation-delay: 160ms; }
+.d-5 { animation-delay: 200ms; }
+.d-6 { animation-delay: 240ms; }
+.d-7 { animation-delay: 280ms; }
+.d-8 { animation-delay: 320ms; }
+.d-9 { animation-delay: 360ms; }
+.d-10 { animation-delay: 400ms; }
+.d-11 { animation-delay: 440ms; }
+.d-12 { animation-delay: 480ms; }
+
+
+/* Dòng báo trên trang dự phòng (du_phong.py), chỉ có trong bản chụp lưu ở R2. */
+.du-phong {
+  padding: 0.6rem 1rem;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--accent-line);
+  color: var(--fg);
+  font-size: var(--fs-md);
+  text-align: center;
+}

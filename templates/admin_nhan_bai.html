@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Quản trị Nhận bài qua email · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1>Nhận bài qua email</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+{% if not on %}
+<p class="notice notice-warn">Chưa bật. Thêm NHAN_BAI_RESEND_KEY và NHAN_BAI_GUI_TU vào .env rồi khởi động lại trang (các bước ở README, mục Nhận bài qua email). Khi chưa bật, khách không thấy ô đăng ký.</p>
+{% endif %}
+<p class="lead"><strong>{{ counts.co }}</strong> người đang nhận bài · {{ counts.cho }} chờ xác nhận · {{ counts.huy }} đã huỷ. Thư tuần đi sáng Chủ nhật từ 9 giờ{% if last_week %}, đợt gần nhất: tuần kết thúc {{ last_week[0] }}{% endif %}. Gói miễn phí của Resend gửi tối đa 100 thư mỗi ngày; quá số đó thì phần còn lại tự gửi tiếp hôm sau.</p>
+
+<h2>Gửi thử thư tuần</h2>
+<form class="nb-form" method="post" action="{{ url_for('admin_nhan_bai_thu') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="sr-only" for="nb-thu">Email nhận thư thử</label>
+  <div class="field nb-email"><input id="nb-thu" name="email" type="email" required maxlength="254" placeholder="email của bạn"></div>
+  <button class="btn" type="submit"{% if not on %} disabled{% endif %}>Gửi thử</button>
+</form>
+
+<h2>Danh sách</h2>
+{% if rows %}
+<div class="board-scroll" tabindex="0" role="region" aria-label="Danh sách email, cuộn ngang được">
+<table class="board">
+  <thead><tr><th scope="col">Email</th><th scope="col">Trạng thái</th><th scope="col">Đăng ký</th><th scope="col">Tuần đã gửi</th><th scope="col"><span class="sr-only">Xoá</span></th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <th scope="row" class="board-name">{{ row.email }}</th>
+      <td>{{ 'Đang nhận' if row.trang_thai == 'co' else 'Chờ xác nhận' }}</td>
+      <td>{{ row.tao_luc[:10] }}</td>
+      <td>{{ row.gui_tuan or 'chưa' }}</td>
+      <td><form method="post" action="{{ url_for('admin_nhan_bai_xoa', row_id=row.id) }}" data-confirm="Xoá email này khỏi danh sách?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-quiet" type="submit">Xoá</button></form></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty empty-box">Chưa có ai đăng ký.</p>
+{% endif %}
+{% endblock %}

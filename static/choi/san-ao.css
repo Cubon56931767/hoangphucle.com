@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Sàn ảo (/choi/san-ao): file riêng, chỉ tải ở trang này (block head_extra), không làm nặng style.css.
+   Bảng giá dùng lại .board, .board-scroll, .board-*-text và .live-tag của trang Thị trường. Chỉ dùng token của trang
+   (--panel, --rule, --rule-soft, --ink, --bright, --soft, --muted, --accent, --accent-soft, --board-*, --font-mono,
+   --radius-*), nên tự khớp Studio sáng và Studio Đêm; Studio sáng thêm viền mực và bóng cứng như các trò khác.
+   ========================================================================== */
+
+.sa { display: grid; gap: 1.25rem; margin: 1rem 0 0; }
+.sa-the { min-width: 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--panel); }
+.sa-tieu-de { margin: 0 0 0.6rem; font-size: 1.15rem; }
+.sa-chu-nut { min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.sa-chu-nut:hover { color: var(--bright); }
+
+/* Tài khoản */
+.sa-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.75rem 1rem; margin: 0; }
+.sa-so div { min-width: 0; }
+.sa-so dt { color: var(--muted); font-size: var(--fs-xs); }
+.sa-so dd { margin: 0.1rem 0 0; color: var(--bright); font-family: var(--font-mono); font-size: clamp(1rem, 4.2vw, 1.2rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sa-so dd small { display: block; font-size: var(--fs-xs); }
+.sa-so dd.board-up-text { color: var(--board-up); }
+.sa-so dd.board-down-text { color: var(--board-down); }
+.sa-so dd.board-ref-text { color: var(--board-ref); }
+.sa-tk-dong { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; margin: 0.5rem 0 0; }
+.sa-ma-kp { padding: 0.15rem 0.5rem; border-radius: var(--radius-s); background: var(--accent-soft); color: var(--bright); font-family: var(--font-mono); letter-spacing: 0.06em; }
+.sa-ma-moi { margin: 0.75rem 0; padding: 0.75rem 0.9rem; border: 1px dashed var(--accent); border-radius: var(--radius-s); }
+.sa-ma-moi strong { color: var(--bright); font-family: var(--font-mono); font-size: 1.3rem; letter-spacing: 0.08em; }
+.sa-khoi-phuc { margin-top: 0.75rem; }
+.sa-khoi-phuc summary { min-height: 2.75rem; padding: 0.6rem 0; color: var(--accent); cursor: pointer; }
+
+/* Bảng giá */
+.sa-bang { min-width: 0; }
+.sa-bang-dau { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.sa-trang-thai { margin: 0 0 0.5rem; }
+.sa-nhom { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.75rem; }
+.sa-nhom-nut { min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid var(--rule); border-radius: var(--radius-pill); background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.sa-nhom-nut:hover { border-color: var(--accent); }
+.sa-nhom-nut[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.sa-co-so { max-width: 18rem; margin: 0 0 0.75rem; }
+.sa-gia th, .sa-gia td { padding: 0.32rem 0.3rem; font-size: 0.78rem; }
+.sa-gia thead th { font-size: var(--fs-3xs); text-align: center; }
+.sa-gia thead th:first-child { text-align: left; }
+.sa-gia tbody th { padding: 0; text-align: left; }
+.sa-gia .sa-mua { background: color-mix(in srgb, var(--board-up) 5%, transparent); }
+.sa-gia .sa-ban { background: color-mix(in srgb, var(--board-down) 5%, transparent); }
+.sa-gia td.sa-khop { font-weight: 700; }
+.sa-gia td.sa-kl { color: var(--soft); }
+.sa-gia tbody tr.sa-chon { background: var(--accent-soft); }
+.sa-ma-nut { display: block; width: 100%; min-height: 2.25rem; padding: 0.3rem 0.4rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.sa-ma-nut:hover, .sa-ma-nut:focus-visible { color: var(--bright); text-decoration: underline; }
+.sa-nhan { display: block; color: var(--muted); font-size: var(--fs-3xs); font-weight: normal; }
+
+/* Cột mã đứng yên khi vuốt bảng, nên nền phải đục, không thì số phía sau lộ ra. Nền của khung bảng (--s-surface ở giao diện
+   Studio) chồng lên --bg cho ra đúng màu khung mà vẫn đục. Studio đặt nền trong suốt cho .board tbody th với độ ưu tiên cao,
+   nên chọn kèm html[data-sang] và đủ lớp. */
+.sa-gia tbody th, .sa-gia thead th:first-child { position: sticky; left: 0; z-index: 1; }
+.sa-gia.board tbody th[scope], html[data-sang] .sa .sa-gia.board tbody th[scope] {
+  background: linear-gradient(var(--s-surface, var(--panel)), var(--s-surface, var(--panel))), var(--bg);
+}
+.sa-gia.board tbody tr.sa-chon th[scope], html[data-sang] .sa .sa-gia.board tbody tr.sa-chon th[scope] {
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), linear-gradient(var(--s-surface, var(--panel)), var(--s-surface, var(--panel))), var(--bg);
+}
+.sa-gia.board thead th:first-child, html[data-sang] .sa .sa-gia.board thead th:first-child[scope] {
+  background: linear-gradient(var(--s-th-bg, transparent), var(--s-th-bg, transparent)), linear-gradient(var(--s-surface, var(--panel)), var(--s-surface, var(--panel))), var(--bg);
+}
+
+/* Màn hình rộng: khu giao dịch vượt ra ngoài cột chữ (62rem) cho bảng giá đủ ba mức giá và các cột riêng. Hẹp dần thì bớt mức 3, mức 2,
+   rồi các cột phụ. */
+@media (min-width: 64rem) {
+  .sa { margin-inline: calc((100% - min(100vw - 2rem, 88rem)) / 2); }
+}
+
+@media (max-width: 84rem) {
+  .sa-c3 { display: none; }
+}
+
+@media (max-width: 72rem) {
+  .sa-c2 { display: none; }
+}
+
+@media (max-width: 52rem) {
+  .sa-tcs { display: none; }
+}
+
+@media (max-width: 40rem) {
+  .sa-c1v, .sa-chg { display: none; }
+  .sa-gia th, .sa-gia td { padding: 0.32rem 0.3rem; }
+}
+
+/* Cột riêng của từng nhóm (chứng quyền, phái sinh, trái phiếu, nước ngoài): nằm sau Tổng KL, cách bằng một vạch. */
+.sa-gia .sa-them-dau { border-left: 1px solid var(--rule); }
+.sa-gia th.sa-chu { text-align: left; }
+.sa-gia td.sa-chu { min-width: 14rem; max-width: 24rem; color: var(--soft); font-size: var(--fs-xs); text-align: left; white-space: normal; }
+.sa-gia thead th[title] { cursor: help; }
+/* Chứng quyền: nhường chỗ mức giá 2 và 3 cho giá thực hiện, hòa vốn, trạng thái. Ba mức vẫn có trong ô đặt lệnh. */
+/* Trái phiếu ít người đặt lệnh nên mức 2 và 3 hầu như trống: cũng nhường chỗ cho tên trái phiếu. */
+.sa-gia[data-nhom="cw"] .sa-c2, .sa-gia[data-nhom="cw"] .sa-c3,
+.sa-gia[data-nhom="tp"] .sa-c2, .sa-gia[data-nhom="tp"] .sa-c3 { display: none; }
+.sa-ghi-chu { margin: 0.5rem 0 0; }
+
+/* Đặt lệnh, danh mục, sổ lệnh */
+.sa-luoi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.sa-ben-phai { display: grid; gap: 1.25rem; min-width: 0; }
+
+@media (min-width: 54rem) {
+  .sa-luoi { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); }
+  .sa-dat { position: sticky; top: 1rem; }
+}
+
+.sa-form { display: grid; gap: 0.7rem; }
+.sa-form .field { margin: 0; }
+.sa-hang { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 0.6rem; }
+.sa-ma-the { padding: 0.6rem 0.7rem; border: 1px solid var(--rule); border-radius: var(--radius-s); }
+.sa-ma-ten { margin: 0; overflow-wrap: anywhere; }
+.sa-ma-ten strong { color: var(--bright); font-family: var(--font-mono); }
+.sa-ma-the .meta { margin: 0.2rem 0 0.4rem; }
+.sa-ma-gia { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; margin: 0 0 0.4rem; font-size: var(--fs-sm); }
+.sa-gia-nut { min-height: 2.75rem; padding: 0 0.2rem; border: 0; background: none; font: inherit; font-family: var(--font-mono); text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: pointer; }
+.sa-so-lenh-nho { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.sa-so-lenh-nho th { color: var(--muted); font-family: var(--font-sans); font-size: var(--fs-3xs); font-weight: normal; text-align: center; }
+.sa-so-lenh-nho td { padding: 0; border-top: 1px solid var(--rule-soft); text-align: center; }
+.sa-so-lenh-nho td:nth-child(-n+2) { background: color-mix(in srgb, var(--board-up) 6%, transparent); }
+.sa-so-lenh-nho td:nth-child(n+3) { background: color-mix(in srgb, var(--board-down) 6%, transparent); }
+.sa-so-lenh-nho .sa-gia-nut { width: 100%; min-height: 2.25rem; }
+.sa-chi-tiet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem 0.9rem; margin: 0.7rem 0 0; padding: 0.6rem 0 0; border-top: 1px solid var(--rule-soft); }
+.sa-chi-tiet div { min-width: 0; }
+.sa-chi-tiet dt { color: var(--muted); font-size: var(--fs-3xs); }
+.sa-chi-tiet dd { margin: 0.05rem 0 0; color: var(--bright); font-family: var(--font-mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sa-chi-tiet dd.board-up-text { color: var(--board-up); }
+.sa-chi-tiet dd.board-down-text { color: var(--board-down); }
+.sa-chi-tiet dd.board-ref-text { color: var(--board-ref); }
+.sa-chi-tiet dd.board-ceil-text { color: var(--board-ceil); }
+.sa-chi-tiet dd.board-floor-text { color: var(--board-floor); }
+.sa-quyen { margin: 0.6rem 0 0; }
+.sa-quyen strong { display: block; color: var(--bright); }
+.sa-quyen-dong { display: block; margin-top: 0.15rem; }
+.sa-chieu { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+.sa-chieu label { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.75rem; border: 1.5px solid var(--rule); border-radius: var(--radius-s); font-weight: 700; cursor: pointer; }
+.sa-chieu input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.sa-chieu label { position: relative; }
+.sa-chieu-mua:has(input:checked) { border-color: var(--board-up); background: color-mix(in srgb, var(--board-up) 14%, transparent); color: var(--board-up); }
+.sa-chieu-ban:has(input:checked) { border-color: var(--board-down); background: color-mix(in srgb, var(--board-down) 14%, transparent); color: var(--board-down); }
+.sa-chieu label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sa-gui { width: 100%; }
+/* Nút bán màu đỏ: giao diện Studio tô .btn bằng dải màu với độ ưu tiên cao, nên chọn kèm html[data-sang]. */
+.sa-gui.sa-gui-ban, html[data-sang] .sa-form .sa-gui.sa-gui-ban { background: var(--board-down); border-color: var(--board-down); color: var(--bg); }
+.sa-gui:disabled { opacity: 0.55; cursor: not-allowed; }
+.sa-bang-nho td, .sa-bang-nho th { font-size: 0.82rem; }
+.sa-bang-nho tbody th { padding: 0; }
+.sa-bang-nho .sa-ma-nut { min-height: 2.75rem; }
+.sa-bang-nho .sa-trang { color: var(--soft); white-space: normal; min-width: 8rem; text-align: left; }
+.sa-trang small { display: block; color: var(--muted); }
+.sa-huy { min-height: 2.25rem; margin-left: 0.4rem; padding: 0 0.6rem; border: 1px solid var(--board-down); border-radius: var(--radius-pill); background: none; color: var(--board-down); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.sa-huy:hover { background: var(--board-down); color: var(--bg); }
+.sa-luat li { margin-bottom: 0.45rem; }
+.sa-the .dc-bao:empty { min-height: 0; margin: 0; }
+
+html[data-theme="light"] .sa-the { border: 1.5px solid var(--ink); background: #ffffff; box-shadow: var(--hard-sm); }
+html[data-theme="light"] .sa-nhom-nut { border: 1.5px solid var(--ink); }
+html[data-theme="light"] .sa-nhom-nut[aria-pressed="true"] { border-color: var(--ink); }
+html[data-theme="light"] .sa-chieu label { border-color: var(--ink); }
+html[data-theme="light"] .sa-ma-the { border-color: var(--ink); }

@@ -1,0 +1,379 @@
+/* ==========================================================================
+   Vùng bấm, nút Liên hệ ở góc, gạch chân link (rà soát ngày 17/11/2026)
+
+   1. Mọi thứ bấm được, trừ link nằm giữa câu chữ, có vùng bấm từ 24 x 24 px trở lên (WCAG 2.2 AA, tiêu chí 2.5.8);
+      trên điện thoại cố cao 44 px ở chỗ không làm vỡ bố cục. Vùng bấm nới bằng padding và lề âm, không phóng to chữ.
+   2. Nút Liên hệ ở góc trên điện thoại: nút tròn 48 px chỉ có ✉ (máy đọc màn hình vẫn đọc "Liên hệ"), cuộn xuống
+      thì trượt đi, cuộn lên thì hiện lại, tới chân trang thì ẩn (static/site.js, setupCorner).
+   3. Gạch chân: giữ cho link giữa câu chữ (WCAG 1.4.1), bỏ cho chip, thẻ chủ đề, mục lục và link hành động ở thẻ,
+      chân trang. Các link đó vẫn nhận ra được nhờ màu, hình chip hay dấu ›, và đổi màu, gạch chân khi rê chuột
+      hoặc khi chọn bằng bàn phím.
+   4. Đầu trang /thi-truong: hàng "Xem thêm:" với ba chip ngắn, đặt sau đoạn giới thiệu.
+
+   Luật có [data-theme="light"] được frontend/dem.mjs tự chép sang Studio Đêm. Luật gạch chân có thêm [data-sang]
+   và :not(.btn) để nặng hơn luật "main li a:not(.btn)" của themes/sang-chung.css (file đó nạp sau file này).
+   ========================================================================== */
+
+/* --- 1. Vùng bấm --- */
+
+/* Chân trang: English, Tìm kiếm, Quyền riêng tư, webring và nút Chế độ đọc. Trước chỉ cao 16 đến 21 px. */
+.site-footer a:not(.footer-live-badge),
+.site-footer .footer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  vertical-align: middle;
+}
+
+/* Nút Chế độ đọc là nút bấm, không phải link: viền bo tròn thay cho gạch chân. */
+.site-footer .footer-btn {
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+
+.site-footer .footer-btn:hover {
+  border-color: currentColor;
+}
+
+/* Sơ đồ trang ở chân trang: link trước cao 16 px. */
+.dir-group a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.dir-group li {
+  margin: 0.1rem 0;
+}
+
+/* Trang chủ, thẻ trạng thái: "Chi tiết", "Bảng giá", "Hồ sơ" chữ 12 px, trước cao 20 px. Padding nới vùng bấm
+   lên khoảng 40 px, lề âm giữ nguyên chiều cao hàng và vị trí chữ (phần nới nằm trong lề của thẻ). */
+.hub-sub a {
+  margin: -0.6rem -0.5rem;
+  padding: 0.6rem 0.5rem;
+}
+
+/* Nút "Theo vị trí": viên thuốc cao 28 px, lề âm để hàng không cao thêm. */
+.hub-sub .geo-btn {
+  min-height: 1.75rem;
+  margin-block: -0.25rem;
+  padding: 0 0.7rem;
+}
+
+/* Ngày âm lịch ở thẻ thời tiết, "Xem tất cả", "Viết lời nhắn": padding trên dưới của link nằm trên dòng
+   (không đẩy dòng cao thêm) nên vùng bấm cao hơn mà chữ không xê dịch. */
+.hub-am a {
+  padding-block: 0.3rem;
+}
+
+.fresh-head > a {
+  margin-block: -0.6rem;
+  padding-block: 0.6rem;
+}
+
+.track-link {
+  padding-block: 0.25rem;
+}
+
+/* Hàng link nhỏ cách nhau bằng dấu chấm giữa: "Theo dõi bằng RSS · Bảng giá thị trường" ở /phan-tich, cuối bài,
+   tải thẻ số liệu, "Tải lại" ở /thi-truong. Dòng cao gấp đôi cỡ chữ, link có padding trên dưới, nên vùng bấm
+   cao khoảng 28 px mà link ở hai dòng liền nhau không chồng lên nhau. */
+.pt-theo-doi,
+.pt-cuoi > p.meta,
+.tsl-tai-sang,
+.board-refresh {
+  line-height: 2;
+}
+
+.pt-theo-doi a,
+.pt-cuoi > p.meta a,
+.tsl-tai-sang a,
+.board-refresh a {
+  padding-block: 0.3rem;
+}
+
+/* Tiêu đề bài trong danh sách /phan-tich: dòng 25 px nhưng chữ chỉ cao 23 px. */
+.pt-muc-tieu-de a {
+  padding-block: 0.1rem;
+}
+
+/* Danh sách link trong thân bài (Nguồn, Đọc thêm): 20 px lên 25 px, không đổi khoảng cách dòng. */
+.pt-noi-dung li a {
+  padding-block: 0.15rem;
+}
+
+/* Mục lục "Trong bài này" và mục lục ghi chú dài: cả dòng bấm được, cao ít nhất 28 px. */
+.toc li a {
+  display: block;
+  padding-block: 0.3rem;
+}
+
+.pt-muc-luc li {
+  margin: 0.1rem 0;
+}
+
+/* Dấu # cạnh tiêu đề trong bài: trước chỉ rộng 19 px. */
+.anchor {
+  display: inline-block;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  text-align: center;
+}
+
+/* Bảng giá VN30: mã cổ phiếu chữ nhỏ trước cao 18 px. Link phủ cả ô (lề âm bằng đúng padding của ô). */
+.board th[scope="row"] a {
+  display: block;
+  margin: -0.45rem -0.7rem;
+  padding: 0.45rem 0.7rem;
+}
+
+@media (max-width: 34rem) {
+  .board th[scope="row"] a {
+    margin: -0.4rem -0.45rem;
+    padding: 0.4rem 0.45rem;
+  }
+}
+
+/* Lịch âm, ô "Tháng nhuận": ô vuông 18 px lên 24 px. */
+.la-o-nhuan input {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Điện thoại: link chân trang, sơ đồ trang và mục lục cao 44 px. Hàng link chân trang xếp bằng flex để dấu chấm
+   giữa nằm ngang tâm link cao 44 px, không tụt xuống chân dòng. */
+@media (max-width: 40rem) {
+  .site-footer a:not(.footer-live-badge),
+  .site-footer .footer-btn {
+    min-height: 2.75rem;
+  }
+
+  .site-footer > span:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.35rem;
+  }
+
+  .site-footer-right {
+    align-items: center;
+    row-gap: 0.35rem;
+  }
+
+  .dir-group summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    padding-block: 0.3rem;
+  }
+
+  .dir-group ul {
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  .dir-group li {
+    margin: 0;
+  }
+
+  .dir-group a {
+    display: flex;
+    min-height: 2.75rem;
+  }
+
+  .toc li a {
+    padding-block: 0.5rem;
+  }
+}
+
+/* --- 2. Nút Liên hệ ở góc, trên điện thoại --- */
+
+@media (max-width: 45rem) {
+  /* Chừa chỗ cuối trang (nút 48 px cách đáy 16 px) để không gì quan trọng phải nằm dưới nút. */
+  .page {
+    padding-bottom: 5rem;
+  }
+
+  .corner-contact {
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Nút tròn 48 px chỉ có ✉. Chữ "Liên hệ" chỉ ẩn khỏi mắt, máy đọc màn hình vẫn đọc làm tên nút. */
+  .corner-contact > summary {
+    justify-content: center;
+    box-sizing: border-box;
+    width: 3rem;
+    height: 3rem;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.2rem;
+  }
+
+  .corner-contact-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Đang cuộn xuống hoặc chân trang đã hiện: trượt xuống khỏi màn hình. Bấm Tab tới nút thì nút hiện lại. */
+  .corner-contact.is-away {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(calc(100% + 2rem));
+  }
+
+  .corner-contact.is-away:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+/* Giảm chuyển động: nút chỉ ẩn hiện tại chỗ, không trượt. */
+@media (prefers-reduced-motion: reduce) {
+  .corner-contact.is-away {
+    transform: none;
+  }
+}
+
+html[data-motion="reduce"] .corner-contact.is-away {
+  transform: none;
+}
+
+/* --- 3. Gạch chân --- */
+
+/* Mục lục "Trong bài này": không gạch chân sẵn, chữ màu nhấn trong khung có tiêu đề và vạch dọc bên trái (như mục
+   lục của MDN, Wikipedia); rê chuột hay chọn bằng bàn phím thì gạch chân, mục đang đọc in đậm theo màu loại bài. */
+html[data-theme="light"][data-sang] main .toc li a:not(.btn) {
+  color: var(--accent-deep);
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] main .toc li a:not(.btn):hover,
+html[data-theme="light"][data-sang] main .toc li a:not(.btn):focus-visible {
+  text-decoration-line: underline;
+}
+
+html[data-theme="light"][data-sang] main .toc li a[aria-current]:not(.btn) {
+  color: var(--pt-mau, var(--accent-deep));
+  font-weight: 600;
+}
+
+/* Thẻ chủ đề "#lãi suất": đã có hình chip và dấu #, không cần gạch chân. Rê chuột thì nền đậm hơn. */
+html[data-theme="light"][data-sang] main .pt-the li a:not(.btn) {
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] main .pt-the li a:not(.btn):hover,
+html[data-theme="light"][data-sang] main .pt-the li a:not(.btn):focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+/* Chip lọc, nhãn loại bài ("Kiến thức", "EN"): hình viên thuốc là dấu hiệu bấm được. */
+html[data-theme="light"][data-sang] main a.pt-chip,
+html[data-theme="light"][data-sang] main p a.pt-nhan,
+html[data-theme="light"][data-sang] main p a.pt-nhan-en {
+  text-decoration-line: none;
+}
+
+/* Tiêu đề bài trong danh sách /phan-tich: themes/sang-chung.css định bỏ gạch chân sẵn, rê chuột mới gạch, nhưng
+   luật đó nhẹ hơn luật chung "main li a" nên tiêu đề vẫn bị gạch. */
+html[data-theme="light"][data-sang] main li .pt-muc-tieu-de a:not(.btn) {
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] main li .pt-muc-tieu-de a:not(.btn):hover,
+html[data-theme="light"][data-sang] main li .pt-muc-tieu-de a:not(.btn):focus-visible {
+  text-decoration-line: underline;
+}
+
+/* Link hành động ở thẻ trang chủ ("Chi tiết", "Bảng giá", "Hồ sơ", "Xem tất cả", "Viết lời nhắn"): màu nhấn và
+   dấu › như link "Xem bảng giá ›" ở các ô lớn, không gạch chân sẵn. */
+.hub-sub a,
+.fresh-head > a {
+  text-decoration: none;
+}
+
+.hub-sub a::after,
+.fresh-head > a::after {
+  content: " ›";
+  content: " ›" / "";
+}
+
+.hub-sub a:hover,
+.hub-sub a:focus-visible,
+.fresh-head > a:hover,
+.fresh-head > a:focus-visible {
+  text-decoration: underline;
+}
+
+/* Ngày âm lịch ở thẻ thời tiết: chữ màu nhấn thay cho gạch chân (luật chung "main p a" của Studio đổi màu link
+   thành màu chữ thường, bỏ gạch chân thì sẽ không còn nhận ra là link). */
+html[data-theme="light"][data-sang] main .hub-card .hub-am a {
+  color: var(--accent-deep);
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] main .hub-card .hub-am a:hover,
+html[data-theme="light"][data-sang] main .hub-card .hub-am a:focus-visible {
+  text-decoration-line: underline;
+}
+
+/* Chân trang: link màu nhấn, chữ đậm hơn chữ thường bên cạnh, rê chuột mới gạch chân. */
+html[data-theme="light"][data-sang] .site-footer a:not(.footer-live-badge) {
+  color: var(--accent-deep);
+  font-weight: 600;
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] .site-footer a:not(.footer-live-badge):hover,
+html[data-theme="light"][data-sang] .site-footer a:not(.footer-live-badge):focus-visible {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+}
+
+html[data-theme="light"][data-sang] .site-footer .footer-btn,
+html[data-theme="light"][data-sang] .site-footer a.footer-live-badge {
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] .site-footer a.footer-live-badge:hover,
+html[data-theme="light"][data-sang] .site-footer a.footer-live-badge:focus-visible {
+  text-decoration-line: underline;
+}
+
+/* --- 4. /thi-truong: hàng "Xem thêm:" sau đoạn giới thiệu --- */
+
+.tt-xem-them {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: -0.25rem 0 1.5rem;
+}
+
+.tt-xem-them-ten {
+  margin-right: 0.15rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.tt-xem-them .pt-chip {
+  min-height: 2.25rem;
+}
+
+.tt-xem-them .pt-chip::after {
+  content: "›";
+  content: "›" / "";
+  opacity: 0.6;
+}

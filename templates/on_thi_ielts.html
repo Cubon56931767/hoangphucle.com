@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Ôn IELTS 4 tuần · Hoàng Phúc{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='on-thi/on-thi.css') }}">{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cd on-thi/ielts</span></p>
+<h1>Ôn IELTS 4 tuần</h1>
+<p class="lead">Lộ trình mình tự đặt để thi IELTS Academic trên máy, mỗi ngày khoảng 2 giờ. Tích việc đã làm, ghi điểm và lỗi sai: mọi thứ lưu trên trình duyệt của bạn. <a href="{{ url_for('on_thi_page') }}">Góc ôn thi</a></p>
+<noscript><p class="notice">Trang này cần JavaScript để chạy bài tập, bấm giờ và lưu tiến độ.</p></noscript>
+<div class="ot ot-ielts">
+{% include "_on_thi_ielts.html" %}
+</div>
+<p class="meta">Nghe đọc dùng giọng tiếng Anh có sẵn trong trình duyệt của bạn. Nút micro chỉ hiện khi trình duyệt tự đổi được tiếng nói thành chữ; Chrome làm việc này bằng cách gửi tiếng nói tới máy chủ của Google. Phần chấm bài bằng Claude chỉ có trong bản gốc trên claude.ai, ở đây bạn tự chấm theo 4 tiêu chí trong thẻ ghi nhớ.</p>
+<script src="{{ url_for('static', filename='on-thi/giong-noi.js') }}"></script>
+<script src="{{ url_for('static', filename='on-thi/ielts.js') }}" defer></script>
+{% endblock %}

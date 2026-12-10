@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Lưu trữ giao diện · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">git tag</span></p>
+<h1>Lưu trữ giao diện</h1>
+<p class="lead">Mỗi lần đổi giao diện lớn, mình giữ lại bản cũ ở đây. Bấm vào một bản để xem cả trang bằng đúng giao diện đó.</p>
+<div class="archive-switch-card">
+  {% if chosen %}
+  <div>
+    <strong>Bạn đang dùng giao diện lưu trữ: {{ designs[chosen] }}</strong>
+    <p class="meta">Mọi trang đều đang hiển thị theo bản CSS lưu trữ này trong phiên trình duyệt của bạn.</p>
+  </div>
+  <a class="btn" href="{{ url_for('design_try', year='hien-tai') }}">Quay về giao diện hiện tại</a>
+  {% elif '2026-11-terminal' in designs %}
+  <div>
+    <strong>Nhớ nền Terminal đen xanh có mưa ký tự?</strong>
+    <p class="meta">Bấm nút bên cạnh để xem cả trang bằng giao diện Terminal (dùng tới 16/11/2026). Bản Terminal đầu tiên của tháng 10 nằm ở danh sách bên dưới.</p>
+  </div>
+  <a class="btn" href="{{ url_for('design_try', year='2026-11-terminal') }}">Dùng lại giao diện Terminal</a>
+  {% endif %}
+</div>
+<ol class="entries">
+  <li>
+    <p class="book-title">{{ current[0] }} <span class="live-tag">đang dùng</span></p>
+    <p class="entry-body book-note">{{ current[1] }}</p>
+  </li>
+  {# Bản mới lưu đứng trước (DESIGNS ghi theo thứ tự lưu). #}
+  {% for year, about in designs.items()|list|reverse %}
+  <li>
+    <p class="book-title">{{ year }}{% if chosen == year %} <span class="live-tag live-tag-past">bạn đang xem</span>{% endif %}</p>
+    <p class="entry-body book-note">{{ about }}</p>
+    <p class="meta"><a href="{{ url_for('design_try', year=year) }}">Xem trang bằng giao diện này</a></p>
+  </li>
+  {% endfor %}
+</ol>
+{% if chosen %}
+<p><a class="btn" href="{{ url_for('design_try', year='hien-tai') }}">Quay về giao diện hiện tại</a></p>
+{% endif %}
+{% if not designs %}
+<p class="meta">Đây là giao diện đầu tiên được lưu. Lần đổi giao diện tới, bản này sẽ nằm lại ở đây.</p>
+{% endif %}
+{% endblock %}

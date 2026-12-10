@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ du học · Hoàng Phúc{% endblock %}
+{% macro hidden_csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro app_form(item=None) %}
+<form class="stack" method="post" action="{{ url_for('admin_save_application') }}">
+  {{ hidden_csrf() }}
+  {% set k = item.id if item else 'moi' %}
+  {% if item %}<input type="hidden" name="app_id" value="{{ item.id }}">{% endif %}
+  <div class="field"><label for="a-school-{{ k }}">Trường</label><input id="a-school-{{ k }}" name="school" type="text" required maxlength="{{ text_max }}" value="{{ item.school if item else '' }}"></div>
+  <div class="field"><label for="a-prog-{{ k }}">Ngành (ví dụ: MSc Finance)</label><input id="a-prog-{{ k }}" name="program" type="text" maxlength="{{ text_max }}" value="{{ item.program if item else '' }}"></div>
+  <div class="field"><label for="a-dl-{{ k }}">Hạn nộp (không bắt buộc)</label><input id="a-dl-{{ k }}" name="deadline" type="date" value="{{ item.deadline or '' if item else '' }}"></div>
+  <div class="field"><label for="a-st-{{ k }}">Trạng thái</label><select id="a-st-{{ k }}" name="status">{% for key, label in statuses.items() %}<option value="{{ key }}"{% if item and item.status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="a-link-{{ k }}">Link trang ngành (không bắt buộc)</label><input id="a-link-{{ k }}" name="link" type="url" value="{{ item.link if item else '' }}"></div>
+  <div class="field"><label for="a-sch-{{ k }}">Học bổng đã được cấp (hiện công khai, ví dụ: £6.000)</label><input id="a-sch-{{ k }}" name="scholarship" type="text" maxlength="{{ text_max }}" value="{{ item.scholarship if item else '' }}"></div>
+  <div class="field"><label><input name="hien" type="checkbox" value="1"{% if not item or item.hien %} checked{% endif %}> Hiện trên trang công khai /du-hoc (trừ khi còn Đang chuẩn bị)</label></div>
+  <div class="field"><label for="a-note-{{ k }}">Ghi chú riêng (yêu cầu IELTS, học phí...)</label><textarea id="a-note-{{ k }}" name="note" rows="2" maxlength="1000">{{ item.note if item else '' }}</textarea></div>
+  <button class="btn" type="submit">{{ 'Lưu' if item else 'Thêm trường' }}</button>
+</form>
+{% endmacro %}
+{% block content %}
+<div class="admin-top">
+  <h1>Hồ sơ du học</h1>
+  <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
+</div>
+<p class="lead">Ghi chú, hạn nộp và giấy tờ chỉ bạn xem được. Trường, ngành, trạng thái và học bổng hiện ở <a href="{{ url_for('du_hoc_page') }}">/du-hoc</a>. {% if telegram_on %}Bot nhắc trước hạn nộp 7, 3, 1 ngày và đúng ngày, trong bản tin 7 giờ sáng. Xem nhanh: /hoso.{% else %}Nối Telegram để bot nhắc hạn nộp.{% endif %}</p>
+{% for item in apps %}
+<article class="admin-item app-item">
+  <p class="book-title">{{ item.school }}{% if item.program %} · {{ item.program }}{% endif %} <span class="live-tag{% if item.status in ('tu-choi', 'rut') %} live-tag-miss{% elif item.status == 'chuan-bi' %} live-tag-past{% endif %}">{{ statuses[item.status] }}</span></p>
+  <p class="meta">{% if item.deadline %}Hạn {{ item.deadline|vn_date }}{% if item.left is not none and item.left >= 0 and item.status == 'chuan-bi' %} · <strong class="{{ 'board-down-text' if item.left <= 7 else '' }}">còn {{ item.left }} ngày</strong>{% elif item.left is not none and item.left < 0 and item.status == 'chuan-bi' %} · <strong class="board-down-text">đã quá hạn</strong>{% endif %}{% else %}Chưa có hạn nộp{% endif %}{% if item.link %} · <a href="{{ item.link }}" target="_blank" rel="noopener">Trang ngành</a>{% endif %}</p>
+  {% if item.note %}<p class="entry-body">{{ item.note }}</p>{% endif %}
+  <ul class="app-checklist">
+    {% for doc in item['items'] %}
+    <li>
+      <form method="post" action="{{ url_for('admin_app_item', app_id=item.id) }}">{{ hidden_csrf() }}<input type="hidden" name="item_id" value="{{ doc.id }}"><button class="check-btn{% if doc.done %} is-done{% endif %}" type="submit" name="doi" value="{{ 'chua' if doc.done else 'xong' }}" aria-pressed="{{ 'true' if doc.done else 'false' }}"><span aria-hidden="true">{{ '☑' if doc.done else '☐' }}</span> {{ doc.text }}</button><button class="link-btn" type="submit" name="doi" value="xoa" aria-label="Xoá {{ doc.text }}">xoá</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  <form class="inline-form" method="post" action="{{ url_for('admin_app_item', app_id=item.id) }}">{{ hidden_csrf() }}<label class="sr-only" for="doc-{{ item.id }}">Giấy tờ cần chuẩn bị</label><input id="doc-{{ item.id }}" class="score-input app-doc-input" name="text" type="text" maxlength="{{ text_max }}" placeholder="Thêm giấy tờ, ví dụ: thư giới thiệu"><button class="btn btn-quiet" type="submit" name="doi" value="them">Thêm</button></form>
+  <details class="admin-more"><summary>Sửa</summary>{{ app_form(item) }}</details>
+  <div class="admin-actions"><form method="post" action="{{ url_for('admin_delete_application', app_id=item.id) }}" data-confirm="Xoá trường này và danh sách giấy tờ?">{{ hidden_csrf() }}<button class="btn btn-quiet" type="submit">Xoá</button></form></div>
+</article>
+{% endfor %}
+<h2>Thêm trường</h2>
+{{ app_form() }}
+{% endblock %}

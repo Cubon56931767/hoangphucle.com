@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Năm {{ data.year }} · Hoàng Phúc{% endblock %}
+{% macro card(number, label, tone='') %}<div class="wrap-card year-card{% if tone %} wrap-{{ tone }}{% endif %}" data-year-card><p class="wrap-number" data-count data-digits="{{ number|string|length }}">{{ number }}</p><p class="wrap-label">{{ label }}</p></div>{% endmacro %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">git log --since={{ data.year }}-01-01 --oneline | wc -l</span></p>
+<section class="wrap-hero">
+  <p class="eyebrow">Tổng kết năm</p>
+  <h1>Năm {{ data.year }} của mình</h1>
+  <p class="lead">{% if data.year == this_year %}Năm chưa hết, số còn tăng tiếp.{% else %}Một năm nhìn lại qua những con số.{% endif %} Chỉ tính những gì đã đăng công khai trên trang.</p>
+  {% if years|length > 1 %}<p class="meta">{% for year in years %}<a href="{{ url_for('year_page', year=year) }}"{% if year == data.year %} aria-current="page"{% endif %}>{{ year }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</section>
+
+{% if data.total or data.views %}
+<div class="year-story-bar" data-year-story hidden>
+  <span class="meta" data-year-step-label>Xem lần lượt từng con số</span>
+  <div>
+    <button class="footer-btn" type="button" data-year-prev>← Trước</button>
+    <button class="footer-btn" type="button" data-year-next>Tiếp →</button>
+  </div>
+</div>
+<div class="wrap-grid">
+  {{ card(data.total, "thứ đã đăng lên trang", "big") }}
+  {% if data.garden %}{{ card(data.garden, "ghi chú trong Vườn") }}{% endif %}
+  {% if data.books %}{{ card(data.books, "cuốn sách vào tủ") }}{% endif %}
+  {% if data.questions %}{{ card(data.questions, "câu hỏi đang tìm lời giải") }}{% endif %}
+  {% if data.writing_days %}{{ card(data.writing_days, "ngày có viết") }}{% endif %}
+  {% if data.streak > 1 %}{{ card(data.streak, "ngày viết liên tục, dài nhất", "hot") }}{% endif %}
+  {% if data.messages %}{{ card(data.messages, "lời nhắn trong Sổ lưu bút") }}{% endif %}
+  {% if data.views %}{{ card(data.views, "lượt xem trang") }}{% endif %}
+</div>
+
+{% if data.busiest or data.top_book or data.accuracy is not none or data.market %}
+<h2>Điểm nhấn</h2>
+<ul class="facts">
+  {% if data.busiest %}<li><span class="fact-key">Tháng chăm nhất</span><span>Tháng {{ data.busiest.month }}, đăng {{ data.busiest.count }} bài.</span></li>{% endif %}
+  {% if data.top_book %}<li><span class="fact-key">Sách hay nhất</span><span>{{ data.top_book.title }}{% if data.top_book.author %}, {{ data.top_book.author }}{% endif %} ({{ data.top_book.score }}/10)</span></li>{% endif %}
+  {% if data.accuracy is not none %}<li><span class="fact-key">Dự đoán</span><span>Chấm {{ data.predictions }} dự đoán, đúng {{ data.hits }}, tức {{ data.accuracy }}%.</span></li>{% endif %}
+  {% if data.market %}<li><span class="fact-key">Danh mục</span><span>Danh mục mô phỏng {{ signed(data.market.mine, 2, '%') }}, VN30 {{ signed(data.market.vn30, 2, '%') }} trong {{ data.market.days }} phiên.{% if data.market.mine > data.market.vn30 %} Thắng thị trường.{% elif data.market.mine < data.market.vn30 %} Thua thị trường, năm sau cố gắng hơn.{% endif %}</span></li>{% endif %}
+</ul>
+{% endif %}
+{% else %}
+<p class="empty empty-box">Năm {{ data.year }} chưa có gì để tổng kết. Bạn quay lại sau nhé.</p>
+{% endif %}
+{% endblock %}

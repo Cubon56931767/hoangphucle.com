@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Quản trị · Hoàng Phúc{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <h1>Quản trị</h1>
+  <form method="post" action="{{ url_for('admin_logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-quiet" type="submit">Đăng xuất</button>
+  </form>
+</div>
+{# Các mục quản trị xếp thành ô, chia nhóm, để dễ tìm. #}
+{% set groups = [
+  ('Đăng lên trang', [
+    ('admin_library', 'Thư viện', 'Tải file lên cho bạn bè xem và tải về'),
+    ('admin_notebook', 'Viết ghi chép', 'Tủ sách, dự đoán, câu hỏi'),
+    ('admin_garden', 'Vườn ghi chú', 'Ghi chú dài, webmention'),
+    ('admin_hop_thu', 'Hộp thư thời gian', 'Duyệt thư hẹn ngày mở, đọc thư riêng'),
+    ('admin_cv', 'CV', 'Học vấn, kinh nghiệm, bản tiếng Anh'),
+    ('admin_profile', 'Hồ sơ', 'Liên hệ, mạng xã hội, nghiên cứu, VN30, hàng xóm'),
+    ('admin_tuong_pixel', 'Tường pixel', 'Hoàn tác vùng hay khách tô phá, xoá trắng tường'),
+    ('admin_places', 'Nơi đã đến', 'Bản đồ nơi mình đã đi, chỉ ghi năm'),
+    ('admin_trang_khach', 'Trang khách', 'Trang lễ tân đăng cho người thân: xem, ẩn, xoá'),
+    ('admin_tro_ly', 'Trợ lý AI trên web', 'Khách nhắn ở /tro-ly: đọc, trả lời, xoá'),
+    ('admin_latex', 'LaTeX Editor', 'Tài khoản, mức giới hạn, mã nhãn, bộ dịch'),
+    ('admin_nhan_bai', 'Nhận bài qua email', 'Người đăng ký, gửi thử thư tuần'),
+  ]),
+  ('Việc riêng', [
+    ('admin_meetings', 'Lịch hẹn', 'Duyệt yêu cầu, giờ nhận hẹn'),
+    ('admin_finance', 'Tài chính', 'Danh mục mô phỏng, báo giá'),
+    ('admin_macro', 'Bảng vĩ mô', 'Nhập lãi suất liên ngân hàng, OMO'),
+    ('admin_lich', 'Lịch sự kiện', 'Fed họp, ngày công bố CPI'),
+    ('admin_san_ve', 'Săn vé máy bay', 'Chặng đang theo dõi, giá rẻ nhất, báo Telegram'),
+    ('admin_applications', 'Du học', 'Trường, hạn nộp, giấy tờ'),
+    ('admin_expenses', 'Chi tiêu', 'Thu chi theo tháng'),
+    ('admin_stats', 'Thống kê', 'Lượt xem, IP và nơi khách tới'),
+  ]),
+] %}
+{% for title, items in groups %}
+<h2 class="admin-group-title">{{ title }}</h2>
+<div class="admin-grid">
+  {% for endpoint, label, about in items %}
+  <a class="admin-card" href="{{ url_for(endpoint) }}"><strong>{{ label }}</strong><span>{{ about }}</span></a>
+  {% endfor %}
+</div>
+{% endfor %}
+<p class="meta admin-backup">Sao lưu 2 tiếng một lần, giữ 3 ngày, vào <code>{{ backup_dir }}</code>. {% if backup_last %}Lần gần nhất: {{ backup_last }}{% else %}Chưa sao lưu lần nào.{% endif %}</p>
+
+<h2>Chờ duyệt ({{ pending|length }})</h2>
+{% if pending %}
+{% for item in pending %}
+<article class="admin-item">
+  <p class="entry-body">{{ item.body }}</p>
+  <p class="meta"><strong>{{ item.name }}</strong> · {{ item.created_at|vn_time }}{% if item.open_on %} · <strong>thư gửi tương lai, duyệt xong thì tới {{ item.open_on|vn_date }} mới hiện</strong>{% endif %}</p>
+  <div class="admin-actions">
+    <form method="post" action="{{ url_for('admin_approve', message_id=item.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn" type="submit">Duyệt</button>
+    </form>
+    <form method="post" action="{{ url_for('admin_delete', message_id=item.id) }}" data-confirm="Xoá lời nhắn này?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-quiet" type="submit">Xoá</button>
+    </form>
+  </div>
+</article>
+{% endfor %}
+{% else %}
+<p class="empty">Không có tin nào đang chờ.</p>
+{% endif %}
+
+<h2>Lời nhắn riêng ({{ private|length }})</h2>
+{% if private %}
+{% for item in private %}
+<article class="admin-item">
+  <p class="entry-body">{{ item.body }}</p>
+  <p class="meta"><strong>{{ item.name }}</strong>{% if item.reply_to %} · {{ item.reply_to }}{% endif %} · {{ item.created_at|vn_time }}</p>
+  <div class="admin-actions">
+    <form method="post" action="{{ url_for('admin_delete_note', kind='loi-nhan-rieng', item_id=item.id) }}" data-confirm="Xoá lời nhắn riêng này?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-quiet" type="submit">Xoá</button>
+    </form>
+  </div>
+</article>
+{% endfor %}
+{% else %}
+<p class="empty">Chưa có lời nhắn riêng nào.</p>
+{% endif %}
+
+<h2>Trang Đang diễn ra</h2>
+<form class="stack" method="post" action="{{ url_for('admin_now') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for field in fields %}
+  <div class="field">
+    <label for="{{ field.key }}">{{ field.label }}</label>
+    <input id="{{ field.key }}" name="{{ field.key }}" type="text" maxlength="{{ NOW_VALUE_MAX }}" value="{{ field.value }}">
+  </div>
+  {% endfor %}
+  <button class="btn" type="submit">Lưu</button>
+</form>
+{% if updated_at %}
+<p class="meta">Cập nhật lần cuối: {{ updated_at|vn_time }}</p>
+{% endif %}
+{% if now_log %}
+<details class="admin-now-log">
+  <summary>Nhật ký Đang diễn ra ({{ now_log|length }})</summary>
+  {% for entry in now_log %}
+  <article class="admin-item">
+    <p class="meta"><strong>{{ entry.created_at|vn_time }}</strong></p>
+    <p class="entry-body">{% if entry.reading %}Đọc: {{ entry.reading }}. {% endif %}{% if entry.working_on %}Làm: {{ entry.working_on }}. {% endif %}{% if entry.listening %}Nghe: {{ entry.listening }}.{% endif %}</p>
+    <div class="admin-actions">
+      <form method="post" action="{{ url_for('admin_delete_note', kind='nhat-ky-now', item_id=entry.id) }}" data-confirm="Xoá dòng nhật ký này?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-quiet" type="submit">Xoá</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</details>
+{% endif %}
+
+<h2>Đang đăng ({{ approved|length }})</h2>
+{% if approved %}
+{% for item in approved %}
+<article class="admin-item">
+  <p class="entry-body">{{ item.body }}</p>
+  <p class="meta"><strong>{{ item.name }}</strong> · {{ item.created_at|vn_time }}</p>
+  <div class="admin-actions">
+    <form method="post" action="{{ url_for('admin_delete', message_id=item.id) }}" data-confirm="Xoá lời nhắn này?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-quiet" type="submit">Xoá</button>
+    </form>
+  </div>
+</article>
+{% endfor %}
+{% else %}
+<p class="empty">Chưa đăng lời nhắn nào.</p>
+{% endif %}
+{% endblock %}

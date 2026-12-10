@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · Phân tích · Hoàng Phúc{% endblock %}
+{# Ảnh xem trước khi chia sẻ: ảnh số liệu khổ ngang của bài (the_so_lieu.py). Thiếu Pillow thì dùng ảnh chung. #}
+{% block description %}{{ post.summary }}{% endblock %}
+{% block og_image %}{% set card = the_so_lieu_links(post) %}{% if card %}<meta property="og:image" content="{{ card.og }}">
+  <meta property="og:image:width" content="{{ card.og_size[0] }}">
+  <meta property="og:image:height" content="{{ card.og_size[1] }}">
+  <meta property="og:image:alt" content="{{ post.title }}">{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">cat phan-tich/{{ post.slug }}.md</span></p>
+{% if post.draft %}<p class="pt-dai-nhap" role="status"><strong>{{ ui.draft }}</strong> Chỉ bạn thấy bài này vì đang đăng nhập. Khách mở link sẽ thấy trang không tìm thấy.</p>{% endif %}
+<article class="pt-bai pt-loai-{{ post.kind }}">
+  <header class="pt-bai-dau">
+    <p class="pt-nhan-dong"><a class="pt-nhan pt-nhan-{{ post.kind }}" href="{{ url_for('phan_tich_page', loai=post.kind) }}">{{ post.kind_name }}</a>{% if post.draft %} <span class="pt-nhan pt-nhan-nhap">{{ ui.draft }}</span>{% endif %} <time class="meta" datetime="{{ post.date.isoformat() }}">{{ post.date|ngay_bai(post.lang) }}</time>
+      {% if other %}<a class="pt-ban-dich" href="{{ url_for('phan_tich_post', slug=other.slug) }}" hreflang="{{ other.lang }}" lang="{{ other.lang }}">{{ ui.translation }} →</a>{% endif %}</p>
+    <h1 class="pt-tieu-de">{{ post.title }}</h1>
+    <p class="pt-tom-tat pt-tom-tat-lon">{{ post.summary }}</p>
+    <ul class="pt-thong-so">
+      {% if post.data_until %}<li class="pt-so-lieu"><span class="pt-thong-so-ten">{{ ui.data_until }}</span>{{ post.data_until }}</li>{% endif %}
+      {% if post.updated %}<li><span class="pt-thong-so-ten">{{ ui.updated }}</span><time datetime="{{ post.updated.isoformat() }}">{{ post.updated|ngay_bai(post.lang) }}</time></li>{% endif %}
+      <li><span class="pt-thong-so-ten">{{ ui.reading }}</span>{{ post.minutes }} {{ ui.minutes }}</li>
+      {% if post.figures %}<li><span class="pt-thong-so-ten">{{ ui.figures }}</span>{{ post.figures }}</li>{% endif %}
+    </ul>
+    {# Danh sách /phan-tich chỉ lọc bài tiếng Việt, nên thẻ của bài tiếng Anh chỉ để đọc, không dẫn tới trang lọc trống. #}
+    {% if post.tags %}<ul class="pt-the" aria-label="{{ 'Topics' if post.lang == 'en' else 'Chủ đề' }}">{% for name in post.tags %}<li>{% if post.lang == 'vi' %}<a href="{{ url_for('phan_tich_page', the=name) }}">{{ name }}</a>{% else %}<span>{{ name }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if score %}
+  {# Bài tự chấm điểm (cham_bai.py): VN-Index từ ngày đăng tới nay, và nhận định có hạn nếu bài khai kiem_chung. #}
+  <aside class="pt-tu-cham" aria-label="{{ ui.since }}">
+    {% if score.moved %}{% set m = score.moved %}
+    <p class="pt-tu-cham-dong"><span class="pt-thong-so-ten">{{ ui.since }}</span>
+      {{ m.name }} {{ m.base }} <span class="meta">({{ m.base_day.strftime('%d/%m') }})</span> → {{ m.now }} <span class="meta">({{ m.now_day.strftime('%d/%m') }})</span>
+      <strong class="pt-tu-cham-so {{ m.direction }}">{{ m.change }}</strong> <span class="meta">{{ m.sessions }} {{ ui.sessions }}</span></p>
+    {% endif %}
+    {% if score.verdict %}{% set v = score.verdict %}
+    <p class="pt-tu-cham-dong"><span class="pt-thong-so-ten">{{ ui.claim }}</span>
+      {{ v.text }}, {{ ui.due }} {{ v.due.strftime('%d/%m/%Y') }}
+      {% if v.state == 'cho' %}<span class="live-tag live-tag-past">{{ ui.wait }}</span> <span class="meta">{{ ui.now_at }} {{ v.value }}</span>
+      {% elif v.state == 'dung' %}<span class="live-tag">{{ ui.right }}</span> <span class="meta">{{ ui.closed_at }} {{ v.value }}</span>
+      {% else %}<span class="live-tag live-tag-miss">{{ ui.wrong }}</span> <span class="meta">{{ ui.closed_at }} {{ v.value }}</span>{% endif %}</p>
+    {% endif %}
+    <p class="meta pt-tu-cham-chu">{{ ui.score_note }}</p>
+  </aside>
+  {% endif %}
+  </header>
+
+  {% if post.toc|length >= 2 %}
+  <nav class="toc pt-muc-luc" aria-label="{{ ui.toc }}" data-toc>
+    <p class="toc-title">{{ ui.toc }}</p>
+    <ol>{% for key, text in post.toc %}<li><a href="#{{ key }}">{{ text }}</a></li>{% endfor %}</ol>
+  </nav>
+  {% endif %}
+
+  <div class="pt-noi-dung" data-resume="phan-tich-{{ post.slug }}">{{ post.html }}</div>
+
+  <aside class="pt-luu-y" role="note"><strong>{{ ui.note_title }}</strong> {{ ui.note }}</aside>
+
+  <footer class="pt-cuoi">
+    <p class="share-row"><button class="btn btn-quiet" type="button" data-share data-share-title="{{ post.title }}" hidden>{{ ui.share }}</button>
+      <a class="btn btn-quiet pt-nut-trinh-chieu" href="{{ url_for('phan_tich_trinh_chieu', slug=post.slug) }}">{{ 'Present as slides' if post.lang == 'en' else 'Trình chiếu' }}</a></p>
+    {% set card = the_so_lieu_links(post) %}
+    {% if card %}
+    <p class="tsl-tai"><span class="tsl-tai-ten">{{ card.ui.heading }}</span>
+      {% for item in card.main %}<a class="btn btn-quiet" href="{{ item.href }}" download="{{ item.file }}" title="{{ item.size }}">{{ item.label }}</a>
+      {% endfor %}<span class="meta tsl-tai-sang">{{ card.ui.light }}: {% for item in card.light %}<a href="{{ item.href }}" download="{{ item.file }}" title="{{ item.size }}">{{ item.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</span></p>
+    {% endif %}
+    {% if post.lang == 'vi' %}{% include "_nhan_bai_form.html" %}{% endif %}
+    {% if older or newer %}
+    <nav class="pt-ke-ben" aria-label="{{ ui.older }} · {{ ui.newer }}">
+      {% if older %}<a class="pt-ke pt-ke-truoc" href="{{ url_for('phan_tich_post', slug=older.slug) }}" rel="prev"><span class="pt-ke-huong">{{ ui.older }}</span><span class="pt-ke-tieu-de">{{ older.title }}</span><span class="meta">{{ older.kind_name }} · {{ older.date.strftime('%d/%m/%Y') }}</span></a>{% endif %}
+      {% if newer %}<a class="pt-ke pt-ke-sau" href="{{ url_for('phan_tich_post', slug=newer.slug) }}" rel="next"><span class="pt-ke-huong">{{ ui.newer }}</span><span class="pt-ke-tieu-de">{{ newer.title }}</span><span class="meta">{{ newer.kind_name }} · {{ newer.date.strftime('%d/%m/%Y') }}</span></a>{% endif %}
+    </nav>
+    {% endif %}
+    <p class="meta"><a href="{{ url_for('phan_tich_page') }}">{{ ui.all }}</a>{% if other %} · <a href="{{ url_for('phan_tich_post', slug=other.slug) }}" hreflang="{{ other.lang }}" lang="{{ other.lang }}">{{ ui.translation }}</a>{% endif %} · <a href="{{ url_for('phan_tich_markdown', slug=post.slug) }}">{{ ui.raw }}</a> · <a href="{{ url_for('phan_tich_feed') }}">RSS</a></p>
+  </footer>
+</article>
+{% endblock %}

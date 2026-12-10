@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{% if query %}{{ query }} · {% endif %}Tìm kiếm · Hoàng Phúc{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">grep -ri "{{ query }}" .</span></p>
+<h1>Tìm kiếm</h1>
+<form class="search-form" method="get" action="{{ url_for('search_page') }}" role="search">
+  <label class="sr-only" for="search-q">Tìm gì</label>
+  <input id="search-q" name="q" type="search" value="{{ query }}" maxlength="100" placeholder="ví dụ: lãi kép" autocomplete="off">
+  <button class="btn" type="submit">Tìm</button>
+</form>
+<p class="meta">Tìm trong Vườn ghi chú, Tủ sách, Câu hỏi, Dự đoán, Nghiên cứu, Thư viện và CV. Không cần gõ dấu.</p>
+{% if query %}
+{% if results %}
+<p class="meta">{{ results|length }} kết quả cho "{{ query }}".</p>
+<ol class="entries search-results">
+  {% for item in results %}
+  <li>
+    <p class="book-title"><a href="{{ item.url }}">{{ item.title }}</a> <span class="score-tag">{{ item.kind }}</span></p>
+    {% if item.snippet %}<p class="entry-body book-note">{{ item.snippet }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty empty-box">Không tìm thấy "{{ query }}". Thử chữ khác, hoặc xem <a href="{{ url_for('pages_index') }}">mọi trang</a>.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

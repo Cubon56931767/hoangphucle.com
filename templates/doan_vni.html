@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_choi.html" import head, back %}
+{% block title %}Đoán VN-Index ngày mai · Hoàng Phúc{% endblock %}
+{% block head_extra %}{{ head() }}{% endblock %}
+{% block content %}
+<p class="prompt"><span class="prompt-host">visitor@hoangphucle.com:~$</span> <span class="prompt-cmd">doan-vn-index --phien {{ target.isoformat() }}</span></p>
+<h1>Đoán VN-Index ngày mai</h1>
+<p class="lead">Đoán giá đóng cửa của VN-Index ở phiên tới. Trúng thì được 100 điểm, mỗi điểm chỉ số lệch bị trừ 1 điểm. Cộng điểm cả tuần để lên bảng.</p>
+{{ back() }}
+{% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+<div class="choi-khung">
+  {% if last %}<p class="vni-gan">VN-Index đóng cửa {{ weekdays[last.weekday()] }} {{ last.strftime('%d/%m') }}: <strong class="choi-so">{{ last_close }}</strong></p>
+  {% else %}<p class="meta">Trang đang lấy giá VN-Index, bạn vẫn đoán được bình thường.</p>{% endif %}
+  <h2>Phiên {{ weekdays[target.weekday()] }} {{ target.strftime('%d/%m/%Y') }}</h2>
+  <p class="meta">Nhận dự đoán tới 9 giờ sáng ngày đó (giờ Việt Nam). Đoán lại thì thay số cũ.</p>
+  <form class="choi-form" method="post" action="{{ url_for('doan_vni_guess') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="vni-so">Bạn đoán VN-Index đóng cửa ở</label><input id="vni-so" name="gia_tri" type="text" inputmode="decimal" required placeholder="ví dụ 1.712,5"{% if mine %} value="{{ mine }}"{% endif %}></div>
+    <div class="field"><label for="vni-ten">Tên trên bảng (không bắt buộc)</label><input id="vni-ten" name="ten" type="text" maxlength="24" value="{{ name }}" placeholder="Khách ẩn danh"></div>
+    <button class="btn" type="submit">{{ 'Đổi dự đoán' if mine else 'Gửi dự đoán' }}</button>
+  </form>
+  {% if mine %}<p class="meta">Bạn đang đoán {{ mine }} cho phiên này.</p>{% endif %}
+</div>
+
+<section class="choi-phan" aria-labelledby="vni-tuan">
+  <h2 id="vni-tuan">Bảng tuần này</h2>
+  {% if week %}
+  <ol class="choi-bang">
+    {% for row in week %}<li{% if row.mine %} class="choi-cua-ban"{% endif %}><span class="choi-hang">{{ row.rank }}</span><span class="choi-ten">{{ row.name }}{% if row.mine %} <span class="choi-ban">bạn</span>{% endif %}</span><span class="choi-diem">{{ row.points }} điểm · {{ row.sessions }} phiên</span></li>{% endfor %}
+  </ol>
+  {% else %}<p class="empty">Chưa có phiên nào trong tuần được chấm.</p>{% endif %}
+</section>
+
+{% if latest %}
+<section class="choi-phan" aria-labelledby="vni-phien">
+  <h2 id="vni-phien">Kết quả phiên {{ latest.strftime('%d/%m') }}</h2>
+  <p class="meta">{{ count }} người đoán. VN-Index đóng cửa thật: {{ latest_close }}.</p>
+  <ol class="choi-bang">
+    {% for row in results %}<li{% if row.mine %} class="choi-cua-ban"{% endif %}><span class="choi-hang">{{ row.rank }}</span><span class="choi-ten">{{ row.name }}{% if row.mine %} <span class="choi-ban">bạn</span>{% endif %}</span><span class="choi-diem">đoán {{ row.guess }} · lệch {{ row.error }} · {{ row.points }} điểm</span></li>{% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if history %}
+<section class="choi-phan" aria-labelledby="vni-cua-ban">
+  <h2 id="vni-cua-ban">Các lần bạn đoán</h2>
+  <ul class="choi-ds">
+    {% for row in history %}<li>Phiên {{ row.day.strftime('%d/%m') }}: đoán {{ row.guess }}{% if row.close %}, thật {{ row.close }}, được {{ points(row.guess, row.close) }} điểm{% else %}, chờ kết quả{% endif %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+<p class="meta">Giá VN-Index từ VNDirect. Trang chỉ lưu con số bạn đoán, tên bạn gõ và một mã khách rút từ địa chỉ IP (không lưu IP). Trò chơi cho vui, không phải lời khuyên đầu tư.</p>
+{% endblock %}
