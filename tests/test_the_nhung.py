@@ -338,7 +338,7 @@ class RouteTests(SiteTestCase):
                       "https://hoangphucle.com/the/thi-truong.svg&#34;", html)
         self.assertIn("&lt;picture&gt;", html)
         self.assertNotIn("style=", html)
-        self.assertEqual(html.count("<script"), 4)  # site, rain, anim và terminal.js (dòng lệnh)
+        self.assertEqual(html.count("<script"), 5)  # dau-trang, site, rain, anim và terminal.js (dòng lệnh)
         self.assertNotIn(LONG_DASH, html)
 
     def test_listed_in_pages_index_and_sitemap(self):

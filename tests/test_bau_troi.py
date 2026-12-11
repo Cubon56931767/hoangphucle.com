@@ -1,6 +1,7 @@
 """Phần lấy từ API ngoài (18/11/2026): thời tiết thêm không khí và mưa, trang Bầu trời (máy bay, bão, ISS, ảnh Trái Đất),
 tỉ lệ cược Fed ở /vi-mo, Internet Việt Nam ở /may-chu. Mọi số ở đây là số mẫu, không gọi mạng."""
 import json
+import re
 import time
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -380,6 +381,7 @@ class LocationTests(SiteTestCase):
         self.assertEqual(data["tieu-de"], {"may-bay": "Máy bay quanh Thủ Đức", "iss": "Trạm vũ trụ ISS bay qua Thủ Đức"})
         saved = " ".join(path.name + path.read_text(encoding="utf-8", errors="replace")
                          for path in nguon_ngoai.data_dir().glob("*.json"))
+        saved = re.sub(r'"at": [0-9.]+', "", saved)  # Bỏ mốc giờ: số giây đôi khi tình cờ chứa "10.8".
         self.assertNotIn("10.8", saved.replace("10.8188", ""))  # Chỉ còn toạ độ Tân Sơn Nhất, không có chỗ của khách.
 
     def test_bad_coordinates_fall_back_to_the_airport(self):

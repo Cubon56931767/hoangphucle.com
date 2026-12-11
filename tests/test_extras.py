@@ -233,7 +233,7 @@ class ShellDataTests(SiteTestCase):
             "frame-src https://open.spotify.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
         ))
         html = response.get_data(as_text=True)
-        self.assertEqual(html.count("<script"), 4)  # site, rain, anim và terminal.js (dòng lệnh)
+        self.assertEqual(html.count("<script"), 5)  # dau-trang, site, rain, anim và terminal.js (dòng lệnh)
         self.assertNotIn("style=", html)
 
     def test_visitor_text_has_no_long_dash(self):

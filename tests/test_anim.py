@@ -57,13 +57,32 @@ class AnimPageTests(SiteTestCase):
             with self.subTest(path=path):
                 html = self.client.get(path).get_data(as_text=True)
                 tags = re.findall(r"<script[^>]*>", html)
-                # site.js, rain.js, anim.js và terminal.js (dòng lệnh gõ được, tests/test_terminal.py); trang chủ thêm
-                # choi/con-tro.js (con trỏ của mọi người).
-                self.assertEqual(len(tags), 5 if path == "/" else 4)
+                # dau-trang.js, site.js, rain.js, anim.js và terminal.js (dòng lệnh gõ được, tests/test_terminal.py);
+                # trang chủ thêm choi/con-tro.js (con trỏ của mọi người).
+                self.assertEqual(len(tags), 6 if path == "/" else 5)
                 for tag in tags:
-                    self.assertRegex(tag, r'src="/static/(site|rain|anim|terminal|choi/con-tro)\.js(\?v=\d+)?"')
+                    self.assertRegex(tag, r'src="/static/(dau-trang|site|rain|anim|terminal|choi/con-tro)\.js(\?v=\d+)?"')
                 self.assertIn("/static/anim.js", html)
                 self.assertIsNone(re.search(r"<script[^>]*>[^<]+</script>", html))
+
+    def test_only_the_small_head_script_blocks_the_page(self):
+        # Mọi script trong khung chung đều defer, trừ dau-trang.js (nhỏ, chạy ngay để không nháy màu).
+        html = self.client.get("/").get_data(as_text=True)
+        head = html.split("</head>", 1)[0]
+        for tag in re.findall(r"<script[^>]*>", head):
+            if "/static/dau-trang.js" in tag:
+                self.assertNotIn("defer", tag)
+            else:
+                self.assertIn("defer", tag)
+        self.assertLess((ROOT / "static" / "dau-trang.js").stat().st_size, 4000)
+
+    def test_head_script_sets_the_same_storage_keys_as_site_js(self):
+        head_js = (ROOT / "static" / "dau-trang.js").read_text(encoding="utf-8")
+        site_js = (ROOT / "static" / "site.js").read_text(encoding="utf-8")
+        for key in ["che-do-doc", "mau-nhan", "co-chu", "giam-chuyen-dong", "an-bang-chay", "giao-dien"]:
+            self.assertIn(f'"{key}"', head_js)
+            self.assertIn(f'"{key}"', site_js)
+        self.assertNotIn("—", head_js)
 
     def test_anim_js_is_served(self):
         response = self.client.get("/static/anim.js")

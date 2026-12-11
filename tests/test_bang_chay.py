@@ -289,7 +289,7 @@ class BarTests(BangChayCase):
         html, bar = self.bar_html()
         self.assertIsNotNone(bar)
         self.assertNotIn("style=", html)
-        self.assertEqual(html.count("<script"), 5)  # site, rain, anim, terminal.js (dòng lệnh) và choi/con-tro.js
+        self.assertEqual(html.count("<script"), 6)  # dau-trang, site, rain, anim, terminal.js (dòng lệnh) và choi/con-tro.js
         self.assertIsNone(re.search(r"<script[^>]*>[^<]+</script>", html))
         self.assertNotRegex(bar, r"\son[a-z]+=")
         self.assertNotIn("\u2014", bar)

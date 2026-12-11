@@ -631,7 +631,7 @@ class NowPageTests(SiteTestCase):
         html = response.get_data(as_text=True)
         scripts = sorted(name for name in ["site.js", "rain.js", "anim.js"] if f"/static/{name}" in html)
         self.assertEqual(scripts, ["anim.js", "rain.js", "site.js"])
-        self.assertEqual(html.count("<script"), 4)  # site, rain, anim và terminal.js (dòng lệnh)
+        self.assertEqual(html.count("<script"), 5)  # dau-trang, site, rain, anim và terminal.js (dòng lệnh)
         # Spotify chỉ được phép làm khung nhúng (trình phát), không được chạy script hay tải ảnh trên trang.
         policy = response.headers["Content-Security-Policy"]
         self.assertEqual(policy.count("spotify"), 1)

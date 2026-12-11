@@ -1,4 +1,5 @@
 [
+  {"date": "2026-12-11", "text": "Trang hiện ra nhanh hơn: phần lớn mã của trang chạy sau khi chữ đã hiện. Giao diện sáng hay tối bạn đã chọn vẫn đúng ngay từ đầu, không nháy màu khi tải trang."},
   {"date": "2026-12-10", "text": "Trang khó sập hơn: máy chủ ở nhà mất điện hay mất mạng thì một máy dự phòng tự nhận khách ở chế độ chỉ đọc. Cả hai máy tắt thì vẫn đọc được các bài chính, và người dùng LaTeX Editor đăng nhập để tải zip, PDF dự án của mình."},
   {"date": "2026-12-10", "text": "Tài liệu tham khảo: đăng nhập bằng tài khoản LaTeX Editor để lưu dự án trên máy chủ, mở ở máy nào cũng thấy, và mời người khác cùng làm (được sửa hay chỉ xem). Thêm nút tải tất cả dự án một lần (.json, BibTeX, RIS) để làm tiếp ở Zotero, Mendeley, EndNote hay Overleaf."},
   {"date": "2026-12-10", "text": "Tài liệu tham khảo: tra ISBN không còn ghi nhầm người biên tập bộ sách là tác giả (đối chiếu thêm với Wikidata)."},

@@ -37,10 +37,13 @@
   <meta name="apple-mobile-web-app-title" content="Hoàng Phúc">
   {% set old_design = chosen_design() %}
   <link rel="stylesheet" href="{{ url_for('static', filename='luu-tru/' ~ old_design ~ '.css') if old_design else url_for('static', filename='style.css') }}">
-  {% block head_extra %}{% endblock %}
   <meta name="theme-color" content="#050805" data-theme-meta>
   {# Đang xem giao diện lưu trữ thì site.js không bật Studio Đêm (CSS cũ không có lớp đó). #}
-  <script src="{{ url_for('static', filename='site.js') }}"{% if old_design %} data-luu-tru="{{ old_design }}"{% endif %}></script>
+  {# dau-trang.js nhỏ, chạy ngay để trang không nháy màu; site.js lớn nên tải sau (defer), không chặn trang hiện ra. #}
+  {# Cả hai đứng trước head_extra, để site.js vẫn chạy trước script riêng của từng trang như khi chưa defer. #}
+  <script src="{{ url_for('static', filename='dau-trang.js') }}"{% if old_design %} data-luu-tru="{{ old_design }}"{% endif %}></script>
+  <script src="{{ url_for('static', filename='site.js') }}" defer{% if old_design %} data-luu-tru="{{ old_design }}"{% endif %}></script>
+  {% block head_extra %}{% endblock %}
   <script src="{{ url_for('static', filename='rain.js') }}" defer></script>
   <script src="{{ url_for('static', filename='anim.js') }}" defer></script>
   {# Dòng lệnh gõ được: bấm dòng visitor@hoangphucle.com:~$ ở đầu trang hay phím ` (static/terminal.js, dong_lenh.py). #}

@@ -526,7 +526,9 @@ class LatexTinhNangCase(LatexCoSo):
         for _ in range(gh["dich_gio"]):
             run_sql("INSERT INTO latex_dich (du_an, nguoi, luc, tu_dong) VALUES (?, (SELECT id FROM latex_nguoi), ?, 0)",
                     du_an, bay_gio)
-        with mock.patch.object(lx, "_chay_dich"):
+        # Giả có bộ dịch để bài này không phụ thuộc máy chạy (việc dịch thật đã được thay bằng mock).
+        with mock.patch.object(lx, "_chay_dich"), \
+                mock.patch.object(latex_dich, "trinh_dang_co", return_value=("latexmk", "/gia/latexmk")):
             self.assertEqual(self.post(f"/latex/api/{du_an}/dich").status_code, 429)
             r = self.post(f"/latex/api/{du_an}/dich", tu_dong="1")
             self.assertEqual(r.status_code, 200, r.get_data(as_text=True))

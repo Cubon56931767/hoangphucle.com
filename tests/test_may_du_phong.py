@@ -60,7 +60,8 @@ class HotCopyTests(unittest.TestCase):
         self.addCleanup(con.close)
 
     def test_off_without_flag(self):
-        with mock.patch.dict(os.environ, ENV):
+        # Mac Mini có MAY_DU_PHONG_GUI=1 trong .env thật: tắt hẳn nó ở đây.
+        with mock.patch.dict(os.environ, {**ENV, "MAY_DU_PHONG_GUI": ""}):
             self.assertFalse(may_du_phong.sending_enabled())
         with mock.patch.dict(os.environ, {**ENV, "MAY_DU_PHONG_GUI": "1"}):
             self.assertTrue(may_du_phong.sending_enabled())

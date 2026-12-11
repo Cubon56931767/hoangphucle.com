@@ -358,7 +358,7 @@ class HomeTests(ReadingCase):
         self.write([item()])
         html = self.home()
         self.assertNotIn("style=", html)
-        self.assertEqual(html.count("<script"), 5)  # site, rain, anim, terminal.js (dòng lệnh) và choi/con-tro.js
+        self.assertEqual(html.count("<script"), 6)  # dau-trang, site, rain, anim, terminal.js (dòng lệnh) và choi/con-tro.js
         self.assertNotIn("onclick", html)
 
     def test_share_preview_tags_point_to_real_files(self):
