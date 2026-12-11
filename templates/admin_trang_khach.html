@@ -5,17 +5,17 @@
   <h1>Trang khách</h1>
   <a class="btn btn-quiet" href="{{ url_for('admin') }}">Quay lại quản trị</a>
 </div>
-<p class="meta">Trang lễ tân AI làm theo ý người thân rồi đăng ở <code>/trang-khach/&lt;mã&gt;</code>. Đang đăng: {{ live_count }}. Đã ẩn: {{ hidden_count }}. <strong>Ẩn</strong> thì link công khai báo không tìm thấy ngay, đăng lại được. <strong>Xoá hẳn</strong> thì không lấy lại được. Trang đăng trước khi có mục này không có tên người nhờ và kênh, giờ đăng là giờ sửa file.</p>
+<p class="meta">Trang lễ tân AI làm theo ý người thân rồi đăng ở <code>/trang-khach/&lt;mã&gt;</code>, và trang nhiều file (một thư mục gồm HTML, CSS, JS, font, như Retirement lab) ở <code>/trang-khach/&lt;tên&gt;/</code>. Đang đăng: {{ live_count }}. Đã ẩn: {{ hidden_count }}. <strong>Ẩn</strong> thì link công khai báo không tìm thấy ngay, đăng lại được. <strong>Xoá hẳn</strong> thì không lấy lại được. Trang đăng trước khi có mục này không có tên người nhờ và kênh, giờ đăng là giờ sửa file.</p>
 {% if pages %}
 {% for item in pages %}
 <article class="admin-item" id="trang-{{ item.ma }}">
   <h2>{{ item.tieu_de or 'Không có tiêu đề' }}{% if item.da_an %} <span class="meta">(đã ẩn)</span>{% endif %}</h2>
   <p class="meta">
-    {% if item.nguoi %}<strong>{{ item.nguoi }}</strong>{% if item.nhan %} ({{ item.nhan }}){% endif %} · {% endif %}{% if item.kenh %}qua {{ item.kenh }} · {% endif %}{{ item.luc|vn_time }} · {{ item.kb }} KB · mã <code>{{ item.ma }}</code>
+    {% if item.nguoi %}<strong>{{ item.nguoi }}</strong>{% if item.nhan %} ({{ item.nhan }}){% endif %} · {% endif %}{% if item.kenh %}qua {{ item.kenh }} · {% endif %}{{ item.luc|vn_time }} · {{ item.kb }} KB · {% if item.nhieu_file %}trang nhiều file{% else %}mã{% endif %} <code>{{ item.ma }}</code>
   </p>
-  {% if not item.da_an %}<p class="meta">Link: <a href="{{ url_for('trang_khach', ma=item.ma) }}" target="_blank" rel="noopener noreferrer">hoangphucle.com/trang-khach/{{ item.ma }}</a></p>{% endif %}
+  {% if not item.da_an %}{% if item.nhieu_file %}<p class="meta">Link: <a href="{{ url_for('trang_khach_thu_muc', ma=item.ma) }}" target="_blank" rel="noopener noreferrer">hoangphucle.com/trang-khach/{{ item.ma }}/</a></p>{% else %}<p class="meta">Link: <a href="{{ url_for('trang_khach', ma=item.ma) }}" target="_blank" rel="noopener noreferrer">hoangphucle.com/trang-khach/{{ item.ma }}</a></p>{% endif %}{% elif item.nhieu_file %}<p class="meta">Đăng lại để xem trang này.</p>{% endif %}
   <div class="admin-actions">
-    <a class="btn btn-quiet" href="{{ url_for('admin_xem_trang_khach', ma=item.ma) }}" target="_blank" rel="noopener noreferrer">Xem trước</a>
+    {% if not (item.nhieu_file and item.da_an) %}<a class="btn btn-quiet" href="{{ url_for('admin_xem_trang_khach', ma=item.ma) }}" target="_blank" rel="noopener noreferrer">Xem trước</a>{% endif %}
     {% if item.da_an %}
     <form method="post" action="{{ url_for('admin_hien_trang_khach', ma=item.ma) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -27,7 +27,7 @@
       <button class="btn" type="submit">Ẩn</button>
     </form>
     {% endif %}
-    <form method="post" action="{{ url_for('admin_xoa_trang_khach', ma=item.ma) }}" data-confirm="Xoá hẳn trang {{ item.ma }}? Không lấy lại được.">
+    <form method="post" action="{{ url_for('admin_xoa_trang_khach', ma=item.ma) }}" data-confirm="Xoá hẳn trang {{ item.ma }}{% if item.nhieu_file %} và mọi file trong thư mục{% endif %}? Không lấy lại được.">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="btn btn-quiet" type="submit">Xoá hẳn</button>
     </form>

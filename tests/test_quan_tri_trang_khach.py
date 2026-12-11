@@ -127,6 +127,63 @@ class QuanTriTrangKhachCase(SiteTestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn("ab12cd34", r.get_data(as_text=True))
 
+    def _lab(self):
+        thu_muc = site.TRANG_KHACH_DIR / "retirement-lab"
+        (thu_muc / "fonts").mkdir(parents=True)
+        (thu_muc / "index.html").write_text("<!DOCTYPE html><title>Retirement &amp; lab</title><h1>Lab</h1>", "utf-8")
+        (thu_muc / "lab.css").write_text("h1{}", "utf-8")
+        (thu_muc / "fonts" / "a.woff2").write_bytes(b"x" * 3000)
+        return thu_muc
+
+    def test_trang_nhieu_file_hien_trong_danh_sach(self):
+        self._lab()
+        self.login()
+        html = self.client.get("/admin/trang-khach").get_data(as_text=True)
+        self.assertIn("Retirement &amp; lab", html)
+        self.assertIn("trang nhiều file", html)
+        self.assertIn('href="/trang-khach/retirement-lab/"', html)
+        self.assertIn("Đang đăng: 3", html)
+        r = self.client.get("/admin/trang-khach/retirement-lab/xem")
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["Location"].endswith("/trang-khach/retirement-lab/"))
+
+    def test_an_dang_lai_va_xoa_trang_nhieu_file(self):
+        thu_muc = self._lab()
+        self.login()
+        self.admin_post("/admin/trang-khach/retirement-lab/an")
+        self.assertFalse(thu_muc.exists())
+        self.assertTrue((AN / "retirement-lab" / "index.html").is_file())
+        self.assertEqual(self.client.get("/trang-khach/retirement-lab/").status_code, 404)
+        html = self.client.get("/admin/trang-khach").get_data(as_text=True)
+        self.assertIn("Đăng lại để xem", html)
+        self.assertNotIn('href="/admin/trang-khach/retirement-lab/xem"', html)
+        self.admin_post("/admin/trang-khach/retirement-lab/hien")
+        self.assertEqual(self.client.get("/trang-khach/retirement-lab/").status_code, 200)
+        self.admin_post("/admin/trang-khach/retirement-lab/xoa")
+        self.assertFalse(thu_muc.exists())
+        self.assertEqual(self.client.get("/trang-khach/retirement-lab/").status_code, 404)
+        self.assertTrue((site.TRANG_KHACH_DIR / "ab12cd34.html").is_file())
+
+    def test_khong_dung_toi_thu_muc_da_an_hay_lien_ket(self):
+        self.login()
+        AN.mkdir(parents=True, exist_ok=True)
+        (AN / "index.html").write_text("x", "utf-8")
+        ngoai = site.TRANG_KHACH_DIR.parent / "ngoai-trang"
+        ngoai.mkdir()
+        (ngoai / "index.html").write_text("bí mật", "utf-8")
+        os.symlink(ngoai, site.TRANG_KHACH_DIR / "lien-ket")
+        try:
+            html = self.client.get("/admin/trang-khach").get_data(as_text=True)
+            self.assertNotIn("lien-ket", html)
+            self.admin_post("/admin/trang-khach/da-an/xoa")
+            self.assertTrue(AN.is_dir())
+            self.admin_post("/admin/trang-khach/lien-ket/an")
+            self.assertTrue((ngoai / "index.html").is_file())
+            self.admin_post("/admin/trang-khach/lien-ket/xoa")
+            self.assertTrue((ngoai / "index.html").is_file())
+        finally:
+            shutil.rmtree(ngoai, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()
