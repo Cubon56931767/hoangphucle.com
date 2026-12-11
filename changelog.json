@@ -1,4 +1,5 @@
 [
+  {"date": "2026-12-11", "text": "Retirement lab có giao diện mới, sáng hoặc tối tuỳ bạn chọn. Thanh tuổi ở đầu trang kéo được bằng tay để đổi tuổi nhận lương hưu, tuổi về hưu hay tuổi sống tới. Mỗi ví dụ có thêm phần giải thích cách đọc biểu đồ và số liệu lấy từ đâu, biểu đồ chạm vào trên điện thoại cũng xem được số."},
   {"date": "2026-12-11", "text": "Khu trang khách nhận được trang nhiều file. Trang đầu tiên là Retirement lab: các ví dụ tương tác cho bài kế hoạch hưu trí, có giá cuối tháng thật của các mã VN30, máy chủ cập nhật mỗi ngày sau giờ đóng cửa."},
   {"date": "2026-12-11", "text": "Trang hiện ra nhanh hơn: phần lớn mã của trang chạy sau khi chữ đã hiện. Giao diện sáng hay tối bạn đã chọn vẫn đúng ngay từ đầu, không nháy màu khi tải trang."},
   {"date": "2026-12-10", "text": "Trang khó sập hơn: máy chủ ở nhà mất điện hay mất mạng thì một máy dự phòng tự nhận khách ở chế độ chỉ đọc. Cả hai máy tắt thì vẫn đọc được các bài chính, và người dùng LaTeX Editor đăng nhập để tải zip, PDF dự án của mình."},
