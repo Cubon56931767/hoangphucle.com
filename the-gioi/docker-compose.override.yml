@@ -8,3 +8,17 @@ services:
       context: ./tuy-bien
     ports: !override
       - "127.0.0.1:${WM_PORT:-3000}:8080"
+    # Phân tích AI bằng API Claude, chia ba hạng theo việc (bản gốc đã có sẵn các biến này, compose gốc không
+    # chuyển vào container nên thêm ở đây):
+    #   Opus: suy luận và tổng hợp quan trọng (callLlmReasoning, bản gốc chọn qua LLM_REASONING_*).
+    #   Sonnet: tóm tắt thường (nhà cung cấp "generic" kiểu OpenAI và mặc định của anthropic).
+    #   Haiku: trích xuất, phân loại (callLlmTool, LLM_TOOL_*).
+    # LLM_API_URL, LLM_API_KEY, LLM_MODEL đã được compose gốc chuyển từ .env, nên đặt trong .env (nhap-khoa.sh),
+    # không đặt ở đây: run-seeders.sh đọc file này và sẽ hiểu sai chuỗi ${...}.
+    environment:
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      ANTHROPIC_MODEL: "${ANTHROPIC_MODEL:-claude-sonnet-5-5}"
+      ANTHROPIC_REASONING_MODEL: "${ANTHROPIC_REASONING_MODEL:-claude-opus-5-5}"
+      LLM_REASONING_PROVIDER: "${LLM_REASONING_PROVIDER:-anthropic}"
+      LLM_TOOL_PROVIDER: "${LLM_TOOL_PROVIDER:-anthropic}"
+      LLM_TOOL_MODEL: "${LLM_TOOL_MODEL:-claude-haiku-5-5}"

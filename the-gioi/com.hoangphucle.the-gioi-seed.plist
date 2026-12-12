@@ -11,7 +11,7 @@
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key><string>/Users/chumay/the-gioi/node/bin:/Users/chumay/bin:/Users/chumay/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
-    <key>DOCKER_HOST</key><string>unix:///Users/chumay/.colima/default/docker.sock</string>
+    <key>DOCKER_HOST</key><string>unix:///Users/chumay/.colima/the-gioi/docker.sock</string>
   </dict>
   <key>StartInterval</key><integer>3600</integer>
   <key>RunAtLoad</key><false/>

@@ -22,6 +22,28 @@ GOC = """<!DOCTYPE html>
 </html>"""
 
 
+import json  # noqa: E402
+
+import dich_vi  # noqa: E402
+
+
+class DichViTest(unittest.TestCase):
+    def test_thay_tron_chuoi_ca_hai_dang(self):
+        cap = {"Tin tức Trực tiếp": "Tin trực tiếp", 'Nói "a"': 'Nói "b"'}
+        goc = 'x={"a":"Tin tức Trực tiếp","b":"Tin tức Trực tiếp hôm nay","c":"Nói \\"a\\""}'
+        moi, trung = dich_vi.sua(goc, cap)
+        self.assertEqual(trung, 2)
+        self.assertIn('"Tin trực tiếp"', moi)
+        self.assertIn('"Tin tức Trực tiếp hôm nay"', moi)
+        parse = "JSON.parse('" + json.dumps({"a": 'Nói "a"'}, ensure_ascii=False).replace("\\", "\\\\") + "')"
+        self.assertIn('Nói \\\\"b\\\\"', dich_vi.sua(parse, cap)[0])
+
+    def test_file_sua_hop_le(self):
+        cap = json.loads((ROOT / "the-gioi" / "vi-sua.json").read_text(encoding="utf-8"))
+        self.assertGreater(len(cap), 100)
+        self.assertFalse([v for v in cap.values() if "\u2014" in v])
+
+
 class TuyBienTest(unittest.TestCase):
     def setUp(self):
         self.out = tuy_bien.tuy_bien(GOC, "abc123")
@@ -57,7 +79,8 @@ class TuyBienTest(unittest.TestCase):
 
     def test_khong_co_gach_dai(self):
         for path in (ROOT / "the-gioi").iterdir():
-            if path.is_file():
+            # vi-sua.json giữ nguyên chữ gốc (có thể có gạch dài) làm khoá để tìm; giá trị mới được soát ở DichViTest.
+            if path.is_file() and path.name != "vi-sua.json":
                 self.assertNotIn("—", path.read_text(encoding="utf-8"), path.name)
 
 
