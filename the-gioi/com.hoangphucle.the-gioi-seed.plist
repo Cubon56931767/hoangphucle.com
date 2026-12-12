@@ -6,7 +6,7 @@
   <key>ProgramArguments</key>
   <array>
     <string>/bin/sh</string><string>-c</string>
-    <string>cd "$HOME/the-gioi/worldmonitor" &amp;&amp; ./scripts/run-seeders.sh &gt; "$HOME/the-gioi/seed.log" 2&gt;&amp;1</string>
+    <string>cd "$HOME/the-gioi/worldmonitor" &amp;&amp; ./scripts/run-seeders.sh &gt; "$HOME/the-gioi/seed.log" 2&gt;&amp;1; /usr/bin/python3 "$HOME/personal-site/the-gioi/dich_insights.py" &gt;&gt; "$HOME/the-gioi/seed.log" 2&gt;&amp;1</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>

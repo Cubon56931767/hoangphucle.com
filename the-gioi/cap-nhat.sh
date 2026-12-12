@@ -25,6 +25,11 @@ docker cp "$ID:/usr/share/nginx/html/assets" "$TAM/assets"
 docker rm "$ID" >/dev/null
 rm -rf tuy-bien/assets
 python3 "$HERE/dich_vi.py" "$TAM/assets" "$HERE/vi-sua.json" tuy-bien/assets
+# Tiêu đề tiếng Việt của bản tin quốc gia (va_tieu_de.py), ghi chung tuy-bien/assets; bam_ten.py bên dưới đổi tên theo hash.
+python3 "$HERE/va_tieu_de.py" "$TAM/assets" tuy-bien/assets
+# Cloudflare giữ asset cũ (immutable một năm) nên file đã sửa được chép thêm bản tên có hậu tố hash nội dung, và
+# dashboard.html có import map trỏ tên cũ sang tên mới (bam_ten.py). File tên cũ vẫn nằm trong image.
+python3 "$HERE/bam_ten.py" tuy-bien/dashboard.html tuy-bien/assets "$TAM/assets"
 rm -rf "$TAM"
 # Vá đường LLM generic (va_llm.py): bỏ temperature và top_p khi model là Claude. Lấy thư mục api gốc ra, ghi file đã vá vào tuy-bien/api.
 TAM="$(mktemp -d)"
@@ -33,6 +38,8 @@ docker cp "$ID:/app/api" "$TAM/api"
 docker rm "$ID" >/dev/null
 rm -rf tuy-bien/api
 python3 "$HERE/va_llm.py" "$TAM/api" tuy-bien/api
+# Vá bootstrap (va_bootstrap.py): thêm khoá insightsVi cho bản tiếng Việt của ô Tóm tắt thế giới. Ghi chung thư mục tuy-bien/api.
+python3 "$HERE/va_bootstrap.py" "$TAM/api" tuy-bien/api
 rm -rf "$TAM"
 # Image gốc để sẵn bản nén .br và .gz cạnh mỗi asset; nginx ưu tiên chúng nên bản đã sửa không được phục vụ.
 # Vì vậy chép đè rồi xoá hai bản nén của đúng các file đã sửa (cần root, xong trả về appuser).

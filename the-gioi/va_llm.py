@@ -9,6 +9,27 @@ hplBoNhiet(), hàm này bỏ hai trường đó khi tên model bắt đầu bằ
 khác giữ nguyên.
 Thêm nữa: SUMMARY_MAX_TOKENS (100) quá thấp cho Claude, bản tóm tắt bị loại vì chạm trần; nâng lên 300 khi LLM_MODEL bắt đầu bằng claude.
 
+Claude 5.5 mặc định "suy nghĩ" trước khi trả lời và phần đó tính vào max_tokens: bài tóm tắt chọn tin nên hết trần 300 mà
+nội dung rỗng (finish_reason length, "Empty response"). Request tóm tắt trực tiếp thêm thinking {type: "between_tools"} (cách
+API chỉ để tắt suy nghĩ trên model này) khi LLM_MODEL là claude: 108 token thay vì hơn 400.
+
+Bản gốc quên đưa lang vào lời nhắc hệ thống của chế độ analysis (cả hai biến thể full và tech): `analysis` luôn ra tiếng
+Anh dù khách chọn tiếng Việt; thêm ${langInstruction} vào cuối hai lời nhắc đó.
+
+Bản tin quốc gia (get-country-intel-brief) trả rỗng cả tiếng Anh lẫn Việt vì cùng lỗi suy nghĩ của Claude 5.5: trần 1100 token
+bị phần suy nghĩ ăn hết ("Token-limited completion"), nên nâng lên 4000 khi LLM_MODEL là claude; riêng bản tiếng Việt (lời nhắc
+dài, không có bước kiểm) còn bị ngắt "upstream request idle-timed out" vì suy nghĩ quá lâu, nên callLlm với stage
+"country-intel-brief" cũng gửi thinking {type: "between_tools"} (5 hàm callLlm giống nhau trong 5 file, chỉ stage này bị ảnh hưởng).
+
+Khoá cache tóm tắt (CACHE_VERSION v13) nâng thành v13vi để bỏ các bản analysis tiếng Anh lỡ lưu dưới khoá vi.
+
+Vá ngôn ngữ AI (khách xem tiếng Việt thì AI viết tiếng Việt báo tài chính, ?lang=en giữ nguyên):
+- Tóm tắt bài (news, chế độ brief và analysis): bản gốc đã nhận `lang` từ giao diện, đưa vào prompt và khoá cache; chỉ thêm
+  hplPhongVan(lang) sau câu "Write the summary in Vietnamese." để đặt văn phong, không dùng dấu gạch dài.
+- Bản tin quốc gia (intelligence, get-country-intel-brief): client có gửi `lang` và khoá cache có `lang`, nhưng prompt chỉ
+  có dòng riêng cho tiếng Pháp nên tiếng Việt ra tiếng Anh; thêm dòng cho tiếng Việt và nâng phiên bản khoá cache của
+  ngôn ngữ khác tiếng Anh (v10 và v11, nay thành v10vi2 và v11vi2 sau khi thêm tiêu đề tiếng Việt) để bỏ bản tiếng Anh lỡ lưu dưới khoá vi.
+
 Dùng: va_llm.py <thư mục api lấy từ image> <thư mục ghi file đã vá> [số chỗ dự kiến]
 Chỉ ghi các file có sửa, giữ đường dẫn tương đối. Số chỗ khác dự kiến thì dừng, mã lỗi 1.
 Mã nguồn tuân theo AGPL-3.0 như phần còn lại của thư mục này.
@@ -17,7 +38,7 @@ import re
 import sys
 from pathlib import Path
 
-DU_KIEN = 8  # temperature: news 2 (callLlm, tóm tắt), chat-analyst 2, intelligence 1, market 1, brief-why-matters 1; trần token tóm tắt: news 1
+DU_KIEN = 22  # temperature: news 2 (callLlm, tóm tắt), chat-analyst 2, intelligence 1, market 1, brief-why-matters 1; trần token tóm tắt: news 1; ngôn ngữ: tóm tắt 1, bản tin quốc gia 1, khoá cache bản tin quốc gia 2, tắt suy nghĩ của bản tóm tắt 1, chế độ analysis thiếu lang 2, phiên bản khoá cache tóm tắt 1, trần token bản tin quốc gia 1, tắt suy nghĩ của bản tin quốc gia 5 (mỗi file một callLlm)
 HAM = (
     "\nfunction hplBoNhiet(b){if(b&&typeof b===\"object\"&&"
     "String(b.model||\"\").toLowerCase().startsWith(\"claude\")){"
@@ -26,6 +47,51 @@ HAM = (
 MO = re.compile(r"JSON\.stringify\(\s*(?=\{)")
 TRAN = re.compile(r"var SUMMARY_MAX_TOKENS = 100;")
 TRAN_MOI = 'var SUMMARY_MAX_TOKENS = /^claude/i.test(process.env.LLM_MODEL || "") ? 300 : 100;'
+# Văn phong tiếng Việt cho mọi lời nhắc AI có `lang`. Không dùng dấu gạch dài (U+2014) trong chữ AI sinh ra.
+PHONG_VAN = (
+    "Write entirely in natural Vietnamese, in the style of Vietnamese financial and business newspapers "
+    "(CafeF, VnEconomy, Tuoi Tre Kinh te): short clear sentences, no word-for-word translation, no stiff machine phrasing. "
+    "Keep every number, unit, date and proper name exactly as in the source; keep tickers and well-known terms "
+    "(Fed, GDP, ETF) as they are. Never use the em dash character; use a comma or a period instead."
+)
+# Khung bản tin quốc gia do prompt gốc quy định (tiêu đề tiếng Anh in hoa). Với tiếng Việt, yêu cầu bộ tiêu đề này; client
+# nhận ra chúng nhờ va_tieu_de.py (cùng bộ chữ, phải khớp).
+TIEU_DE_VI = (
+    "Translate the section headings into Vietnamese and use exactly these, each on its own line in capitals: "
+    "SITUATION NOW becomes TÌNH HÌNH HIỆN TẠI; WHAT THIS MEANS FOR X becomes TÁC ĐỘNG ĐỐI VỚI X; "
+    "KEY RISKS becomes RỦI RO CHÍNH; OUTLOOK becomes TRIỂN VỌNG; NEXT 24H: NEXT 48H: NEXT 72H: become "
+    "24 GIỜ TỚI: 48 GIỜ TỚI: 72 GIỜ TỚI:; WATCH ITEMS becomes ĐIỂM CẦN THEO DÕI. Keep the bullets and the layout unchanged."
+)
+HAM_TIEU_DE_VI = '\nfunction hplTieuDeVi(l){return l==="vi"?"\\n- IMPORTANT: ' + TIEU_DE_VI + '":""}\n'
+HAM_PHONG_VAN = (
+    "\nfunction hplPhongVan(l,p){return l===\"vi\"?(p||\" \")+\"" + PHONG_VAN + "\":\"\"}\n"
+)
+TOM_TAT = re.compile(r"(Write the summary in \$\{translateLanguageName\(opts\.lang\)\}\.)(?!\$\{hplPhongVan)")
+TOM_TAT_MOI = r"\1${hplPhongVan(opts.lang)}"
+QUOC_GIA = re.compile(
+    r'\$\{lang === "fr" \? ("\\n- IMPORTANT: You MUST respond ENTIRELY in French language\.") : ""\}'
+)
+QUOC_GIA_MOI = r'${lang === "fr" ? \1 : hplPhongVan(lang, "\\n- IMPORTANT: ") + hplTieuDeVi(lang)}'
+CACHE_TT = re.compile(r'var CACHE_VERSION = "v13";(?=[\s\S]{0,8000}summary:\$\{CACHE_VERSION\})')
+BRIEF_TOKEN = re.compile(r"maxTokens: 1100,(?=\s+timeoutMs: UPSTREAM_TIMEOUT_MS,\s+systemAppend: frameworkRaw)")
+BRIEF_TOKEN_MOI = 'maxTokens: /^claude/i.test(process.env.LLM_MODEL || "") ? 4000 : 1100,'
+NGHI_QG = re.compile(r"(max_tokens: maxTokens)(\n\s+\}\)\))")
+NGHI_QG_MOI = r'max_tokens: maxTokens,\n              ...(opts.stage === "country-intel-brief" ? hplTomTatKhongNghi() : {})\2'
+PHAN_TICH = re.compile(
+    r"(- Lead with the insight, no filler or elaboration|"
+    r"- If intelligence context is provided, use it only if it relates to your chosen headline)(`;)"
+)
+PHAN_TICH_MOI = r"\1${langInstruction}\2"
+NGHI = re.compile(r"(?<![\w])(max_tokens: SUMMARY_MAX_TOKENS,)(?! \.\.\.hplTomTatKhongNghi)")
+NGHI_MOI = r"\1 ...hplTomTatKhongNghi(),"
+HAM_NGHI = (
+    '\nfunction hplTomTatKhongNghi(){return /^claude/i.test(process.env.LLM_MODEL || "")'
+    ' ? { thinking: { type: "between_tools" } } : {}}\n'
+)
+KHOA_CACHE = [
+    (re.compile(r'(opts\.lang === "en" \? "v13" : )"v10"'), r'\1"v10vi2"'),
+    (re.compile(r'(opts\.lang === "en" \? "v14" : )"v11"'), r'\1"v11vi2"'),
+]
 KHOA = re.compile(r"(?<![\w.$])temperature\s*[,:}]")
 
 
@@ -95,7 +161,24 @@ def va(s):
         out += HAM
     # Claude trả lời dài hơn trần 100 token của bản tóm tắt nên bị loại; nâng lên 300 chỉ khi LLM_MODEL là claude.
     out, so_tran = TRAN.subn(TRAN_MOI, out)
-    return out, dem + so_tran
+    out, so_tt = TOM_TAT.subn(TOM_TAT_MOI, out)
+    out, so_qg = QUOC_GIA.subn(QUOC_GIA_MOI, out)
+    out, so_ct = CACHE_TT.subn('var CACHE_VERSION = "v13vi";', out)
+    out, so_bt = BRIEF_TOKEN.subn(BRIEF_TOKEN_MOI, out)
+    out, so_pt = PHAN_TICH.subn(PHAN_TICH_MOI, out)
+    out, so_nghi = NGHI.subn(NGHI_MOI, out)
+    out, so_nqg = NGHI_QG.subn(NGHI_QG_MOI, out)
+    if "hplTomTatKhongNghi(" in out and "function hplTomTatKhongNghi" not in out:
+        out += HAM_NGHI
+    so_khoa = 0
+    for mau, moi in KHOA_CACHE:
+        out, n = mau.subn(moi, out)
+        so_khoa += n
+    if (so_tt or so_qg) and "function hplPhongVan" not in out:
+        out += HAM_PHONG_VAN
+    if so_qg and "function hplTieuDeVi" not in out:
+        out += HAM_TIEU_DE_VI
+    return out, dem + so_tran + so_tt + so_qg + so_khoa + so_nghi + so_pt + so_ct + so_bt + so_nqg
 
 
 def main(argv):

@@ -4,7 +4,7 @@ World Monitor (https://github.com/koala73/worldmonitor) dùng giấy phép AGPL-
 image dựng sẵn của dự án gốc; phần sửa duy nhất là file dashboard.html do script này viết lại rồi gắn đè vào container
 (xem docker-compose.override.yml). Script này, cùng commit gốc ghi trong dashboard.html, là toàn bộ mã nguồn đã sửa.
 
-Script làm bốn việc với dashboard.html lấy từ image gốc:
+Script làm năm việc với dashboard.html lấy từ image gốc:
 1. Đổi tên hiển thị thành "Bảng tin thế giới" (cả tiêu đề tab mà app tự đặt lại lúc chạy), ẩn dải quảng cáo gói Pro,
    và chặn máy tìm kiếm lập chỉ mục (đây không phải trang chính thức).
 2. Gắn một dải nhỏ góc dưới: quay về hoangphucle.com, ghi "dựa trên World Monitor (AGPL-3.0)", đường dẫn mã nguồn, và
@@ -13,6 +13,7 @@ Script làm bốn việc với dashboard.html lấy từ image gốc:
    crypto, xếp thị trường, hàng hoá, tỉ giá, dự đoán Polymarket lên đầu; tắt các lớp quân sự, căn cứ, tàu, máy bay.
    Đường dẫn có ?lang=en (từ phần tiếng Anh của trang) giữ nguyên bản gốc, không đặt gì.
 4. Lần ghé sau: bật ba nguồn tin Việt (VnExpress, Tuoi Tre News, Thanh Niên) nếu đang bị tắt.
+5. Giao diện tiếng Việt: ô "Tóm tắt thế giới" lấy bản dịch tiếng Việt (khoá bootstrap insightsVi) thay bản tiếng Anh.
 
 Mọi mặc định chỉ đặt một lần; khách đổi gì trong phần Cài đặt thì giữ theo khách.
 
@@ -58,6 +59,32 @@ if(!L.getItem('hpl-tin-viet-v1')&&L.getItem('worldmonitor-country-coverage-optin
 }
 }catch(e){}})();"""
 
+# Ô "Tóm tắt thế giới" (AI Insights) đọc khoá news:insights:v1, chỉ có tiếng Anh. Khi giao diện là tiếng Việt, bọc fetch:
+# mỗi lần app gọi /api/bootstrap lấy khoá insights (tier=fast lúc tải trang, hay keys=insights khi tải lại), lấy thêm
+# /api/bootstrap?keys=insightsVi&public=1 (dich_insights.py ghi, va_bootstrap.py mở khoá) và thay data.insights bằng bản
+# Việt, chỉ khi hai bản cùng generatedAt. Thiếu, cũ hơn, lỗi mạng: giữ nguyên bản tiếng Anh. Ngôn ngữ xác định như DAI_SCRIPT
+# (?lang=, rồi wm-locale-explicit, mặc định vi). Tiếng Anh không đổi gì.
+INSIGHTS_VI = r"""(function(){try{
+var q=new URLSearchParams(location.search).get('lang'),l=q||localStorage.getItem('wm-locale-explicit')||'vi';
+if(l.indexOf('vi')!==0||typeof fetch!=='function')return;
+var go=fetch.bind(window);
+window.fetch=function(a,b){
+ var u=typeof a==='string'?a:(a&&a.url)||String(a||'');
+ if(u.indexOf('/api/bootstrap')<0||u.indexOf('insightsVi')>=0||!/tier=fast|keys=[^&]*insights/.test(u))return go(a,b);
+ return go(a,b).then(function(r){
+  if(!r||!r.ok)return r;
+  return Promise.all([r.clone().json(),go('/api/bootstrap?keys=insightsVi&public=1').then(function(x){return x.ok?x.json():null}).catch(function(){return null})])
+  .then(function(v){
+   var d=v[0],vi=v[1]&&v[1].data&&v[1].data.insightsVi,en=d&&d.data&&d.data.insights;
+   if(!(en&&vi&&vi.generatedAt&&vi.generatedAt===en.generatedAt))return r;
+   d.data.insights=vi;
+   var h=new Headers(r.headers);h.delete('content-length');h.delete('content-encoding');
+   return new Response(JSON.stringify(d),{status:r.status,statusText:r.statusText,headers:h});
+  }).catch(function(){return r});
+ });
+};
+}catch(e){}})();"""
+
 # Dải ghi nguồn. Chữ theo ngôn ngữ đang dùng (tiếng Anh khi ?lang=en hay khách đã chọn tiếng Anh).
 # Ẩn dải quảng cáo gói Pro của dự án gốc (src/components/ProBanner.ts): bản tự chạy không bán gói nào.
 AN_PRO = "<style>.pro-banner,.pro-banner-slot{display:none!important}</style>"
@@ -100,7 +127,7 @@ def tuy_bien(goc_html, commit):
     out = re.sub(r'(<meta property="og:site_name" content=")[^"]*"', rf'\1{TEN}"', out, count=1)
     ghi_chu = (f"<!-- {TEN}: bản tự chạy của World Monitor ({GOC}, AGPL-3.0), commit gốc {html.escape(commit)}. "
                f"Phần sửa: {MA_NGUON} -->\n")
-    mac_dinh = f'<script nonce="{NONCE}">{MAC_DINH}</script>\n'
+    mac_dinh = f'<script nonce="{NONCE}">{MAC_DINH}</script>\n<script nonce="{NONCE}">{INSIGHTS_VI}</script>\n'
     out = thay_mot(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + ghi_chu + mac_dinh + AN_PRO + "\n", out)
     dai = DAI.format(trang_chu=TRANG_CHU, goc=GOC, ma_nguon=MA_NGUON)
     dai_script = DAI_SCRIPT.replace("GOC", GOC).replace("NGUON", MA_NGUON)
