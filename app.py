@@ -106,6 +106,8 @@ READING_LINK_MAX = 2000
 READING_THUMB_NAME = re.compile(r"[0-9a-f]{32}\.jpg")
 # Bài bạn gắn sao trong app RSS. Chỉ trang /admin đọc file này, không hiện công khai.
 SITE_URL = terminal_card.SITE_URL
+# Bảng tin thế giới: bản tự chạy của World Monitor trên Mac mini, tên miền riêng (thư mục the-gioi/).
+THE_GIOI_URL = os.environ.get("THE_GIOI_URL", "https://the-gioi.hoangphucle.com/")
 TERMINAL_CLIENT = re.compile(r"^(curl|wget|httpie|xh)/", re.IGNORECASE)
 CHANGELOG = json.loads((BASE_DIR / "changelog.json").read_text(encoding="utf-8"))
 # Danh sách nguồn do app RSS xuất ra. Trang chỉ đọc.
@@ -1197,6 +1199,7 @@ def template_helpers():
         "has_public_files": has_public_files,
         "webring": webring,
         "visit_mark": visit_mark,
+        "the_gioi_url": THE_GIOI_URL,
     }
 
 

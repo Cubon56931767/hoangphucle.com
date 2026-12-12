@@ -1,0 +1,10 @@
+# Đặt cạnh docker-compose.yml của World Monitor (~/the-gioi/worldmonitor trên Mac mini).
+# Chỉ nghe ở máy (tunnel Cloudflare nối vào). dashboard.html đã tùy biến (tuy_bien.py) được chép vào
+# một image nhỏ dựng từ image gốc, vì máy ảo colima không gắn thư mục home của Mac nên không bind mount được.
+services:
+  worldmonitor:
+    image: worldmonitor-tuy-bien:local
+    build:
+      context: ./tuy-bien
+    ports: !override
+      - "127.0.0.1:${WM_PORT:-3000}:8080"

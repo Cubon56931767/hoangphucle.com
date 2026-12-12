@@ -38,6 +38,7 @@
   <a class="pt-chip pt-chip-nho" href="{{ url_for('lich_page') }}" title="Lịch sự kiện: cổ tức, đại hội cổ đông, Fed họp">Lịch sự kiện</a>
   <a class="pt-chip pt-chip-nho" href="{{ url_for('stock_compare') }}" title="So sánh 2 đến 3 mã cổ phiếu: giá cùng mốc 100 và chỉ số cạnh nhau">So sánh cổ phiếu</a>
   <a class="pt-chip pt-chip-nho" href="{{ url_for('stock_screen') }}" title="Lọc mọi mã theo P/E, P/B, ROE, cổ tức, vốn hoá">Bộ lọc cổ phiếu</a>
+  <a class="pt-chip pt-chip-nho" href="{{ the_gioi_url }}" title="Bảng tin thế giới: bản đồ sự kiện, thị trường toàn cầu, tin quốc tế (dựa trên World Monitor)">Tin thế giới</a>
 </nav>
 {% if moc_vi_mo %}{% include "_moc_vi_mo.html" %}{% endif %}
 <section id="theo-doi" class="board-section td-khung" data-gia="{{ url_for('watchlist_json') }}" hidden>

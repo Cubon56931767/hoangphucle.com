@@ -8,6 +8,7 @@
 <p class="meta"><a href="{{ url_for('asean_page') }}">So sánh ASEAN</a>: tăng trưởng, lạm phát, nợ công, FDI của Việt Nam đặt cạnh Thái Lan, Indonesia, Malaysia, Philippines, kèm dự báo của IMF.</p>
 {% if latest_analysis %}<p class="meta">Đọc kèm: <a href="{{ url_for('phan_tich_post', slug=latest_analysis.slug) }}">{{ latest_analysis.title }}</a> · <a href="{{ url_for('market_page') }}">Bảng giá thị trường</a></p>{% endif %}
 <p class="meta"><a href="{{ url_for('lich_page') }}">Lịch sự kiện</a> · <a href="{{ url_for('phan_ung_page') }}">Thị trường phản ứng thế nào sau khi Fed họp, công bố CPI</a></p>
+<p class="meta"><a href="{{ the_gioi_url }}">Bảng tin thế giới</a>: bản đồ sự kiện, giá thị trường toàn cầu và tin quốc tế cập nhật liên tục, dựa trên World Monitor.</p>
 {% if moc_vi_mo %}{% include "_moc_vi_mo.html" %}{% endif %}
 
 {% for section in sections %}

@@ -76,6 +76,8 @@ class MarketHeaderTests(SiteTestCase):
             ("/lich", "Lịch sự kiện: cổ tức, đại hội cổ đông, Fed họp", "Lịch sự kiện"),
             ("/thi-truong/so-sanh", "So sánh 2 đến 3 mã cổ phiếu: giá cùng mốc 100 và chỉ số cạnh nhau", "So sánh cổ phiếu"),
             ("/thi-truong/loc", "Lọc mọi mã theo P/E, P/B, ROE, cổ tức, vốn hoá", "Bộ lọc cổ phiếu"),
+            ("https://the-gioi.hoangphucle.com/",
+             "Bảng tin thế giới: bản đồ sự kiện, thị trường toàn cầu, tin quốc tế (dựa trên World Monitor)", "Tin thế giới"),
         ]
         for href, title, label in expected:
             with self.subTest(label=label):
