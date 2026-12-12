@@ -40,3 +40,5 @@
 /* Giao diện sáng "Studio" (bản A, bật bằng data-sang="a" trong static/site.js). Nạp sau cùng để thắng luật cũ. */
 @import "./themes/sang-chung.css";
 @import "./themes/sang-a.css";
+/* Trang chủ kiểu "thư xoè": dải thẻ nghiêng và cột chữ lớn. Sau cùng để thắng .tiles và .home-pt cũ. */
+@import "./pages/trang-chu-thu.css";

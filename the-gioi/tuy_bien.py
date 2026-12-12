@@ -73,10 +73,11 @@ DAI_SCRIPT = r"""(function(){function f(){var s=document.getElementById('hpl-chu
 var q=new URLSearchParams(location.search).get('lang'),l=q||localStorage.getItem('wm-locale-explicit')||'vi';
 if(l.indexOf('vi')!==0)s.innerHTML=' &middot; Unofficial self-hosted copy based on <a href="GOC" style="color:inherit">World Monitor</a> (AGPL-3.0) &middot; <a href="NGUON" style="color:inherit">source</a>';}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();
-function ten(){var q=new URLSearchParams(location.search).get('lang'),l=q||localStorage.getItem('wm-locale-explicit')||'vi',
+function ten(){var l=document.documentElement.lang||new URLSearchParams(location.search).get('lang')||'vi',
 m=l.indexOf('vi')===0?'Bảng tin thế giới | hoangphucle.com':'World dashboard | hoangphucle.com (based on World Monitor)';
 if(document.title!==m&&/World Monitor/.test(document.title))document.title=m;}
-ten();new MutationObserver(ten).observe(document.head,{childList:true,subtree:true,characterData:true});})();"""
+ten();new MutationObserver(ten).observe(document.head,{childList:true,subtree:true,characterData:true});
+new MutationObserver(ten).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();"""
 
 
 def thay_mot(pattern, repl, text, flags=0):

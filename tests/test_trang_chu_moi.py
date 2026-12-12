@@ -112,16 +112,16 @@ class HeroButtonTests(HomeAnalysisCase):
 
 
 class SectionTests(HomeAnalysisCase):
-    def test_three_newest_public_posts_no_draft(self):
+    def test_newest_public_posts_no_draft(self):
         self.four_posts_and_a_draft()
         html = self.home()
         section = self.section(html)
         self.assertIsNotNone(section)
         self.assertIn('<h2 id="home-pt-ten">Phân tích mới</h2>', section)
         titles = [link["text"] for link in anchors(section) if "/phan-tich/" in link["attrs"]["href"]]
-        self.assertEqual(titles, ["Bài bốn", "Bài ba", "Bài hai"])
-        self.assertEqual(section.count('<li class="hub-card home-pt-the'), 3)
-        self.assertNotIn("Bài một", section)
+        self.assertEqual(titles, ["Bài bốn", "Bài ba", "Bài hai", "Bài một"])
+        self.assertEqual(section.count('<li class="hub-card home-pt-the'), 4)
+        self.assertIn('<p class="home-pt-so" aria-hidden="true">12.11</p>', section)
         self.assertNotIn("Bản nháp", html)
         self.assertNotIn("2026-11-14-ban-nhap", html)
 

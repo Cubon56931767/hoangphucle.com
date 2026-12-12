@@ -1,0 +1,354 @@
+/* ==========================================================================
+   Trang chủ, hai khối trình bày kiểu "thư xoè" (templates/home.html)
+   - "Phân tích mới": dải thẻ nằm ngang, mỗi thẻ hơi nghiêng và chồng lên thẻ bên cạnh, màu theo loại bài,
+     ngày lớn kiểu "11.12" ở đầu thẻ. Rê chuột hay Tab tới một thẻ thì thẻ đó thẳng lại, nổi lên trên cùng.
+     Điện thoại vuốt ngang (cuộn có nam châm).
+   - "Hôm nay bạn muốn xem gì?": cột chữ lớn. Chữ đang chọn phóng to, chữ kế bên nhỏ dần,
+     hai thẻ xem trước xoè ra hai bên (từ 56rem trở lên). Điện thoại: chữ kèm một dòng mô tả, không xoè.
+   Nạp sau cùng để thắng luật cũ của .tiles và .home-pt. Luật có [data-theme="light"] được dem.mjs chép sang Studio Đêm.
+   Máy bật giảm chuyển động: không nghiêng, không chuyển động.
+   ========================================================================== */
+
+/* ---------- Phân tích mới: dải thẻ nghiêng ---------- */
+
+.home-pt .home-pt-list {
+  display: flex;
+  gap: 0;
+  margin: 0 -16px;
+  padding: 26px 16px 34px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 16px;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.home-pt .home-pt-list:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-m);
+}
+
+.home-pt .home-pt-list > .home-pt-the {
+  --nghieng: -2.4deg;
+  --lech: 0px;
+  flex: 0 0 clamp(232px, 64vw, 268px);
+  min-height: 300px;
+  margin-left: -26px;
+  padding: 18px 18px 16px;
+  border-radius: 22px;
+  scroll-snap-align: start;
+  transform: translateY(var(--lech)) rotate(var(--nghieng));
+  transform-origin: 50% 85%;
+  z-index: 1;
+  box-shadow: 0 12px 30px -14px rgba(20, 16, 40, 0.35);
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.home-pt .home-pt-list > .home-pt-the:first-child {
+  margin-left: 0;
+}
+
+/* Thẻ mới hơn (bên trái) nằm trên thẻ cũ hơn. */
+.home-pt .home-pt-list > .home-pt-the:nth-child(1) { z-index: 6; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(2) { z-index: 5; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(3) { z-index: 4; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(4) { z-index: 3; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(5) { z-index: 2; }
+
+.home-pt .home-pt-list > .home-pt-the:nth-child(3n + 2) { --nghieng: 1.8deg; --lech: 10px; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(3n + 3) { --nghieng: -1deg; --lech: 4px; }
+
+.home-pt .home-pt-list > .home-pt-the:hover,
+.home-pt .home-pt-list > .home-pt-the:focus-within {
+  z-index: 20;
+  transform: translateY(-8px) rotate(0deg);
+  box-shadow: 0 24px 48px -18px rgba(20, 16, 40, 0.45);
+}
+
+/* Ngày lớn ở đầu thẻ, như con dấu trên phong thư. */
+.home-pt .home-pt-so {
+  margin: 0 0 0.9rem;
+  color: var(--pt-mau, var(--accent));
+  font-family: var(--font-mono);
+  font-size: clamp(2.2rem, 7vw, 2.8rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+
+:root .home-pt .home-pt-the h3.home-pt-tieu-de {
+  font-size: 1.08rem;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.home-pt .home-pt-tom-tat {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Studio: mỗi thẻ một màu theo loại bài, đậm hơn bản cũ để dải thẻ đọc ra từng lá thư. */
+html[data-theme="light"][data-sang] .home-pt .home-pt-list > .home-pt-the {
+  background:
+    radial-gradient(130% 70% at 0% 0%, color-mix(in srgb, var(--pt-mau) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pt-mau) 10%, #ffffff), #ffffff);
+  border-color: color-mix(in srgb, var(--pt-mau) 35%, rgba(0, 0, 0, 0.08));
+}
+
+/* ---------- Hôm nay bạn muốn xem gì?: cột chữ lớn ---------- */
+
+.tiles.chon {
+  display: block;
+  position: relative;
+  margin: 56px 0 26px;
+  padding: 44px 0 36px;
+  text-align: center;
+  grid-template-columns: none;
+}
+
+.chon-dau {
+  max-width: 44rem;
+  margin: 0 auto 1.6rem;
+}
+
+.chon-nhan {
+  margin: 0 0 0.4rem;
+  color: var(--accent);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:root .chon h2#chon-ten {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 5vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+
+/* Gạch dưới tự vẽ (wow.ts) nằm giữa như tiêu đề. */
+.chon .wow-line::after {
+  margin-inline: auto;
+}
+
+.chon-mo-ta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.chon-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chon-muc {
+  position: static;
+  transition: opacity 0.2s;
+}
+
+:root .chon a.chon-chu {
+  display: inline-block;
+  padding: 0.12em 0.4em;
+  color: var(--fg-2, var(--muted));
+  font-size: clamp(1.45rem, 3.4vw, 1.95rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color 0.2s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.chon-dong {
+  margin: -0.1rem 0 0.7rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Thẻ xem trước: ẩn trên điện thoại. */
+.chon-xem {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .chon-dong {
+    display: none;
+  }
+
+  .chon-list {
+    gap: 0;
+  }
+
+  /* Chữ đang chọn phóng to, hai chữ kế bên vừa, còn lại nhỏ và mờ. */
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc {
+    opacity: 0.5;
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc a.chon-chu {
+    transform: scale(0.9);
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:has(+ .chon-muc:is(:hover, :focus-within)),
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:is(:hover, :focus-within) + .chon-muc {
+    opacity: 0.8;
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:has(+ .chon-muc:is(:hover, :focus-within)) a.chon-chu,
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:is(:hover, :focus-within) + .chon-muc a.chon-chu {
+    transform: scale(1);
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:is(:hover, :focus-within) {
+    opacity: 1;
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:is(:hover, :focus-within) a.chon-chu {
+    transform: scale(1.22);
+  }
+
+  :root .chon .chon-muc:is(:hover, :focus-within) a.chon-chu {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Hai thẻ xoè ra hai bên, canh giữa theo chiều dọc của cả cột. */
+  .chon-xem {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    top: 0;
+    pointer-events: none;
+  }
+
+  .chon-the {
+    position: absolute;
+    top: 50%;
+    width: min(250px, 24%);
+    padding: 16px 18px;
+    border: 1px solid var(--line-2);
+    border-radius: 20px;
+    background: var(--bg-2);
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    box-shadow: 0 18px 40px -20px rgba(20, 16, 40, 0.4);
+    transition:
+      opacity 0.2s,
+      transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 0.26s;
+  }
+
+  .chon-the-trai {
+    left: 2%;
+    transform: translate(30px, -50%) rotate(0deg) scale(0.94);
+  }
+
+  .chon-the-phai {
+    right: 2%;
+    transform: translate(-30px, -50%) rotate(0deg) scale(0.94);
+  }
+
+  .chon-muc:is(:hover, :focus-within) .chon-the {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 0.2s,
+      transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s;
+  }
+
+  .chon-muc:is(:hover, :focus-within) .chon-the-trai {
+    transform: translate(0, -50%) rotate(-4deg) scale(1);
+  }
+
+  .chon-muc:is(:hover, :focus-within) .chon-the-phai {
+    transform: translate(0, -50%) rotate(3.5deg) scale(1);
+  }
+}
+
+.chon-the-nhan {
+  margin: 0 0 0.45rem;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.chon-the-tieu-de {
+  margin: 0 0 0.35rem;
+  color: var(--bright);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.chon-the-chu {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.chon-the .tile-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+/* Studio: nền dải màu nhạt cho cả khối, như một mục riêng giữa trang. */
+html[data-theme="light"][data-sang] .tiles.chon {
+  border: 1px solid rgba(80, 60, 140, 0.08);
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 70% at 88% 8%, rgba(167, 139, 250, 0.18), transparent 70%),
+    radial-gradient(55% 60% at 6% 92%, rgba(251, 191, 36, 0.14), transparent 70%),
+    rgba(255, 255, 255, 0.6);
+}
+
+html[data-theme="light"][data-sang] .chon-the {
+  border-color: rgba(80, 60, 140, 0.12);
+  background: #ffffff;
+}
+
+html[data-theme="light"][data-sang] main .chon a.chon-chu {
+  color: #4a4658;
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] main .chon .chon-muc:is(:hover, :focus-within) a.chon-chu {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-pt .home-pt-list > .home-pt-the,
+  .home-pt .home-pt-list > .home-pt-the:hover,
+  .home-pt .home-pt-list > .home-pt-the:focus-within {
+    transform: none;
+    transition: none;
+  }
+
+  .chon-muc,
+  .chon-the,
+  :root .chon a.chon-chu {
+    transition: none;
+  }
+}

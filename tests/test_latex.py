@@ -391,6 +391,20 @@ class LatexCase(LatexCoSo):
         x = self.client.get(f"/latex/api/{du_an}/synctex/xuoi?tep=build/sections/1.tex&dong=1").get_json()
         self.assertEqual(x.get("trang"), 1, x)
 
+    def test_nhat_ky_khong_di_theo_lien_ket(self):
+        self.dang_ky()
+        du_an = self.tao()
+        bi_mat = site.DB_PATH.parent / "bi-mat-env"
+        bi_mat.write_text("KHOA=MATKHAUBIMAT")
+        thu_muc = lx.THU_MUC_DICH / str(du_an)
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        (thu_muc / ".log-gan-nhat.txt").symlink_to(bi_mat)
+        nhat_ky = self.client.get(f"/latex/api/{du_an}/nhat-ky").get_json()["nhat_ky"]
+        self.assertNotIn("MATKHAUBIMAT", nhat_ky)
+        lx._ghi_moi(thu_muc / ".log-gan-nhat.txt", "nhat ky moi")
+        self.assertEqual(bi_mat.read_text(), "KHOA=MATKHAUBIMAT")
+        self.assertFalse((thu_muc / ".log-gan-nhat.txt").is_symlink())
+
     @unittest.skipUnless(CO_TEX, "máy này chưa có bộ dịch LaTeX")
     def test_khong_doc_duoc_file_ngoai_du_an(self):
         """openin_any=p: \\input đường dẫn tuyệt đối bị chặn (ngoài vùng cách ly của macOS còn chặn thêm)."""
@@ -575,6 +589,27 @@ class LatexPhanLoiCase(unittest.TestCase):
         self.assertNotIn("R2_BACKUP_KEY", env)
         self.assertEqual(env["openin_any"], "p")
         self.assertEqual(env["shell_escape"], "f")
+
+    def test_don_lien_ket_xoa_lien_ket_tuong_trung_va_cung(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as ngoai, tempfile.TemporaryDirectory() as tm:
+            bi_mat = Path(ngoai, ".env")
+            bi_mat.write_text("KHOA=bi-mat")
+            Path(tm, "main.tex").write_text("x")
+            (Path(tm) / ".log-gan-nhat.txt").symlink_to(bi_mat)
+            os.link(bi_mat, Path(tm, "main.log"))
+            Path(tm, "con").mkdir()
+            (Path(tm) / "thu-muc-gia").symlink_to(ngoai, target_is_directory=True)
+            self.assertEqual(latex_dich.don_lien_ket(tm), 3)
+            self.assertEqual(sorted(p.name for p in Path(tm).iterdir()), ["con", "main.tex"])
+            self.assertEqual(bi_mat.read_text(), "KHOA=bi-mat")
+            self.assertTrue(latex_dich.la_tep_thuong(Path(tm, "main.tex")))
+
+    def test_lualatex_tat_mac_dinh(self):
+        with mock.patch.object(latex_dich, "trinh_dang_co", return_value=("latexmk", "/usr/bin/latexmk")):
+            with self.assertRaises(latex_dich.LoiDich):
+                latex_dich.dich("/tmp", "main.tex", "lualatex", 5, environ={})
 
     def test_khong_cach_ly_thi_khong_dich(self):
         with mock.patch.object(latex_dich.sys, "platform", "linux"), mock.patch.object(latex_dich.shutil, "which", return_value=None):

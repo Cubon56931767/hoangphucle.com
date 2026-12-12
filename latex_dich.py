@@ -5,6 +5,10 @@ Ai có tài khoản cũng gửi được mã LaTeX tới đây, nên mỗi lần
   không đọc được thư mục nhà (nơi có .env, dữ liệu trang), trừ thư mục dịch và bộ TeX. Trên Linux dùng bwrap nếu có.
   Không có cách ly thì không dịch, trừ khi .env ghi TEX_KHONG_CACH_LY=1 (chỉ để thử trên máy riêng).
 - Lệnh shell trong LaTeX (\\write18) luôn tắt; openin_any=p và openout_any=p chặn đọc, ghi đường dẫn tuyệt đối.
+- LuaLaTeX tắt mặc định (bật lại bằng TEX_CHO_LUA=1 trong .env): mã Lua trong tài liệu vẫn gọi được lfs.link, io.open
+  dù đã tắt shell escape, tức là tạo được liên kết tượng trưng hay liên kết cứng trỏ ra ngoài thư mục dịch.
+- Trước và sau mỗi lần dịch, mọi liên kết tượng trưng và file có liên kết cứng trong thư mục dịch bị xoá (don_lien_ket),
+  để phần chạy ngoài vùng cách ly (trang web) không bao giờ đọc hay ghi xuyên qua chúng.
 - latexmk chạy với -norc: không đọc file cấu hình latexmkrc (file đó là mã Perl, ai gửi cũng chạy được).
 - Môi trường sạch: không truyền biến nào của trang (khoá, mật khẩu trong .env) sang tiến trình dịch.
 - Giới hạn thời gian (TEX_GIAY, mặc định 60 giây), CPU, cỡ file ghi ra. Quá giờ thì giết cả nhóm tiến trình.
@@ -22,6 +26,7 @@ import re
 import resource
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -179,6 +184,43 @@ def moi_truong_sach(thu_muc_dich, duong_trinh, environ=None):
     return sach
 
 
+def cho_lua(environ=None):
+    environ = os.environ if environ is None else environ
+    return environ.get("TEX_CHO_LUA", "") == "1"
+
+
+def don_lien_ket(thu_muc):
+    """Xoá mọi liên kết tượng trưng và file có hơn một liên kết cứng trong thu_muc (không đi theo liên kết).
+    Trả về số mục đã xoá."""
+    so = 0
+    for goc, cac_thu_muc, cac_tep in os.walk(thu_muc, followlinks=False):
+        for ten in list(cac_thu_muc) + cac_tep:
+            duong = os.path.join(goc, ten)
+            try:
+                st = os.lstat(duong)
+            except OSError:
+                continue
+            if stat.S_ISLNK(st.st_mode) or (stat.S_ISREG(st.st_mode) and st.st_nlink > 1) or not (
+                    stat.S_ISREG(st.st_mode) or stat.S_ISDIR(st.st_mode)):
+                try:
+                    os.unlink(duong)
+                    so += 1
+                except OSError:
+                    pass
+                if ten in cac_thu_muc:
+                    cac_thu_muc.remove(ten)
+    return so
+
+
+def la_tep_thuong(duong):
+    """File thường, không phải liên kết tượng trưng, chỉ một liên kết cứng."""
+    try:
+        st = os.lstat(duong)
+    except OSError:
+        return False
+    return stat.S_ISREG(st.st_mode) and st.st_nlink == 1
+
+
 def lenh_dich(trinh, duong_trinh, tep_chinh, trinh_bien):
     if trinh == "latexmk":
         co = {"pdflatex": "-pdf", "xelatex": "-xelatex", "lualatex": "-lualatex"}.get(trinh_bien, "-pdf")
@@ -203,7 +245,11 @@ def dich(thu_muc_dich, tep_chinh, trinh_bien="pdflatex", giay=None, environ=None
     trinh, duong_trinh = trinh_dang_co(environ)
     if not trinh:
         raise LoiDich("Máy chủ chưa cài bộ dịch LaTeX.")
+    if trinh == "latexmk" and trinh_bien == "lualatex" and not cho_lua(environ):
+        raise LoiDich("LuaLaTeX đang tạm tắt trên máy chủ vì lý do an toàn. Chọn XeLaTeX (cũng hỗ trợ fontspec, "
+                      "tiếng Việt) trong Cài đặt rồi dịch lại nhé.")
     thu_muc_dich = Path(thu_muc_dich)
+    don_lien_ket(thu_muc_dich)
     goc = Path(tep_chinh).stem
     thu_muc_ra = noi_ra(thu_muc_dich, tep_chinh)
     for cu in (f"{goc}.pdf",):
@@ -225,9 +271,11 @@ def dich(thu_muc_dich, tep_chinh, trinh_bien="pdflatex", giay=None, environ=None
         giet(tien_trinh)
         ra, _ = tien_trinh.communicate()
     da_chay = round(time.monotonic() - bat_dau, 2)
+    # Tiến trình dịch đã dừng hẳn: dọn liên kết nó có thể đã tạo trước khi trang đọc bất cứ thứ gì trong thư mục.
+    don_lien_ket(thu_muc_dich)
     log_tep = thu_muc_ra / f"{goc}.log"
     log = ""
-    if log_tep.is_file() and not log_tep.is_symlink():
+    if la_tep_thuong(log_tep):
         with open(log_tep, "rb") as f:
             log = f.read(LOG_TOI_DA).decode("utf-8", "replace")
     if not log:
@@ -235,7 +283,7 @@ def dich(thu_muc_dich, tep_chinh, trinh_bien="pdflatex", giay=None, environ=None
     elif trinh == "tectonic" and ra:
         log = ra[:20000].decode("utf-8", "replace") + "\n" + log
     pdf = thu_muc_ra / f"{goc}.pdf"
-    co_pdf = pdf.is_file() and not pdf.is_symlink() and 0 < pdf.stat().st_size <= PDF_TOI_DA
+    co_pdf = la_tep_thuong(pdf) and 0 < pdf.stat().st_size <= PDF_TOI_DA
     return {
         "ok": co_pdf and not het_gio,
         "pdf": pdf if co_pdf and not het_gio else None,

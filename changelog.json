@@ -1,4 +1,5 @@
 [
+  {"date": "2026-12-13", "text": "Trang chủ có hai khối mới. Phân tích mới là một dải thẻ nghiêng chồng lên nhau, mỗi thẻ một màu theo loại bài và có ngày đăng in lớn, trên điện thoại vuốt ngang để xem tới sáu bài. Các ô lớn được thay bằng cột chữ \"Hôm nay bạn muốn xem gì?\": rê chuột vào một chữ thì chữ đó phóng to và hai thẻ xem trước xoè ra hai bên."},
   {"date": "2026-12-11", "text": "Retirement lab có giao diện mới, sáng hoặc tối tuỳ bạn chọn. Thanh tuổi ở đầu trang kéo được bằng tay để đổi tuổi nhận lương hưu, tuổi về hưu hay tuổi sống tới. Mỗi ví dụ có thêm phần giải thích cách đọc biểu đồ và số liệu lấy từ đâu, biểu đồ chạm vào trên điện thoại cũng xem được số."},
   {"date": "2026-12-11", "text": "Khu trang khách nhận được trang nhiều file. Trang đầu tiên là Retirement lab: các ví dụ tương tác cho bài kế hoạch hưu trí, có giá cuối tháng thật của các mã VN30, máy chủ cập nhật mỗi ngày sau giờ đóng cửa."},
   {"date": "2026-12-11", "text": "Trang hiện ra nhanh hơn: phần lớn mã của trang chạy sau khi chữ đã hiện. Giao diện sáng hay tối bạn đã chọn vẫn đúng ngay từ đầu, không nháy màu khi tải trang."},

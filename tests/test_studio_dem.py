@@ -20,7 +20,7 @@ class StyleSheetTests(unittest.TestCase):
         self.assertIn("Studio Đêm:", self.css)
         self.assertGreater(self.css.count(SCOPE), 500)
         # Bản sáng vẫn nguyên: luật sáng không bị đổi thành luật tối.
-        self.assertGreater(self.css.count('html[data-theme="light"][data-sang="a"]'), 100)
+        self.assertGreater(self.css.count('html[data-theme="light"][data-sang="a"]'), 80)  # sau khi bỏ luật của các ô cũ ở trang chủ (12/2026)
 
     def test_hand_tuned_palette_comes_last_and_beats_generated_tokens(self):
         hand = self.css.rindex("/* --- ./themes/dem-a.css --- */")

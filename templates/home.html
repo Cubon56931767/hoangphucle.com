@@ -117,9 +117,10 @@
     <h2 id="home-pt-ten">Phân tích mới</h2>
     <a class="more-link" href="{{ url_for('phan_tich_page') }}">Xem tất cả bài phân tích</a>
   </div>
-  <ol class="home-pt-list">
+  <ol class="home-pt-list" tabindex="0" aria-label="Các bài phân tích mới, vuốt ngang để xem thêm">
     {% for post in analysis %}
     <li class="hub-card home-pt-the pt-loai-{{ post.kind }}">
+      <p class="home-pt-so" aria-hidden="true">{{ post.date.strftime('%d.%m') }}</p>
       <p class="pt-nhan-dong home-pt-nhan"><span class="pt-nhan pt-nhan-{{ post.kind }}"{% if post.lang != 'vi' %} lang="{{ post.lang }}"{% endif %}>{{ post.kind_name }}</span> <time class="home-pt-ngay" datetime="{{ post.date.isoformat() }}">{{ post.date.strftime('%d/%m/%Y') }}</time></p>
       <h3 class="pt-muc-tieu-de home-pt-tieu-de"><a href="{{ url_for('phan_tich_post', slug=post.slug) }}"{% if post.lang != 'vi' %} hreflang="{{ post.lang }}" lang="{{ post.lang }}"{% endif %}>{{ post.title }}</a></h3>
       <p class="home-pt-tom-tat"{% if post.lang != 'vi' %} lang="{{ post.lang }}"{% endif %}>{{ post.summary }}</p>
@@ -149,16 +150,33 @@
     <li><span class="fact-key">09/2027</span><span>Đang chuẩn bị nhập học thạc sĩ Tài chính (MSc Finance) ở Anh.{% if has_rows('applications') %} <a href="{{ url_for('du_hoc_page') }}">Xem các trường đã nộp</a>.{% endif %}{% if countdown.enrol %} <span class="fact-count" data-count>{{ countdown.enrol }}</span>{% endif %}</span></li>
   </ul>
 </section>
-{# Các ô lớn, học cách Apple.com giới thiệu từng sản phẩm: dòng nhỏ, tiêu đề to, link "›". #}
-<section class="tiles" aria-label="Các phần chính của trang">
-  {% for tile in tiles %}
-  <article class="tile tile-{{ tile.key }}{% if loop.first %} tile-wide{% endif %}">
-    <p class="eyebrow">{{ tile.eyebrow }}</p>
-    <h2 class="tile-title">{{ tile.title }}</h2>
-    <p class="tile-text">{{ tile.text }}</p>
-    <p class="tile-links">{% for label, url in tile.links %}<a class="more-link" href="{{ url }}">{{ label }}</a>{% endfor %}</p>
-  </article>
-  {% endfor %}
+{# "Hôm nay bạn muốn xem gì?": mỗi phần chính của trang là một chữ lớn. Rê chuột hay dùng phím Tab tới một chữ thì
+   chữ đó phóng to, chữ bên cạnh nhỏ dần, và hai thẻ xem trước xoè ra hai bên (máy tính). Điện thoại: chữ kèm một dòng mô tả. #}
+<section class="tiles chon" aria-labelledby="chon-ten">
+  <div class="chon-dau">
+    <p class="chon-nhan">Lối tắt</p>
+    <h2 id="chon-ten">Hôm nay bạn muốn xem gì?</h2>
+    <p class="chon-mo-ta">Từ bảng giá đang chạy tới một khung giờ để nói chuyện. Chọn một chữ để bắt đầu.</p>
+  </div>
+  <ul class="chon-list">
+    {% for tile in tiles %}
+    <li class="chon-muc tile-{{ tile.key }}">
+      <a class="chon-chu" href="{{ tile.links[0][1] }}">{{ tile.eyebrow }}</a>
+      <p class="chon-dong">{{ tile.title }}</p>
+      <div class="chon-xem">
+        <div class="chon-the chon-the-trai" aria-hidden="true">
+          <p class="chon-the-nhan">{{ tile.eyebrow }}</p>
+          <p class="chon-the-tieu-de">{{ tile.title }}</p>
+          <p class="chon-the-chu">{{ tile.text }}</p>
+        </div>
+        <div class="chon-the chon-the-phai">
+          <p class="chon-the-nhan">Đi tới</p>
+          <p class="tile-links">{% for label, url in tile.links %}<a class="more-link" href="{{ url }}">{{ label }}</a>{% endfor %}</p>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
 </section>
 <section class="fresh">
   <div class="fresh-col">

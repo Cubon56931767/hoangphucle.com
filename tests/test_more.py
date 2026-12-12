@@ -403,7 +403,8 @@ class AppleLayoutTests(SiteTestCase):
 
     def test_home_tiles_only_show_pages_with_content(self):
         html = self.client.get("/").get_data(as_text=True)
-        self.assertIn('class="tile tile-market tile-wide"', html)
+        self.assertIn('class="chon-muc tile-market"', html)
+        self.assertIn('<a class="chon-chu" href="/thi-truong">Thị trường</a>', html)
         self.assertIn('class="more-link" href="/thi-truong"', html)
         self.assertNotIn("tile-cv", html)
         run_sql("INSERT INTO cv_entries (section, title) VALUES ('Học vấn', 'Thử')")

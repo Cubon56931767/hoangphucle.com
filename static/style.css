@@ -17619,140 +17619,6 @@ html[data-theme="light"][data-sang="a"] .hub-value {
   letter-spacing: -0.01em;
 }
 
-/* --- Ô lớn ở trang chủ: kính trắng, quầng màu khu vực ở góc, hình SVG nhỏ chuyển động --- */
-
-html[data-theme="light"][data-sang="a"] .tiles {
-  gap: 1.1rem;
-}
-
-html[data-theme="light"][data-sang="a"] .tile {
-  --t: var(--accent);
-  position: relative;
-  overflow: hidden;
-  justify-content: flex-start;
-  min-height: 15.5rem;
-  padding: 1.9rem 1.8rem 1.7rem;
-  text-align: left;
-}
-
-html[data-theme="light"][data-sang="a"] .tiles > .tile {
-  background:
-    radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--t) 16%, transparent), transparent 70%),
-    radial-gradient(60% 70% at 0% 100%, color-mix(in srgb, var(--t) 7%, transparent), transparent 70%),
-    rgba(255, 255, 255, 0.74);
-}
-
-html[data-theme="light"][data-sang="a"] .tile-market { --t: #0369a1; }
-html[data-theme="light"][data-sang="a"] .tile-garden { --t: #4d7c0f; }
-html[data-theme="light"][data-sang="a"] .tile-cv { --t: #9a4a08; }
-html[data-theme="light"][data-sang="a"] .tile-library { --t: #9a3412; }
-html[data-theme="light"][data-sang="a"] .tile-meet { --t: #7e22ce; }
-html[data-theme="light"][data-sang="a"] .tile-search { --t: #4338ca; }
-
-html[data-theme="light"][data-sang="a"] .tile .eyebrow {
-  align-self: flex-start;
-  margin-bottom: 0.9rem;
-  background: color-mix(in srgb, var(--t) 11%, #ffffff);
-  color: var(--t);
-}
-
-html[data-theme="light"][data-sang="a"] .tile .eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 0.45rem;
-  height: 0.45rem;
-  margin-right: 0.45rem;
-  border-radius: 50%;
-  background: currentColor;
-  vertical-align: 0.08em;
-}
-
-html[data-theme="light"][data-sang="a"] .tile-title {
-  max-width: 22ch;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
-
-html[data-theme="light"][data-sang="a"] .tile-text {
-  max-width: 28rem;
-  margin-left: 0;
-  color: var(--fg-2);
-}
-
-html[data-theme="light"][data-sang="a"] .tile-links {
-  justify-content: flex-start;
-  margin-top: auto;
-}
-
-html[data-theme="light"][data-sang="a"] .tile .more-link {
-  color: var(--t);
-}
-
-html[data-theme="light"][data-sang="a"] .tile:hover {
-  box-shadow: var(--s-shadow-hover), 0 0 0 1px color-mix(in srgb, var(--t) 28%, transparent);
-}
-
-html[data-theme="light"][data-sang="a"] .tile-wide .tile-title {
-  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
-}
-
-html[data-theme="light"][data-sang="a"] .tile .sang-art {
-  display: block;
-  position: absolute;
-  right: 1.1rem;
-  bottom: 1rem;
-  z-index: -1;
-  width: 9.5rem;
-  height: auto;
-  color: var(--t);
-  opacity: 0.9;
-  pointer-events: none;
-}
-
-html[data-theme="light"][data-sang="a"] .tile.co-sang-art {
-  isolation: isolate;
-}
-
-html[data-theme="light"][data-sang="a"] .tile.co-sang-art:not(.tile-wide) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto auto 1fr;
-  align-content: start;
-  column-gap: 1rem;
-}
-
-html[data-theme="light"][data-sang="a"] .tile.co-sang-art:not(.tile-wide) > * {
-  grid-column: 1 / -1;
-}
-
-html[data-theme="light"][data-sang="a"] .tile.co-sang-art:not(.tile-wide) > .tile-links {
-  grid-column: 1;
-  grid-row: 4;
-  align-self: end;
-}
-
-html[data-theme="light"][data-sang="a"] .tile.co-sang-art:not(.tile-wide) > .sang-art {
-  position: static;
-  grid-column: 2;
-  grid-row: 4;
-  align-self: end;
-  z-index: auto;
-  width: 7.5rem;
-  margin: 0.4rem -0.2rem -0.2rem 0;
-  opacity: 0.9;
-}
-
-html[data-theme="light"][data-sang="a"] .tile-wide .sang-art {
-  width: 14rem;
-}
-
-@media (max-width: 40rem) {
-  html[data-theme="light"][data-sang="a"] .tile .sang-art {
-    width: 7rem;
-    opacity: 0.55;
-  }
-}
-
 html[data-theme="light"][data-sang="a"] .sang-art-duong,
 html[data-theme="light"][data-sang="a"] .sang-art-duong-tron {
   fill: none;
@@ -17975,6 +17841,342 @@ html[data-theme="light"][data-sang="a"] .wow-progress {
   }
 }
 
+/* --- ./pages/trang-chu-thu.css --- */
+
+/* ---------- Phân tích mới: dải thẻ nghiêng ---------- */
+
+.home-pt .home-pt-list {
+  display: flex;
+  gap: 0;
+  margin: 0 -16px;
+  padding: 26px 16px 34px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 16px;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.home-pt .home-pt-list:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-m);
+}
+
+.home-pt .home-pt-list > .home-pt-the {
+  --nghieng: -2.4deg;
+  --lech: 0px;
+  flex: 0 0 clamp(232px, 64vw, 268px);
+  min-height: 300px;
+  margin-left: -26px;
+  padding: 18px 18px 16px;
+  border-radius: 22px;
+  scroll-snap-align: start;
+  transform: translateY(var(--lech)) rotate(var(--nghieng));
+  transform-origin: 50% 85%;
+  z-index: 1;
+  box-shadow: 0 12px 30px -14px rgba(20, 16, 40, 0.35);
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.home-pt .home-pt-list > .home-pt-the:first-child {
+  margin-left: 0;
+}
+
+.home-pt .home-pt-list > .home-pt-the:nth-child(1) { z-index: 6; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(2) { z-index: 5; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(3) { z-index: 4; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(4) { z-index: 3; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(5) { z-index: 2; }
+
+.home-pt .home-pt-list > .home-pt-the:nth-child(3n + 2) { --nghieng: 1.8deg; --lech: 10px; }
+.home-pt .home-pt-list > .home-pt-the:nth-child(3n + 3) { --nghieng: -1deg; --lech: 4px; }
+
+.home-pt .home-pt-list > .home-pt-the:hover,
+.home-pt .home-pt-list > .home-pt-the:focus-within {
+  z-index: 20;
+  transform: translateY(-8px) rotate(0deg);
+  box-shadow: 0 24px 48px -18px rgba(20, 16, 40, 0.45);
+}
+
+.home-pt .home-pt-so {
+  margin: 0 0 0.9rem;
+  color: var(--pt-mau, var(--accent));
+  font-family: var(--font-mono);
+  font-size: clamp(2.2rem, 7vw, 2.8rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+:root .home-pt .home-pt-the h3.home-pt-tieu-de {
+  font-size: 1.08rem;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.home-pt .home-pt-tom-tat {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+html[data-theme="light"][data-sang] .home-pt .home-pt-list > .home-pt-the {
+  background:
+    radial-gradient(130% 70% at 0% 0%, color-mix(in srgb, var(--pt-mau) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pt-mau) 10%, #ffffff), #ffffff);
+  border-color: color-mix(in srgb, var(--pt-mau) 35%, rgba(0, 0, 0, 0.08));
+}
+
+/* ---------- Hôm nay bạn muốn xem gì?: cột chữ lớn ---------- */
+
+.tiles.chon {
+  display: block;
+  position: relative;
+  margin: 56px 0 26px;
+  padding: 44px 0 36px;
+  text-align: center;
+  grid-template-columns: none;
+}
+
+.chon-dau {
+  max-width: 44rem;
+  margin: 0 auto 1.6rem;
+}
+
+.chon-nhan {
+  margin: 0 0 0.4rem;
+  color: var(--accent);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:root .chon h2#chon-ten {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 5vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.chon .wow-line::after {
+  margin-inline: auto;
+}
+
+.chon-mo-ta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.chon-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chon-muc {
+  position: static;
+  transition: opacity 0.2s;
+}
+
+:root .chon a.chon-chu {
+  display: inline-block;
+  padding: 0.12em 0.4em;
+  color: var(--fg-2, var(--muted));
+  font-size: clamp(1.45rem, 3.4vw, 1.95rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color 0.2s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.chon-dong {
+  margin: -0.1rem 0 0.7rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.chon-xem {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .chon-dong {
+    display: none;
+  }
+
+  .chon-list {
+    gap: 0;
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc {
+    opacity: 0.5;
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc a.chon-chu {
+    transform: scale(0.9);
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:has(+ .chon-muc:is(:hover, :focus-within)),
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:is(:hover, :focus-within) + .chon-muc {
+    opacity: 0.8;
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:has(+ .chon-muc:is(:hover, :focus-within)) a.chon-chu,
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:is(:hover, :focus-within) + .chon-muc a.chon-chu {
+    transform: scale(1);
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:is(:hover, :focus-within) {
+    opacity: 1;
+  }
+
+  .chon-list:has(.chon-muc:hover, .chon-muc:focus-within) .chon-muc:is(:hover, :focus-within) a.chon-chu {
+    transform: scale(1.22);
+  }
+
+  :root .chon .chon-muc:is(:hover, :focus-within) a.chon-chu {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .chon-xem {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    top: 0;
+    pointer-events: none;
+  }
+
+  .chon-the {
+    position: absolute;
+    top: 50%;
+    width: min(250px, 24%);
+    padding: 16px 18px;
+    border: 1px solid var(--line-2);
+    border-radius: 20px;
+    background: var(--bg-2);
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    box-shadow: 0 18px 40px -20px rgba(20, 16, 40, 0.4);
+    transition:
+      opacity 0.2s,
+      transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 0.26s;
+  }
+
+  .chon-the-trai {
+    left: 2%;
+    transform: translate(30px, -50%) rotate(0deg) scale(0.94);
+  }
+
+  .chon-the-phai {
+    right: 2%;
+    transform: translate(-30px, -50%) rotate(0deg) scale(0.94);
+  }
+
+  .chon-muc:is(:hover, :focus-within) .chon-the {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 0.2s,
+      transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s;
+  }
+
+  .chon-muc:is(:hover, :focus-within) .chon-the-trai {
+    transform: translate(0, -50%) rotate(-4deg) scale(1);
+  }
+
+  .chon-muc:is(:hover, :focus-within) .chon-the-phai {
+    transform: translate(0, -50%) rotate(3.5deg) scale(1);
+  }
+}
+
+.chon-the-nhan {
+  margin: 0 0 0.45rem;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.chon-the-tieu-de {
+  margin: 0 0 0.35rem;
+  color: var(--bright);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.chon-the-chu {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.chon-the .tile-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+html[data-theme="light"][data-sang] .tiles.chon {
+  border: 1px solid rgba(80, 60, 140, 0.08);
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 70% at 88% 8%, rgba(167, 139, 250, 0.18), transparent 70%),
+    radial-gradient(55% 60% at 6% 92%, rgba(251, 191, 36, 0.14), transparent 70%),
+    rgba(255, 255, 255, 0.6);
+}
+
+html[data-theme="light"][data-sang] .chon-the {
+  border-color: rgba(80, 60, 140, 0.12);
+  background: #ffffff;
+}
+
+html[data-theme="light"][data-sang] main .chon a.chon-chu {
+  color: #4a4658;
+  text-decoration-line: none;
+}
+
+html[data-theme="light"][data-sang] main .chon .chon-muc:is(:hover, :focus-within) a.chon-chu {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-pt .home-pt-list > .home-pt-the,
+  .home-pt .home-pt-list > .home-pt-the:hover,
+  .home-pt .home-pt-list > .home-pt-the:focus-within {
+    transform: none;
+    transition: none;
+  }
+
+  .chon-muc,
+  .chon-the,
+  :root .chon a.chon-chu {
+    transition: none;
+  }
+}
+
 /* --- ./themes/dem-truoc.css --- */
 
 html[data-dem]:not([data-theme="light"]) {
@@ -17994,7 +18196,7 @@ html[data-dem]:not([data-theme="light"]) .hero h1 {
   text-shadow: none;
 }
 
-/* --- Studio Đêm: 439 luật chép từ giao diện sáng, tự tạo bởi frontend/dem.mjs, đừng sửa tay --- */
+/* --- Studio Đêm: 419 luật chép từ giao diện sáng, tự tạo bởi frontend/dem.mjs, đừng sửa tay --- */
 html[data-dem]:not([data-theme="light"]) {
   --ink-soft: #b7b7c0;
 
@@ -20126,118 +20328,6 @@ html[data-dem]:not([data-theme="light"])[data-sang="a"] .hub-value {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tiles {
-  gap: 1.1rem;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile {
-  --t: var(--accent);
-  position: relative;
-  overflow: hidden;
-  justify-content: flex-start;
-  min-height: 15.5rem;
-  padding: 1.9rem 1.8rem 1.7rem;
-  text-align: left;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tiles > .tile {
-  background:
-    radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--t) 16%, transparent), transparent 70%),
-    radial-gradient(60% 70% at 0% 100%, color-mix(in srgb, var(--t) 7%, transparent), transparent 70%),
-    rgba(16, 16, 24, 0.74);
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-market { --t: #0483c8; }
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-garden { --t: #71b616; }
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-cv { --t: #c25d0a; }
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-library { --t: #b73e15; }
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-meet { --t: #8829dc; }
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-search { --t: #5248ce; }
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile .eyebrow {
-  align-self: flex-start;
-  margin-bottom: 0.9rem;
-  background: color-mix(in srgb, var(--t) 11%, #111111);
-  color: var(--t);
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile .eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 0.45rem;
-  height: 0.45rem;
-  margin-right: 0.45rem;
-  border-radius: 50%;
-  background: currentColor;
-  vertical-align: 0.08em;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-title {
-  max-width: 22ch;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-text {
-  max-width: 28rem;
-  margin-left: 0;
-  color: var(--fg-2);
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-links {
-  justify-content: flex-start;
-  margin-top: auto;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile .more-link {
-  color: var(--t);
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile:hover {
-  box-shadow: var(--s-shadow-hover), 0 0 0 1px color-mix(in srgb, var(--t) 28%, transparent);
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-wide .tile-title {
-  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile .sang-art {
-  display: block;
-  position: absolute;
-  right: 1.1rem;
-  bottom: 1rem;
-  z-index: -1;
-  width: 9.5rem;
-  height: auto;
-  color: var(--t);
-  opacity: 0.9;
-  pointer-events: none;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile.co-sang-art {
-  isolation: isolate;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile.co-sang-art:not(.tile-wide) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto auto 1fr;
-  align-content: start;
-  column-gap: 1rem;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile.co-sang-art:not(.tile-wide) > * {
-  grid-column: 1 / -1;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile.co-sang-art:not(.tile-wide) > .tile-links {
-  grid-column: 1;
-  grid-row: 4;
-  align-self: end;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile.co-sang-art:not(.tile-wide) > .sang-art {
-  position: static;
-  grid-column: 2;
-  grid-row: 4;
-  align-self: end;
-  z-index: auto;
-  width: 7.5rem;
-  margin: 0.4rem -0.2rem -0.2rem 0;
-  opacity: 0.9;
-}
-html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile-wide .sang-art {
-  width: 14rem;
-}
-@media (max-width: 40rem) {
-  html[data-dem]:not([data-theme="light"])[data-sang="a"] .tile .sang-art {
-    width: 7rem;
-    opacity: 0.55;
-  }
-}
 html[data-dem]:not([data-theme="light"])[data-sang="a"] .sang-art-duong,
 html[data-dem]:not([data-theme="light"])[data-sang="a"] .sang-art-duong-tron {
   fill: none;
@@ -20386,6 +20476,31 @@ html[data-dem]:not([data-theme="light"])[data-sang="a"] .wow-progress {
   html[data-dem]:not([data-theme="light"])[data-sang="a"] .sang-art.sang-ngoai * {
     animation-play-state: paused;
   }
+}
+html[data-dem]:not([data-theme="light"])[data-sang] .home-pt .home-pt-list > .home-pt-the {
+  background:
+    radial-gradient(130% 70% at 0% 0%, color-mix(in srgb, var(--pt-mau) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pt-mau) 10%, #111111), #111111);
+  border-color: color-mix(in srgb, var(--pt-mau) 35%, rgba(255, 255, 255, 0.092));
+}
+html[data-dem]:not([data-theme="light"])[data-sang] .tiles.chon {
+  border: 1px solid rgba(96, 72, 169, 0.08);
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 70% at 88% 8%, rgba(136, 99, 248, 0.18), transparent 70%),
+    radial-gradient(55% 60% at 6% 92%, rgba(251, 197, 56, 0.14), transparent 70%),
+    rgba(16, 16, 24, 0.6);
+}
+html[data-dem]:not([data-theme="light"])[data-sang] .chon-the {
+  border-color: rgba(96, 72, 169, 0.12);
+  background: #111111;
+}
+html[data-dem]:not([data-theme="light"])[data-sang] main .chon a.chon-chu {
+  color: #b8b4c3;
+  text-decoration-line: none;
+}
+html[data-dem]:not([data-theme="light"])[data-sang] main .chon .chon-muc:is(:hover, :focus-within) a.chon-chu {
+  color: var(--accent);
 }
 @keyframes studio-wiggle-dem {
   0%, 100% { transform: rotate(-2deg); }

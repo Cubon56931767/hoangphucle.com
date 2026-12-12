@@ -34,7 +34,7 @@ from app import (
 PENDING_MAX = 200
 HOME_NOTES = 3
 HOME_NEWS = 3
-HOME_ANALYSIS = 3
+HOME_ANALYSIS = 6
 # Mỗi cặp là (số lần tối đa, trong bao nhiêu giây).
 GUESTBOOK_LIMITS = ((5, 600), (20, 86400))
 THANKS = "Cảm ơn bạn! Lời nhắn sẽ hiện sau khi mình đọc và duyệt."
@@ -79,7 +79,7 @@ def home():
     analysis = home_analysis()
     if is_terminal_client():
         card = terminal_card.render(
-            request.headers.get("User-Agent", ""), fields, news, status, quote, posts=analysis
+            request.headers.get("User-Agent", ""), fields, news, status, quote, posts=analysis[:3]
         )
         pen = ban_chu.Pen(request.headers.get("User-Agent", ""))
         card += "\n" + pen.green("Gõ tiếp") + "\n" + "".join(
@@ -379,12 +379,20 @@ def random_page():
 def home_tiles():
     """Các ô lớn ở trang chủ, học từ Apple.com: mỗi ô một phần chính của trang.
     Chữ chỉ mô tả tính năng của trang, không phải nội dung riêng của bạn. Phần chưa có nội dung thì không hiện."""
-    tiles = [{
+    tiles = []
+    if has_analysis():
+        tiles.append({"key": "analysis", "eyebrow": "Phân tích", "title": "Vĩ mô và chứng khoán, viết mỗi tuần.",
+                      "text": "Bài tuần, cập nhật nhanh và bài kiến thức, có nguồn và số liệu đi kèm.",
+                      "links": [("Đọc phân tích", url_for("phan_tich_page")), ("Lịch sự kiện", url_for("lich_page"))]})
+    tiles += [{
         "key": "market", "eyebrow": "Thị trường", "title": "VN30, vàng, tỷ giá. Số tự nhảy.",
         "text": "Bảng giá cập nhật 15 giây một lần trong giờ giao dịch.",
         "links": [("Xem bảng giá", url_for("market_page"))]
                  + ([("Danh mục mô phỏng", url_for("portfolio_page"))] if has_rows("paper_trades") else []),
     }]
+    tiles.append({"key": "macro", "eyebrow": "Vĩ mô", "title": "Lãi suất, lạm phát, tỷ giá trên một bảng.",
+                  "text": "Các mốc vĩ mô sắp tới, thêm vào lịch của bạn được.",
+                  "links": [("Mở bảng vĩ mô", url_for("macro_page"))]})
     if has_rows("garden_notes"):
         tiles.append({"key": "garden", "eyebrow": "Vườn ghi chú", "title": "Ghi chú trỏ qua lại nhau.",
                       "text": "Mỗi ghi chú có nhãn độ chín, từ mới gieo tới đã chín.",
@@ -397,6 +405,15 @@ def home_tiles():
         tiles.append({"key": "library", "eyebrow": "Thư viện", "title": "Tài liệu mình chia sẻ.",
                       "text": "Xem trong trình duyệt hoặc tải về.",
                       "links": [("Mở thư viện", url_for("library_page"))]})
+    tiles.append({"key": "study", "eyebrow": "Ôn thi", "title": "IELTS và CFA Level I, ôn mỗi ngày.",
+                  "text": "Lộ trình IELTS 4 tuần và sơ đồ kiến thức 10 môn CFA.",
+                  "links": [("Vào ôn thi", url_for("on_thi_page"))]})
+    tiles.append({"key": "latex", "eyebrow": "LaTeX", "title": "Soạn LaTeX ngay trên trình duyệt.",
+                  "text": "Có mẫu sẵn, biên dịch ra PDF, tạo tài khoản là dùng được.",
+                  "links": [("Mở LaTeX Editor", url_for("latex_trang_chu"))]})
+    tiles.append({"key": "games", "eyebrow": "Trò chơi", "title": "Vài trò nhỏ cho lúc nghỉ tay.",
+                  "text": "Đoán chữ mỗi ngày, đoán VN-Index, sàn chứng khoán ảo.",
+                  "links": [("Vào góc trò chơi", url_for("choi_page"))]})
     tiles.append({"key": "meet", "eyebrow": "Gặp mình", "title": "Muốn nói chuyện? Chọn một khung giờ.",
                   "text": "Hoặc để lại lời nhắn, công khai hay riêng tư đều được.",
                   "links": [("Đặt lịch gặp", url_for("meeting_page")), ("Gửi lời nhắn", url_for("contact"))]})

@@ -1201,6 +1201,8 @@ def latex_api_cai_dat(du_an_id):
     chinh = du_lieu.sach_duong_dan(request.form.get("tep_chinh", da["tep_chinh"]))
     if trinh not in latex_dich.TRINH_BIEN:
         return game_json({"loi": "Bộ dịch không hợp lệ."}, 400)
+    if trinh == "lualatex" and trinh != da["trinh"] and not latex_dich.cho_lua():
+        return game_json({"loi": "LuaLaTeX đang tạm tắt trên máy chủ vì lý do an toàn. Dùng XeLaTeX nhé."}, 400)
     with transaction() as db:
         if not chinh or not chinh.endswith(".tex") or not db.execute(
                 "SELECT 1 FROM latex_tep WHERE du_an = ? AND duong_dan = ?", (du_an_id, chinh)).fetchone():
@@ -1458,13 +1460,41 @@ _VIEC_KHOA = threading.Lock()
 _CHO_DICH = threading.BoundedSemaphore(max(1, int(os.environ.get("TEX_SONG_SONG", "1") or 1)))
 
 
+def _ghi_moi(duong, du_lieu_ghi):
+    """Ghi file mới, không đi theo liên kết: xoá tên cũ (dù là liên kết tượng trưng hay liên kết cứng) rồi tạo lại."""
+    if isinstance(du_lieu_ghi, str):
+        du_lieu_ghi = du_lieu_ghi.encode("utf-8")
+    try:
+        os.unlink(duong)
+    except FileNotFoundError:
+        pass
+    fd = os.open(duong, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(du_lieu_ghi)
+
+
+def _doc_an_toan(duong):
+    """Đọc file thường trong thư mục dịch; liên kết hay file có liên kết cứng thì coi như không có."""
+    if not latex_dich.la_tep_thuong(duong):
+        return ""
+    try:
+        fd = os.open(duong, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    except OSError:
+        return ""
+    with os.fdopen(fd, "rb") as f:
+        if os.fstat(f.fileno()).st_nlink != 1:
+            return ""
+        return f.read(latex_dich.LOG_TOI_DA).decode("utf-8", "replace")
+
+
 def _ghi_thu_muc_dich(thu_muc, cac_tep):
     """Đặt các file của dự án vào thư mục dịch: chỉ ghi file đổi, xoá file nguồn cũ không còn trong dự án.
     Giữ lại .aux, .toc, .bbl... của lần trước để dịch nhanh hơn."""
     thu_muc.mkdir(parents=True, exist_ok=True)
+    latex_dich.don_lien_ket(thu_muc)
     so_tay = thu_muc / ".nguon.json"
     try:
-        cu = json.loads(so_tay.read_text()) if so_tay.is_file() else {}
+        cu = json.loads(_doc_an_toan(so_tay) or "{}")
     except (OSError, ValueError):
         cu = {}
     goc = thu_muc.resolve()
@@ -1475,7 +1505,7 @@ def _ghi_thu_muc_dich(thu_muc, cac_tep):
             continue
         dau = hashlib.sha256(noi_dung if isinstance(noi_dung, bytes) else noi_dung.encode()).hexdigest()
         moi[duong_dan] = dau
-        if cu.get(duong_dan) == dau and dich.is_file() and not dich.is_symlink():
+        if cu.get(duong_dan) == dau and latex_dich.la_tep_thuong(dich):
             continue
         dich.parent.mkdir(parents=True, exist_ok=True)
         if dich.is_symlink() or dich.is_dir():
@@ -1483,12 +1513,12 @@ def _ghi_thu_muc_dich(thu_muc, cac_tep):
                 shutil.rmtree(dich)
             else:
                 dich.unlink()
-        dich.write_bytes(noi_dung if isinstance(noi_dung, bytes) else noi_dung.encode())
+        _ghi_moi(dich, noi_dung)
     for duong_dan in set(cu) - set(moi):
         dich = thu_muc / duong_dan
         if goc in dich.resolve().parents and (dich.is_file() or dich.is_symlink()):
             dich.unlink()
-    so_tay.write_text(json.dumps(moi))
+    _ghi_moi(so_tay, json.dumps(moi))
 
 
 def _chay_dich(du_an_id, nguoi_id, cac_tep, tep_chinh, trinh, giay, so, tu_dong=0):
@@ -1521,7 +1551,7 @@ def _chay_dich(du_an_id, nguoi_id, cac_tep, tep_chinh, trinh, giay, so, tu_dong=
                 ket_qua["loi"].insert(0, {"loai": "loi", "tep": tep_chinh, "dong": 0, "chi_tiet": "",
                                           "tin": f"Dịch quá {giay} giây nên đã dừng.",
                                           "goi_y": "Tài liệu nặng (nhiều hình TikZ, vòng lặp) hoặc có lỗi lặp vô tận."})
-            (thu_muc / ".log-gan-nhat.txt").write_text(kq["log"], encoding="utf-8")
+            _ghi_moi(thu_muc / ".log-gan-nhat.txt", kq["log"])
     except latex_dich.LoiDich as loi:
         ket_qua["loi"] = [{"loai": "loi", "tep": "", "dong": 0, "tin": str(loi), "chi_tiet": "", "goi_y": ""}]
     except Exception as loi:  # noqa: BLE001  (lỗi bất ngờ: báo gọn cho người dùng, ghi nhật ký cho Phúc)
@@ -1626,7 +1656,7 @@ def latex_api_pdf(du_an_id):
 def latex_api_nhat_ky(du_an_id):
     quyen_du_an(du_an_id)
     duong = THU_MUC_DICH / str(du_an_id) / ".log-gan-nhat.txt"
-    chu = duong.read_text(encoding="utf-8", errors="replace") if duong.is_file() else ""
+    chu = _doc_an_toan(duong)
     return game_json({"nhat_ky": chu})
 
 
@@ -1637,7 +1667,7 @@ def _synctex(du_an_id):
     thu_muc_ra = latex_dich.noi_ra(thu_muc, da["tep_chinh"])
     for ten in (f"{goc}.synctex.gz", f"{goc}.synctex"):
         duong = thu_muc_ra / ten
-        if duong.is_file() and not duong.is_symlink():
+        if latex_dich.la_tep_thuong(duong):
             return latex_dich.SyncTex(duong, thu_muc)
     return None
 
