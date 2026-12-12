@@ -43,6 +43,10 @@ class TuyBienTest(unittest.TestCase):
         self.assertEqual(self.out.count('<script nonce="wm-static-bootstrap">'), 2)
         self.assertIn("q.get('lang')==='en'", self.out)
 
+    def test_an_quang_cao_pro_va_giu_ten_tab(self):
+        self.assertIn(".pro-banner,.pro-banner-slot{display:none!important}", self.out)
+        self.assertIn("MutationObserver(ten)", self.out)
+
     def test_khong_tuy_bien_hai_lan(self):
         with self.assertRaises(SystemExit):
             tuy_bien.tuy_bien(self.out, "abc123")

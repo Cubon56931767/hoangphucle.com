@@ -5,7 +5,8 @@ image dựng sẵn của dự án gốc; phần sửa duy nhất là file dashbo
 (xem docker-compose.override.yml). Script này, cùng commit gốc ghi trong dashboard.html, là toàn bộ mã nguồn đã sửa.
 
 Script làm bốn việc với dashboard.html lấy từ image gốc:
-1. Đổi tên hiển thị thành "Bảng tin thế giới" và chặn máy tìm kiếm lập chỉ mục (đây không phải trang chính thức).
+1. Đổi tên hiển thị thành "Bảng tin thế giới" (cả tiêu đề tab mà app tự đặt lại lúc chạy), ẩn dải quảng cáo gói Pro,
+   và chặn máy tìm kiếm lập chỉ mục (đây không phải trang chính thức).
 2. Gắn một dải nhỏ góc dưới: quay về hoangphucle.com, ghi "dựa trên World Monitor (AGPL-3.0)", đường dẫn mã nguồn, và
    dòng chủ quyền như mọi trang có bản đồ của hoangphucle.com (bản đồ gốc có thể ghi tên hay ranh giới khác).
 3. Với khách lần đầu (không có ?lang=en): giao diện tiếng Việt, bật thêm bảng tỉ giá, lịch kinh tế, nhiệt đồ ngành,
@@ -58,6 +59,9 @@ if(!L.getItem('hpl-tin-viet-v1')&&L.getItem('worldmonitor-country-coverage-optin
 }catch(e){}})();"""
 
 # Dải ghi nguồn. Chữ theo ngôn ngữ đang dùng (tiếng Anh khi ?lang=en hay khách đã chọn tiếng Anh).
+# Ẩn dải quảng cáo gói Pro của dự án gốc (src/components/ProBanner.ts): bản tự chạy không bán gói nào.
+AN_PRO = "<style>.pro-banner,.pro-banner-slot{display:none!important}</style>"
+
 DAI = """<div id="hpl-dai" style="position:fixed;left:8px;bottom:8px;z-index:2147483000;font:12px/1.4 system-ui,sans-serif;
 background:rgba(10,15,10,.82);color:#e8efe8;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 8px;
 max-width:calc(100vw - 16px)"><a href="{trang_chu}" style="color:#9fe0a8;text-decoration:none">&#8592; hoangphucle.com</a>
@@ -68,7 +72,11 @@ max-width:calc(100vw - 16px)"><a href="{trang_chu}" style="color:#9fe0a8;text-de
 DAI_SCRIPT = r"""(function(){function f(){var s=document.getElementById('hpl-chu');if(!s)return;
 var q=new URLSearchParams(location.search).get('lang'),l=q||localStorage.getItem('wm-locale-explicit')||'vi';
 if(l.indexOf('vi')!==0)s.innerHTML=' &middot; Unofficial self-hosted copy based on <a href="GOC" style="color:inherit">World Monitor</a> (AGPL-3.0) &middot; <a href="NGUON" style="color:inherit">source</a>';}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();})();"""
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();
+function ten(){var q=new URLSearchParams(location.search).get('lang'),l=q||localStorage.getItem('wm-locale-explicit')||'vi',
+m=l.indexOf('vi')===0?'Bảng tin thế giới | hoangphucle.com':'World dashboard | hoangphucle.com (based on World Monitor)';
+if(document.title!==m&&/World Monitor/.test(document.title))document.title=m;}
+ten();new MutationObserver(ten).observe(document.head,{childList:true,subtree:true,characterData:true});})();"""
 
 
 def thay_mot(pattern, repl, text, flags=0):
@@ -92,7 +100,7 @@ def tuy_bien(goc_html, commit):
     ghi_chu = (f"<!-- {TEN}: bản tự chạy của World Monitor ({GOC}, AGPL-3.0), commit gốc {html.escape(commit)}. "
                f"Phần sửa: {MA_NGUON} -->\n")
     mac_dinh = f'<script nonce="{NONCE}">{MAC_DINH}</script>\n'
-    out = thay_mot(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + ghi_chu + mac_dinh, out)
+    out = thay_mot(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + ghi_chu + mac_dinh + AN_PRO + "\n", out)
     dai = DAI.format(trang_chu=TRANG_CHU, goc=GOC, ma_nguon=MA_NGUON)
     dai_script = DAI_SCRIPT.replace("GOC", GOC).replace("NGUON", MA_NGUON)
     out = thay_mot(r"(</body>)", lambda m: dai + f'\n<script nonce="{NONCE}">{dai_script}</script>\n' + m.group(1),
