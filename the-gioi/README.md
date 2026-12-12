@@ -11,3 +11,4 @@ Tên "World Monitor" là nhãn hiệu của dự án gốc; trang này không ph
 - Chữ tiếng Việt: `vi-sua.json` (480 chuỗi viết lại cho tự nhiên, đúng thuật ngữ báo tài chính) được `dich_vi.py` áp vào gói tiếng Việt của bản gốc lúc dựng image.
 - Cập nhật bản gốc: `sh ~/personal-site/the-gioi/cap-nhat.sh` trên Mac mini.
 - Mã nguồn tương ứng (AGPL mục 13): mã gốc ở commit ghi trong chú thích đầu `dashboard.html`, cộng các file trong thư mục này.
+- Vá Claude cho đường LLM generic: `va_llm.py` bọc body gửi tới `LLM_API_URL` bằng `hplBoNhiet()`, bỏ `temperature` và `top_p` khi tên model bắt đầu bằng `claude` (Claude 5.5 và 4.x trả 400 nếu còn các trường này; nhà cung cấp khác giữ nguyên). Chạy lúc dựng image trên file JS trong `/app/api`, in số chỗ vá và dừng nếu số chỗ khác dự kiến (bản gốc đổi mã). Mã vá công khai theo AGPL-3.0.

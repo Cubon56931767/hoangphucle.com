@@ -26,8 +26,16 @@ docker rm "$ID" >/dev/null
 rm -rf tuy-bien/assets
 python3 "$HERE/dich_vi.py" "$TAM/assets" "$HERE/vi-sua.json" tuy-bien/assets
 rm -rf "$TAM"
+# Vá đường LLM generic (va_llm.py): bỏ temperature và top_p khi model là Claude. Lấy thư mục api gốc ra, ghi file đã vá vào tuy-bien/api.
+TAM="$(mktemp -d)"
+ID="$(docker create ghcr.io/koala73/worldmonitor-selfhosted:main)"
+docker cp "$ID:/app/api" "$TAM/api"
+docker rm "$ID" >/dev/null
+rm -rf tuy-bien/api
+python3 "$HERE/va_llm.py" "$TAM/api" tuy-bien/api
+rm -rf "$TAM"
 # Image gốc để sẵn bản nén .br và .gz cạnh mỗi asset; nginx ưu tiên chúng nên bản đã sửa không được phục vụ.
 # Vì vậy chép đè rồi xoá hai bản nén của đúng các file đã sửa (cần root, xong trả về appuser).
-printf 'FROM ghcr.io/koala73/worldmonitor-selfhosted:main\nCOPY dashboard.html /usr/share/nginx/html/dashboard.html\nCOPY assets/ /tmp/hpl-assets/\nUSER root\nRUN cd /tmp/hpl-assets && for f in *; do cp "$f" /usr/share/nginx/html/assets/; rm -f "/usr/share/nginx/html/assets/$f.br" "/usr/share/nginx/html/assets/$f.gz"; done && rm -rf /tmp/hpl-assets\nUSER appuser\n' > tuy-bien/Dockerfile
+printf 'FROM ghcr.io/koala73/worldmonitor-selfhosted:main\nCOPY dashboard.html /usr/share/nginx/html/dashboard.html\nCOPY assets/ /tmp/hpl-assets/\nCOPY api/ /tmp/hpl-api/\nUSER root\nRUN cd /tmp/hpl-assets && for f in *; do cp "$f" /usr/share/nginx/html/assets/; rm -f "/usr/share/nginx/html/assets/$f.br" "/usr/share/nginx/html/assets/$f.gz"; done && rm -rf /tmp/hpl-assets\nRUN cp -r /tmp/hpl-api/. /app/api/ && rm -rf /tmp/hpl-api\nUSER appuser\n' > tuy-bien/Dockerfile
 docker compose up -d --build
 echo "Xong, commit gốc $COMMIT"

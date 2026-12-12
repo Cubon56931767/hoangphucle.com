@@ -25,6 +25,7 @@ GOC = """<!DOCTYPE html>
 import json  # noqa: E402
 
 import dich_vi  # noqa: E402
+import va_llm  # noqa: E402
 
 
 class DichViTest(unittest.TestCase):
@@ -86,3 +87,54 @@ class TuyBienTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VaLlmTest(unittest.TestCase):
+    MAU = (
+        'const r = await fetch(u, { body: JSON.stringify({ ...x, model: creds.model, '
+        'messages, temperature, max_tokens: 5 }), signal: s });\n'
+        'fetch(u, { body: JSON.stringify({ model, messages: [{ content: "a ) { temperature: 1" }], '
+        'temperature: 0.3, top_p: 0.9 }) });\n'
+        'JSON.stringify({ a: 1 });\n'
+    )
+
+    def test_va_dung_cho_co_temperature(self):
+        moi, dem = va_llm.va(self.MAU)
+        self.assertEqual(dem, 2)
+        self.assertEqual(moi.count("JSON.stringify(hplBoNhiet({"), 2)
+        self.assertIn("JSON.stringify({ a: 1 })", moi)
+        self.assertIn("function hplBoNhiet", moi)
+        self.assertEqual(va_llm.va(moi)[1], 0)
+
+    def test_nang_tran_token_tom_tat(self):
+        moi, dem = va_llm.va("var SUMMARY_MAX_TOKENS = 100;\nx();")
+        self.assertEqual(dem, 1)
+        self.assertIn("? 300 : 100;", moi)
+        self.assertNotIn("function hplBoNhiet", moi)
+        self.assertEqual(va_llm.va(moi)[1], 0)
+
+    def test_bo_nhiet_chi_voi_claude(self):
+        import shutil
+        import subprocess
+        import tempfile
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("không có node")
+        moi, _ = va_llm.va(self.MAU)
+        ham = moi[moi.index("function hplBoNhiet"):]
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "t.mjs"
+            f.write_text(ham + 'console.log(JSON.stringify([hplBoNhiet({model:"claude-sonnet-5-5",temperature:1,top_p:1,a:2}),'
+                         'hplBoNhiet({model:"gpt-5",temperature:1,top_p:1})]))', encoding="utf-8")
+            ra = subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(ra), [{"model": "claude-sonnet-5-5", "a": 2}, {"model": "gpt-5", "temperature": 1, "top_p": 1}])
+
+    def test_khong_co_mau_thi_loi(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "a.js").write_text("const x = JSON.stringify({ a: 1 });", encoding="utf-8")
+            self.assertEqual(va_llm.main(["va_llm.py", t, t + "/ra"]), 1)
+            (Path(t) / "b.js").write_text(self.MAU, encoding="utf-8")
+            self.assertEqual(va_llm.main(["va_llm.py", t, t + "/ra"]), 1)
+            self.assertEqual(va_llm.main(["va_llm.py", t, t + "/ra", "2"]), 0)
+            self.assertIn("hplBoNhiet", (Path(t) / "ra" / "b.js").read_text(encoding="utf-8"))

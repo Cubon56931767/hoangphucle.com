@@ -20,7 +20,7 @@ done
 REMOTE=$(cat <<'REMOTE'
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/bin:$HOME/the-gioi/node/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
+export DOCKER_HOST="unix://$HOME/.colima/the-gioi/docker.sock"
 cd "$HOME/the-gioi/worldmonitor"
 cp .env ".env.truoc-khoa-$(date +%Y%m%d-%H%M%S)"; chmod 600 .env.truoc-khoa-*
 KHOA="$(cat)"
