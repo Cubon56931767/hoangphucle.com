@@ -545,6 +545,7 @@ class DangNhapClientTest(unittest.TestCase):
     DOM = r"""
 class Cls{constructor(){this.s=new Set()}add(c){this.s.add(c)}remove(c){this.s.delete(c)}toggle(c,on){on?this.s.add(c):this.s.delete(c)}contains(c){return this.s.has(c)}}
 class El{constructor(tag,id){this.tagName=tag;this.id=id||'';this.children=[];this.classList=new Cls();this.dataset={};this.textContent='';this.parentNode=null;this.ls={}}
+ set className(v){String(v).split(' ').forEach(c=>this.classList.add(c))}get className(){return [...this.classList.s].join(' ')}
  appendChild(c){c.parentNode=this;this.children.push(c);return c}insertBefore(c,ref){c.parentNode=this;this.children.push(c);return c}
  setAttribute(){}addEventListener(k,f){this.ls[k]=f}closest(sel){let e=this;while(e){if(e.matches(sel))return e;e=e.parentNode}return null}
  matches(sel){return sel.split(',').some(s=>s.startsWith('#')?this.id===s.slice(1):s.startsWith('.')?this.classList.contains(s.slice(1)):false)}}
@@ -568,13 +569,13 @@ globalThis.fetch=async(u,o)=>{calls.push([String(u),o&&o.method||'GET',o&&o.head
  return new Response('{}',{status:200})};
 """
 
-    def chay(self, cookie, toi, sau=""):
+    def chay(self, cookie, toi, sau="", truoc=""):
         import shutil
         import subprocess
         node = shutil.which("node")
         if not node:
             self.skipTest("không có node")
-        ma = (self.DOM.replace("COOKIE", json.dumps(cookie)).replace("TOI", json.dumps(toi)) + tuy_bien.DANG_NHAP + sau)
+        ma = (self.DOM.replace("COOKIE", json.dumps(cookie)).replace("TOI", json.dumps(toi)) + truoc + tuy_bien.DANG_NHAP + sau)
         with tempfile.TemporaryDirectory() as t:
             f = Path(t) / "t.mjs"
             f.write_text(ma, encoding="utf-8")
@@ -588,6 +589,36 @@ setTimeout(()=>console.log(JSON.stringify({href:location.href,chan,an:window.hpl
         d = json.loads(ra)
         self.assertEqual((d["href"], d["chan"], d["an"]), ("/hpl/dang-nhap", True, False))
         self.assertNotIn("/hpl/toi", d["calls"])  # không có cookie dấu thì không hỏi
+
+    def test_chua_dang_nhap_tu_ve_nut_dang_nhap_o_khung_tai_khoan(self):
+        ra = self.chay("", {"dang_nhap": False}, r"""
+const b=document.getElementById('hpl-vao'),b2=document.getElementById('hpl-vao-dt');let chan=false;
+listeners.click({target:b2,preventDefault(){},stopImmediatePropagation(){chan=true}});
+console.log(JSON.stringify({ten:b.textContent,ten2:b2.textContent,lop:b.className,
+ cha2:[...b2.parentNode.classList.s],href:location.href,chan}));""")
+        d = json.loads(ra)
+        self.assertEqual((d["ten"], d["ten2"]), ("Đăng nhập", "Đăng nhập"))
+        self.assertIn("auth-signin-btn", d["lop"])  # cùng kiểu nút gốc, và bộ bắt click dẫn tới /hpl/dang-nhap
+        self.assertEqual((d["href"], d["chan"]), ("/hpl/dang-nhap", True))
+        self.assertEqual(d["cha2"], ["mobile-menu-account"])
+
+    def test_nut_dang_nhap_tieng_anh_la_sign_in(self):
+        ra = self.chay("", {"dang_nhap": False}, r"""
+console.log(document.getElementById('hpl-vao').textContent+'|'+document.getElementById('hpl-vao-dt').textContent)""",
+                       truoc="location.search='?lang=en';")
+        self.assertEqual(ra.strip(), "Sign in|Sign in")
+
+    def test_da_dang_nhap_khong_ve_nut_dang_nhap(self):
+        toi = {"dang_nhap": True, "ten": "A", "hang": "ban", "ten_hang": "Bạn bè", "pro": False, "luot_ngay": 20,
+               "con_luot": 7, "csrf": "abc"}
+        ra = self.chay("hpl_tg_dn=a", toi, r"""
+setTimeout(()=>console.log(JSON.stringify({vao:!!document.getElementById('hpl-vao'),tk:!!document.getElementById('hpl-tk')})),20);""")
+        self.assertEqual(json.loads(ra), {"vao": False, "tk": True})
+
+    def test_cookie_het_han_thi_ve_lai_nut_dang_nhap(self):
+        ra = self.chay("hpl_tg_dn=a", {"dang_nhap": False}, r"""
+setTimeout(()=>console.log(JSON.stringify({vao:!!document.getElementById('hpl-vao'),lop:[...document.documentElement.classList.s]})),20);""")
+        self.assertEqual(json.loads(ra), {"vao": True, "lop": []})
 
     def test_da_dang_nhap_ve_o_tai_khoan_va_dang_xuat_co_csrf(self):
         toi = {"dang_nhap": True, "ten": "<b>An</b>", "hang": "ban", "ten_hang": "Bạn bè", "pro": False,
@@ -626,6 +657,7 @@ setTimeout(()=>console.log(JSON.stringify({truoc,hang:document.getElementById('h
         an = tuy_bien.AN_DANG_NHAP
         self.assertNotIn(".auth-widget-mount,", an.split("html.hpl-dn")[0])  # khách chưa đăng nhập thấy nút Sign in
         self.assertIn("html.hpl-dn .auth-widget-mount", an)
+        self.assertIn("html.hpl-dn .hpl-vao", an)  # đã đăng nhập thì nút Đăng nhập tự vẽ nhường chỗ cho ô tài khoản
         self.assertIn("html:not(.hpl-dn) .analyst-hud-dock", an)
         self.assertIn("html:not(.hpl-pro) .export-panel-container", an)
         self.assertIn('[data-panel="latest-brief"]', an)

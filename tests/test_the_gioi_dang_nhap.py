@@ -1,4 +1,5 @@
 """Bảng tin thế giới: đăng nhập bằng tài khoản hoangphucle.com, kiểm hạng ở máy chủ và chuyển tiếp API Pro (trang/the_gioi.py)."""
+import http.client
 import http.server
 import json
 import os
@@ -18,6 +19,7 @@ class WmGia(http.server.BaseHTTPRequestHandler):
     """Bảng tin giả: ghi lại yêu cầu nhận được, trả SSE cho chat-analyst, JSON cho đường khác."""
     nhan = []
     ma_tra = 200
+    cho = 0.4  # Giây nghỉ giữa các đoạn khi đường có cham=1.
 
     def _tra(self):
         dai = int(self.headers.get("Content-Length") or 0)
@@ -31,6 +33,8 @@ class WmGia(http.server.BaseHTTPRequestHandler):
             for i in range(3):
                 self.wfile.write(f"data: {{\"delta\": \"phan {i}\"}}\n\n".encode())
                 self.wfile.flush()
+                if "cham=1" in self.path:
+                    time.sleep(WmGia.cho)
             return
         self.send_response(WmGia.ma_tra)
         self.send_header("Content-Type", "application/json")
@@ -234,6 +238,61 @@ class QuyenTest(TheGioiCoSo):
         run_sql("UPDATE the_gioi_luot SET so = 10000")
         self.assertEqual(self.goi("/api/chat-analyst", "POST", json={"query": "x"}).status_code, 200)
 
+    def test_api_ai_co_tran_rieng_tach_khoi_analyst(self):
+        self.dang_nhap("than-thiet")
+        for _ in range(50):
+            self.assertEqual(self.goi("/api/market/v1/analyze-stock?symbol=AAPL").status_code, 200)
+        r = self.goi("/api/intelligence/v1/deduct-situation", "POST", json={"query": "x"})
+        self.assertEqual(r.status_code, 429)
+        self.assertIn("hết 50 lượt phân tích AI", r.get_json()["loi"])
+        self.assertGreater(int(r.headers["Retry-After"]), 0)
+        self.assertEqual(len(WmGia.nhan), 50)
+        d = self.goi("/hpl/toi").get_json()
+        self.assertEqual((d["con_luot_pro"], d["luot_pro_ngay"], d["con_luot"]), (0, 50, 50))
+        # Hết lượt AI vẫn dùng được API Pro thường và WM Analyst; lượt Analyst không trừ lượt AI.
+        self.assertEqual(self.goi("/api/market/v1/get-insider-transactions?symbol=AAPL").status_code, 200)
+        self.assertEqual(self.goi("/api/chat-analyst", "POST", json={"query": "x"}).status_code, 200)
+        self.assertEqual(self.goi("/hpl/toi").get_json()["con_luot"], 49)
+
+    def test_moi_api_ai_tinh_mot_luot_con_api_thuong_thi_khong(self):
+        self.dang_nhap("than-thiet")
+        con = lambda: self.goi("/hpl/toi").get_json()["con_luot_pro"]
+        self.assertEqual(con(), 50)
+        self.assertEqual(tg.DUONG_PRO_AI, {"/api/market/v1/analyze-stock", "/api/intelligence/v1/classify-event",
+                                           "/api/intelligence/v1/deduct-situation", "/api/scenario/v1/run-scenario",
+                                           "/api/forecast/v1/trigger-simulation"})
+        for i, path in enumerate(sorted(tg.DUONG_PRO_AI), 1):
+            self.assertEqual(self.goi(path, "POST", json={}).status_code, 200, path)
+            self.assertEqual(con(), 50 - i, path)
+        self.goi("/api/scenario/v1/get-scenario-status?jobId=1")
+        self.goi("/api/market/v1/get-stock-analysis-history?symbol=AAPL")
+        self.assertEqual(con(), 45)
+
+    def test_chu_khong_gioi_han_api_ai(self):
+        self.dang_nhap("chu")
+        run_sql("UPDATE the_gioi_luot SET pro = 10000")
+        self.assertEqual(self.goi("/api/market/v1/analyze-stock?symbol=AAPL").status_code, 200)
+        d = self.goi("/hpl/toi").get_json()
+        self.assertEqual((d["con_luot_pro"], d["luot_pro_ngay"]), (None, None))
+
+    def test_hang_thap_van_403_khong_tinh_luot(self):
+        self.dang_nhap("ban")
+        self.assertEqual(self.goi("/api/market/v1/analyze-stock?symbol=AAPL").status_code, 403)
+        d = self.goi("/hpl/toi").get_json()
+        self.assertEqual((d["con_luot_pro"], d["luot_pro_ngay"]), (0, 0))
+        self.assertEqual(run_sql("SELECT COALESCE(SUM(pro), 0) FROM the_gioi_luot")[0][0], 0)
+
+    def test_loi_bang_tin_tra_lai_luot_api_ai(self):
+        self.dang_nhap("than-thiet")
+        WmGia.ma_tra = 500
+        self.assertEqual(self.goi("/api/market/v1/analyze-stock?symbol=AAPL").status_code, 500)
+        self.assertEqual(self.goi("/hpl/toi").get_json()["con_luot_pro"], 50)
+        with mock.patch.dict(os.environ, {"THE_GIOI_WM_GOC": "http://127.0.0.1:1"}):
+            self.assertEqual(self.goi("/api/market/v1/analyze-stock?symbol=AAPL").status_code, 502)
+        with mock.patch.dict(os.environ, {"THE_GIOI_KHOA_VAN_HANH": ""}):
+            self.assertEqual(self.goi("/api/market/v1/analyze-stock?symbol=AAPL").status_code, 503)
+        self.assertEqual(self.goi("/hpl/toi").get_json()["con_luot_pro"], 50)
+
     def test_thieu_khoa_van_hanh_thi_503(self):
         self.dang_nhap("than-thiet")
         with mock.patch.dict(os.environ, {"THE_GIOI_KHOA_VAN_HANH": ""}):
@@ -267,6 +326,49 @@ class ChuyenTiepTest(TheGioiCoSo):
         self.assertEqual(r.get_data(as_text=True).count("data: "), 3)
         self.assertNotIn("Set-Cookie", r.headers)
         self.assertEqual(WmGia.nhan[-1]["body"], than)
+
+    def test_sse_ra_tung_doan_khong_doi_het(self):
+        """Đoạn đầu phải tới tay khách trước khi bảng tin nói xong (không bị Flask gom đệm)."""
+        self.dang_nhap("chu")
+        t0 = time.monotonic()
+        r = self.goi("/api/chat-analyst?cham=1", "POST", json={"query": "x"}, buffered=False)
+        gio = []
+        for doan in r.response:
+            if doan:
+                gio.append(time.monotonic() - t0)
+        self.assertEqual(len(gio), 3)
+        self.assertLess(gio[0], WmGia.cho * 0.75)
+        self.assertGreater(gio[2] - gio[0], WmGia.cho * 1.5)
+
+    def test_sse_ra_tung_doan_qua_waitress(self):
+        """Cùng kiểm tra nhưng qua waitress thật (máy chủ của trang), đo ở phía khách."""
+        import waitress
+        from flask import Flask
+        mini = Flask("mini")
+        mini.add_url_rule("/api/chat-analyst", "s", lambda: tg.chuyen_tiep(), methods=["POST"])
+        may = waitress.create_server(mini, host="127.0.0.1", port=0, threads=2, ident=None)
+
+        def chay():
+            try:
+                may.run()
+            except OSError:  # Đóng ổ cắm lúc vòng lặp còn đang chờ: bình thường khi dọn test.
+                pass
+        threading.Thread(target=chay, daemon=True).start()
+        self.addCleanup(may.close)
+        ket_noi = http.client.HTTPConnection("127.0.0.1", may.effective_port, timeout=10)
+        t0 = time.monotonic()
+        ket_noi.request("POST", "/api/chat-analyst?cham=1", body=b"{}")
+        tra = ket_noi.getresponse()
+        gio = []
+        while True:
+            doan = tra.read1(1024)
+            if not doan:
+                break
+            gio.append(time.monotonic() - t0)
+        ket_noi.close()
+        self.assertEqual(len(gio), 3, gio)
+        self.assertLess(gio[0], WmGia.cho * 0.75)
+        self.assertGreater(gio[2] - gio[0], WmGia.cho * 1.5)
 
     def test_duong_khong_trong_danh_sach_thi_404(self):
         self.dang_nhap("chu")

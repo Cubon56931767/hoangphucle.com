@@ -48,6 +48,11 @@ VE_GIAY = 60
 # Lượt hỏi WM Analyst mỗi ngày theo hạng; None là không giới hạn.
 HAN_MUC = {"co-ban": 5, "ban": 20, "than-thiet": 50, "chu": None}
 HANG_PRO = ("than-thiet", "chu")
+# Lượt mỗi ngày cho các API Pro gọi mô hình AI (gộp chung, tách khỏi lượt WM Analyst). Hạng dưới Thân thiết không vào được
+# API Pro nên là 0; None là không giới hạn.
+HAN_MUC_PRO = {"co-ban": 0, "ban": 0, "than-thiet": 50, "chu": None}
+# Cột đếm trong the_gioi_luot: so là lượt WM Analyst, pro là lượt các API Pro gọi AI.
+COT_LUOT = ("so", "pro")
 TEN_HANG = {"co-ban": "Cơ bản", "ban": "Bạn bè", "than-thiet": "Thân thiết", "chu": "Chủ trang"}
 
 ANALYST = "/api/chat-analyst"
@@ -78,6 +83,12 @@ API_PRO = {
     "aviation": ("list-airport-flights", "get-carrier-ops", "get-flight-status", "search-flight-prices"),
 }
 DUONG_PRO = frozenset(f"/api/{nhom}/v1/{ten}" for nhom, cac in API_PRO.items() for ten in cac)
+# Trong API_PRO, những API tốn lượt gọi mô hình AI (kiểm trong mã bản gốc: callLlm ở analyze-stock, classify-event,
+# deduct-situation; run-scenario và trigger-simulation xếp việc cho worker chạy mô phỏng bằng AI). Mỗi lượt tính 1.
+DUONG_PRO_AI = frozenset(f"/api/{n}/v1/{t}" for n, t in (
+    ("market", "analyze-stock"), ("intelligence", "classify-event"), ("intelligence", "deduct-situation"),
+    ("scenario", "run-scenario"), ("forecast", "trigger-simulation")))
+assert DUONG_PRO_AI <= DUONG_PRO
 # Header của trình duyệt được chuyển tiếp. Cookie (cả hpl_tg) và Authorization không bao giờ đi tiếp.
 HEADER_DI = ("Content-Type", "Accept", "Accept-Language", "User-Agent")
 HEADER_VE = ("Content-Type", "Cache-Control", "Retry-After", "X-Billing-Verification", "Content-Language")
@@ -176,34 +187,37 @@ def _giay_toi_mai():
     return max(1, int((mai - bay_gio).total_seconds()))
 
 
-def da_dung(nguoi_id):
-    row = get_db().execute("SELECT so FROM the_gioi_luot WHERE nguoi = ? AND ngay = ?", (nguoi_id, _ngay())).fetchone()
-    return row["so"] if row else 0
+def da_dung(nguoi_id, cot="so"):
+    assert cot in COT_LUOT
+    row = get_db().execute(f"SELECT {cot} FROM the_gioi_luot WHERE nguoi = ? AND ngay = ?", (nguoi_id, _ngay())).fetchone()
+    return row[0] if row else 0
 
 
-def con_luot(nguoi_id, hang):
-    gioi_han = HAN_MUC[hang]
-    return None if gioi_han is None else max(0, gioi_han - da_dung(nguoi_id))
+def con_luot(nguoi_id, hang, cot="so"):
+    gioi_han = (HAN_MUC if cot == "so" else HAN_MUC_PRO)[hang]
+    return None if gioi_han is None else max(0, gioi_han - da_dung(nguoi_id, cot))
 
 
-def lay_luot(nguoi_id, hang):
-    """Giữ một lượt hỏi WM Analyst. False nếu hết lượt hôm nay."""
-    gioi_han, ngay = HAN_MUC[hang], _ngay()
+def lay_luot(nguoi_id, hang, cot="so"):
+    """Giữ một lượt (cot so: WM Analyst, cot pro: API Pro gọi AI). False nếu hết lượt hôm nay."""
+    assert cot in COT_LUOT
+    gioi_han, ngay = (HAN_MUC if cot == "so" else HAN_MUC_PRO)[hang], _ngay()
     with transaction() as db:
-        row = db.execute("SELECT so FROM the_gioi_luot WHERE nguoi = ? AND ngay = ?", (nguoi_id, ngay)).fetchone()
-        so = row["so"] if row else 0
-        if gioi_han is not None and so >= gioi_han:
+        row = db.execute(f"SELECT {cot} FROM the_gioi_luot WHERE nguoi = ? AND ngay = ?", (nguoi_id, ngay)).fetchone()
+        da = row[0] if row else 0
+        if gioi_han is not None and da >= gioi_han:
             return False
-        db.execute("INSERT INTO the_gioi_luot (nguoi, ngay, so) VALUES (?, ?, 1) "
-                   "ON CONFLICT(nguoi, ngay) DO UPDATE SET so = so + 1", (nguoi_id, ngay))
+        db.execute(f"INSERT INTO the_gioi_luot (nguoi, ngay, {cot}) VALUES (?, ?, 1) "
+                   f"ON CONFLICT(nguoi, ngay) DO UPDATE SET {cot} = {cot} + 1", (nguoi_id, ngay))
         cu = (datetime.now(TIMEZONE) - timedelta(days=40)).date().isoformat()
         db.execute("DELETE FROM the_gioi_luot WHERE ngay < ?", (cu,))
     return True
 
 
-def tra_luot(nguoi_id):
+def tra_luot(nguoi_id, cot="so"):
+    assert cot in COT_LUOT
     with transaction() as db:
-        db.execute("UPDATE the_gioi_luot SET so = MAX(0, so - 1) WHERE nguoi = ? AND ngay = ?", (nguoi_id, _ngay()))
+        db.execute(f"UPDATE the_gioi_luot SET {cot} = MAX(0, {cot} - 1) WHERE nguoi = ? AND ngay = ?", (nguoi_id, _ngay()))
 
 
 def csrf_dang_xuat(ma_bam):
@@ -271,7 +285,8 @@ def toi():
     response = _json({
         "dang_nhap": True, "ten": nguoi["ten_hien"] or nguoi["ten_dang_nhap"], "hang": hang,
         "ten_hang": TEN_HANG[hang], "pro": hang in HANG_PRO, "luot_ngay": HAN_MUC[hang],
-        "con_luot": con_luot(nguoi["id"], hang), "csrf": csrf_dang_xuat(ma_bam),
+        "con_luot": con_luot(nguoi["id"], hang), "luot_pro_ngay": HAN_MUC_PRO[hang],
+        "con_luot_pro": con_luot(nguoi["id"], hang, "pro"), "csrf": csrf_dang_xuat(ma_bam),
     })
     dau = _dau_giao_dien(hang)
     if request.cookies.get(COOKIE_DN) != dau:
@@ -314,12 +329,12 @@ def _loi(status, ma, loi, **them):
     return response
 
 
-def chuyen_tiep(nguoi_id=None):
+def chuyen_tiep(nguoi_id=None, cot="so"):
     """Gửi yêu cầu tới bảng tin kèm khoá vận hành, trả luồng trả lời ra từng đoạn (giữ SSE)."""
     khoa = os.environ.get("THE_GIOI_KHOA_VAN_HANH", "").strip()
     if not khoa:
         if nguoi_id:
-            tra_luot(nguoi_id)
+            tra_luot(nguoi_id, cot)
         return _loi(503, "NOT_CONFIGURED", "Tính năng này chưa được bật trên máy chủ.")
     goc = urlsplit(os.environ.get("THE_GIOI_WM_GOC", "http://127.0.0.1:3000"))
     header = {k: request.headers[k] for k in HEADER_DI if k in request.headers}
@@ -334,10 +349,10 @@ def chuyen_tiep(nguoi_id=None):
         tra = ket_noi.getresponse()
     except OSError:
         if nguoi_id:
-            tra_luot(nguoi_id)
+            tra_luot(nguoi_id, cot)
         return _loi(502, "UPSTREAM", "Bảng tin đang bận. Thử lại sau ít phút.")
     if nguoi_id and tra.status >= 400:
-        tra_luot(nguoi_id)  # Lỗi thì không tính lượt.
+        tra_luot(nguoi_id, cot)  # Lỗi thì không tính lượt.
 
     def tung_doan():
         try:
@@ -375,6 +390,12 @@ def api_pro():
         return chuyen_tiep(nguoi["id"])
     if hang not in HANG_PRO:
         return _loi(403, "Pro subscription required", "Tính năng này dành cho hạng Thân thiết trở lên.")
+    if request.path in DUONG_PRO_AI:
+        if not lay_luot(nguoi["id"], hang, "pro"):
+            return _loi(429, "QUOTA", f"Bạn đã dùng hết {HAN_MUC_PRO[hang]} lượt phân tích AI (cổ phiếu, kịch bản, suy luận "
+                                      "tình huống) hôm nay. Lượt mới mở lại lúc 0 giờ (giờ Việt Nam).",
+                        **{"Retry-After": str(_giay_toi_mai())})
+        return chuyen_tiep(nguoi["id"], "pro")
     return chuyen_tiep()
 
 

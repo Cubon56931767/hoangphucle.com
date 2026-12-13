@@ -125,9 +125,12 @@ AN_DANG_NHAP = (".pro-banner,.pro-banner-slot,.mobile-panel-nav-chip-pro,.widget
                 "html:not(.hpl-dn) .analyst-mobile-strip,html:not(.hpl-dn) .analyst-hud-dock,"
                 "html:not(.hpl-dn) .analyst-floating-backdrop,html:not(.hpl-dn) .analyst-floating-window,"
                 "html:not(.hpl-pro) .export-panel-container,"
-                "html.hpl-dn .auth-widget-mount,html.hpl-dn #mobileAuthFallback,html.hpl-dn #mobileAuthWidgetMount"
+                "html.hpl-dn .auth-widget-mount,html.hpl-dn #mobileAuthFallback,html.hpl-dn #mobileAuthWidgetMount,html.hpl-dn .hpl-vao"
                 "{display:none!important}")
-TAI_KHOAN_CSS = """#hpl-tk,#hpl-tk-dt{display:none}
+TAI_KHOAN_CSS = """.hpl-vao{cursor:pointer}
+@media(max-width:767px){#hpl-vao{display:none}}
+@media(min-width:768px){#hpl-vao-dt{display:none}}
+#hpl-tk,#hpl-tk-dt{display:none}
 html.hpl-dn #hpl-tk{display:inline-flex;align-items:center;gap:6px;margin-left:6px;white-space:nowrap;font:12px/1.2 system-ui,sans-serif}
 html.hpl-dn #hpl-tk-dt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:13px/1.3 system-ui,sans-serif}
 .hpl-tk-ten{font-weight:600}.hpl-tk-hang{opacity:.75}
@@ -166,10 +169,15 @@ function gan(s){var w=document.getElementById('authWidgetMount'),mb=document.que
  if(w&&!document.getElementById('hpl-tk')){var c=o(s);c.id='hpl-tk';w.parentNode.insertBefore(c,w.nextSibling)}
  if(mb&&!document.getElementById('hpl-tk-dt')){var c2=o(s);c2.id='hpl-tk-dt';mb.appendChild(c2)}
  return !!(w&&mb)}
-function ve(s){st=s;if(!s||!s.dang_nhap){window.hplAnalyst=false;d.classList.remove('hpl-dn');d.classList.remove('hpl-pro');return}
+function vao(){var w=document.getElementById('authWidgetMount'),mb=document.querySelector('.mobile-menu-account'),ten=vi?'Đăng nhập':'Sign in';
+ if(w&&!document.getElementById('hpl-vao')){var b=document.createElement('button');b.id='hpl-vao';b.type='button';b.className='auth-signin-btn hpl-vao';b.textContent=ten;w.parentNode.insertBefore(b,w.nextSibling)}
+ if(mb&&!document.getElementById('hpl-vao-dt')){var b2=document.createElement('button');b2.id='hpl-vao-dt';b2.type='button';b2.className='mobile-auth-fallback auth-signin-btn hpl-vao';b2.textContent=ten;mb.appendChild(b2)}
+ return !!(w&&mb)}
+function can(f){if(!f()){var mo=new MutationObserver(function(){if(f())mo.disconnect()});mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect()},30000)}}
+function ve(s){st=s;if(!s||!s.dang_nhap){window.hplAnalyst=false;d.classList.remove('hpl-dn');d.classList.remove('hpl-pro');can(vao);return}
  window.hplAnalyst=true;d.classList.add('hpl-dn');d.classList.toggle('hpl-pro',!!s.pro);
- if(!gan(s)){var mo=new MutationObserver(function(){if(gan(s))mo.disconnect()});mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect()},30000)}}
-function bat(){if(!m||!go)return;go('/hpl/toi',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(ve).catch(function(){})}
+ can(function(){return gan(s)})}
+function bat(){if(!m){can(vao);return}if(!go)return;go('/hpl/toi',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(ve).catch(function(){})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bat);else bat();
 }catch(e){}})();"""
 

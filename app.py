@@ -501,7 +501,7 @@ CREATE TABLE IF NOT EXISTS latex_phien (
     het_han REAL NOT NULL
 );
 -- Bảng tin thế giới (trang/the_gioi.py): phiên đăng nhập riêng của the-gioi.hoangphucle.com bằng tài khoản LaTeX (chỉ
--- giữ mã băm của cookie; xoá dòng là thu hồi), dấu các mã một lần đã dùng, và số lượt hỏi WM Analyst mỗi ngày.
+-- giữ mã băm của cookie; xoá dòng là thu hồi), dấu các mã một lần đã dùng, và số lượt mỗi ngày (WM Analyst, và các API Pro gọi AI).
 CREATE TABLE IF NOT EXISTS the_gioi_phien (
     ma_bam TEXT PRIMARY KEY,
     nguoi INTEGER NOT NULL,
@@ -516,6 +516,7 @@ CREATE TABLE IF NOT EXISTS the_gioi_luot (
     nguoi INTEGER NOT NULL,
     ngay TEXT NOT NULL,
     so INTEGER NOT NULL DEFAULT 0,
+    pro INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (nguoi, ngay)
 );
 -- Mã nhãn: lễ tân phát cho người Phúc đã gắn nhãn trong danh bạ trợ lý (than, tin-cay, gia-dinh). Nhập mã ở web
@@ -624,6 +625,8 @@ CREATE TABLE IF NOT EXISTS latex_dich (
 """
 # Cột thêm sau khi trang đã chạy thật. Chỉ thêm khi chưa có, không đụng dữ liệu cũ.
 MIGRATIONS = (
+    # Lượt mỗi ngày của các API Pro gọi AI (trang/the_gioi.py); so là lượt WM Analyst.
+    ("the_gioi_luot", "pro", "INTEGER NOT NULL DEFAULT 0"),
     ("books", "score", "INTEGER CHECK (score BETWEEN 0 AND 10)"),
     ("picks", "via", "TEXT NOT NULL DEFAULT ''"),
     ("picks", "via_link", "TEXT NOT NULL DEFAULT ''"),
