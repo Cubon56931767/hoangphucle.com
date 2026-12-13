@@ -130,10 +130,18 @@ def gioi_han(nguoi):
     return du_lieu.MUC[muc_cua(nguoi)]
 
 
+# Bảng tin thế giới (trang/the_gioi.py) mượn trang đăng nhập này: vào xong thì quay về /the-gioi/cap-ve để nhận vé.
+# Chỉ đúng đường nội bộ đó, kèm mã trạng thái st nếu có, không nhận địa chỉ nào khác.
+SAU_THE_GIOI = re.compile(r"/the-gioi/cap-ve(\?st=[A-Za-z0-9_-]{16,64})?")
+
+
 def _sau_hop_le(default="latex_trang_chu"):
-    """Trang quay về sau khi đăng nhập, đăng ký, đăng xuất: chỉ trong /latex/ hay /tham-khao (dùng chung tài khoản)."""
+    """Trang quay về sau khi đăng nhập, đăng ký, đăng xuất: chỉ trong /latex/, /tham-khao (dùng chung tài khoản) hay
+    /the-gioi/cap-ve (Bảng tin thế giới)."""
     sau = request.form.get("sau", "")
     if (sau.startswith("/latex/") or sau == "/tham-khao" or sau.startswith("/tham-khao#")) and not sau.startswith("//"):
+        return sau
+    if SAU_THE_GIOI.fullmatch(sau):
         return sau
     return url_for(default)
 
@@ -186,7 +194,9 @@ def latex_trang_chu():
     nguoi = nguoi_hien_tai()
     if nguoi is None:
         trinh, _ = latex_dich.trinh_dang_co()
-        return render_template("latex/gioi_thieu.html", ten=TEN, co_trinh=bool(trinh), mau=du_lieu.MAU)
+        sau = request.args.get("sau", "")
+        return render_template("latex/gioi_thieu.html", ten=TEN, co_trinh=bool(trinh), mau=du_lieu.MAU,
+                               sau=sau if SAU_THE_GIOI.fullmatch(sau) else None)
     g.noindex = True
     db = get_db()
     rows = db.execute(

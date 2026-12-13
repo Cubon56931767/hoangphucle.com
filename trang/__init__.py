@@ -25,6 +25,7 @@ KHU = (
     "quan_tri_ho_so",
     "quan_tri_tai_chinh",
     "tham_khao",
+    "the_gioi",
     "thi_truong",
     "thu_vien",
     "trang_khach",

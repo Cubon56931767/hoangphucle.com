@@ -500,6 +500,24 @@ CREATE TABLE IF NOT EXISTS latex_phien (
     tao TEXT NOT NULL,
     het_han REAL NOT NULL
 );
+-- Bảng tin thế giới (trang/the_gioi.py): phiên đăng nhập riêng của the-gioi.hoangphucle.com bằng tài khoản LaTeX (chỉ
+-- giữ mã băm của cookie; xoá dòng là thu hồi), dấu các mã một lần đã dùng, và số lượt hỏi WM Analyst mỗi ngày.
+CREATE TABLE IF NOT EXISTS the_gioi_phien (
+    ma_bam TEXT PRIMARY KEY,
+    nguoi INTEGER NOT NULL,
+    tao TEXT NOT NULL,
+    het_han REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS the_gioi_ve (
+    dau TEXT PRIMARY KEY,
+    het_han REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS the_gioi_luot (
+    nguoi INTEGER NOT NULL,
+    ngay TEXT NOT NULL,
+    so INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (nguoi, ngay)
+);
 -- Mã nhãn: lễ tân phát cho người Phúc đã gắn nhãn trong danh bạ trợ lý (than, tin-cay, gia-dinh). Nhập mã ở web
 -- thì web biết người đó có nhãn gì. Dùng chung cho mọi trang (đầu tiên là LaTeX Editor). dung_cho: nơi đã dùng mã,
 -- ví dụ "latex:12". Thu hồi ở /admin/latex thì nơi đã dùng mất quyền mở rộng.
@@ -666,7 +684,7 @@ app.config.update(
     SESSION_COOKIE_SECURE=COOKIE_SECURE,
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
     MAX_CONTENT_LENGTH=16 * 1024,
-    TRUSTED_HOSTS=["hoangphucle.com", "www.hoangphucle.com", "127.0.0.1", "localhost"],
+    TRUSTED_HOSTS=["hoangphucle.com", "www.hoangphucle.com", "the-gioi.hoangphucle.com", "127.0.0.1", "localhost"],
     SEND_FILE_MAX_AGE_DEFAULT=3600,
 )
 

@@ -1,0 +1,14 @@
+# Mẫu ingress cho the-gioi.hoangphucle.com sau khi có đăng nhập bằng tài khoản hoangphucle.com (trang/the_gioi.py).
+# Chép hai luật dưới đây vào config.yml của tunnel trên Mac mini, THAY cho luật the-gioi hiện có, đặt trước luật cuối
+# "service: http_status:404". Thứ tự quan trọng: cloudflared dùng luật đầu tiên khớp, nên luật có path phải đứng trước.
+#
+# Luật 1: /hpl/* (đăng nhập, /hpl/toi, đăng xuất), /api/selfhost-key (báo client mở Pro) và các API Pro của World Monitor
+# đi vào Flask (cổng 8090). Flask kiểm cookie, hạng và hạn mức rồi mới chuyển tiếp tới 127.0.0.1:3000 kèm khoá vận hành.
+# Danh sách đường lập từ trang/the_gioi.py (duong_ingress); tests/test_the_gioi_dang_nhap.py kiểm hai nơi khớp nhau.
+# Luật 2: mọi thứ khác vẫn tới bảng tin như cũ.
+ingress:
+  - hostname: the-gioi.hoangphucle.com
+    path: '^/(hpl/.*|api/selfhost-key|api/chat-analyst|api/(market/v1/(analyze-stock|get-stock-analysis-history|get-insider-transactions|backtest-stock|list-stored-stock-backtests|get-physical-premiums|get-physical-divergence-index)|intelligence/v1/(classify-event|compute-energy-shock|deduct-situation|get-country-coverage|list-market-implications|list-wsb-tickers|get-regional-snapshot|get-regime-history|get-regional-brief|search-intel-history|get-intel-timeline|get-similar-events)|orbital/v1/(get-point-passes|get-country-imagery-evidence)|resilience/v1/(get-resilience-score|get-resilience-indicators|get-resilience-ranking|get-food-stocks|get-demographics-capability)|supply-chain/v1/(get-country-chokepoint-index|get-bypass-options|get-country-cost-shock|get-route-explorer-lane|get-route-impact|get-country-products|get-multi-sector-cost-shock|get-sector-dependency|get-mineral-production|get-country-vulnerabilities|get-chokepoint-dependencies|list-vulnerability-rankings)|economic/v1/(list-global-tenders)|news/v1/(list-media-perspective|list-news-pool|search-headline-archive|list-sent-alerts)|trade/v1/(list-comtrade-flows|get-tariff-trends|get-bilateral-tariff|get-monthly-sitc-trade|get-us-import-duty)|scenario/v1/(run-scenario|get-scenario-status)|forecast/v1/(trigger-simulation)|military/v1/(get-aircraft-details|get-defense-industrial-base)|aviation/v1/(list-airport-flights|get-carrier-ops|get-flight-status|search-flight-prices)))$'
+    service: http://127.0.0.1:8090
+  - hostname: the-gioi.hoangphucle.com
+    service: http://127.0.0.1:3000

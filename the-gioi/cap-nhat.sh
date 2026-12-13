@@ -27,6 +27,11 @@ rm -rf tuy-bien/assets
 python3 "$HERE/dich_vi.py" "$TAM/assets" "$HERE/vi-sua.json" tuy-bien/assets
 # Tiêu đề tiếng Việt của bản tin quốc gia (va_tieu_de.py), ghi chung tuy-bien/assets; bam_ten.py bên dưới đổi tên theo hash.
 python3 "$HERE/va_tieu_de.py" "$TAM/assets" tuy-bien/assets
+# Biến thể (va_bien_the.py): chọn bằng ?variant= trên cùng tên miền, nút chuyển ở lại the-gioi.hoangphucle.com. Ghi chung tuy-bien/assets.
+python3 "$HERE/va_bien_the.py" "$TAM/assets" tuy-bien/assets
+# Đăng nhập bằng tài khoản hoangphucle.com (va_dang_nhap.py): mở WM Analyst cho hạng Cơ bản, Bạn bè. Vá tiếp lên chunk App
+# mà va_bien_the.py vừa ghi, nên phải chạy sau nó.
+python3 "$HERE/va_dang_nhap.py" "$TAM/assets" tuy-bien/assets
 # Cloudflare giữ asset cũ (immutable một năm) nên file đã sửa được chép thêm bản tên có hậu tố hash nội dung, và
 # dashboard.html có import map trỏ tên cũ sang tên mới (bam_ten.py). File tên cũ vẫn nằm trong image.
 python3 "$HERE/bam_ten.py" tuy-bien/dashboard.html tuy-bien/assets "$TAM/assets"

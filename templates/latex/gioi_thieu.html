@@ -31,6 +31,7 @@
   <form class="lx-o" id="dang-ky" method="post" action="{{ url_for('latex_dang_ky') }}">
     <h2>Tạo tài khoản</h2>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if sau %}<input type="hidden" name="sau" value="{{ sau }}">{% endif %}
     <label for="dk-ten">Tên đăng nhập</label>
     <input id="dk-ten" name="ten_dang_nhap" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9_.\-]{2,29}" autocapitalize="none" aria-describedby="dk-ten-goi-y">
     <p class="meta" id="dk-ten-goi-y">Chữ thường không dấu, số, dấu chấm, gạch. Bạn bè dùng tên này để mời bạn vào dự án.</p>

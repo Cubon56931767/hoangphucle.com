@@ -10,6 +10,7 @@ import tuy_bien  # noqa: E402
 GOC = """<!DOCTYPE html>
 <html lang="en">
   <head>
+    <script data-wm-prepaint>(function(){try{var h=location.hostname;var v;if(h.startsWith('tech.'))v='tech';if(!v&&(h==='localhost'||h==='127.0.0.1'||'__TAURI_INTERNALS__' in window))v=localStorage.getItem('worldmonitor-variant');}catch(e){}})()</script>
     <title>Live World Map | World Monitor</title>
     <meta name="robots" content="index, follow" />
     <meta name="application-name" content="World Monitor" />
@@ -23,6 +24,7 @@ GOC = """<!DOCTYPE html>
 
 
 import json  # noqa: E402
+import tempfile  # noqa: E402
 
 import dich_vi  # noqa: E402
 import bam_ten  # noqa: E402
@@ -30,6 +32,7 @@ import dich_insights  # noqa: E402
 import va_bootstrap  # noqa: E402
 import va_llm  # noqa: E402
 import va_tieu_de  # noqa: E402
+import va_bien_the  # noqa: E402
 
 
 class DichViTest(unittest.TestCase):
@@ -65,14 +68,29 @@ class TuyBienTest(unittest.TestCase):
         self.assertIn("Hoàng Sa và quần đảo Trường Sa là của Việt Nam", self.out)
 
     def test_script_mac_dinh_chay_truoc_app_va_co_nonce(self):
-        mac_dinh = self.out.index("hpl-mac-dinh-v1")
+        mac_dinh = self.out.index("hpl-mac-dinh-v2")
         self.assertLess(mac_dinh, self.out.index('src="/assets/main.js"'))
-        self.assertEqual(self.out.count('<script nonce="wm-static-bootstrap">'), 3)
+        self.assertEqual(self.out.count('<script nonce="wm-static-bootstrap">'), 6)
         self.assertIn("q.get('lang')==='en'", self.out)
 
     def test_an_quang_cao_pro_va_giu_ten_tab(self):
-        self.assertIn(".pro-banner,.pro-banner-slot{display:none!important}", self.out)
+        self.assertIn(".pro-banner,.pro-banner-slot,", self.out)
+        self.assertIn(".auth-widget-mount", self.out)
+        self.assertIn(".analyst-hud-dock", self.out)
+        self.assertIn("{display:none!important}", self.out)
         self.assertIn("MutationObserver(ten)", self.out)
+
+    def test_bien_the_chon_bang_tham_so_va_prepaint(self):
+        self.assertIn("get('variant')", self.out)
+        self.assertIn("window.hplBienThe", self.out)
+        # prepaint của bản gốc phải đọc biến thể đã chọn trước khi đọc tên miền localhost
+        self.assertLess(self.out.index("v=window.hplBienThe"), self.out.index("h==='localhost'"))
+        # mặc định bố cục tài chính chỉ áp cho bản chính
+        self.assertIn("window.hplBienThe==='full'&&!L.getItem('hpl-mac-dinh-v2')", self.out)
+
+    def test_dai_ghi_cong_nam_ngoai_app(self):
+        self.assertIn("--hpl-dai-h", self.out)
+        self.assertIn("#app{top:0!important;bottom:var(--hpl-dai-h)", self.out)
 
     def test_khong_tuy_bien_hai_lan(self):
         with self.assertRaises(SystemExit):
@@ -450,3 +468,204 @@ class VaTieuDeTest(unittest.TestCase):
             (Path(t) / "format-intel-brief-AB.js").write_text(self.MAU, encoding="utf-8")
             self.assertEqual(va_tieu_de.main(["x", t, t + "/ra"]), 0)
             self.assertTrue((Path(t) / "ra" / "format-intel-brief-AB.js").exists())
+
+
+class VaBienTheTest(unittest.TestCase):
+    CHUNK_VARIANT = ('const ve=(()=>{var t;const e=(t=window.location)==null?void 0:t.hostname;if(!e)return U;'
+                     'if(e.startsWith("tech."))return"tech";return"full"})();')
+    CHUNK_URL = ('hP={full:"https://www.worldmonitor.app/dashboard",tech:"https://tech.worldmonitor.app/dashboard",'
+                 'finance:"https://finance.worldmonitor.app/dashboard",commodity:"https://commodity.worldmonitor.app/dashboard",'
+                 'energy:"https://energy.worldmonitor.app/dashboard",happy:"https://happy.worldmonitor.app/dashboard"};')
+
+    CHUNK_NAV = 'const s=t.href||((a=Iy[e])==null?void 0:a.url);if(!s)return"blocked";'
+
+    def test_va_menu_dien_thoai(self):
+        b, n = va_bien_the.va(self.CHUNK_NAV)
+        self.assertEqual(n, 1)
+        self.assertEqual(b, 'const s=t.href||"/?variant="+e;if(!s)return"blocked";')
+
+    def test_va_hai_chunk(self):
+        a, n = va_bien_the.va(self.CHUNK_VARIANT)
+        self.assertEqual(n, 1)
+        self.assertLess(a.index("window.hplBienThe"), a.index('startsWith("tech.")'))
+        b, n = va_bien_the.va(self.CHUNK_URL)
+        self.assertEqual(n, 1)
+        self.assertIn('tech:"/?variant=tech"', b)
+        self.assertNotIn("worldmonitor.app", b)
+        self.assertEqual(va_bien_the.va(a)[1], 0)
+
+    def test_thieu_mau_thi_dung(self):
+        import io
+        import contextlib
+        with tempfile.TemporaryDirectory() as t:
+            goc = Path(t) / "goc"
+            goc.mkdir()
+            (goc / "theme-colors-AB.js").write_text(self.CHUNK_VARIANT, encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(va_bien_the.main(["x", str(goc), str(Path(t) / "ra")]), 1)
+            (goc / "App-AB.js").write_text(self.CHUNK_URL + self.CHUNK_NAV, encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(va_bien_the.main(["x", str(goc), str(Path(t) / "ra")]), 0)
+            self.assertTrue((Path(t) / "ra" / "App-AB.js").exists())
+
+
+import va_dang_nhap  # noqa: E402
+
+APP_MAU = ('x;gateReasonFor(e,t,s){const a=WEB.has(e)||this.ctx.isDesktopApp&&e==="telegram-intel";let i=wy(t,a);'
+           'return i===he.NONE&&dP.has(e)?1:0};y=new u({getVariant:()=>N,isPro:()=>te(Z()),getTier:()=>1});')
+
+
+class VaDangNhapTest(unittest.TestCase):
+    def test_va_hai_cho_va_khong_va_hai_lan(self):
+        moi, dem = va_dang_nhap.va(APP_MAU)
+        self.assertEqual(dem, 2)
+        self.assertIn('let i=wy(t,a);if(e==="chat-analyst"&&window.hplAnalyst===!0)i="none";', moi)
+        self.assertIn("isPro:()=>te(Z())||window.hplAnalyst===!0,getTier:", moi)
+        self.assertEqual(va_dang_nhap.va(moi), (moi, 0))
+
+    def test_va_len_ban_da_va_bien_the_va_loi_khi_thieu_mau(self):
+        with tempfile.TemporaryDirectory() as t:
+            goc, ra = Path(t) / "goc", Path(t) / "ra"
+            goc.mkdir()
+            ra.mkdir()
+            (goc / "App-abc.js").write_text(APP_MAU, encoding="utf-8")
+            (ra / "App-abc.js").write_text("/*bien the*/" + APP_MAU, encoding="utf-8")
+            self.assertEqual(va_dang_nhap.main(["x", str(goc), str(ra)]), 0)
+            ket = (ra / "App-abc.js").read_text(encoding="utf-8")
+            self.assertTrue(ket.startswith("/*bien the*/"))
+            self.assertIn("hplAnalyst", ket)
+            (goc / "App-abc.js").write_text(APP_MAU.replace("isPro:", "laPro:"), encoding="utf-8")
+            (ra / "App-abc.js").unlink()
+            self.assertEqual(va_dang_nhap.main(["x", str(goc), str(ra)]), 1)
+
+
+class DangNhapClientTest(unittest.TestCase):
+    """Chạy script đăng nhập và script dịch thêm của tuy_bien.py trong node với DOM giả tối thiểu."""
+
+    DOM = r"""
+class Cls{constructor(){this.s=new Set()}add(c){this.s.add(c)}remove(c){this.s.delete(c)}toggle(c,on){on?this.s.add(c):this.s.delete(c)}contains(c){return this.s.has(c)}}
+class El{constructor(tag,id){this.tagName=tag;this.id=id||'';this.children=[];this.classList=new Cls();this.dataset={};this.textContent='';this.parentNode=null;this.ls={}}
+ appendChild(c){c.parentNode=this;this.children.push(c);return c}insertBefore(c,ref){c.parentNode=this;this.children.push(c);return c}
+ setAttribute(){}addEventListener(k,f){this.ls[k]=f}closest(sel){let e=this;while(e){if(e.matches(sel))return e;e=e.parentNode}return null}
+ matches(sel){return sel.split(',').some(s=>s.startsWith('#')?this.id===s.slice(1):s.startsWith('.')?this.classList.contains(s.slice(1)):false)}}
+const all={};const head=new El('DIV','hdr');
+const auth=new El('SPAN','authWidgetMount');head.appendChild(auth);const mb=new El('DIV','');mb.classList.add('mobile-menu-account');
+const body=new El('BODY');body.appendChild(head);body.appendChild(mb);
+const listeners={};
+globalThis.document={cookie:COOKIE,readyState:'complete',documentElement:new El('HTML'),body,
+ addEventListener:(k,f)=>{listeners[k]=f},
+ getElementById:(id)=>{const walk=(e)=>{if(e.id===id)return e;for(const c of e.children){const r=walk(c);if(r)return r}return null};return walk(body)},
+ querySelector:(s)=>s==='.mobile-menu-account'?mb:null,
+ createElement:(t)=>new El(t.toUpperCase())};
+globalThis.MutationObserver=class{observe(){}disconnect(){}};
+globalThis.location={search:'',href:'/',reload(){}};
+globalThis.localStorage={getItem:()=>null};
+globalThis.window=globalThis;
+const calls=[];
+globalThis.fetch=async(u,o)=>{calls.push([String(u),o&&o.method||'GET',o&&o.headers||{}]);
+ if(u==='/hpl/toi')return new Response(JSON.stringify(TOI),{status:200});
+ if(u==='/api/chat-analyst')return new Response(JSON.stringify({error:'QUOTA',loi:'Bạn đã dùng hết 5 lượt'}),{status:429});
+ return new Response('{}',{status:200})};
+"""
+
+    def chay(self, cookie, toi, sau=""):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("không có node")
+        ma = (self.DOM.replace("COOKIE", json.dumps(cookie)).replace("TOI", json.dumps(toi)) + tuy_bien.DANG_NHAP + sau)
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "t.mjs"
+            f.write_text(ma, encoding="utf-8")
+            return subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout
+
+    def test_chua_dang_nhap_nut_sign_in_dan_toi_hpl(self):
+        ra = self.chay("", {"dang_nhap": False}, r"""
+const b=new El('BUTTON');b.classList.add('auth-signin-btn');let chan=false;
+listeners.click({target:b,preventDefault(){},stopImmediatePropagation(){chan=true}});
+setTimeout(()=>console.log(JSON.stringify({href:location.href,chan,an:window.hplAnalyst,calls:calls.map(c=>c[0])})),20);""")
+        d = json.loads(ra)
+        self.assertEqual((d["href"], d["chan"], d["an"]), ("/hpl/dang-nhap", True, False))
+        self.assertNotIn("/hpl/toi", d["calls"])  # không có cookie dấu thì không hỏi
+
+    def test_da_dang_nhap_ve_o_tai_khoan_va_dang_xuat_co_csrf(self):
+        toi = {"dang_nhap": True, "ten": "<b>An</b>", "hang": "ban", "ten_hang": "Bạn bè", "pro": False,
+               "luot_ngay": 20, "con_luot": 7, "csrf": "abc"}
+        ra = self.chay("x=1; hpl_tg_dn=a", toi, r"""
+setTimeout(async()=>{const tk=document.getElementById('hpl-tk');
+ const r=await fetch('/api/chat-analyst',{method:'POST'});await new Promise(s=>setTimeout(s,20));
+ const bao=document.getElementById('hpl-bao');
+ const cta=new El('BUTTON');cta.classList.add('panel-locked-cta');
+ listeners.click({target:cta,preventDefault(){},stopImmediatePropagation(){}});
+ tk.children[2].ls.click();await new Promise(s=>setTimeout(s,20));
+ console.log(JSON.stringify({an:window.hplAnalyst,lop:[...document.documentElement.classList.s],ten:tk.children[0].textContent,
+  hang:tk.children[1].textContent,dt:!!document.getElementById('hpl-tk-dt'),status:r.status,bao:bao.textContent,
+  href:location.href,ra:calls.find(c=>c[0]==='/hpl/dang-xuat')}))},20);""")
+        d = json.loads(ra)
+        self.assertTrue(d["an"])
+        self.assertEqual(d["lop"], ["hpl-dn"])
+        self.assertEqual(d["ten"], "<b>An</b>")  # gán bằng textContent
+        self.assertEqual(d["hang"], "Bạn bè · còn 7/20 lượt Analyst")
+        self.assertTrue(d["dt"])
+        self.assertEqual(d["status"], 429)
+        self.assertEqual(d["bao"], "Bảng này dành cho hạng Thân thiết trở lên.")  # thông báo mới nhất đè lên
+        self.assertEqual(d["href"], "/")  # nút mở khoá không đưa người đã đăng nhập đi đăng nhập lại
+        self.assertEqual(d["ra"][1:], ["POST", {"X-HPL-CSRF": "abc"}])
+
+    def test_hang_pro_dat_lop_ngay_tu_cookie(self):
+        ra = self.chay("hpl_tg_dn=p", {"dang_nhap": True, "ten": "P", "hang": "chu", "ten_hang": "Chủ trang",
+                                       "pro": True, "luot_ngay": None, "con_luot": None, "csrf": "c"}, r"""
+const truoc=[...document.documentElement.classList.s];
+setTimeout(()=>console.log(JSON.stringify({truoc,hang:document.getElementById('hpl-tk').children[1].textContent})),20);""")
+        d = json.loads(ra)
+        self.assertEqual(sorted(d["truoc"]), ["hpl-dn", "hpl-pro"])
+        self.assertEqual(d["hang"], "Chủ trang · không giới hạn lượt")
+
+    def test_css_an_dung_cho(self):
+        an = tuy_bien.AN_DANG_NHAP
+        self.assertNotIn(".auth-widget-mount,", an.split("html.hpl-dn")[0])  # khách chưa đăng nhập thấy nút Sign in
+        self.assertIn("html.hpl-dn .auth-widget-mount", an)
+        self.assertIn("html:not(.hpl-dn) .analyst-hud-dock", an)
+        self.assertIn("html:not(.hpl-pro) .export-panel-container", an)
+        self.assertIn('[data-panel="latest-brief"]', an)
+        self.assertNotIn(".panel-is-locked", an)  # bảng còn khoá hiện nút mở khoá
+        out = tuy_bien.tuy_bien(GOC, "abc")
+        self.assertLess(out.index("hpl_tg_dn"), out.index('src="/assets/main.js"'))
+
+
+class DichThemTest(unittest.TestCase):
+    def chay(self, query, chu):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("không có node")
+        script = tuy_bien.DICH_THEM_SCRIPT.replace("__D__", json.dumps(tuy_bien.DICH_THEM, ensure_ascii=False))
+        ma = f"""
+const nodes={json.dumps(chu, ensure_ascii=False)}.map(v=>({{nodeType:3,nodeValue:v}}));
+const body={{nodeType:1,tagName:'BODY'}};
+globalThis.location={{search:{json.dumps(query)}}};globalThis.localStorage={{getItem:()=>null}};
+globalThis.window=globalThis;globalThis.MutationObserver=class{{observe(){{}}}};globalThis.requestAnimationFrame=f=>setTimeout(f,0);
+globalThis.document={{readyState:'complete',body,createTreeWalker:()=>{{let i=0;return {{nextNode:()=>nodes[i++]||null}}}}}};
+{script}
+console.log(JSON.stringify(nodes.map(n=>n.nodeValue)));
+"""
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "t.mjs"
+            f.write_text(ma, encoding="utf-8")
+            return json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+
+    def test_dich_thanh_tab_sang_toi_va_tin_vui(self):
+        ra = self.chay("", ["Today", " Map ", "More", "Light Mode", "Good News Feed", "Science & Health",
+                            "Data from 2024", "Tin trong nước Today"])
+        self.assertEqual(ra, ["Hôm nay", " Bản đồ ", "Thêm", "Giao diện sáng", "Dòng tin vui", "Khoa học và sức khoẻ",
+                              "Số liệu năm 2024", "Tin trong nước Today"])
+
+    def test_tieng_anh_giu_nguyen(self):
+        self.assertEqual(self.chay("?lang=en", ["Today", "Dark Mode"]), ["Today", "Dark Mode"])
+
+    def test_tu_dien_khong_gach_dai(self):
+        self.assertFalse([v for v in tuy_bien.DICH_THEM.values() if "\u2014" in v])
+        self.assertEqual(set(tuy_bien.DICH_THEM) >= {"Today", "Map", "Search", "Alerts", "More", "Light Mode",
+                                                    "Dark Mode", "Good News Feed"}, True)

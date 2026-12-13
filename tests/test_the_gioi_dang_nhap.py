@@ -1,0 +1,314 @@
+"""Bảng tin thế giới: đăng nhập bằng tài khoản hoangphucle.com, kiểm hạng ở máy chủ và chuyển tiếp API Pro (trang/the_gioi.py)."""
+import http.server
+import json
+import os
+import threading
+import time
+from unittest import mock
+
+from test_app import SiteTestCase, patch_site, run_sql, site, token_from
+
+import trang.the_gioi as tg
+
+HOST = "the-gioi.hoangphucle.com"
+KHOA = "wm_khoa-van-hanh-chi-de-thu"
+
+
+class WmGia(http.server.BaseHTTPRequestHandler):
+    """Bảng tin giả: ghi lại yêu cầu nhận được, trả SSE cho chat-analyst, JSON cho đường khác."""
+    nhan = []
+    ma_tra = 200
+
+    def _tra(self):
+        dai = int(self.headers.get("Content-Length") or 0)
+        WmGia.nhan.append({"path": self.path, "method": self.command, "headers": dict(self.headers),
+                           "body": self.rfile.read(dai) if dai else b""})
+        if self.path.startswith("/api/chat-analyst"):
+            self.send_response(WmGia.ma_tra)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Set-Cookie", "la=1")
+            self.end_headers()
+            for i in range(3):
+                self.wfile.write(f"data: {{\"delta\": \"phan {i}\"}}\n\n".encode())
+                self.wfile.flush()
+            return
+        self.send_response(WmGia.ma_tra)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(b'{"ok": true}')
+
+    do_GET = do_POST = _tra
+
+    def log_message(self, *a):
+        pass
+
+
+class TheGioiCoSo(SiteTestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.may = http.server.ThreadingHTTPServer(("127.0.0.1", 0), WmGia)
+        threading.Thread(target=cls.may.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.may.shutdown()
+        cls.may.server_close()
+
+    def setUp(self):
+        super().setUp()
+        for bang in ("latex_nguoi", "latex_phien", "ma_nhan", "the_gioi_phien", "the_gioi_ve", "the_gioi_luot"):
+            run_sql(f"DELETE FROM {bang}")
+        WmGia.nhan, WmGia.ma_tra = [], 200
+        self.env = mock.patch.dict(os.environ, {"THE_GIOI_KHOA_VAN_HANH": KHOA,
+                                                "THE_GIOI_WM_GOC": f"http://127.0.0.1:{self.may.server_port}"})
+        self.env.start()
+        self.tg = site.app.test_client()
+        self.tg.environ_base["HTTP_ACCEPT_LANGUAGE"] = "vi-VN,vi;q=0.9"
+
+    def tearDown(self):
+        self.env.stop()
+        super().tearDown()
+
+    def tao_nguoi(self, ten="minhanh", muc="co-ban", khoa=0):
+        run_sql("INSERT INTO latex_nguoi (ten_dang_nhap, ten_hien, mat_khau, muc, khoa, tao) VALUES (?, ?, '!', ?, ?, ?)",
+                ten, ten.title(), muc, khoa, "2026-12-13T00:00:00")
+        return run_sql("SELECT id FROM latex_nguoi WHERE ten_dang_nhap = ?", ten)[0][0]
+
+    def dang_nhap(self, muc="co-ban", ten="minhanh"):
+        """Đi đủ luồng: /hpl/dang-nhap, /the-gioi/cap-ve (đã đăng nhập LaTeX), /hpl/nhan."""
+        nguoi = self.tao_nguoi(ten, muc)
+        r = self.tg.get("/hpl/dang-nhap", base_url=f"https://{HOST}")
+        self.assertEqual(r.status_code, 302)
+        st = r.headers["Location"].split("st=")[1]
+        with patch_site("nguoi_hien_tai", return_value={"id": nguoi}):
+            r = self.client.get(f"/the-gioi/cap-ve?st={st}", base_url="https://hoangphucle.com")
+        self.assertTrue(r.headers["Location"].startswith(f"https://{HOST}/hpl/nhan?ma="))
+        ma = r.headers["Location"].split("ma=")[1]
+        r = self.tg.get(f"/hpl/nhan?ma={ma}", base_url=f"https://{HOST}")
+        self.assertEqual(r.status_code, 302, r.get_data(as_text=True))
+        return nguoi
+
+    def goi(self, path, method="GET", **kw):
+        return self.tg.open(path, method=method, base_url=f"https://{HOST}", **kw)
+
+
+class DangNhapTest(TheGioiCoSo):
+    def test_luong_day_du_va_toi(self):
+        self.dang_nhap("ban")
+        d = self.goi("/hpl/toi").get_json()
+        self.assertEqual((d["dang_nhap"], d["ten"], d["hang"], d["pro"], d["con_luot"]), (True, "Minhanh", "ban", False, 20))
+        self.assertTrue(d["csrf"])
+
+    def test_cookie_httponly_secure_lax_30_ngay(self):
+        nguoi = self.tao_nguoi()
+        r = self.tg.get("/hpl/dang-nhap", base_url=f"https://{HOST}")
+        st = r.headers["Location"].split("st=")[1]
+        ma = tg.tao_ve(nguoi, st)
+        with mock.patch.object(tg, "COOKIE_SECURE", True):
+            r = self.tg.get(f"/hpl/nhan?ma={ma}", base_url=f"https://{HOST}")
+        cookie = next(c for c in r.headers.getlist("Set-Cookie") if c.startswith("hpl_tg="))
+        for phan in ("HttpOnly", "Secure", "SameSite=Lax", "Max-Age=2592000", "Path=/"):
+            self.assertIn(phan, cookie)
+        dau = next(c for c in r.headers.getlist("Set-Cookie") if c.startswith("hpl_tg_dn="))
+        self.assertNotIn("HttpOnly", dau)
+
+    def test_chua_dang_nhap_latex_thi_qua_trang_dang_nhap(self):
+        r = self.client.get("/the-gioi/cap-ve?st=" + "a" * 32, base_url="https://hoangphucle.com")
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("/latex?sau=/the-gioi/cap-ve%3Fst%3D" + "a" * 32, r.headers["Location"])
+        r = self.client.get("/the-gioi/cap-ve?st=ngan", base_url="https://hoangphucle.com")
+        self.assertEqual(r.headers["Location"], f"https://{HOST}/hpl/dang-nhap")
+
+    def _ve(self, **kw):
+        nguoi = self.tao_nguoi()
+        r = self.tg.get("/hpl/dang-nhap", base_url=f"https://{HOST}")
+        st = r.headers["Location"].split("st=")[1]
+        return tg.tao_ve(nguoi, st, **kw)
+
+    def test_ma_het_han(self):
+        ma = self._ve(bay_gio=time.time() - 61)
+        self.assertEqual(self.goi(f"/hpl/nhan?ma={ma}").status_code, 400)
+        self.assertFalse(self.goi("/hpl/toi").get_json()["dang_nhap"])
+
+    def test_dung_lai_ma(self):
+        ma = self._ve()
+        self.assertEqual(self.goi(f"/hpl/nhan?ma={ma}").status_code, 302)
+        self.goi("/hpl/dang-nhap")  # đặt lại trạng thái, mã cũ vẫn phải bị từ chối
+        self.tg.delete_cookie("hpl_tg", domain=HOST)
+        self.assertEqual(self.goi(f"/hpl/nhan?ma={ma}").status_code, 400)
+
+    def test_chu_ky_sai(self):
+        ma = self._ve()
+        phan = ma.split(".")
+        phan[0] = str(int(phan[0]) + 1)  # đổi sang người khác
+        self.assertEqual(self.goi(f"/hpl/nhan?ma={'.'.join(phan)}").status_code, 400)
+        self.assertEqual(self.goi(f"/hpl/nhan?ma={ma[:-2]}xx").status_code, 400)
+
+    def test_trang_thai_khac_trinh_duyet(self):
+        ma = self._ve()
+        khac = site.app.test_client()  # trình duyệt khác không có cookie trạng thái: không bị ép đăng nhập
+        self.assertEqual(khac.get(f"/hpl/nhan?ma={ma}", base_url=f"https://{HOST}").status_code, 400)
+
+    def test_cookie_gia(self):
+        self.tg.set_cookie("hpl_tg", "abc.def", domain=HOST)
+        self.assertFalse(self.goi("/hpl/toi").get_json()["dang_nhap"])
+        ma = "x" * 43
+        self.tg.set_cookie("hpl_tg", tg._cookie_phien(ma), domain=HOST)  # chữ ký đúng nhưng không có phiên
+        self.assertEqual(self.goi("/api/chat-analyst", "POST", json={"query": "a"}).status_code, 401)
+        self.assertEqual(WmGia.nhan, [])
+
+    def test_tai_khoan_bi_khoa_mat_quyen(self):
+        nguoi = self.dang_nhap("than-thiet")
+        run_sql("UPDATE latex_nguoi SET khoa = 1 WHERE id = ?", nguoi)
+        self.assertEqual(self.goi("/api/market/v1/analyze-stock?symbol=AAPL").status_code, 401)
+
+    def test_sai_host(self):
+        self.assertEqual(self.client.get("/hpl/toi", base_url="https://hoangphucle.com").status_code, 404)
+        self.assertIn(self.client.post("/api/chat-analyst", base_url="https://hoangphucle.com").status_code, (400, 404))
+        self.assertEqual(self.client.get("/api/selfhost-key", base_url="https://hoangphucle.com").status_code, 404)
+        self.assertEqual(WmGia.nhan, [])
+        # Trên the-gioi không lộ trang nào khác của hoangphucle.com.
+        self.assertEqual(self.goi("/latex").status_code, 404)
+        self.assertEqual(self.goi("/the-gioi/cap-ve?st=" + "a" * 32).status_code, 404)
+
+    def test_dang_xuat_can_csrf(self):
+        self.dang_nhap()
+        csrf = self.goi("/hpl/toi").get_json()["csrf"]
+        self.assertEqual(self.goi("/hpl/dang-xuat", "POST").status_code, 403)
+        self.assertEqual(self.goi("/hpl/dang-xuat", "POST", headers={"X-HPL-CSRF": "sai"}).status_code, 403)
+        self.assertEqual(self.goi("/hpl/dang-xuat", "POST", headers={"X-HPL-CSRF": csrf, "Origin": "https://evil.example"}).status_code, 403)
+        self.assertTrue(self.goi("/hpl/toi").get_json()["dang_nhap"])
+        self.assertEqual(self.goi("/hpl/dang-xuat", "GET").status_code, 405)
+        r = self.goi("/hpl/dang-xuat", "POST", headers={"X-HPL-CSRF": csrf, "Origin": f"https://{HOST}"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(run_sql("SELECT COUNT(*) FROM the_gioi_phien")[0][0], 0)
+        self.assertFalse(self.goi("/hpl/toi").get_json()["dang_nhap"])
+
+
+class QuyenTest(TheGioiCoSo):
+    def test_khong_cookie_thi_401(self):
+        for path, method in (("/api/chat-analyst", "POST"), ("/api/market/v1/analyze-stock", "GET")):
+            self.assertEqual(self.goi(path, method).status_code, 401)
+        self.assertEqual(WmGia.nhan, [])
+
+    def test_moi_hang_dung_quyen(self):
+        for i, (muc, pro, luot) in enumerate((("co-ban", False, 5), ("ban", False, 20), ("than-thiet", True, 50),
+                                              ("chu", True, None), ("khong-gioi-han", True, 50))):
+            self.tg = site.app.test_client()
+            self.dang_nhap(muc, ten=f"nguoi{i}")
+            d = self.goi("/hpl/toi").get_json()
+            self.assertEqual((d["pro"], d["con_luot"]), (pro, luot), muc)
+            r = self.goi("/api/market/v1/analyze-stock?symbol=AAPL")
+            self.assertEqual(r.status_code, 200 if pro else 403, muc)
+            v = self.goi("/api/selfhost-key").get_json()
+            self.assertEqual(v["status"], "active" if pro else "disabled", muc)
+            self.assertEqual(self.goi("/api/chat-analyst", "POST", json={"query": "x"}).status_code, 200, muc)
+
+    def test_ma_nhan_cua_tro_ly_nang_hang(self):
+        nguoi = self.dang_nhap("co-ban")
+        run_sql("INSERT INTO ma_nhan (ma_bam, nhan, tao, het_han) VALUES ('m1', 'gia-dinh', 'x', 9e12)")
+        run_sql("UPDATE latex_nguoi SET ma_nhan = 'm1' WHERE id = ?", nguoi)
+        self.assertTrue(self.goi("/hpl/toi").get_json()["pro"])
+        run_sql("UPDATE ma_nhan SET thu_hoi = 1")
+        self.assertFalse(self.goi("/hpl/toi").get_json()["pro"])
+
+    def test_het_luot_thi_429_tieng_viet(self):
+        self.dang_nhap("co-ban")
+        for _ in range(5):
+            self.assertEqual(self.goi("/api/chat-analyst", "POST", json={"query": "x"}).status_code, 200)
+        r = self.goi("/api/chat-analyst", "POST", json={"query": "x"})
+        self.assertEqual(r.status_code, 429)
+        self.assertIn("hết 5 lượt", r.get_json()["loi"])
+        self.assertGreater(int(r.headers["Retry-After"]), 0)
+        self.assertEqual(len(WmGia.nhan), 5)
+        self.assertEqual(self.goi("/hpl/toi").get_json()["con_luot"], 0)
+
+    def test_loi_tu_bang_tin_khong_tinh_luot(self):
+        self.dang_nhap("co-ban")
+        WmGia.ma_tra = 500
+        self.goi("/api/chat-analyst", "POST", json={"query": "x"})
+        self.assertEqual(self.goi("/hpl/toi").get_json()["con_luot"], 5)
+
+    def test_chu_khong_gioi_han(self):
+        self.dang_nhap("chu")
+        run_sql("UPDATE the_gioi_luot SET so = 10000")
+        self.assertEqual(self.goi("/api/chat-analyst", "POST", json={"query": "x"}).status_code, 200)
+
+    def test_thieu_khoa_van_hanh_thi_503(self):
+        self.dang_nhap("than-thiet")
+        with mock.patch.dict(os.environ, {"THE_GIOI_KHOA_VAN_HANH": ""}):
+            self.assertEqual(self.goi("/api/market/v1/analyze-stock").status_code, 503)
+            self.assertEqual(self.goi("/api/chat-analyst", "POST", json={"query": "x"}).status_code, 503)
+        self.assertEqual(self.goi("/hpl/toi").get_json()["con_luot"], 50)
+
+
+class ChuyenTiepTest(TheGioiCoSo):
+    def test_header_khoa_va_bo_cookie(self):
+        self.dang_nhap("than-thiet")
+        r = self.goi("/api/market/v1/analyze-stock?symbol=AAPL&x=1", headers={
+            "Authorization": "Bearer la", "X-WorldMonitor-Key": "wms_gia", "CF-Connecting-IP": "203.0.113.7",
+            "Accept": "application/json"})
+        self.assertEqual(r.get_json(), {"ok": True})
+        gui = WmGia.nhan[-1]
+        self.assertEqual(gui["path"], "/api/market/v1/analyze-stock?symbol=AAPL&x=1")
+        self.assertEqual(gui["headers"]["X-WorldMonitor-Key"], KHOA)
+        self.assertEqual(gui["headers"]["Host"], HOST)
+        self.assertEqual(gui["headers"]["X-Forwarded-For"], "203.0.113.7")
+        self.assertNotIn("Cookie", gui["headers"])
+        self.assertNotIn("Authorization", gui["headers"])
+
+    def test_sse_giu_luong_va_than_post(self):
+        self.dang_nhap("ban")
+        than = json.dumps({"query": "Giá dầu hôm nay?", "history": []}).encode()
+        r = self.goi("/api/chat-analyst", "POST", data=than, headers={"Content-Type": "application/json"},
+                     buffered=False)
+        self.assertEqual(r.mimetype, "text/event-stream")
+        self.assertTrue(r.is_streamed)
+        self.assertEqual(r.get_data(as_text=True).count("data: "), 3)
+        self.assertNotIn("Set-Cookie", r.headers)
+        self.assertEqual(WmGia.nhan[-1]["body"], than)
+
+    def test_duong_khong_trong_danh_sach_thi_404(self):
+        self.dang_nhap("chu")
+        for path in ("/api/bootstrap", "/api/mcp-proxy", "/api/intelligence/v1/get-country-intel-brief",
+                     "/api/investigations/v1/vote-investigation", "/api/latest-brief"):
+            self.assertEqual(self.goi(path).status_code, 404, path)
+        self.assertEqual(WmGia.nhan, [])
+
+
+class LatexNextTest(SiteTestCase):
+    def test_sau_dang_nhap_ve_cap_ve(self):
+        run_sql("DELETE FROM latex_nguoi")
+        trang_dn = self.client.get("/latex?sau=/the-gioi/cap-ve%3Fst%3D" + "b" * 32).get_data(as_text=True)
+        self.assertIn('name="sau" value="/the-gioi/cap-ve?st=' + "b" * 32 + '"', trang_dn)
+        r = self.client.post("/latex/dang-ky", data={"csrf_token": token_from(trang_dn), "ten_dang_nhap": "khachmoi",
+                                                     "mat_khau": "matkhau123", "sau": "/the-gioi/cap-ve?st=" + "b" * 32},
+                             headers={"CF-Connecting-IP": "203.0.113.30"})
+        self.assertEqual(r.headers["Location"], "/the-gioi/cap-ve?st=" + "b" * 32)
+
+    def test_next_khong_hop_le_bi_chan(self):
+        run_sql("DELETE FROM latex_nguoi")
+        for i, sau in enumerate(("https://evil.example/", "//evil.example/the-gioi/cap-ve", "/the-gioi/cap-ve?st=x&ve=//e",
+                                 "/the-gioi/cap-ve/../../x", "https://the-gioi.hoangphucle.com/hpl/nhan", "/the-gioi/khac",
+                                 "/the-gioi/cap-ve?st=" + "c" * 32 + "#x")):
+            trang_dn = self.client.get("/latex", query_string={"sau": sau}).get_data(as_text=True)
+            self.assertNotIn('name="sau"', trang_dn, sau)
+            r = self.client.post("/latex/dang-ky", data={"csrf_token": token_from(trang_dn), "ten_dang_nhap": f"khach{i}x",
+                                                         "mat_khau": "matkhau123", "sau": sau},
+                                 headers={"CF-Connecting-IP": f"203.0.113.{40 + i}"})
+            self.assertEqual(r.headers["Location"], "/latex", sau)
+            self.client.post("/latex/dang-xuat", data={"csrf_token": token_from(trang_dn)})
+
+
+class IngressTest(SiteTestCase):
+    def test_file_mau_khop_danh_sach(self):
+        import re
+        from pathlib import Path
+        mau = (Path(__file__).resolve().parent.parent / "the-gioi" / "tunnel-ingress-mau.yml").read_text(encoding="utf-8")
+        self.assertIn(f"path: '{tg.duong_ingress()}'", mau)
+        bt = re.compile(tg.duong_ingress())
+        for p in [*tg.DUONG_PRO, "/api/chat-analyst", "/api/selfhost-key", "/hpl/dang-nhap"]:
+            self.assertTrue(bt.match(p), p)
+        for p in ("/", "/api/bootstrap", "/api/chat-analystx", "/api/intelligence/v1/get-country-intel-brief",
+                  "/assets/App.js", "/api/market/v1/analyze-stock/x"):
+            self.assertFalse(bt.match(p), p)
