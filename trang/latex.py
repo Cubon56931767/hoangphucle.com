@@ -102,6 +102,16 @@ def nguoi_hien_tai():
     return nguoi
 
 
+def phien_chinh_hien_tai():
+    """Mã băm phiên latex_phien của người đang dùng ('' nếu đang dùng tài khoản chủ trang qua phiên quản trị). Bảng tin
+    thế giới gắn phiên của nó vào mã này để đăng xuất một bên là đăng xuất bên kia."""
+    ma = request.cookies.get(COOKIE, "")
+    if not ma or len(ma) >= 100:
+        return ""
+    row = get_db().execute("SELECT 1 FROM latex_phien WHERE ma_bam = ? AND het_han > ?", (_bam(ma), _bay_gio())).fetchone()
+    return _bam(ma) if row else ""
+
+
 def tai_khoan_chu(db):
     row = db.execute("SELECT * FROM latex_nguoi WHERE muc = 'chu' ORDER BY id LIMIT 1").fetchone()
     if row:
@@ -308,6 +318,8 @@ def latex_dang_xuat():
     if ma:
         with transaction() as db:
             db.execute("DELETE FROM latex_phien WHERE ma_bam = ?", (_bam(ma),))
+            # Đăng xuất chung: các phiên Bảng tin thế giới cấp từ phiên này cũng hết (trang/the_gioi.py).
+            db.execute("DELETE FROM the_gioi_phien WHERE phien_chinh = ?", (_bam(ma),))
     response = redirect(_sau_hop_le())
     response.delete_cookie(COOKIE, path="/latex")
     response.delete_cookie(COOKIE, path="/")

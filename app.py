@@ -666,6 +666,9 @@ MIGRATIONS = (
     # Bản kiểm mật khẩu PBKDF2 để trang dự phòng trên Cloudflare cho người dùng LaTeX tải file khi cả hai máy tắt
     # (latex_du_phong.py). Chỉ có sau lần đăng nhập, đăng ký hay đổi mật khẩu gần nhất.
     ("latex_nguoi", "mat_khau_du_phong", "TEXT NOT NULL DEFAULT ''"),
+    # Phiên Bảng tin thế giới gắn với phiên hoangphucle.com đã cấp vé (mã băm latex_phien): đăng xuất một bên là
+    # đăng xuất bên kia (trang/the_gioi.py). '' khi vé cấp cho chủ trang qua phiên quản trị; NULL là phiên cũ, hết hiệu lực.
+    ("the_gioi_phien", "phien_chinh", "TEXT"),
 )
 
 class SqliteInt(IntegerConverter):

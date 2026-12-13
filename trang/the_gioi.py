@@ -12,7 +12,8 @@ Luồng đăng nhập:
    https://the-gioi.hoangphucle.com/hpl/nhan?ma=<mã>.
 3. /hpl/nhan: kiểm chữ ký, hạn, trạng thái khớp cookie (chống ép đăng nhập vào tài khoản người khác), dấu chưa dùng (lưu ở
    the_gioi_ve). Đúng thì tạo phiên trong the_gioi_phien và đặt cookie hpl_tg (ký, HttpOnly, Secure, SameSite=Lax, 30 ngày).
-   Xoá dòng phiên là thu hồi. Thêm cookie hpl_tg_dn (không bí mật, script đọc được) chỉ để giao diện biết vẽ gì ngay lúc tải.
+   Xoá dòng phiên là thu hồi. Phiên gắn với phiên hoangphucle.com đã cấp vé (cột phien_chinh): đăng xuất ở hoangphucle.com
+   hay ở bảng tin đều xoá cả hai; phiên chính hết hạn (đổi mật khẩu, khoá tài khoản) thì phiên bảng tin cũng hết. Thêm cookie hpl_tg_dn (không bí mật, script đọc được) chỉ để giao diện biết vẽ gì ngay lúc tải.
 
 Kiểm quyền ở máy chủ: mỗi lượt gọi API Pro đọc lại phiên, tài khoản (bị khoá thì mất quyền) và hạng hiện tại (muc_cua của
 LaTeX, gồm mã nhãn của trợ lý). Thân thiết và chủ trang dùng mọi API Pro; WM Analyst theo hạn mức mỗi ngày (HAN_MUC, bảng
@@ -117,21 +118,25 @@ def _bam(chu):
     return hashlib.sha256(chu.encode()).hexdigest()
 
 
-def tao_ve(nguoi_id, trang_thai, bay_gio=None):
+def tao_ve(nguoi_id, trang_thai, bay_gio=None, phien_chinh=""):
+    """phien_chinh: mã băm phiên latex_phien đã cấp vé ('' nếu chủ trang vào bằng phiên quản trị). Phiên bảng tin sinh ra
+    từ vé gắn với phiên đó, để đăng xuất một bên là đăng xuất cả hai."""
     bay_gio = time.time() if bay_gio is None else bay_gio
-    than = f"{int(nguoi_id)}.{int(bay_gio) + VE_GIAY}.{secrets.token_urlsafe(16)}.{_bam(trang_thai)[:24]}"
+    than = (f"{int(nguoi_id)}.{int(bay_gio) + VE_GIAY}.{secrets.token_urlsafe(16)}.{_bam(trang_thai)[:24]}."
+            f"{phien_chinh or '-'}")
     return f"{than}.{_ky('ve', than)}"
 
 
 def doc_ve(ma, trang_thai):
-    """Trả về id người nếu mã hợp lệ, đúng trạng thái, còn hạn và chưa dùng (đánh dấu đã dùng luôn); sai thì None."""
+    """Trả về (id người, mã băm phiên chính) nếu mã hợp lệ, đúng trạng thái, còn hạn và chưa dùng (đánh dấu đã dùng luôn);
+    sai thì None."""
     phan = (ma or "").split(".")
-    if len(ma or "") > 300 or len(phan) != 5:
+    if len(ma or "") > 300 or len(phan) != 6:
         return None
-    than, chu_ky = ".".join(phan[:4]), phan[4]
+    than, chu_ky = ".".join(phan[:5]), phan[5]
     if not hmac.compare_digest(chu_ky.encode(), _ky("ve", than).encode()):
         return None
-    nguoi, het_han, dau, bam_st = phan[:4]
+    nguoi, het_han, dau, bam_st, phien_chinh = phan[:5]
     if not (nguoi.isdigit() and het_han.isdigit()) or int(het_han) < time.time():
         return None
     if not trang_thai or not hmac.compare_digest(bam_st.encode(), _bam(trang_thai)[:24].encode()):
@@ -142,7 +147,7 @@ def doc_ve(ma, trang_thai):
             db.execute("INSERT INTO the_gioi_ve (dau, het_han) VALUES (?, ?)", (dau, int(het_han)))
     except sqlite3.IntegrityError:
         return None
-    return int(nguoi)
+    return int(nguoi), "" if phien_chinh == "-" else phien_chinh
 
 
 def _cookie_phien(ma):
@@ -169,12 +174,30 @@ def phien_hien_tai():
     if not ma:
         return None
     db = get_db()
+    bay_gio = time.time()
+    # Phiên chính (hoangphucle.com) đã đăng xuất, hết hạn hay bị xoá khi đổi mật khẩu thì phiên bảng tin cũng hết.
     row = db.execute(
-        "SELECT n.* FROM the_gioi_phien p JOIN latex_nguoi n ON n.id = p.nguoi WHERE p.ma_bam = ? AND p.het_han > ?",
-        (_bam(ma), time.time())).fetchone()
+        "SELECT n.* FROM the_gioi_phien p JOIN latex_nguoi n ON n.id = p.nguoi WHERE p.ma_bam = ? AND p.het_han > ? "
+        "AND p.phien_chinh IS NOT NULL AND (p.phien_chinh = '' OR EXISTS (SELECT 1 FROM latex_phien c "
+        "WHERE c.ma_bam = p.phien_chinh AND c.het_han > ?))",
+        (_bam(ma), bay_gio, bay_gio)).fetchone()
     if not row or row["khoa"]:
         return None
     return _bam(ma), row, hang_cua(row)
+
+
+def dang_xuat_moi_noi(phien_chinh=None, phien_tg=None):
+    """Đăng xuất chung: xoá phiên chính và mọi phiên bảng tin gắn với nó. Gọi từ đăng xuất ở hoangphucle.com
+    (phien_chinh) hay ở bảng tin (phien_tg, tìm ra phiên chính của nó)."""
+    with transaction() as db:
+        if phien_tg:
+            row = db.execute("SELECT phien_chinh FROM the_gioi_phien WHERE ma_bam = ?", (phien_tg,)).fetchone()
+            db.execute("DELETE FROM the_gioi_phien WHERE ma_bam = ?", (phien_tg,))
+            if row and row["phien_chinh"]:
+                phien_chinh = row["phien_chinh"]
+        if phien_chinh:
+            db.execute("DELETE FROM the_gioi_phien WHERE phien_chinh = ?", (phien_chinh,))
+            db.execute("DELETE FROM latex_phien WHERE ma_bam = ?", (phien_chinh,))
 
 
 def _ngay():
@@ -253,7 +276,8 @@ def dang_nhap():
 def nhan():
     if not take_slot("the-gioi-nhan", ((30, 600),)):
         return Response("Thử nhiều quá. Đợi vài phút rồi đăng nhập lại.", 429, mimetype="text/plain")
-    nguoi_id = doc_ve(request.args.get("ma", ""), request.cookies.get(COOKIE_ST, ""))
+    ve = doc_ve(request.args.get("ma", ""), request.cookies.get(COOKIE_ST, ""))
+    nguoi_id, phien_chinh = ve if ve else (None, "")
     row = get_db().execute("SELECT * FROM latex_nguoi WHERE id = ?", (nguoi_id,)).fetchone() if nguoi_id else None
     if not row or row["khoa"]:
         response = Response(
@@ -264,8 +288,8 @@ def nhan():
     ma = secrets.token_urlsafe(32)
     with transaction() as db:
         db.execute("DELETE FROM the_gioi_phien WHERE het_han < ?", (time.time(),))
-        db.execute("INSERT INTO the_gioi_phien (ma_bam, nguoi, tao, het_han) VALUES (?, ?, ?, ?)",
-                   (_bam(ma), row["id"], utc_now(), time.time() + PHIEN_NGAY * 86400))
+        db.execute("INSERT INTO the_gioi_phien (ma_bam, nguoi, tao, het_han, phien_chinh) VALUES (?, ?, ?, ?, ?)",
+                   (_bam(ma), row["id"], utc_now(), time.time() + PHIEN_NGAY * 86400, phien_chinh))
     response = redirect("/")
     _dat_cookie(response, COOKIE, _cookie_phien(ma), PHIEN_NGAY * 86400)
     _dat_cookie(response, COOKIE_DN, _dau_giao_dien(hang_cua(row)), PHIEN_NGAY * 86400, httponly=False)
@@ -303,8 +327,7 @@ def dang_xuat():
         gui = request.headers.get("X-HPL-CSRF", "")
         if not hmac.compare_digest(gui.encode(), csrf_dang_xuat(phien[0]).encode()):
             return _json({"loi": "Yêu cầu không hợp lệ."}, 403)
-        with transaction() as db:
-            db.execute("DELETE FROM the_gioi_phien WHERE ma_bam = ?", (phien[0],))
+        dang_xuat_moi_noi(phien_tg=phien[0])
     response = _json({"ok": True})
     response.delete_cookie(COOKIE, path="/")
     response.delete_cookie(COOKIE_DN, path="/")
@@ -445,4 +468,5 @@ def the_gioi_cap_ve():
     nguoi = lx.nguoi_hien_tai()
     if nguoi is None:
         return redirect(f"/dang-nhap?sau=/the-gioi/cap-ve%3Fst%3D{trang_thai}")
-    return redirect(f"https://{HOST}/hpl/nhan?ma={tao_ve(nguoi['id'], trang_thai)}")
+    phien_chinh = lx.phien_chinh_hien_tai()
+    return redirect(f"https://{HOST}/hpl/nhan?ma={tao_ve(nguoi['id'], trang_thai, phien_chinh=phien_chinh)}")
