@@ -97,9 +97,11 @@ class MenuMarkupTests(AnalysisCase):
         parts = header_of(html)
         self.assertGreaterEqual(len(parts.nav), 7)
         self.assertEqual(parts.sheet[:len(parts.nav)], parts.nav)
+        # Thêm Đăng nhập (đăng nhập chung, 13/12/2026): trên điện thoại hẹp nút tài khoản nằm trong Menu.
         for extra in ["/trang", "/ngau-nhien", "/luu-tru"]:
             self.assertIn(extra, parts.sheet)
-        self.assertEqual(len(parts.sheet), len(parts.nav) + 3)
+        self.assertTrue(any(link.startswith("/dang-nhap") for link in parts.sheet), parts.sheet)
+        self.assertEqual(len(parts.sheet), len(parts.nav) + 4)
         self.assertIn('<div class="mobile-nav-them">', html)
         # Trang đang xem được đánh dấu (cả bài phân tích thuộc mục Phân tích).
         self.assertEqual(parts.current, ["/phan-tich"])

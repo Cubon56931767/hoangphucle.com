@@ -201,7 +201,7 @@ class ReadingTests(ReadingCase):
         html = self.client.get("/").get_data(as_text=True)
         nav = re.search(r'<nav class="site-nav".*?</nav>', html, re.S).group(0)
         labels = re.findall(r">([^<>]+)</a>", nav)
-        self.assertEqual(labels, ["Trang chủ", "Đang diễn ra", "Đọc tin", "Thị trường", "Sổ lưu bút", "Liên hệ"])
+        self.assertEqual(labels, ["Trang chủ", "Đang diễn ra", "Đọc tin", "Thị trường", "Thế giới", "Sổ lưu bút", "Liên hệ"])
         self.assertIn('href="/doc-tin"', nav)
         current = self.page()
         self.assertRegex(current, r'href="/doc-tin" aria-current="page"')

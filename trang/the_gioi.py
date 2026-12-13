@@ -7,7 +7,7 @@ Module này chỉ trả lời khi Host là the-gioi.hoangphucle.com, trừ /the-
 Luồng đăng nhập:
 1. Nút Sign in trên bảng tin mở /hpl/dang-nhap: đặt cookie trạng thái hpl_tg_st (10 phút) rồi chuyển sang
    https://hoangphucle.com/the-gioi/cap-ve?st=<trạng thái>.
-2. /the-gioi/cap-ve: chưa đăng nhập LaTeX thì qua /latex?sau=... (trang/latex.py chỉ nhận đúng đường này). Đã đăng nhập thì
+2. /the-gioi/cap-ve: chưa đăng nhập thì qua trang đăng nhập chung /dang-nhap?sau=... (trang/tai_khoan.py). Đã đăng nhập thì
    tạo mã một lần ký HMAC (người, hạn 60 giây, dấu ngẫu nhiên, băm trạng thái), chuyển về
    https://the-gioi.hoangphucle.com/hpl/nhan?ma=<mã>.
 3. /hpl/nhan: kiểm chữ ký, hạn, trạng thái khớp cookie (chống ép đăng nhập vào tài khoản người khác), dấu chưa dùng (lưu ở
@@ -444,5 +444,5 @@ def the_gioi_cap_ve():
         return redirect(f"https://{HOST}/hpl/dang-nhap")
     nguoi = lx.nguoi_hien_tai()
     if nguoi is None:
-        return redirect(f"/latex?sau=/the-gioi/cap-ve%3Fst%3D{trang_thai}#dang-nhap")
+        return redirect(f"/dang-nhap?sau=/the-gioi/cap-ve%3Fst%3D{trang_thai}")
     return redirect(f"https://{HOST}/hpl/nhan?ma={tao_ve(nguoi['id'], trang_thai)}")

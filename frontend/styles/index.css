@@ -42,3 +42,4 @@
 @import "./themes/sang-a.css";
 /* Trang chủ kiểu "thư xoè": dải thẻ nghiêng và cột chữ lớn. Sau cùng để thắng .tiles và .home-pt cũ. */
 @import "./pages/trang-chu-thu.css";
+@import "./pages/tai-khoan.css";

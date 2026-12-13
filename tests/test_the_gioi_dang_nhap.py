@@ -119,7 +119,7 @@ class DangNhapTest(TheGioiCoSo):
     def test_chua_dang_nhap_latex_thi_qua_trang_dang_nhap(self):
         r = self.client.get("/the-gioi/cap-ve?st=" + "a" * 32, base_url="https://hoangphucle.com")
         self.assertEqual(r.status_code, 302)
-        self.assertIn("/latex?sau=/the-gioi/cap-ve%3Fst%3D" + "a" * 32, r.headers["Location"])
+        self.assertIn("/dang-nhap?sau=/the-gioi/cap-ve%3Fst%3D" + "a" * 32, r.headers["Location"])
         r = self.client.get("/the-gioi/cap-ve?st=ngan", base_url="https://hoangphucle.com")
         self.assertEqual(r.headers["Location"], f"https://{HOST}/hpl/dang-nhap")
 
@@ -390,9 +390,10 @@ class LatexNextTest(SiteTestCase):
 
     def test_next_khong_hop_le_bi_chan(self):
         run_sql("DELETE FROM latex_nguoi")
-        for i, sau in enumerate(("https://evil.example/", "//evil.example/the-gioi/cap-ve", "/the-gioi/cap-ve?st=x&ve=//e",
-                                 "/the-gioi/cap-ve/../../x", "https://the-gioi.hoangphucle.com/hpl/nhan", "/the-gioi/khac",
-                                 "/the-gioi/cap-ve?st=" + "c" * 32 + "#x")):
+        # Từ 13/12/2026 (đăng nhập chung) mọi đường trong hoangphucle.com đều quay về được; chỉ chặn trang ngoài.
+        for i, sau in enumerate(("https://evil.example/", "//evil.example/the-gioi/cap-ve", "/\\evil.example",
+                                 "https://the-gioi.hoangphucle.com/hpl/nhan", "javascript:alert(1)", "/latex/dang-xuat",
+                                 " //evil.example", "/a b")):
             trang_dn = self.client.get("/latex", query_string={"sau": sau}).get_data(as_text=True)
             self.assertNotIn('name="sau"', trang_dn, sau)
             r = self.client.post("/latex/dang-ky", data={"csrf_token": token_from(trang_dn), "ten_dang_nhap": f"khach{i}x",

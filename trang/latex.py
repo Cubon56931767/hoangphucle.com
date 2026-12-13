@@ -130,20 +130,33 @@ def gioi_han(nguoi):
     return du_lieu.MUC[muc_cua(nguoi)]
 
 
-# Bảng tin thế giới (trang/the_gioi.py) mượn trang đăng nhập này: vào xong thì quay về /the-gioi/cap-ve để nhận vé.
-# Chỉ đúng đường nội bộ đó, kèm mã trạng thái st nếu có, không nhận địa chỉ nào khác.
-SAU_THE_GIOI = re.compile(r"/the-gioi/cap-ve(\?st=[A-Za-z0-9_-]{16,64})?")
+# Đường quay về sau khi đăng nhập (trang /dang-nhap chung, trang/tai_khoan.py): chỉ đường trong hoangphucle.com, bắt đầu
+# bằng một dấu "/", không có "//" hay "\\" ở đầu (trình duyệt hiểu là trang khác), không ký tự lạ. Bảng tin thế giới đi
+# qua /the-gioi/cap-ve?st=... nên cũng hợp lệ ở đây.
+SAU_AN_TOAN = re.compile(r"/(?![/\\])[A-Za-z0-9/_.~%?=&#+,;:@!-]{0,300}")
+# Không quay về các đường chỉ để gửi form hay thoát ra.
+SAU_KHONG = ("/latex/dang-nhap", "/latex/dang-ky", "/latex/dang-xuat", "/dang-xuat", "/latex/kiem-phien")
+
+
+def sau_an_toan(sau):
+    """Trả lại sau nếu là đường trong trang đi tới được, không thì None."""
+    sau = (sau or "").strip()
+    if not SAU_AN_TOAN.fullmatch(sau) or "\\" in sau or sau.split("?")[0].split("#")[0] in SAU_KHONG:
+        return None
+    return sau
 
 
 def _sau_hop_le(default="latex_trang_chu"):
-    """Trang quay về sau khi đăng nhập, đăng ký, đăng xuất: chỉ trong /latex/, /tham-khao (dùng chung tài khoản) hay
-    /the-gioi/cap-ve (Bảng tin thế giới)."""
-    sau = request.form.get("sau", "")
-    if (sau.startswith("/latex/") or sau == "/tham-khao" or sau.startswith("/tham-khao#")) and not sau.startswith("//"):
-        return sau
-    if SAU_THE_GIOI.fullmatch(sau):
-        return sau
-    return url_for(default)
+    """Trang quay về sau khi đăng nhập, đăng ký, đăng xuất (ô sau của form)."""
+    return sau_an_toan(request.form.get("sau", "")) or url_for(default)
+
+
+def _ve_form(anchor=""):
+    """Đăng nhập, đăng ký không được: về lại trang có form đó (trang chung /dang-nhap hay /latex), giữ đường quay về."""
+    sau = sau_an_toan(request.form.get("sau", ""))
+    if request.form.get("tu") == "chung":
+        return redirect(url_for("dang_nhap_chung", sau=sau) + anchor if sau else url_for("dang_nhap_chung") + anchor)
+    return redirect(url_for("latex_trang_chu", sau=sau) + anchor if sau else url_for("latex_trang_chu") + anchor)
 
 
 def can_dang_nhap(view):
@@ -163,11 +176,29 @@ def _dat_phien(response, nguoi_id):
         db.execute("DELETE FROM latex_phien WHERE het_han < ?", (_bay_gio(),))
         db.execute("INSERT INTO latex_phien (ma_bam, nguoi, tao, het_han) VALUES (?, ?, ?, ?)",
                    (_bam(ma), nguoi_id, utc_now(), _bay_gio() + PHIEN_NGAY * 86400))
-    # path="/": trang Tài liệu tham khảo (/tham-khao) dùng chung tài khoản này. Phiên cũ đặt ở /latex vẫn đọc được.
+    return _ghi_cookie(response, ma)
+
+
+def _ghi_cookie(response, ma, max_age=PHIEN_NGAY * 86400):
+    # path="/": cả trang dùng chung tài khoản này (/dang-nhap, /tham-khao, Bảng tin thế giới...). Phiên cũ trước 10/12/2026
+    # đặt ở path /latex: xoá đi, kẻo trình duyệt chỉ gửi nó trong /latex và các trang khác tưởng chưa đăng nhập.
     response.delete_cookie(COOKIE, path="/latex")
-    response.set_cookie(COOKIE, ma, max_age=PHIEN_NGAY * 86400, path="/", httponly=True, secure=COOKIE_SECURE,
-                        samesite="Lax")
+    response.set_cookie(COOKIE, ma, max_age=max_age, path="/", httponly=True, secure=COOKIE_SECURE, samesite="Lax")
     return response
+
+
+@app.get("/latex/kiem-phien")
+def latex_kiem_phien():
+    """Trang /dang-nhap chuyển qua đây khi không thấy cookie phiên: cookie cũ đặt ở path /latex chỉ đọc được ở đây.
+    Có phiên thì chép cookie ra path "/" rồi đi tiếp tới trang cần tới; không có thì về form đăng nhập chung.
+    Bỏ được sau 10/01/2027 (cookie cũ sống 30 ngày)."""
+    sau = sau_an_toan(request.args.get("sau", ""))
+    ma = request.cookies.get(COOKIE, "")
+    if ma and len(ma) < 100 and nguoi_hien_tai() is not None:
+        row = get_db().execute("SELECT het_han FROM latex_phien WHERE ma_bam = ?", (_bam(ma),)).fetchone()
+        if row:
+            return _ghi_cookie(redirect(sau or "/tai-khoan"), ma, max(60, int(row["het_han"] - _bay_gio())))
+    return redirect(url_for("dang_nhap_chung", sau=sau, da_kiem=1) if sau else url_for("dang_nhap_chung", da_kiem=1))
 
 
 @app.before_request
@@ -192,11 +223,14 @@ app.before_request_funcs[None].insert(0, _latex_truoc)
 @app.get("/latex")
 def latex_trang_chu():
     nguoi = nguoi_hien_tai()
+    sau = sau_an_toan(request.args.get("sau", ""))
     if nguoi is None:
         trinh, _ = latex_dich.trinh_dang_co()
-        sau = request.args.get("sau", "")
-        return render_template("latex/gioi_thieu.html", ten=TEN, co_trinh=bool(trinh), mau=du_lieu.MAU,
-                               sau=sau if SAU_THE_GIOI.fullmatch(sau) else None)
+        return render_template("latex/gioi_thieu.html", ten=TEN, co_trinh=bool(trinh), mau=du_lieu.MAU, sau=sau)
+    if sau and sau.split("?")[0] != "/latex":
+        # Trang khác (Bảng tin thế giới, /tham-khao...) gửi người qua đây để đăng nhập mà người đã vào sẵn: đi tiếp luôn,
+        # đừng giữ lại ở danh sách dự án.
+        return redirect(sau)
     g.noindex = True
     db = get_db()
     rows = db.execute(
@@ -215,29 +249,29 @@ def latex_trang_chu():
 @app.post("/latex/dang-ky")
 def latex_dang_ky():
     if request.form.get("website"):
-        return redirect(url_for("latex_trang_chu"))
+        return _ve_form()
     ten = request.form.get("ten_dang_nhap", "").strip().lower()
     ten_hien = clean_text(request.form.get("ten_hien", "")).strip()[:40]
     mat_khau = request.form.get("mat_khau", "")
     if not TEN_DANG_NHAP.fullmatch(ten):
         flash("Tên đăng nhập 3 đến 30 ký tự: chữ thường không dấu, số, dấu chấm, gạch.")
-        return redirect(url_for("latex_trang_chu") + "#dang-ky")
+        return _ve_form("#dang-ky")
     if len(mat_khau) < 8 or len(mat_khau) > 200:
         flash("Mật khẩu cần ít nhất 8 ký tự.")
-        return redirect(url_for("latex_trang_chu") + "#dang-ky")
+        return _ve_form("#dang-ky")
     if not ten_hien:
         ten_hien = ten
     if not take_slot("latex-dang-ky", ((3, 86400),)):
         flash("Máy này đã tạo đủ tài khoản hôm nay. Mai thử lại nhé.")
-        return redirect(url_for("latex_trang_chu") + "#dang-ky")
+        return _ve_form("#dang-ky")
     hom_qua = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(timespec="seconds")
     with transaction() as db:
         if db.execute("SELECT COUNT(*) FROM latex_nguoi WHERE tao > ?", (hom_qua,)).fetchone()[0] >= DANG_KY_NGAY_TOI_DA:
             flash("Hôm nay trang đã nhận đủ tài khoản mới. Mai thử lại nhé.")
-            return redirect(url_for("latex_trang_chu") + "#dang-ky")
+            return _ve_form("#dang-ky")
         if db.execute("SELECT 1 FROM latex_nguoi WHERE ten_dang_nhap = ?", (ten,)).fetchone():
             flash("Tên đăng nhập này đã có người dùng.")
-            return redirect(url_for("latex_trang_chu") + "#dang-ky")
+            return _ve_form("#dang-ky")
         cur = db.execute("INSERT INTO latex_nguoi (ten_dang_nhap, ten_hien, mat_khau, mat_khau_du_phong, tao, lan_cuoi) "
                          "VALUES (?, ?, ?, ?, ?, ?)",
                          (ten, ten_hien, generate_password_hash(mat_khau), latex_du_phong.tao_xac_minh(mat_khau),
@@ -252,14 +286,14 @@ def latex_dang_nhap():
     mat_khau = request.form.get("mat_khau", "")
     if not take_slot("latex-dang-nhap", ((10, 600), (40, 86400))):
         flash("Thử sai nhiều quá. Đợi một lát rồi thử lại nhé.")
-        return redirect(url_for("latex_trang_chu"))
+        return _ve_form()
     row = get_db().execute("SELECT * FROM latex_nguoi WHERE ten_dang_nhap = ?", (ten,)).fetchone()
     if not row or row["mat_khau"] == "!" or not check_password_hash(row["mat_khau"], mat_khau[:200]):
         flash("Sai tên đăng nhập hoặc mật khẩu.")
-        return redirect(url_for("latex_trang_chu"))
+        return _ve_form()
     if row["khoa"]:
         flash("Tài khoản này đang bị khoá.")
-        return redirect(url_for("latex_trang_chu"))
+        return _ve_form()
     if not latex_du_phong.kiem_xac_minh(row["mat_khau_du_phong"], mat_khau[:200]):
         # Bản kiểm cho trang dự phòng trên Cloudflare (latex_du_phong.py), để tải file khi máy ở nhà tắt.
         with transaction() as db:

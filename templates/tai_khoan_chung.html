@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Tài khoản · Hoàng Phúc{% endblock %}
+{% block content %}
+<section class="tk-chung">
+  <h1>Tài khoản</h1>
+  <p class="lead"><strong>{{ nguoi['ten_hien'] or nguoi['ten_dang_nhap'] }}</strong> · @{{ nguoi['ten_dang_nhap'] }} · hạng <strong>{{ ten_muc }}</strong></p>
+  <h2>Dùng tài khoản này ở</h2>
+  <ul class="tk-chung-noi">
+    <li><a href="{{ url_for('latex_trang_chu') }}"><strong>LaTeX Editor</strong><span>Dự án LaTeX của bạn, soạn chung với bạn bè.</span></a></li>
+    <li><a href="{{ url_for('tham_khao_page') }}"><strong>Tài liệu tham khảo</strong><span>Danh mục trích dẫn lưu trên máy chủ.</span></a></li>
+    <li><a href="{{ the_gioi_url }}"><strong>Bảng tin thế giới</strong><span>Bấm để đăng nhập luôn bên đó. WM Analyst và bảng Pro mở theo hạng.</span></a></li>
+  </ul>
+  <h2>Cài đặt</h2>
+  <p><a class="btn btn-quiet" href="{{ url_for('latex_tai_khoan') }}">Đổi tên, mật khẩu, nhập mã nhãn, thông báo</a></p>
+  <form method="post" action="{{ url_for('latex_dang_xuat') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="sau" value="/">
+    <button class="btn btn-quiet" type="submit">Đăng xuất</button>
+  </form>
+  <p class="meta">Đăng xuất ở đây không đăng xuất Bảng tin thế giới (tên miền riêng); bấm Đăng xuất trong bảng tin nếu cần.</p>
+</section>
+{% endblock %}

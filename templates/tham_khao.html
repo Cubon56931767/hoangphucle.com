@@ -24,6 +24,7 @@
       <form method="post" action="{{ url_for('latex_dang_nhap') }}">
         <h2>Đăng nhập</h2>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="tu" value="chung">
         <input type="hidden" name="sau" value="/tham-khao">
         <div class="field"><label for="tk-dn-ten">Tên đăng nhập</label>
           <input id="tk-dn-ten" name="ten_dang_nhap" autocomplete="username" required maxlength="30" autocapitalize="none"></div>
@@ -34,6 +35,7 @@
       <form method="post" action="{{ url_for('latex_dang_ky') }}">
         <h2>Tạo tài khoản</h2>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="tu" value="chung">
         <input type="hidden" name="sau" value="/tham-khao">
         <div class="field"><label for="tk-dk-ten">Tên đăng nhập</label>
           <input id="tk-dk-ten" name="ten_dang_nhap" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9_.\-]{2,29}" autocapitalize="none" aria-describedby="tk-dk-goi-y">

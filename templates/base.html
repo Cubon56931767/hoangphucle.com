@@ -69,7 +69,7 @@
     {% else %}
     {% set links = [('home', 'Trang chủ'), ('now', 'Đang diễn ra'), ('reading', 'Đọc tin')] %}
     {% if has_analysis() %}{% set links = links + [('phan_tich_page', 'Phân tích')] %}{% endif %}
-    {% set links = links + [('market_page', 'Thị trường')] %}
+    {% set links = links + [('market_page', 'Thị trường'), (the_gioi_url, 'Thế giới')] %}
     {% if has_notebook() %}{% set links = links + [('notebook', 'Ghi chép')] %}{% endif %}
     {% set links = links + [('guestbook', 'Sổ lưu bút'), ('contact', 'Liên hệ')] %}
     {% endif %}
@@ -81,7 +81,7 @@
       <a class="brand" href="{{ url_for('en_home' if en else 'home') }}">hoangphucle<span>.com</span></a>
       <nav class="site-nav" aria-label="{{ 'Main navigation' if en else 'Điều hướng chính' }}">
         {% for endpoint, label in links %}
-        <a href="{{ url_for(endpoint) }}"{% if current_section == endpoint %} aria-current="page"{% endif %}{% if endpoint == 'home' and en %} lang="vi" hreflang="vi"{% endif %}>{{ label }}</a>
+        <a href="{{ endpoint if '://' in endpoint else url_for(endpoint) }}"{% if current_section == endpoint %} aria-current="page"{% endif %}{% if endpoint == 'home' and en %} lang="vi" hreflang="vi"{% endif %}>{{ label }}</a>
         {% endfor %}
       </nav>
       <button class="palette-open" type="button" data-palette-open hidden aria-label="{{ 'Quick search (Ctrl K)' if en else 'Tìm nhanh (Ctrl K)' }}" title="{{ 'Quick search (Ctrl K)' if en else 'Tìm nhanh (Ctrl K)' }}"><span aria-hidden="true">⌕</span></button>
@@ -89,15 +89,21 @@
               data-label-dark="{{ 'Dark' if en else 'Tối' }}" data-label-light="{{ 'Light' if en else 'Sáng' }}" data-label-auto="{{ 'Auto' if en else 'Tự động theo máy' }}"
               data-title-prefix="{{ 'Theme: ' if en else 'Giao diện: ' }}" data-title-suffix="{{ ' (click to change)' if en else ' (bấm để đổi)' }}"><span aria-hidden="true" data-theme-icon>☾</span><span class="sr-only" data-theme-label>{{ 'Dark' if en else 'Tối' }}</span></button>
       <button class="settings-btn" type="button" data-settings-open hidden aria-label="{{ 'Display settings' if en else 'Tuỳ chỉnh hiển thị' }}" title="{{ 'Display settings' if en else 'Tuỳ chỉnh hiển thị' }}"><span aria-hidden="true">⚙</span></button>
+      {% if not en %}{% set tk = tai_khoan_dau() %}
+      {# Đăng nhập chung (trang/tai_khoan.py): một tài khoản cho LaTeX Editor, Tài liệu tham khảo, Bảng tin thế giới. Đứng cạnh 3 nút trên. #}
+      {% if tk %}<a class="tai-khoan-btn is-vao" href="{{ url_for('tai_khoan_chung') }}" aria-label="Tài khoản: {{ tk['ten_hien'] or tk['ten_dang_nhap'] }}" title="Tài khoản: {{ tk['ten_hien'] or tk['ten_dang_nhap'] }}"><span class="tai-khoan-chu" aria-hidden="true">{{ (tk['ten_hien'] or tk['ten_dang_nhap'])[:1]|upper }}</span><span class="tai-khoan-ten">{{ (tk['ten_hien'] or tk['ten_dang_nhap'])|truncate(14, true, '…') }}</span></a>
+      {% else %}<a class="tai-khoan-btn" href="{{ url_for('dang_nhap_chung', sau=request.full_path.rstrip('?') if request.path not in ('/dang-nhap', '/tai-khoan') and not request.path.startswith('/admin') else None) }}" aria-label="Đăng nhập" title="Đăng nhập"><span class="tai-khoan-chu" aria-hidden="true">↪</span><span class="tai-khoan-ten">Đăng nhập</span></a>{% endif %}
+      {% endif %}
       {# Điện thoại: menu thả xuống ngay dưới thanh trên cùng (frontend/styles/pages/menu-gon.css). Đứng sau các nút để thứ tự phím Tab khớp với thứ tự trên màn hình. Gọi là "Menu" để khỏi lẫn với trang Danh mục đầu tư (/danh-muc). #}
       <details class="mobile-nav" data-mobile-nav>
         <summary class="mobile-nav-summary" aria-label="Menu"><span aria-hidden="true">☰</span> <span class="mobile-nav-chu">Menu</span></summary>
         <div class="mobile-nav-sheet">
           {% for endpoint, label in links %}
-          <a href="{{ url_for(endpoint) }}"{% if current_section == endpoint %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>
+          <a href="{{ endpoint if '://' in endpoint else url_for(endpoint) }}"{% if current_section == endpoint %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>
           {% endfor %}
           {% if not en %}
           <div class="mobile-nav-them">
+            {% if tk %}<a href="{{ url_for('tai_khoan_chung') }}">Tài khoản</a>{% else %}<a href="{{ url_for('dang_nhap_chung') }}">Đăng nhập</a>{% endif %}
             <a href="{{ url_for('pages_index') }}">Mọi trang</a>
             <a href="{{ url_for('random_page') }}">Đi dạo ngẫu nhiên</a>
             <a href="{{ url_for('design_archive') }}">Lưu trữ giao diện</a>

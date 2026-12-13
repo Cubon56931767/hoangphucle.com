@@ -1,0 +1,34 @@
+/* Đăng nhập chung (trang/tai_khoan.py, 13/12/2026): nút ở thanh trên cùng cạnh ba nút tìm nhanh, giao diện, cài đặt,
+   và hai trang /dang-nhap, /tai-khoan. Mượn kiểu viền, nền của .settings-btn. */
+.site-header .tai-khoan-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px 0 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font: 12px/1 var(--font-mono);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-header .tai-khoan-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tai-khoan-chu { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-wash); color: var(--accent); font-weight: 700; }
+.is-vao .tai-khoan-chu { background: var(--accent); color: var(--bg); }
+@media (max-width: 720px) {
+  .site-header .tai-khoan-btn { padding: 0 4px; }
+  .tai-khoan-ten { display: none; }
+}
+/* Điện thoại hẹp: thanh trên đã đủ 5 nút, tên trang bị cắt. Nút nằm trong Menu (mobile-nav-them). */
+@media (max-width: 520px) { .site-header .tai-khoan-btn { display: none; } }
+.tk-chung { max-width: 760px; }
+.tk-chung-cua { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
+.tk-chung-o, .tk-chung-noi a { display: flex; flex-direction: column; gap: .4rem; padding: 1rem; border: 1px solid var(--line-2); border-radius: 12px; }
+.tk-chung-o h2 { margin: 0; }
+.tk-chung-o .btn { align-self: flex-start; }
+.tk-chung-noi { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.tk-chung-noi a { text-decoration: none; color: inherit; }
+.tk-chung-noi span { color: var(--fg-2); }
