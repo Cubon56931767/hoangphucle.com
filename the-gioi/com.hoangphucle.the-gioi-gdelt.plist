@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.hoangphucle.the-gioi-gdelt</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string><string>-c</string>
+    <string>cd "$HOME/the-gioi/worldmonitor" &amp;&amp; set -a &amp;&amp; . ./.env &amp;&amp; set +a &amp;&amp; export UPSTASH_REDIS_REST_URL=http://localhost:8079 UPSTASH_REDIS_REST_TOKEN="$REDIS_TOKEN" &amp;&amp; node scripts/seed-gdelt-bulk-materializer.mjs &gt; "$HOME/the-gioi/gdelt.log" 2&gt;&amp;1; node scripts/seed-tension-evidence.mjs &gt;&gt; "$HOME/the-gioi/gdelt.log" 2&gt;&amp;1</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/Users/chumay/the-gioi/node/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StartInterval</key><integer>900</integer>
+  <key>RunAtLoad</key><false/>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+</dict>
+</plist>
