@@ -197,11 +197,15 @@ class QuyenTest(TheGioiCoSo):
 
     def test_moi_hang_dung_quyen(self):
         for i, (muc, pro, luot) in enumerate((("co-ban", False, 5), ("ban", False, 20), ("than-thiet", True, 50),
-                                              ("chu", True, None), ("khong-gioi-han", True, 50))):
+                                              ("chu", True, None), ("khong-gioi-han", True, None))):
             self.tg = site.app.test_client()
             self.dang_nhap(muc, ten=f"nguoi{i}")
             d = self.goi("/hpl/toi").get_json()
             self.assertEqual((d["pro"], d["con_luot"]), (pro, luot), muc)
+            if muc == "khong-gioi-han":
+                self.assertEqual((d["hang"], d["ten_hang"]), ("chu", "Không giới hạn"))
+            if muc == "chu":
+                self.assertEqual((d["hang"], d["ten_hang"]), ("chu", "Chủ trang"))
             r = self.goi("/api/market/v1/analyze-stock?symbol=AAPL")
             self.assertEqual(r.status_code, 200 if pro else 403, muc)
             v = self.goi("/api/selfhost-key").get_json()
@@ -233,6 +237,46 @@ class QuyenTest(TheGioiCoSo):
         self.goi("/api/chat-analyst", "POST", json={"query": "x"})
         self.assertEqual(self.goi("/hpl/toi").get_json()["con_luot"], 5)
 
+    def test_khong_gioi_han_la_chu_o_moi_cho(self):
+        nguoi = self.dang_nhap("co-ban")
+        run_sql("INSERT INTO ma_nhan (ma_bam, nhan, tao, het_han) VALUES ('m2', 'muc:khong-gioi-han', 'x', 9e12)")
+        run_sql("UPDATE latex_nguoi SET ma_nhan = 'm2' WHERE id = ?", nguoi)
+        d = self.goi("/hpl/toi").get_json()
+        self.assertEqual((d["hang"], d["ten_hang"], d["pro"], d["con_luot"], d["con_luot_pro"]),
+                         ("chu", "Không giới hạn", True, None, None))
+        run_sql("UPDATE the_gioi_luot SET so = 10000, pro = 10000")
+        self.assertEqual(self.goi("/api/chat-analyst", "POST", json={"query": "x"}).status_code, 200)
+        self.assertEqual(self.goi("/api/market/v1/analyze-stock?symbol=AAPL").status_code, 200)
+        # Mã thu hồi thì về hạng của tài khoản.
+        run_sql("UPDATE ma_nhan SET thu_hoi = 1")
+        d = self.goi("/hpl/toi").get_json()
+        self.assertEqual((d["hang"], d["pro"]), ("co-ban", False))
+
+    def test_hang_cao_nhat_giua_nhan_tro_ly_va_hang_latex(self):
+        nguoi = self.dang_nhap("chu")
+        run_sql("INSERT INTO ma_nhan (ma_bam, nhan, tao, het_han) VALUES ('m3', 'than', 'x', 9e12)")
+        run_sql("UPDATE latex_nguoi SET ma_nhan = 'm3' WHERE id = ?", nguoi)
+        self.assertEqual(self.goi("/hpl/toi").get_json()["hang"], "chu")  # nhãn thấp hơn hạng LaTeX: giữ Chủ
+        run_sql("UPDATE latex_nguoi SET muc = 'ban', ma_nhan = 'm3' WHERE id = ?", nguoi)
+        self.assertEqual(self.goi("/hpl/toi").get_json()["hang"], "ban")
+        run_sql("UPDATE ma_nhan SET nhan = 'tin-cay' WHERE ma_bam = 'm3'")  # nhãn cao hơn hạng LaTeX
+        self.assertEqual(self.goi("/hpl/toi").get_json()["hang"], "than-thiet")
+
+    def test_ban_tin_tinh_bao_theo_hang(self):
+        duong = "/api/intelligence/v1/get-country-intel-brief?country_code=VN&lang=vi"
+        r = self.goi(duong)  # chưa đăng nhập: chuyển tiếp như cũ, không kèm khoá, không cookie
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("X-WorldMonitor-Key", WmGia.nhan[-1]["headers"])
+        self.assertNotIn("Cookie", WmGia.nhan[-1]["headers"])
+        self.dang_nhap("ban")
+        self.assertEqual(self.goi(duong).status_code, 403)
+        self.assertEqual(len(WmGia.nhan), 1)
+        self.tg = site.app.test_client()
+        self.dang_nhap("than-thiet", ten="nguoi2")
+        self.assertEqual(self.goi(duong).status_code, 200)
+        self.assertEqual(WmGia.nhan[-1]["headers"].get("X-WorldMonitor-Key"), KHOA)
+        self.assertEqual(self.goi("/hpl/toi").get_json()["con_luot_pro"], 49)
+
     def test_chu_khong_gioi_han(self):
         self.dang_nhap("chu")
         run_sql("UPDATE the_gioi_luot SET so = 10000")
@@ -260,13 +304,14 @@ class QuyenTest(TheGioiCoSo):
         self.assertEqual(con(), 50)
         self.assertEqual(tg.DUONG_PRO_AI, {"/api/market/v1/analyze-stock", "/api/intelligence/v1/classify-event",
                                            "/api/intelligence/v1/deduct-situation", "/api/scenario/v1/run-scenario",
+                                           "/api/intelligence/v1/get-country-intel-brief",
                                            "/api/forecast/v1/trigger-simulation"})
         for i, path in enumerate(sorted(tg.DUONG_PRO_AI), 1):
             self.assertEqual(self.goi(path, "POST", json={}).status_code, 200, path)
             self.assertEqual(con(), 50 - i, path)
         self.goi("/api/scenario/v1/get-scenario-status?jobId=1")
         self.goi("/api/market/v1/get-stock-analysis-history?symbol=AAPL")
-        self.assertEqual(con(), 45)
+        self.assertEqual(con(), 44)
 
     def test_chu_khong_gioi_han_api_ai(self):
         self.dang_nhap("chu")
@@ -372,7 +417,7 @@ class ChuyenTiepTest(TheGioiCoSo):
 
     def test_duong_khong_trong_danh_sach_thi_404(self):
         self.dang_nhap("chu")
-        for path in ("/api/bootstrap", "/api/mcp-proxy", "/api/intelligence/v1/get-country-intel-brief",
+        for path in ("/api/bootstrap", "/api/mcp-proxy",
                      "/api/investigations/v1/vote-investigation", "/api/latest-brief"):
             self.assertEqual(self.goi(path).status_code, 404, path)
         self.assertEqual(WmGia.nhan, [])
@@ -412,6 +457,6 @@ class IngressTest(SiteTestCase):
         bt = re.compile(tg.duong_ingress())
         for p in [*tg.DUONG_PRO, "/api/chat-analyst", "/api/selfhost-key", "/hpl/dang-nhap"]:
             self.assertTrue(bt.match(p), p)
-        for p in ("/", "/api/bootstrap", "/api/chat-analystx", "/api/intelligence/v1/get-country-intel-brief",
+        for p in ("/", "/api/bootstrap", "/api/chat-analystx",
                   "/assets/App.js", "/api/market/v1/analyze-stock/x"):
             self.assertFalse(bt.match(p), p)

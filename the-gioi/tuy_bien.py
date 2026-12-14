@@ -142,7 +142,7 @@ opacity:0;pointer-events:none;transition:opacity .2s}#hpl-bao.hien{opacity:1}"""
 
 # Chạy trong <head>, trước app. Đọc cookie hpl_tg_dn (Flask đặt khi đăng nhập; p là hạng Pro, a là chỉ WM Analyst) để đặt
 # lớp trên <html> và window.hplAnalyst ngay từ đầu, rồi hỏi /hpl/toi để vẽ ô tài khoản. Nút Sign in (thanh trên, menu điện
-# thoại) và nút mở khoá của bảng Pro dẫn tới /hpl/dang-nhap; đã đăng nhập mà bảng vẫn khoá thì báo cần hạng Thân thiết.
+# thoại) và các nút mở khoá (bảng Pro, ô Bản tin tình báo của bảng quốc gia, giới hạn số tab) dẫn tới /hpl/dang-nhap; đã đăng nhập mà bảng vẫn khoá thì báo cần hạng Thân thiết.
 # Lỗi của WM Analyst từ Flask (hết lượt 429, chưa đăng nhập 401, chưa bật 503) có câu tiếng Việt trong JSON: hiện thành
 # thông báo nhỏ, vì app gốc chỉ in "Error 429". Tên người dùng chỉ gán bằng textContent.
 DANG_NHAP = r"""(function(){try{
@@ -152,9 +152,9 @@ var vi=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('
 var EN={'co-ban':'Basic','ban':'Friend','than-thiet':'Close friend','chu':'Owner'},st=null,go=window.fetch&&window.fetch.bind(window);
 function bao(t){var b=document.getElementById('hpl-bao');if(!b){b=document.createElement('div');b.id='hpl-bao';b.setAttribute('role','status');document.body.appendChild(b)}
  b.textContent=t;b.classList.add('hien');clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('hien')},6000)}
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('.auth-signin-btn,#mobileAuthFallback,.panel-locked-cta');
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('.auth-signin-btn,#mobileAuthFallback,.panel-locked-cta,.tab-cap-notice-cta');
  if(!t)return;e.preventDefault();e.stopImmediatePropagation();
- if(t.classList.contains('panel-locked-cta')&&window.hplAnalyst){bao(vi?'Bảng này dành cho hạng Thân thiết trở lên.':'This panel needs the Close friend tier or higher.');return}
+ if((t.classList.contains('panel-locked-cta')||t.classList.contains('tab-cap-notice-cta'))&&window.hplAnalyst){bao(vi?'Bảng này dành cho hạng Thân thiết trở lên.':'This panel needs the Close friend tier or higher.');return}
  location.href='/hpl/dang-nhap'},true);
 if(go)window.fetch=function(a,b){var u=typeof a==='string'?a:(a&&a.url)||String(a||''),p=go(a,b);
  if(u.indexOf('/api/chat-analyst')<0)return p;

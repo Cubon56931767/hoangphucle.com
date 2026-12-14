@@ -55,18 +55,19 @@ HAN_MUC_PRO = {"co-ban": 0, "ban": 0, "than-thiet": 50, "chu": None}
 # Cột đếm trong the_gioi_luot: so là lượt WM Analyst, pro là lượt các API Pro gọi AI.
 COT_LUOT = ("so", "pro")
 TEN_HANG = {"co-ban": "Cơ bản", "ban": "Bạn bè", "than-thiet": "Thân thiết", "chu": "Chủ trang"}
+TEN_KHONG_GIOI_HAN = "Không giới hạn"
 
 ANALYST = "/api/chat-analyst"
 SELFHOST = "/api/selfhost-key"
 # API Pro của World Monitor (shared/selfhost-relay-paths.js của bản gốc) mà bản tự chạy trả lời được bằng khoá vận hành.
-# Bỏ ra: get-country-intel-brief (khách thường vẫn dùng bản chung, để nguyên đường cũ), /api/mcp-proxy (máy chủ gọi tới
+# Bỏ ra: /api/mcp-proxy (máy chủ gọi tới
 # địa chỉ MCP do khách nhập), và investigations (gắn với tài khoản Clerk từng người; khoá vận hành sẽ dùng chung một người).
 API_PRO = {
     "market": ("analyze-stock", "get-stock-analysis-history", "get-insider-transactions", "backtest-stock",
                "list-stored-stock-backtests", "get-physical-premiums", "get-physical-divergence-index"),
     "intelligence": ("classify-event", "compute-energy-shock", "deduct-situation", "get-country-coverage",
                      "list-market-implications", "list-wsb-tickers", "get-regional-snapshot", "get-regime-history",
-                     "get-regional-brief", "search-intel-history", "get-intel-timeline", "get-similar-events"),
+                     "get-regional-brief", "get-country-intel-brief", "search-intel-history", "get-intel-timeline", "get-similar-events"),
     "orbital": ("get-point-passes", "get-country-imagery-evidence"),
     "resilience": ("get-resilience-score", "get-resilience-indicators", "get-resilience-ranking", "get-food-stocks",
                    "get-demographics-capability"),
@@ -88,8 +89,11 @@ DUONG_PRO = frozenset(f"/api/{nhom}/v1/{ten}" for nhom, cac in API_PRO.items() f
 # deduct-situation; run-scenario và trigger-simulation xếp việc cho worker chạy mô phỏng bằng AI). Mỗi lượt tính 1.
 DUONG_PRO_AI = frozenset(f"/api/{n}/v1/{t}" for n, t in (
     ("market", "analyze-stock"), ("intelligence", "classify-event"), ("intelligence", "deduct-situation"),
-    ("scenario", "run-scenario"), ("forecast", "trigger-simulation")))
+    ("intelligence", "get-country-intel-brief"), ("scenario", "run-scenario"), ("forecast", "trigger-simulation")))
 assert DUONG_PRO_AI <= DUONG_PRO
+# Ô "Bản tin tình báo" của bảng quốc gia (CountryDeepDivePanel). Khách chưa đăng nhập vẫn được chuyển tiếp không kèm khoá
+# như trước (bản gốc trả 401 "API key required", client hiện nút đăng nhập, nút đó dẫn tới /hpl/dang-nhap).
+DUONG_BAN_TIN = "/api/intelligence/v1/get-country-intel-brief"
 # Header của trình duyệt được chuyển tiếp. Cookie (cả hpl_tg) và Authorization không bao giờ đi tiếp.
 HEADER_DI = ("Content-Type", "Accept", "Accept-Language", "User-Agent")
 HEADER_VE = ("Content-Type", "Cache-Control", "Retry-After", "X-Billing-Verification", "Content-Language")
@@ -163,9 +167,15 @@ def _ma_tu_cookie():
 
 
 def hang_cua(nguoi):
-    """Hạng ở bảng tin: mức LaTeX hiện tại (cả mã nhãn của trợ lý). "Không giới hạn" của LaTeX tính như Thân thiết."""
+    """Hạng ở bảng tin: mức LaTeX hiện tại, đã là mức cao nhất giữa hạng ghi trong tài khoản và mã (nhãn trợ lý hay mã
+    chủ phát) còn hiệu lực. "Không giới hạn" của LaTeX và Chủ trang đều ra "chu" (không giới hạn lượt, mở mọi Pro)."""
     muc = lx.muc_cua(nguoi)
-    return "than-thiet" if muc == "khong-gioi-han" else muc if muc in HAN_MUC else "co-ban"
+    return "chu" if muc == "khong-gioi-han" else muc if muc in HAN_MUC else "co-ban"
+
+
+def ten_hang(nguoi, hang):
+    """Tên hạng hiển thị: mức "Không giới hạn" của LaTeX giữ tên của nó thay vì "Chủ trang"."""
+    return TEN_KHONG_GIOI_HAN if hang == "chu" and lx.muc_cua(nguoi) == "khong-gioi-han" else TEN_HANG[hang]
 
 
 def phien_hien_tai():
@@ -308,7 +318,7 @@ def toi():
     ma_bam, nguoi, hang = phien
     response = _json({
         "dang_nhap": True, "ten": nguoi["ten_hien"] or nguoi["ten_dang_nhap"], "hang": hang,
-        "ten_hang": TEN_HANG[hang], "pro": hang in HANG_PRO, "luot_ngay": HAN_MUC[hang],
+        "ten_hang": ten_hang(nguoi, hang), "pro": hang in HANG_PRO, "luot_ngay": HAN_MUC[hang],
         "con_luot": con_luot(nguoi["id"], hang), "luot_pro_ngay": HAN_MUC_PRO[hang],
         "con_luot_pro": con_luot(nguoi["id"], hang, "pro"), "csrf": csrf_dang_xuat(ma_bam),
     })
@@ -352,18 +362,20 @@ def _loi(status, ma, loi, **them):
     return response
 
 
-def chuyen_tiep(nguoi_id=None, cot="so"):
-    """Gửi yêu cầu tới bảng tin kèm khoá vận hành, trả luồng trả lời ra từng đoạn (giữ SSE)."""
-    khoa = os.environ.get("THE_GIOI_KHOA_VAN_HANH", "").strip()
-    if not khoa:
+def chuyen_tiep(nguoi_id=None, cot="so", kem_khoa=True):
+    """Gửi yêu cầu tới bảng tin kèm khoá vận hành (trừ khi kem_khoa là False), trả luồng trả lời ra từng đoạn (giữ SSE)."""
+    khoa = os.environ.get("THE_GIOI_KHOA_VAN_HANH", "").strip() if kem_khoa else ""
+    if kem_khoa and not khoa:
         if nguoi_id:
             tra_luot(nguoi_id, cot)
         return _loi(503, "NOT_CONFIGURED", "Tính năng này chưa được bật trên máy chủ.")
     goc = urlsplit(os.environ.get("THE_GIOI_WM_GOC", "http://127.0.0.1:3000"))
     header = {k: request.headers[k] for k in HEADER_DI if k in request.headers}
     header.update({
-        "Host": HOST, "X-WorldMonitor-Key": khoa, "X-Forwarded-For": str(visitor_ip()), "X-Forwarded-Proto": "https",
+        "Host": HOST, "X-Forwarded-For": str(visitor_ip()), "X-Forwarded-Proto": "https",
     })
+    if khoa:
+        header["X-WorldMonitor-Key"] = khoa
     than = request.get_data() if request.method == "POST" else None
     duong = request.full_path if request.query_string else request.path
     try:
@@ -401,6 +413,8 @@ def api_pro():
     if request.method not in ("GET", "POST"):
         return _loi(405, "METHOD", "Không hỗ trợ.")
     phien = phien_hien_tai()
+    if not phien and request.path == DUONG_BAN_TIN:
+        return chuyen_tiep(kem_khoa=False)
     if not phien:
         return _loi(401, "UNAUTHENTICATED", "Bạn cần đăng nhập bằng tài khoản hoangphucle.com.")
     _, nguoi, hang = phien
