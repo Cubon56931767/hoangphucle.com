@@ -136,8 +136,15 @@ AN_DANG_NHAP = (".pro-banner,.pro-banner-slot,.mobile-panel-nav-chip-pro,.widget
                 "html:not(.hpl-dn) .analyst-mobile-strip,html:not(.hpl-dn) .analyst-hud-dock,"
                 "html:not(.hpl-dn) .analyst-floating-backdrop,html:not(.hpl-dn) .analyst-floating-window,"
                 "html:not(.hpl-pro) .export-panel-container,"
+                "[data-panel=\"internet-disruptions\"],[data-panel=\"aaii-sentiment\"],[data-panel=\"cot-positioning\"],"
+                "[data-panel=\"consumer-prices\"],[data-panel=\"airline-intel\"],[data-panel=\"climate\"],"
+                "#cdp-section-factors[data-load-state=\"unavailable\"],#cdp-section-activity[data-load-state=\"unavailable\"],"
                 "html.hpl-dn .auth-widget-mount,html.hpl-dn #mobileAuthFallback,html.hpl-dn #mobileAuthWidgetMount,html.hpl-dn .hpl-vao"
-                "{display:none!important}")
+                "{display:none!important}\n"
+                # Luật riêng cho bộ chọn mới (:has, :is): trình duyệt cũ không hiểu thì chỉ bỏ luật này, không kéo cả luật trên.
+                ".dashboard-site-links-item:is([href$=\"/countries/\"],[href$=\"/chokepoints/\"],[href$=\"/crises/\"],"
+                "[href$=\"/tools/\"],[href$=\"/accuracy/\"]),"
+                ".us-group:has(.us-row[data-settings-nav=\"mcp-clients\"]),#cdp-section-history:has(.cdp-action-btn){display:none!important}")
 TAI_KHOAN_CSS = """.hpl-vao{cursor:pointer}
 @media(max-width:767px){#hpl-vao{display:none}}
 @media(min-width:768px){#hpl-vao-dt{display:none}}
@@ -242,6 +249,13 @@ function bat(){theoDoi();if(!m){can(vao);return}if(!go)return;go('/hpl/toi',{cre
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bat);else bat();
 }catch(e){}})();"""
 
+# Ba việc với lời gọi ra ngoài (3: lớp bản đồ đã ẩn trả rỗng ngay trong trình duyệt, khỏi gọi API chưa có nguồn: RONG bên dưới).
+# Ô ẩn vì không có nguồn dữ liệu: internet-disruptions (cần CLOUDFLARE_API_TOKEN, ô lại báo "không có sự cố" là sai),
+# aaii-sentiment (aaii.com trả 403 cho IP của nhà mạng Việt Nam) và cot-positioning (CFTC publicreporting trả 403 như vậy).
+# consumer-prices (cần dịch vụ consumer-prices-core riêng, seeder đòi --force), airline-intel (cần khoá AviationStack, ICAO; tab Ô vận hành
+# chờ mãi) và climate (bất thường khí hậu: thiếu nền climate:zone-normals vì Open-Meteo trả 429; ô lại báo "không có bất thường").
+# Thẻ bản tin quốc gia hỏng vì thiếu khoá (xem nhap-khoa.sh): điểm 5 yếu tố (cần USDA_FAS_PSD_API_KEY cho trụ cột lương thực),
+# Hoạt động công nghiệp (CDSE_*), Lịch sử hằng ngày (cùng nguồn điểm phục hồi). Chỉ ẩn khi đang lỗi, có khoá rồi thì tự hiện lại.
 # Hai lời gọi ra ngoài của bản gốc mà trang này không có: (1) gói đo lượt xem của Vercel (/_vercel/insights/script.js, máy chủ trả
 # HTML nên trình duyệt báo "Unexpected token <"): chặn bằng cách đổi src của thẻ script đó thành rỗng; (2) tệp ghi đè ranh giới
 # nước ở maps.worldmonitor.app (chặn CORS, bản gốc rơi về dữ liệu có sẵn): đổi sang bản sao cùng tệp ở /data/ của trang này.
@@ -250,7 +264,13 @@ var d=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');
 if(d&&d.set)Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:d.get,
  set:function(v){d.set.call(this,String(v).indexOf('/_vercel/insights')>=0?'data:text/javascript,':v)}});
 var go=window.fetch&&window.fetch.bind(window);
+var RONG=[[/\/api\/infrastructure\/v1\/list-internet-outages(\?|$)/,{outages:[],fetchedAt:0}],
+ [/\/api\/infrastructure\/v1\/list-internet-traffic-anomalies(\?|$)/,{anomalies:[],totalCount:0}],
+ [/\/api\/infrastructure\/v1\/list-internet-ddos-attacks(\?|$)/,{protocol:[],vector:[],dateRangeStart:'',dateRangeEnd:'',topTargetLocations:[],topLayer7TargetLocations:[]}],
+ [/\/api\/climate\/v1\/list-climate-anomalies(\?|$)/,{anomalies:[]}],
+ [/\/api\/gpsjam(\?|$)/,{fetchedAt:'',source:'',stats:{totalHexes:0,highCount:0,mediumCount:0},hexes:[]}]];
 if(go)window.fetch=function(a,b){var u=typeof a==='string'?a:(a&&a.url)||'';
+ for(var i=0;i<RONG.length;i++)if(RONG[i][0].test(u))return Promise.resolve(new Response(JSON.stringify(RONG[i][1]),{status:200,headers:{'Content-Type':'application/json'}}));
  if(/^https:\/\/maps\.worldmonitor\.app\/country-boundary-overrides\.geojson/.test(u))return go('/data/country-boundary-overrides.geojson',b);return go(a,b)};
 }catch(e){}})();"""
 
@@ -314,13 +334,220 @@ DICH_THEM = {
     "Summary": "Tóm tắt", "Full brief": "Bản tin đầy đủ", "Overview": "Tổng quan", "All sections": "Tất cả mục",
     "Create story": "Tạo bài kể chuyện", "Read the full brief and sources ↗": "Đọc bản tin đầy đủ và nguồn ↗",
 }
+# Tên ô (bảng) viết thẳng trong mã gốc (tiêu đề đặt trong từng lớp Panel, hay tên cấu hình biến thể không có khoá trong gói
+# tiếng Việt): bản gốc hiện nguyên tiếng Anh. Khoá là chữ gốc, so trọn chuỗi như DICH_THEM. Chữ có sẵn bản dịch ở gói tiếng
+# Việt thì không bao giờ khớp (đã là tiếng Việt), nên thêm vào đây vô hại.
+TEN_O = {
+    "24/7 Positioning": "Vị thế giao dịch 24/7", "AAII Sentiment": "Tâm lý nhà đầu tư AAII",
+    "AI Commodity Insights": "Phân tích hàng hoá (AI)", "AI Energy Insights": "Phân tích năng lượng (AI)",
+    "AI Forecasts": "Dự báo AI", "AI Insights": "Phân tích AI", "AI Market Implications": "Tác động thị trường (AI)",
+    "AI Market Insights": "Phân tích thị trường (AI)", "AI Policy & Regulation": "Chính sách và quy định về AI",
+    "AI Regulation Dashboard": "Bảng quy định về AI", "AI Strategic Posture": "Thế trận chiến lược (AI)",
+    "AI Tokens": "Token AI", "AI/ML": "AI và học máy", "AI/ML News": "Tin AI và học máy",
+    "Accelerators & Demo Days": "Vườn ươm và ngày trình diễn", "Africa": "Châu Phi", "Airline Intelligence": "Tình báo hàng không",
+    "Alt Tokens": "Token altcoin", "Asia-Pacific": "Châu Á Thái Bình Dương", "BTC ETF Tracker": "Theo dõi ETF Bitcoin",
+    "Backtesting": "Kiểm thử ngược", "Base Metals": "Kim loại cơ bản", "Big Mac Index": "Chỉ số Big Mac",
+    "Central Bank Watch": "Theo dõi ngân hàng trung ương", "China Activity Nowcast": "Dự báo nhanh hoạt động Trung Quốc",
+    "China Logistics Corridors": "Hành lang logistics Trung Quốc", "Chokepoint Status": "Tình trạng điểm nghẽn hàng hải",
+    "Chokepoints & Routes": "Điểm nghẽn và tuyến đường", "Climate & Weather Impact": "Tác động khí hậu và thời tiết",
+    "Climate Anomalies": "Bất thường khí hậu", "Climate News": "Tin khí hậu", "Cloud & Infrastructure": "Đám mây và hạ tầng",
+    "Commodities News": "Tin hàng hoá", "Commodity Headlines": "Tin hàng hoá nổi bật", "Commodity Map": "Bản đồ hàng hoá",
+    "Commodity Markets": "Thị trường hàng hoá", "Commodity News": "Tin hàng hoá", "Commodity Predictions": "Dự đoán hàng hoá",
+    "Consumer Prices": "Giá tiêu dùng", "Country Instability": "Bất ổn quốc gia", "Critical Minerals": "Khoáng sản trọng yếu",
+    "Cross-Source Signals": "Tín hiệu đa nguồn", "Crypto & Digital Assets": "Crypto và tài sản số", "Crypto News": "Tin crypto",
+    "Crypto Sectors": "Nhóm ngành crypto", "Cybersecurity": "An ninh mạng", "Daily Market Brief": "Bản tin thị trường hằng ngày",
+    "DeFi Tokens": "Token DeFi", "Deduct Situation": "Diễn biến suy luận", "Derivatives & Options": "Phái sinh và quyền chọn",
+    "Developer Community": "Cộng đồng lập trình viên", "Disaster Cascade": "Thiên tai lan truyền",
+    "Disease Outbreaks": "Dịch bệnh", "Earnings Calendar": "Lịch báo cáo lợi nhuận", "Economic Calendar": "Lịch kinh tế",
+    "Economic News": "Tin kinh tế", "Economic Warfare": "Chiến tranh kinh tế", "Energy & Resources": "Năng lượng và tài nguyên",
+    "Energy Atlas Map": "Bản đồ năng lượng", "Energy Complex": "Tổ hợp năng lượng",
+    "Energy Crisis Policy Tracker": "Theo dõi chính sách khủng hoảng năng lượng", "Energy Crisis Tracker": "Theo dõi khủng hoảng năng lượng",
+    "Energy Disruptions Log": "Nhật ký gián đoạn năng lượng", "Energy Headlines": "Tin năng lượng nổi bật",
+    "Energy Markets": "Thị trường năng lượng", "Energy Markets News": "Tin thị trường năng lượng", "Escalation Monitor": "Theo dõi leo thang",
+    "Europe": "Châu Âu", "FAO Food Price Index": "Chỉ số giá lương thực FAO", "FX Rates": "Tỉ giá", "Fear & Greed": "Sợ hãi và tham lam",
+    "Financial": "Tài chính", "Financial News": "Tin tài chính", "Financial Regulation": "Quy định tài chính",
+    "Financial Stress": "Căng thẳng tài chính", "Fintech & Trading Tech": "Fintech và công nghệ giao dịch", "Fires": "Cháy rừng",
+    "Fixed Income": "Thu nhập cố định", "Force Posture": "Thế trận lực lượng", "Forex & Currencies": "Ngoại hối và tiền tệ",
+    "Fuel Prices": "Giá nhiên liệu", "Funding & VC": "Gọi vốn và quỹ đầu tư mạo hiểm", "GCC Business News": "Tin kinh doanh vùng Vịnh",
+    "GCC Energy Investments": "Đầu tư năng lượng vùng Vịnh", "GCC Investments": "Đầu tư vùng Vịnh",
+    "GCC Resource Investments": "Đầu tư tài nguyên vùng Vịnh", "Geopolitical Hubs": "Điểm nóng địa chính trị",
+    "GitHub Trending": "GitHub đang thịnh hành", "Global Energy Risk Overview": "Tổng quan rủi ro năng lượng toàn cầu",
+    "Global Fuel Shortage Registry": "Sổ thiếu hụt nhiên liệu toàn cầu", "Global Map": "Bản đồ thế giới",
+    "Global Markets Map": "Bản đồ thị trường toàn cầu", "Global Procurement": "Mua sắm toàn cầu",
+    "Global Startup News": "Tin khởi nghiệp toàn cầu", "Global Tech Map": "Bản đồ công nghệ toàn cầu", "Gold & Silver": "Vàng và bạc",
+    "Gold Intelligence": "Tình báo vàng", "Government": "Chính phủ", "Grocery Index": "Chỉ số giá hàng tạp hoá",
+    "Gulf & OPEC Economies": "Kinh tế vùng Vịnh và OPEC", "Gulf Economies": "Kinh tế vùng Vịnh",
+    "Hedge Funds & PE": "Quỹ phòng hộ và cổ phần tư nhân", "Hormuz Trade Tracker": "Theo dõi thương mại Hormuz",
+    "Hot Tech Hubs": "Trung tâm công nghệ nóng", "IPO & SPAC": "IPO và SPAC", "IPOs, Earnings & M&A": "IPO, lợi nhuận và M&A",
+    "Infrastructure Cascade": "Sự cố hạ tầng lan truyền", "Intel Feed": "Dòng tin tình báo", "Internet Disruptions": "Gián đoạn internet",
+    "Investigation War Room": "Phòng điều tra", "Israel Sirens": "Còi báo động Israel", "Latin America": "Châu Mỹ Latinh",
+    "Layoffs Tracker": "Theo dõi sa thải", "Liquidity Shifts": "Biến động thanh khoản", "Live Intelligence": "Tình báo trực tiếp",
+    "Live Markets": "Thị trường trực tiếp", "Live Metals & Materials": "Kim loại và nguyên liệu trực tiếp", "Live News": "Tin trực tiếp",
+    "Live Webcams": "Webcam trực tiếp", "Macro Indicators": "Chỉ báo vĩ mô", "Macro Stress": "Căng thẳng vĩ mô",
+    "Market Analysis": "Phân tích thị trường", "Market Breadth": "Độ rộng thị trường", "Market Headlines": "Tin thị trường nổi bật",
+    "Market Regime": "Trạng thái thị trường", "Markets": "Thị trường", "Markets News": "Tin thị trường",
+    "Media Perspective": "Góc nhìn truyền thông", "Metals & Materials": "Kim loại và nguyên liệu", "Middle East": "Trung Đông",
+    "Mining Companies": "Công ty khai khoáng", "Mining News": "Tin khai khoáng", "My Monitors": "Từ khoá theo dõi của tôi",
+    "National Debt Clock": "Đồng hồ nợ quốc gia", "News ↔ Markets": "Tin tức và thị trường", "Oil & Gas Inventories": "Tồn kho dầu khí",
+    "Oil & Gas Pipeline Status": "Tình trạng đường ống dầu khí", "Oil Inventories": "Tồn kho dầu", "Population Exposure": "Dân số chịu ảnh hưởng",
+    "Predictions": "Dự đoán", "Premium Backtesting": "Kiểm thử ngược (cao cấp)", "Premium Stock Analysis": "Phân tích cổ phiếu (cao cấp)",
+    "R&D Signal": "Tín hiệu R&D", "Radiation Watch": "Theo dõi phóng xạ", "Regional Intelligence": "Tình báo khu vực",
+    "Regulation & Policy": "Quy định và chính sách", "Retail Fuel Prices": "Giá xăng dầu bán lẻ",
+    "SEC Material Events": "Sự kiện trọng yếu của SEC", "Sanctions Pressure": "Áp lực trừng phạt", "Science": "Khoa học",
+    "Sector Heatmap": "Nhiệt đồ ngành", "Security Advisories": "Cảnh báo an ninh", "Semiconductors & Hardware": "Bán dẫn và phần cứng",
+    "Service Status": "Tình trạng dịch vụ", "Social Velocity": "Tốc độ lan truyền mạng xã hội", "Stablecoins": "Stablecoin",
+    "Startups & VC": "Khởi nghiệp và đầu tư mạo hiểm", "Stock Analysis": "Phân tích cổ phiếu",
+    "Strait of Hormuz Tracker": "Theo dõi eo biển Hormuz", "Strategic Risk Overview": "Tổng quan rủi ro chiến lược",
+    "Strategic Storage Atlas": "Bản đồ kho dự trữ chiến lược", "Strategic Water Levels": "Mực nước chiến lược",
+    "Supply Chain": "Chuỗi cung ứng", "Supply Chain & Logistics": "Chuỗi cung ứng và logistics", "Tech Events": "Sự kiện công nghệ",
+    "Tech Headlines": "Tin công nghệ nổi bật", "Tech Predictions": "Dự đoán công nghệ", "Tech Readiness Index": "Chỉ số sẵn sàng công nghệ",
+    "Tech Stocks": "Cổ phiếu công nghệ", "Technology": "Công nghệ", "Telegram Intel": "Tin từ Telegram", "Thermal Escalation": "Leo thang nhiệt",
+    "Think Tanks": "Viện nghiên cứu", "Threat Timeline": "Dòng thời gian mối đe doạ", "Toronto Safety": "An toàn Toronto",
+    "Trade Policy": "Chính sách thương mại", "UCDP Conflict Events": "Sự kiện xung đột UCDP", "UKMTO Incidents": "Sự cố hàng hải UKMTO",
+    "UNHCR Displacement": "Di dời dân của UNHCR", "US States Grid Disruption Clock": "Đồng hồ mất điện các bang Mỹ",
+    "Ukraine Sirens": "Còi báo động Ukraine", "Unicorn Tracker": "Theo dõi kỳ lân", "United States": "Hoa Kỳ",
+    "VC Insights & Essays": "Nhận định đầu tư mạo hiểm", "WSB Ticker Scanner": "Quét mã cổ phiếu WSB", "Windy Live Webcam": "Webcam Windy",
+    "World Clock": "Đồng hồ thế giới", "World News": "Tin thế giới", "X News Accounts": "Tài khoản tin trên X",
+    "Yield Curve": "Đường cong lợi suất", "Yield Curve & Rates": "Đường cong lợi suất và lãi suất",
+    "CFTC COT Positioning": "Vị thế COT của CFTC", "COT Positioning": "Vị thế COT",
+}
+# Khung chờ có sẵn trong dashboard.html (hiện vài giây đến lúc app nạp xong, lâu hơn trên điện thoại).
+KHUNG_CHO = {
+    "Dashboard shell loading": "Đang tải khung bảng tin", "Global": "Toàn cầu", "Live": "Trực tiếp", "Loading": "Đang tải",
+    "Dashboard": "Bảng tin", "Preparing map and panels": "Đang chuẩn bị bản đồ và các ô", "Preparing dashboard": "Đang chuẩn bị bảng tin",
+    "Dashboard is loading": "Bảng tin đang tải",
+    "Map layers, panels, alerts, and analysis will appear here as soon as the app finishes loading.":
+        "Lớp bản đồ, các ô, cảnh báo và phân tích sẽ hiện ra ở đây ngay khi tải xong.",
+    "Panels": "Các ô", "Analysis": "Phân tích", "Primary View": "Màn hình chính", "Preparing workspace": "Đang chuẩn bị không gian làm việc",
+    "The live workspace is reserving space for the map, panels, and current signals.": "Chỗ này dành cho bản đồ, các ô và tín hiệu hiện tại.",
+    "Map Layers": "Lớp bản đồ", "Preparing overlays": "Đang chuẩn bị lớp phủ",
+    "Geographic overlays and layer controls will hydrate into this reserved area.": "Lớp phủ địa lý và nút bật tắt lớp sẽ hiện ở đây.",
+    "Signal Panels": "Các ô tín hiệu", "Preparing data": "Đang chuẩn bị dữ liệu",
+    "Panel data and summaries will populate after the dashboard bundle starts.": "Dữ liệu và tóm tắt của các ô sẽ hiện ra sau khi tải xong.",
+    "Context": "Bối cảnh", "Preparing context": "Đang chuẩn bị bối cảnh",
+    "Supporting context cards keep their final dashboard slots stable.": "Các thẻ bối cảnh giữ nguyên chỗ để bố cục không nhảy.",
+    "Preparing analysis": "Đang chuẩn bị phân tích", "Analysis modules will appear after data and settings are ready.":
+        "Các mô-đun phân tích sẽ hiện ra khi dữ liệu và cài đặt sẵn sàng.",
+    "Updates": "Cập nhật", "Preparing updates": "Đang chuẩn bị cập nhật",
+    "Recent updates and refresh state will replace this placeholder.": "Cập nhật gần đây và trạng thái làm mới sẽ thay chỗ này.",
+}
+# Nhãn nhỏ viết thẳng trong mã của từng ô (tab, tiêu đề cột, mã hàng hoá, bảng quốc gia...), gặp khi rà trình duyệt 17/12/2026.
+# Chữ dài (đoạn mô tả, tin) và tên riêng của nguồn không dịch.
+NHAN_O = {
+    "Performance": "Hiệu suất", "Valuations": "Định giá", "Financials": "Tài chính", "Health Care": "Y tế",
+    "Consumer Disc.": "Tiêu dùng không thiết yếu", "Industrials": "Công nghiệp", "Con. Staples": "Tiêu dùng thiết yếu",
+    "Utilities": "Tiện ích", "Materials": "Nguyên vật liệu", "Real Estate": "Bất động sản", "Comm. Svcs": "Truyền thông",
+    "Semiconductors": "Bán dẫn", "Energy": "Năng lượng",
+    "SILVER": "BẠC", "COPPER": "ĐỒNG", "PLATINUM": "BẠCH KIM", "PALLADIUM": "PALLADI", "ALUMINUM": "NHÔM", "GASOLINE": "XĂNG",
+    "HEATING OIL": "DẦU SƯỞI", "URANIUM": "URANI", "LITHIUM": "LITHI", "WHEAT": "LÚA MÌ", "SOYBEANS": "ĐẬU TƯƠNG",
+    "COFFEE": "CÀ PHÊ", "SUGAR": "ĐƯỜNG", "COCOA": "CA CAO", "CORN": "NGÔ", "COTTON": "BÔNG", "CRUDE OIL": "DẦU THÔ",
+    "NATURAL GAS": "KHÍ TỰ NHIÊN", "NATGAS": "KHÍ TN", "Palladium": "Palladi", "Platinum": "Bạch kim", "WTI Crude": "Dầu thô WTI",
+    "Silver": "Bạc", "Copper": "Đồng", "Brent Crude": "Dầu thô Brent", "Natural Gas": "Khí tự nhiên", "PAXG (gold)": "PAXG (vàng)",
+    "Supply Chain Monitor": "Giám sát chuỗi cung ứng", "Chokepoints": "Điểm nghẽn", "Shipping": "Vận tải biển", "Minerals": "Khoáng sản",
+    "Stress": "Căng thẳng", "Stress Index": "Chỉ số căng thẳng", "Financial Stress Indicator": "Chỉ báo căng thẳng tài chính",
+    "Correlation series unavailable": "Chưa có chuỗi tương quan", "Bitcoin market conditions": "Điều kiện thị trường Bitcoin",
+    "Liquidity": "Thanh khoản", "Regime": "Trạng thái", "BTC Trend": "Xu hướng BTC", "Hash Rate": "Tốc độ băm",
+    "5d returns": "Lợi suất 5 ngày", "30d change": "Biến động 30 ngày", "Mayer Multiple": "Hệ số Mayer", "NORMAL": "BÌNH THƯỜNG",
+    "ALIGNED": "ĐỒNG THUẬN", "RISK-ON": "ƯA RỦI RO", "RISK-OFF": "NÉ RỦI RO", "BEARISH": "GIẢM GIÁ", "BULLISH": "TĂNG GIÁ",
+    "DECLINING": "ĐANG GIẢM", "RISING": "ĐANG TĂNG", "NEUTRAL": "TRUNG LẬP", "Bitcoin fund flows": "Dòng tiền quỹ Bitcoin",
+    "EU Gas Storage (Fill %)": "Kho khí đốt EU (% đầy)", "withdrawing": "đang rút", "injecting": "đang bơm",
+    "IEA Oil Stocks \u2014 Days of Cover": "Dự trữ dầu IEA, số ngày đáp ứng", "Below 90d": "Dưới 90 ngày",
+    "Net Exporter": "Xuất khẩu ròng", "North America": "Bắc Mỹ", "Latin America & Caribbean": "Mỹ Latinh và Caribe",
+    "Europe & Central Asia": "Châu Âu và Trung Á", "Sub-Saharan Africa": "Châu Phi cận Sahara",
+    "East Asia & Pacific": "Đông Á và Thái Bình Dương", "South Asia": "Nam Á", "Middle East & N. Africa": "Trung Đông và Bắc Phi",
+    "complete": "đầy đủ", "partial": "một phần", "Skip to main content": "Chuyển tới nội dung chính",
+    "Market": "Thị trường", "Index": "Chỉ số", "Spread": "Chênh lệch", "Updated": "Cập nhật", "Pending data": "Chờ dữ liệu",
+    "Tap a market row to drill in": "Chạm vào một dòng để xem chi tiết", "Ops": "Vận hành", "Flights": "Chuyến bay",
+    "Airlines": "Hãng bay", "Track": "Theo dõi", "News": "Tin", "Prices": "Giá vé",
+    "Asset": "Tài sản", "From \u2192 To": "Từ \u2192 Đến", "Capacity": "Công suất", "Status": "Trạng thái", "Facility": "Cơ sở",
+    "Country \u00b7 Type": "Quốc gia \u00b7 Loại", "Evidence": "Bằng chứng", "Offline": "Ngừng hoạt động", "Disputed": "Có tranh chấp",
+    "Operating": "Đang hoạt động", "operational": "đang hoạt động", "announced": "đã công bố", "Countries": "Quốc gia",
+    "Conservation": "Tiết kiệm", "Consumer Support": "Hỗ trợ người tiêu dùng", "Transport": "Giao thông", "Taxation": "Thuế",
+    "active": "đang áp dụng", "ended": "đã kết thúc", "Other": "Khác", "Active disruptions": "Gián đoạn đang diễn ra",
+    "just now": "vừa xong", "Hormuz crisis": "Khủng hoảng Hormuz",
+    # Bản tin quốc gia
+    "Resilience": "Khả năng phục hồi", "Security": "An ninh", "Economy & trade": "Kinh tế và thương mại",
+    "Resources & infrastructure": "Tài nguyên và hạ tầng", "Society": "Xã hội", "Sources": "Nguồn",
+    "Explore this topic \u2197": "Xem chủ đề này \u2197", "Sign In": "Đăng nhập", "Sign in": "Đăng nhập",
+    "Resilience Score": "Điểm khả năng phục hồi", "Sign in to unlock premium resilience scores.": "Đăng nhập để mở điểm khả năng phục hồi.",
+    "Higher means more instability.": "Điểm càng cao càng bất ổn.",
+    "Sources update independently. Observation dates stay with each measure.": "Mỗi nguồn cập nhật riêng. Ngày quan sát đi kèm từng chỉ số.",
+    "Signal coverage is partial. Unavailable inputs are not evidence of zero activity.":
+        "Dữ liệu tín hiệu chưa đủ. Mục chưa có dữ liệu không có nghĩa là không có hoạt động.",
+    "Unavailable": "Chưa có", "unavailable": "chưa có", "Unknown": "Chưa rõ", "Industrial Activity": "Hoạt động công nghiệp",
+    "Housing Cycle": "Chu kỳ nhà ở", "National Debt": "Nợ quốc gia", "Trade Flows": "Dòng thương mại",
+    "Tariff Trends": "Xu hướng thuế quan", "Trade Exposure": "Mức phơi nhiễm thương mại", "Cost Shock Calculator": "Tính cú sốc chi phí",
+    "Product Imports": "Nhập khẩu theo sản phẩm", "Energy Profile": "Hồ sơ năng lượng", "Maritime Activity": "Hoạt động hàng hải",
+    "Instability Regime": "Trạng thái bất ổn", "Country Instability Index": "Chỉ số bất ổn quốc gia", "Electricity Mix": "Cơ cấu điện",
+}
+# Dòng trạng thái đầu bản tin quốc gia: "8 sections ready \u00b7 5 unavailable \u00b7 13 Pro" (từng đoạn cách nhau bằng dấu chấm giữa).
+# Cửa sổ "Mission" (chọn góc nhìn: mission-picker-popover.ts, mission-presets.ts, event-handlers.ts): toàn chữ viết thẳng trong mã,
+# gồm cả thuộc tính title, aria-label, placeholder. Mission dịch là "Góc nhìn".
+MISSION = {
+    "Mission": "Góc nhìn", "Mission presets": "Các góc nhìn có sẵn", "Close mission presets": "Đóng",
+    "What do you want to watch?": "Bạn muốn theo dõi gì?", "Start with a view": "Chọn một góc nhìn để bắt đầu",
+    "Active view": "Góc nhìn đang dùng", "Keep default view": "Giữ giao diện mặc định", "Reset": "Đặt lại", "Choose": "Chọn",
+    "Quick Country Brief": "Tra nhanh quốc gia", "Jump to any country brief": "Mở bản tin của một quốc gia",
+    "More countries…": "Thêm quốc gia…",
+    "Crisis & Security": "Khủng hoảng và an ninh", "Supply-Chain Risk": "Rủi ro chuỗi cung ứng", "Energy Security": "An ninh năng lượng",
+    "Breaking World News": "Tin nóng thế giới", "Markets & Macro": "Thị trường và vĩ mô", "Tech / AI Watcher": "Theo dõi công nghệ và AI",
+    "Good News Explorer": "Khám phá tin vui", "NQ Day Trader": "Giao dịch trong ngày NQ", "Track a Country": "Theo dõi một quốc gia",
+    "Protective Travel": "Du lịch an toàn", "Supply": "Chuỗi cung ứng", "Energy": "Năng lượng", "Tech": "Công nghệ", "Good": "Tin vui",
+    "Travel": "Du lịch",
+    "Conflict, posture, instability, and live intelligence.": "Xung đột, thế trận, bất ổn và tình báo trực tiếp.",
+    "Routes, chokepoints, country risk, and commodities.": "Tuyến đường, điểm nghẽn, rủi ro quốc gia và hàng hoá.",
+    "Pipelines, storage, tankers, outages, and disruption logs.": "Đường ống, kho chứa, tàu chở dầu, mất điện và nhật ký gián đoạn.",
+    "Breaking news, source context, webcams, advisories, and social signal.": "Tin nóng, bối cảnh nguồn tin, webcam, cảnh báo và tín hiệu mạng xã hội.",
+    "Stocks, market breadth, earnings, macro signals, and event context.": "Cổ phiếu, độ rộng thị trường, lợi nhuận, tín hiệu vĩ mô và bối cảnh sự kiện.",
+    "AI labs, startups, chips, cloud, cyber, and regulation signals.": "Phòng thí nghiệm AI, khởi nghiệp, chip, đám mây, an ninh mạng và quy định.",
+    "Progress, breakthroughs, conservation wins, and clean-energy momentum.": "Tiến bộ, đột phá, thành quả bảo tồn và đà năng lượng sạch.",
+    "E-mini Nasdaq-100 context, catalysts, and curated NQ news.": "Bối cảnh E-mini Nasdaq-100, chất xúc tác và tin NQ chọn lọc.",
+    "Track the countries you care about \u2014 instability, sanctions, displacement, and risk in one view.":
+        "Theo dõi các quốc gia bạn quan tâm: bất ổn, trừng phạt, di dời dân và rủi ro trong một màn hình.",
+    "Security, health, aviation and connectivity signals for a trip. Choose the countries and dates.":
+        "Tín hiệu an ninh, y tế, hàng không và kết nối cho chuyến đi. Chọn quốc gia và ngày đi.",
+    "Live headlines, regional feeds, webcams, and world events.": "Tin nóng, nguồn tin khu vực, webcam và sự kiện thế giới.",
+    "Equities, commodities, macro signals, and market breadth.": "Cổ phiếu, hàng hoá, tín hiệu vĩ mô và độ rộng thị trường.",
+    "Active conflicts, military posture, instability, and alerts.": "Xung đột đang diễn ra, thế trận quân sự, bất ổn và cảnh báo.",
+    "Instability, sanctions, advisories, and risk in one view.": "Bất ổn, trừng phạt, cảnh báo và rủi ro trong một màn hình.",
+}
+# Chú thích ô Theo dõi ngân hàng trung ương: mã gốc gọi t() ngay khi nạp module, lúc gói ngôn ngữ chưa sẵn, nên hiện nguyên khoá.
+KHOA_THO = {
+    "components.centralBankWatch.infoTooltip": "Theo dõi ngân hàng trung ương: tuyên bố, quyết định lãi suất và thông cáo mới nhất "
+    "của Cục Dự trữ Liên bang, Ngân hàng Trung ương Châu Âu, Ngân hàng Anh và các ngân hàng trung ương lớn khác.",
+}
+# Mẫu có số hay tên đi kèm (chuỗi ngắn trong cửa sổ Mission, thông báo).
+MAU_DICH = [
+    [r"^More views \((\d+)\)$", "Thêm góc nhìn ($1)"],
+    [r"^Open (.+) Country Brief$", "Mở bản tin quốc gia $1"],
+    [r"^Move (.+) panel; arrow keys reorder, Page Up moves to sidebar, Page Down moves below map$",
+     "Di chuyển ô $1; phím mũi tên để sắp xếp, Page Up đưa sang cột bên, Page Down đưa xuống dưới bản đồ"],
+    [r"^News coverage: (\w+) [\u2014-] ([\d,]+) publishers, ([\d,]+) stories reviewed, top ([\d,]+) shown, feeds (\S+), categories (\S+)$",
+     "Độ phủ tin: $1, $2 nhà xuất bản, $3 bài đã xét, hiện $4 bài đầu, nguồn cấp $5, nhóm $6"],
+    [r"^News coverage: (\w+) [\u2014-] ([\d,]+) publishers, ([\d,]+) stories reviewed, top ([\d,]+) shown$",
+     "Độ phủ tin: $1, $2 nhà xuất bản, $3 bài đã xét, hiện $4 bài đầu"],
+    [r"^\. Every configured category was covered; ([\d,]+) feeds did not complete\.$",
+     ". Mọi nhóm đã cấu hình đều được phủ; $1 nguồn cấp chưa hoàn tất."],
+    [r"^Updated (.+)$", "Cập nhật $1"],
+    [r"^Read all (\d+) headlines \u2197$", "Đọc cả $1 tin \u2197"],
+    [r"^Mission: (.+)$", "Góc nhìn: $1"],
+    [r"^Mission preset applied: (.+)$", "Đã áp dụng góc nhìn: $1"],
+]
+TU_DIEN = {**DICH_THEM, **TEN_O, **KHUNG_CHO, **NHAN_O, **MISSION, **KHOA_THO}
 DICH_THEM_SCRIPT = r"""(function(){try{
 var vi=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('wm-locale-explicit')||'vi').indexOf('vi')===0;
-if(!vi||!window.MutationObserver)return;var D=__D__,cho=[],hen=0;
-function sua(n){if(n.nodeType===3){var t=n.nodeValue,k=t.trim(),v=D[k];if(!v){var m=/^Data from (\d{4})$/.exec(k);if(m)v='Số liệu năm '+m[1]}
+if(!vi||!window.MutationObserver)return;var D=__D__,M=__M__,cho=[],hen=0,AT=['title','aria-label','placeholder'];
+M=M.map(function(x){return[new RegExp(x[0]),x[1]]});
+var TT=[[/^(\d+) sections ready$/,'$1 mục sẵn sàng'],[/^(\d+) loading$/,'$1 đang tải'],[/^(\d+) unavailable$/,'$1 chưa có dữ liệu'],[/^(\d+) Pro$/,'$1 cần Pro']];
+function dich(k){var v=Object.prototype.hasOwnProperty.call(D,k)?D[k]:'';if(v)return v;
+ if(/^\d+ sections ready/.test(k)){return k.split(' \u00b7 ').map(function(p){for(var i=0;i<TT.length;i++)if(TT[i][0].test(p))return p.replace(TT[i][0],TT[i][1]);return p}).join(' \u00b7 ')}var m=/^Data from (\d{4})$/.exec(k);if(m)return 'Số liệu năm '+m[1];
+ for(var i=0;i<M.length;i++){m=M[i][0].exec(k);if(m){v=M[i][1].replace(/\$(\d)/g,function(a,j){return D[m[j]]||m[j]});return v}}}
+function at(e){if(!e.getAttribute)return;AT.forEach(function(a){var k=e.getAttribute(a);if(k){var v=dich(k.trim());if(v&&v!==k)e.setAttribute(a,v)}})}
+function sua(n){if(n.nodeType===3){var t=n.nodeValue,k=t.trim(),v=dich(k);
  if(v&&k!==v)n.nodeValue=t.replace(k,v);return}
  if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
- var w=document.createTreeWalker(n,4),x;while((x=w.nextNode()))sua(x)}
+ at(n);var w=document.createTreeWalker(n,5),x;
+ while((x=w.nextNode())){if(x.nodeType===3)sua(x);else if(x.tagName!=='SCRIPT'&&x.tagName!=='STYLE')at(x)}}
 function chay(){hen=0;var a=cho;cho=[];a.forEach(sua)}
 function bat(){sua(document.body);new MutationObserver(function(ds){ds.forEach(function(d){d.addedNodes.forEach(function(n){cho.push(n)})});
  if(!hen)hen=requestAnimationFrame(chay)}).observe(document.body,{childList:true,subtree:true})}
@@ -356,7 +583,8 @@ def tuy_bien(goc_html, commit):
     out = thay_mot(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + ghi_chu + mac_dinh + AN_PRO + "\n", out)
     dai = DAI.format(trang_chu=TRANG_CHU, goc=GOC, ma_nguon=MA_NGUON)
     dai_script = DAI_SCRIPT.replace("GOC", GOC).replace("NGUON", MA_NGUON)
-    dich_them = DICH_THEM_SCRIPT.replace("__D__", json.dumps(DICH_THEM, ensure_ascii=False))
+    dich_them = (DICH_THEM_SCRIPT.replace("__D__", json.dumps(TU_DIEN, ensure_ascii=False))
+                 .replace("__M__", json.dumps(MAU_DICH, ensure_ascii=False)))
     out = thay_mot(r"(</body>)", lambda m: dai + f'\n<script nonce="{NONCE}">{dai_script}</script>\n'
                    + f'<script nonce="{NONCE}">{dich_them}</script>\n' + m.group(1), out)
     return out

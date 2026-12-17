@@ -11,13 +11,14 @@ Dùng: va_khach.py <thư mục assets gốc> <thư mục ghi> [số chỗ dự k
 Chunk App đã được va_bien_the.py và va_dang_nhap.py vá trước (ghi vào cùng thư mục ghi), nên file đã có ở thư mục ghi thì vá tiếp
 lên bản đó. Số chỗ khác dự kiến thì dừng, mã 1. Mã nguồn tuân theo AGPL-3.0 như phần còn lại của thư mục này.
 """
+import re
 import sys
 from pathlib import Path
 
-DU_KIEN = 4
+DU_KIEN = 6
+# Hộp đăng nhập Clerk: tên hàm báo (j, J...) đổi theo mỗi bản dựng, và kết câu có hai dạng ("...;return}" hay "return ...,Promise.resolve()").
+CLERK = re.compile(r'typeof document<"u"&&[\w$]+\("Sign-in is not available in this build\.",6e3\)(?:;return\}|,Promise\.resolve\(\))')
 VA = [
-    ('typeof document<"u"&&j("Sign-in is not available in this build.",6e3);return}',
-     'location.href="/hpl/dang-nhap";return}'),
     ('window.open("https://worldmonitor.app/pro","_blank","noopener,noreferrer")', "void 0"),
     ('window.open("https://www.worldmonitor.app/pro#pricing","_blank","noopener,noreferrer")', "void 0"),
 ]
@@ -26,6 +27,8 @@ VA = [
 def va(s):
     """Trả về (mã đã vá, số chỗ). Mẫu đã vá rồi thì không còn nên không đếm lại."""
     dem = 0
+    s, n = CLERK.subn(lambda m: 'location.href="/hpl/dang-nhap"' + (";return}" if m.group(0).endswith("}") else ",Promise.resolve()"), s)
+    dem += n
     for cu, moi in VA:
         n = s.count(cu)
         if n:
@@ -40,7 +43,7 @@ def main(argv):
         return 2
     nguon, dich = Path(argv[1]), Path(argv[2])
     du_kien = int(argv[3]) if len(argv) > 3 else DU_KIEN
-    tong, ghi = 0, []
+    tong, ghi, clerk = 0, [], 0
     for f in sorted(nguon.glob("*.js")):
         if ".hpl-" in f.name:
             continue
@@ -49,9 +52,10 @@ def main(argv):
         if dem:
             ghi.append((f.name, moi))
             tong += dem
-    if tong != du_kien:
+            clerk += 1 if "hpl/dang-nhap" in moi and "Sign-in is not available" not in moi and f.name.startswith("clerk") else 0
+    if tong != du_kien or not clerk:
         print(f"LỖI va_khach: vá được {tong} chỗ trong {len(ghi)} file, dự kiến {du_kien}. Có thể bản gốc đã đổi mã đăng nhập "
-              "hay nâng cấp; cần xem lại trước khi dựng image.", file=sys.stderr)
+              "hay nâng cấp (bắt buộc vá được hộp đăng nhập Clerk); cần xem lại trước khi dựng image.", file=sys.stderr)
         return 1
     dich.mkdir(parents=True, exist_ok=True)
     for ten, moi in ghi:

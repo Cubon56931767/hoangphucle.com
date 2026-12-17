@@ -542,6 +542,7 @@ class VaDangNhapTest(unittest.TestCase):
 
 class VaKhachTest(unittest.TestCase):
     CLERK = 'function Ne(e){if(!i&&!h){typeof document<"u"&&j("Sign-in is not available in this build.",6e3);return}const t=1}'
+    CLERK2 = 'function Be(e){if(!a&&!b)return typeof document<"u"&&J("Sign-in is not available in this build.",6e3),Promise.resolve();const t=1}'
     INTEL = 'a.catch(()=>{window.open("https://worldmonitor.app/pro","_blank","noopener,noreferrer")});b.catch(()=>{window.open("https://worldmonitor.app/pro","_blank","noopener,noreferrer")})'
     APP = 'typeof window<"u"?(window.open("https://www.worldmonitor.app/pro#pricing","_blank","noopener,noreferrer"),!0):!1'
 
@@ -550,6 +551,9 @@ class VaKhachTest(unittest.TestCase):
         self.assertEqual(n, 1)
         self.assertIn('location.href="/hpl/dang-nhap";return}', moi)
         self.assertNotIn("not available", moi)
+        moi, n = va_khach.va(self.CLERK2)  # dạng của bản gốc mới: tên hàm khác, kết bằng Promise.resolve()
+        self.assertEqual(n, 1)
+        self.assertIn('return location.href="/hpl/dang-nhap",Promise.resolve();', moi)
         moi, n = va_khach.va(self.INTEL)
         self.assertEqual((n, "worldmonitor" in moi), (2, False))
         moi, n = va_khach.va(self.APP)
@@ -565,13 +569,16 @@ class VaKhachTest(unittest.TestCase):
             (goc / "panels-intel-a.js").write_text(self.INTEL, encoding="utf-8")
             (goc / "App-a.js").write_text("x=1;" + self.APP, encoding="utf-8")
             (ra / "App-a.js").write_text("/*bien the*/" + self.APP, encoding="utf-8")  # va_bien_the đã ghi trước
-            self.assertEqual(va_khach.main(["x", str(goc), str(ra)]), 0)
+            self.assertEqual(va_khach.main(["x", str(goc), str(ra), "4"]), 0)
             self.assertTrue((ra / "App-a.js").read_text(encoding="utf-8").startswith("/*bien the*/"))
             self.assertNotIn("worldmonitor", (ra / "App-a.js").read_text(encoding="utf-8"))
             self.assertIn("/hpl/dang-nhap", (ra / "clerk-a.js").read_text(encoding="utf-8"))
             (goc / "clerk-a.js").write_text(self.CLERK.replace("Sign-in is not", "Sign-in may not"), encoding="utf-8")
             (ra / "clerk-a.js").unlink()
-            self.assertEqual(va_khach.main(["x", str(goc), str(ra)]), 1)  # bản gốc đổi: dừng
+            self.assertEqual(va_khach.main(["x", str(goc), str(ra), "4"]), 1)  # bản gốc đổi: dừng
+            # Đủ số chỗ nhờ chỗ khác nhưng hộp Clerk không vá được thì vẫn dừng (số chỗ trùng không che lỗi này).
+            (goc / "panels-b.js").write_text(self.APP, encoding="utf-8")
+            self.assertEqual(va_khach.main(["x", str(goc), str(ra), "4"]), 1)
 
 
 class DangNhapClientTest(unittest.TestCase):
@@ -819,6 +826,46 @@ console.log(JSON.stringify({a:a.src,b:b.src,goi}));"""
         self.assertEqual((d["a"], d["b"]), ("data:text/javascript,", "/assets/x.js"))
         self.assertEqual(d["goi"], ["/data/country-boundary-overrides.geojson", "/api/x"])
 
+    def test_lop_da_an_tra_rong_khong_goi_api(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("không có node")
+        ma = r"""
+globalThis.HTMLScriptElement=class{};Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,get(){return this._s},set(v){this._s=v}});
+const goi=[];globalThis.window=globalThis;globalThis.fetch=async(u)=>{goi.push(String(u));return new Response('{"that":1}')};
+""" + tuy_bien.CHAN_NGOAI + r"""
+const ra={};
+for(const u of ['/api/infrastructure/v1/list-internet-outages?page=1','/api/infrastructure/v1/list-internet-traffic-anomalies',
+ '/api/infrastructure/v1/list-internet-ddos-attacks?x=1','/api/climate/v1/list-climate-anomalies','/api/gpsjam','/api/market/v1/list-x']){
+ const r=await fetch(u);ra[u]=[r.status,await r.json()]}
+console.log(JSON.stringify({ra,goi}));"""
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "t.mjs"
+            f.write_text(ma, encoding="utf-8")
+            d = json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(d["goi"], ["/api/market/v1/list-x"])  # năm API của lớp đã ẩn không ra khỏi trình duyệt
+        ra = d["ra"]
+        self.assertEqual(ra["/api/infrastructure/v1/list-internet-outages?page=1"][1]["outages"], [])
+        self.assertEqual(ra["/api/infrastructure/v1/list-internet-traffic-anomalies"][1], {"anomalies": [], "totalCount": 0})
+        ddos = ra["/api/infrastructure/v1/list-internet-ddos-attacks?x=1"][1]
+        self.assertEqual((ddos["protocol"], ddos["vector"], ddos["topTargetLocations"]), ([], [], []))
+        self.assertEqual(ra["/api/climate/v1/list-climate-anomalies"][1], {"anomalies": []})
+        self.assertEqual(ra["/api/gpsjam"][1]["hexes"], [])
+        self.assertTrue(all(v[0] == 200 for v in ra.values()))
+
+    def test_css_an_o_internet_va_hang_cai_dat_cua_ban_goc(self):
+        an = tuy_bien.AN_DANG_NHAP
+        for o in ("internet-disruptions", "aaii-sentiment", "cot-positioning", "consumer-prices", "airline-intel", "climate"):  # không có nguồn dữ liệu trên bản tự chạy
+            self.assertIn(f'[data-panel="{o}"]', an)
+        self.assertIn('.us-group:has(.us-row[data-settings-nav="mcp-clients"])', an)
+        for the in ("factors", "activity"):  # chỉ ẩn khi đang lỗi (unavailable)
+            self.assertIn(f'#cdp-section-{the}[data-load-state="unavailable"]', an)
+        self.assertIn("#cdp-section-history:has(.cdp-action-btn)", an)
+        for trang in ("countries", "chokepoints", "crises", "tools", "accuracy"):  # link tới trang tĩnh chỉ có ở bản gốc
+            self.assertIn(f'[href$="/{trang}/"]', an)
+
     def test_css_an_dung_cho(self):
         an = tuy_bien.AN_DANG_NHAP
         self.assertNotIn(".auth-widget-mount,", an.split("html.hpl-dn")[0])  # khách chưa đăng nhập thấy nút Sign in
@@ -833,26 +880,31 @@ console.log(JSON.stringify({a:a.src,b:b.src,goi}));"""
 
 
 class DichThemTest(unittest.TestCase):
-    def chay(self, query, chu):
+    def chay(self, query, chu, thuoc_tinh=None):
+        """chu: danh sách chữ của các nút văn bản; thuoc_tinh: danh sách {thuộc tính: giá trị} của các phần tử (trả về sau khi dịch)."""
         import shutil
         import subprocess
         node = shutil.which("node")
         if not node:
             self.skipTest("không có node")
-        script = tuy_bien.DICH_THEM_SCRIPT.replace("__D__", json.dumps(tuy_bien.DICH_THEM, ensure_ascii=False))
+        script = (tuy_bien.DICH_THEM_SCRIPT.replace("__D__", json.dumps(tuy_bien.TU_DIEN, ensure_ascii=False))
+                  .replace("__M__", json.dumps(tuy_bien.MAU_DICH, ensure_ascii=False)))
         ma = f"""
 const nodes={json.dumps(chu, ensure_ascii=False)}.map(v=>({{nodeType:3,nodeValue:v}}));
+const els={json.dumps(thuoc_tinh or [], ensure_ascii=False)}.map(a=>({{nodeType:1,tagName:'BUTTON',at:a,getAttribute(k){{return this.at[k]===undefined?null:this.at[k]}},setAttribute(k,v){{this.at[k]=v}}}}));
+const all=[...nodes,...els];
 const body={{nodeType:1,tagName:'BODY'}};
 globalThis.location={{search:{json.dumps(query)}}};globalThis.localStorage={{getItem:()=>null}};
 globalThis.window=globalThis;globalThis.MutationObserver=class{{observe(){{}}}};globalThis.requestAnimationFrame=f=>setTimeout(f,0);
-globalThis.document={{readyState:'complete',body,createTreeWalker:()=>{{let i=0;return {{nextNode:()=>nodes[i++]||null}}}}}};
+globalThis.document={{readyState:'complete',body,createTreeWalker:()=>{{let i=0;return {{nextNode:()=>all[i++]||null}}}}}};
 {script}
-console.log(JSON.stringify(nodes.map(n=>n.nodeValue)));
-"""
+console.log(JSON.stringify(thuoc_tinh_hay_chu));
+""".replace("thuoc_tinh_hay_chu", "{t:nodes.map(n=>n.nodeValue),a:els.map(e=>e.at)}")
         with tempfile.TemporaryDirectory() as t:
             f = Path(t) / "t.mjs"
             f.write_text(ma, encoding="utf-8")
-            return json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+            d = json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+        return d if thuoc_tinh is not None else d["t"]
 
     def test_dich_thanh_tab_sang_toi_va_tin_vui(self):
         ra = self.chay("", ["Today", " Map ", "More", "Light Mode", "Good News Feed", "Science & Health",
@@ -860,10 +912,44 @@ console.log(JSON.stringify(nodes.map(n=>n.nodeValue)));
         self.assertEqual(ra, ["Hôm nay", " Bản đồ ", "Thêm", "Giao diện sáng", "Dòng tin vui", "Khoa học và sức khoẻ",
                               "Số liệu năm 2024", "Tin trong nước Today"])
 
+    def test_ten_o_cua_so_mission_khoa_tho_va_thuoc_tinh(self):
+        d = self.chay("", ["World Clock", "Forex & Currencies", "Yield Curve & Rates", "Economic Calendar", "Macro Indicators",
+                           "components.centralBankWatch.infoTooltip", "Keep default view", "More views (7)", "Mission: Energy Security",
+                           "constructor", "Tin trong nước"],
+                      [{"title": "What do you want to watch?", "aria-label": "Close mission presets"},
+                       {"aria-label": "Open Israel Country Brief", "placeholder": "Search"}, {"title": "Chưa dịch ở đây"}])
+        self.assertEqual(d["t"][:5], ["Đồng hồ thế giới", "Ngoại hối và tiền tệ", "Đường cong lợi suất và lãi suất", "Lịch kinh tế",
+                                      "Chỉ báo vĩ mô"])
+        self.assertTrue(d["t"][5].startswith("Theo dõi ngân hàng trung ương"))
+        self.assertEqual(d["t"][6:], ["Giữ giao diện mặc định", "Thêm góc nhìn (7)", "Góc nhìn: An ninh năng lượng", "constructor",
+                                      "Tin trong nước"])
+        self.assertEqual(d["a"], [{"title": "Bạn muốn theo dõi gì?", "aria-label": "Đóng"},
+                                  {"aria-label": "Mở bản tin quốc gia Israel", "placeholder": "Tìm kiếm"}, {"title": "Chưa dịch ở đây"}])
+
+    def test_nhan_o_khung_cho_va_dong_trang_thai_quoc_gia(self):
+        d = self.chay("", ["Performance", "Con. Staples", "SOYBEANS", "Dashboard is loading", "8 sections ready \u00b7 5 unavailable \u00b7 13 Pro",
+                           "3 sections ready", "Updated Dec 17, 12:07 PM", "Read all 5 headlines \u2197", "IEA Oil Stocks \u2014 Days of Cover"])
+        self.assertEqual(d, ["Hiệu suất", "Tiêu dùng thiết yếu", "ĐẬU TƯƠNG", "Bảng tin đang tải",
+                             "8 mục sẵn sàng \u00b7 5 chưa có dữ liệu \u00b7 13 cần Pro", "3 mục sẵn sàng", "Cập nhật Dec 17, 12:07 PM",
+                             "Đọc cả 5 tin \u2197", "Dự trữ dầu IEA, số ngày đáp ứng"])
+
+    def test_dong_pham_vi_tin(self):
+        d = self.chay("", ["News coverage: partial \u2014 242 publishers, 1,076 stories reviewed, top 336 shown, feeds 248/956, categories 18/18",
+                           "News coverage: complete - 146 publishers, 330 stories reviewed, top 330 shown",
+                           ". Every configured category was covered; 708 feeds did not complete."])
+        self.assertEqual(d, ["Độ phủ tin: một phần, 242 nhà xuất bản, 1,076 bài đã xét, hiện 336 bài đầu, nguồn cấp 248/956, nhóm 18/18",
+                             "Độ phủ tin: đầy đủ, 146 nhà xuất bản, 330 bài đã xét, hiện 330 bài đầu",
+                             ". Mọi nhóm đã cấu hình đều được phủ; 708 nguồn cấp chưa hoàn tất."])
+
+    def test_tieng_anh_giu_nguyen_thuoc_tinh(self):
+        d = self.chay("?lang=en", ["World Clock"], [{"title": "Close mission presets"}])
+        self.assertEqual(d, {"t": ["World Clock"], "a": [{"title": "Close mission presets"}]})
+
     def test_tieng_anh_giu_nguyen(self):
         self.assertEqual(self.chay("?lang=en", ["Today", "Dark Mode"]), ["Today", "Dark Mode"])
 
     def test_tu_dien_khong_gach_dai(self):
-        self.assertFalse([v for v in tuy_bien.DICH_THEM.values() if "\u2014" in v])
+        self.assertFalse([v for v in tuy_bien.TU_DIEN.values() if "\u2014" in v])
+        self.assertFalse([v for v in tuy_bien.TU_DIEN.values() if v.startswith("Theo dõi ngân") and "<" in v])
         self.assertEqual(set(tuy_bien.DICH_THEM) >= {"Today", "Map", "Search", "Alerts", "More", "Light Mode",
                                                     "Dark Mode", "Good News Feed"}, True)

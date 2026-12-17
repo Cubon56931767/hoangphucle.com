@@ -5,8 +5,17 @@
 set -euo pipefail
 MINI="chumay@may-chu"
 KEY="$HOME/.ssh/khoa_may_chu"
+# Khoá miễn phí còn thiếu (rà soát 17/12/2026), mỗi khoá mở thêm dữ liệu cho bảng tin; đăng ký ở:
+#   EIA_API_KEY            https://www.eia.gov/opendata/register.php   (tồn kho dầu, kho khí, giá xăng dầu Mỹ, ô Tồn kho dầu)
+#   USDA_FAS_PSD_API_KEY   https://apps.fas.usda.gov/opendataweb/home  (dự trữ lương thực, điểm 5 yếu tố và lịch sử quốc gia)
+#   OPENAQ_API_KEY         https://explore.openaq.org/register          (chất lượng không khí)
+#   WAQI_API_KEY           https://aqicn.org/data-platform/token/       (chất lượng không khí, nguồn bổ sung)
+#   DTM_API_KEY            https://dtm.iom.int/data-and-analysis/dtm-api (di dời dân của IOM)
+#   ENTSO_E_TOKEN          https://transparency.entsoe.eu/              (giá điện châu Âu; đăng ký rồi xin token qua email)
+#   CDSE_CLIENT_ID, CDSE_CLIENT_SECRET  https://dataspace.copernicus.eu (tạo OAuth client; thẻ "Hoạt động công nghiệp" NO2)
 DONG=""
-for TEN in ANTHROPIC_API_KEY FRED_API_KEY FINNHUB_API_KEY NASA_FIRMS_API_KEY; do
+for TEN in ANTHROPIC_API_KEY FRED_API_KEY FINNHUB_API_KEY NASA_FIRMS_API_KEY EIA_API_KEY USDA_FAS_PSD_API_KEY OPENAQ_API_KEY \
+           WAQI_API_KEY DTM_API_KEY ENTSO_E_TOKEN CDSE_CLIENT_ID CDSE_CLIENT_SECRET; do
   while true; do
     read -r -s -p "$TEN (dán bằng Cmd+V rồi Enter; Enter trống để bỏ qua): " GIA; echo
     GIA="$(printf '%s' "$GIA" | tr -d '[:space:]')"
