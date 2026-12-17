@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Bỏ các đường dẫn về worldmonitor.app và hộp đăng nhập Clerk trong mã client (bản tự chạy không có Clerk, không có gói Pro).
+
+1. clerk-*.js, openClerkSurface: khi không có khoá Clerk, bản gốc hiện thông báo "Sign-in is not available in this build."
+   Thay bằng chuyển sang /hpl/dang-nhap (đăng nhập bằng tài khoản hoangphucle.com, trang/the_gioi.py). Mọi nơi gọi
+   openSignIn, openSignUp (nút Follow, ô Bản tin tình báo, cài đặt...) đều đi qua hàm này nên cùng được dẫn đúng.
+2. Dự phòng "nâng cấp" mở worldmonitor.app/pro trong tab mới (bảng quốc gia, thanh Pro, App): bỏ, thành không làm gì. Trang này
+   không bán gói Pro; hạng do tài khoản hoangphucle.com quyết định.
+
+Dùng: va_khach.py <thư mục assets gốc> <thư mục ghi> [số chỗ dự kiến]
+Chunk App đã được va_bien_the.py và va_dang_nhap.py vá trước (ghi vào cùng thư mục ghi), nên file đã có ở thư mục ghi thì vá tiếp
+lên bản đó. Số chỗ khác dự kiến thì dừng, mã 1. Mã nguồn tuân theo AGPL-3.0 như phần còn lại của thư mục này.
+"""
+import sys
+from pathlib import Path
+
+DU_KIEN = 4
+VA = [
+    ('typeof document<"u"&&j("Sign-in is not available in this build.",6e3);return}',
+     'location.href="/hpl/dang-nhap";return}'),
+    ('window.open("https://worldmonitor.app/pro","_blank","noopener,noreferrer")', "void 0"),
+    ('window.open("https://www.worldmonitor.app/pro#pricing","_blank","noopener,noreferrer")', "void 0"),
+]
+
+
+def va(s):
+    """Trả về (mã đã vá, số chỗ). Mẫu đã vá rồi thì không còn nên không đếm lại."""
+    dem = 0
+    for cu, moi in VA:
+        n = s.count(cu)
+        if n:
+            s = s.replace(cu, moi)
+            dem += n
+    return s, dem
+
+
+def main(argv):
+    if len(argv) < 3:
+        print("Dùng: va_khach.py <thư mục assets gốc> <thư mục ghi> [số chỗ dự kiến]", file=sys.stderr)
+        return 2
+    nguon, dich = Path(argv[1]), Path(argv[2])
+    du_kien = int(argv[3]) if len(argv) > 3 else DU_KIEN
+    tong, ghi = 0, []
+    for f in sorted(nguon.glob("*.js")):
+        if ".hpl-" in f.name:
+            continue
+        da_va = dich / f.name
+        moi, dem = va((da_va if da_va.exists() else f).read_text(encoding="utf-8"))
+        if dem:
+            ghi.append((f.name, moi))
+            tong += dem
+    if tong != du_kien:
+        print(f"LỖI va_khach: vá được {tong} chỗ trong {len(ghi)} file, dự kiến {du_kien}. Có thể bản gốc đã đổi mã đăng nhập "
+              "hay nâng cấp; cần xem lại trước khi dựng image.", file=sys.stderr)
+        return 1
+    dich.mkdir(parents=True, exist_ok=True)
+    for ten, moi in ghi:
+        (dich / ten).write_text(moi, encoding="utf-8")
+        print(f"va_khach: đã vá {ten}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

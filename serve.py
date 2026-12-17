@@ -17,7 +17,7 @@ import vn30_thang
 from app import DB_PATH, LATEX_DIR, SITE_URL, STANDBY, TRANG_KHACH_DIR, app, send_owner
 import dich_vu  # noqa: E402  (sau app: app.py tạo các đối tượng trong dich_vu)
 from viec_nen import (alert_loop, analysis_loop, backup_loop, board_inbox_loop, flight_loop, heartbeat_loop, macro_loop,
-                      morning_loop)
+                      morning_loop, the_gioi_tuan_loop)
 
 if __name__ == "__main__":
     # Log có giờ (logs/site.log), để biết lỗi xảy ra lúc nào. Phần của trang ghi cả dòng thông tin (đăng bài, báo Telegram).
@@ -51,4 +51,6 @@ if __name__ == "__main__":
                      daemon=True).start()
     # Giá cuối tháng VN30 cho trang khách nhiều file có vn30.js (Retirement lab), mỗi ngày sau 16 giờ.
     threading.Thread(target=vn30_thang.loop, args=(TRANG_KHACH_DIR,), daemon=True).start()
+    # Bản tin tuần cho người theo dõi nước ở Bảng tin thế giới (sáng thứ Hai; email nếu bật Resend, không thì Telegram đã nối).
+    threading.Thread(target=the_gioi_tuan_loop, daemon=True).start()
     serve(app, host="127.0.0.1", port=8090, threads=8, ident=None, channel_timeout=30)

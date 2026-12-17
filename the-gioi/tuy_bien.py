@@ -116,12 +116,23 @@ window.fetch=function(a,b){
 #   .layer-toggle-locked, .framework-settings-btn--locked        lớp bản đồ và nút cài đặt khung phân tích còn khoá
 #   a[href*="/pro#"], a[href$="/pro"]                  liên kết "Pricing" và các đường dẫn /pro trong menu và chân trang
 #   [data-panel="latest-brief"]         Latest Brief: cần tài khoản Clerk và bản tin soạn riêng từng người, bản tự chạy không có
+#   a[href*="worldmonitor.app"], .site-footer-download-link, .mobile-menu-footer-links   liên kết về trang chính thức (tài liệu,
+#                                       blog, trạng thái, tải ứng dụng máy tính): không có bản tương đương ở đây
+#   .layer-toggle[data-layer=...]       lớp bản đồ không có dữ liệu (LOP_AN)
+#   .cdp-follow-btn-host, .cdp-notify-link-host   ngôi sao Follow và nút thông báo của bản gốc: chỉ lưu trong trình duyệt (và
+#                                       vướng trần 3 nước rồi đòi Clerk); thay bằng nút Theo dõi lưu theo tài khoản (DANG_NHAP)
+#   html.hpl-dn .cdp-third-brief-banner  lời mời "Sign in free" ở lần mở bản tin thứ ba, thừa khi đã đăng nhập
 # Ẩn khi chưa đăng nhập (lớp hpl-dn trên <html>): ô WM Analyst (.analyst-*). Ẩn khi chưa ở hạng Pro (lớp hpl-pro): nút
 # xuất dữ liệu. Đã đăng nhập thì nút Sign in gốc nhường chỗ cho ô tài khoản #hpl-tk (tên, hạng, lượt còn lại, Đăng xuất).
 # Bảng còn khoá vẫn hiện, nút "Đăng nhập để mở khoá" của chúng dẫn tới /hpl/dang-nhap.
+# Lớp bản đồ không có dữ liệu trên bản tự chạy (nguồn cần khoá API hay dịch vụ trả phí mà trang chưa có; xem log seed-*.mjs:
+# CLOUDFLARE_API_TOKEN cho gián đoạn internet, CDSE_* cho hoạt động công nghiệp NO2, WINDY_API_KEY cho webcam; khí hậu, gây nhiễu
+# GPS, sự cố an ninh mạng và căn cứ quân sự nạp không được). Ẩn nút bật lớp để không có nút chết.
+LOP_AN = ("outages", "climate", "gpsJamming", "cyberIncidents", "no2Activity", "webcams", "bases")
 AN_DANG_NHAP = (".pro-banner,.pro-banner-slot,.mobile-panel-nav-chip-pro,.widget-pro-badge,.ai-widget-block-pro,"
                 ".mcp-panel-block,.layer-toggle-locked,.framework-settings-btn--locked,a[href*=\"/pro#\"],a[href$=\"/pro\"],"
-                "[data-panel=\"latest-brief\"],"
+                "[data-panel=\"latest-brief\"],a[href*=\"worldmonitor.app\"],.site-footer-download-link,.mobile-menu-footer-links,"
+                + ",".join(f'.layer-toggle[data-layer="{l}"]' for l in LOP_AN) + ",.cdp-follow-btn-host,.cdp-notify-link-host,html.hpl-dn .cdp-third-brief-banner,"
                 "html:not(.hpl-dn) .analyst-mobile-strip,html:not(.hpl-dn) .analyst-hud-dock,"
                 "html:not(.hpl-dn) .analyst-floating-backdrop,html:not(.hpl-dn) .analyst-floating-window,"
                 "html:not(.hpl-pro) .export-panel-container,"
@@ -131,11 +142,25 @@ TAI_KHOAN_CSS = """.hpl-vao{cursor:pointer}
 @media(max-width:767px){#hpl-vao{display:none}}
 @media(min-width:768px){#hpl-vao-dt{display:none}}
 #hpl-tk,#hpl-tk-dt{display:none}
-html.hpl-dn #hpl-tk{display:inline-flex;align-items:center;gap:6px;margin-left:6px;white-space:nowrap;font:12px/1.2 system-ui,sans-serif}
+html.hpl-dn #hpl-tk{display:inline-flex;position:relative;flex:0 0 auto;margin-left:2px;font:12px/1.2 system-ui,sans-serif}
 html.hpl-dn #hpl-tk-dt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:13px/1.3 system-ui,sans-serif}
 .hpl-tk-ten{font-weight:600}.hpl-tk-hang{opacity:.75}
 .hpl-tk-ra{font:inherit;color:inherit;background:transparent;border:1px solid rgba(127,127,127,.5);border-radius:4px;padding:2px 6px;cursor:pointer}
+.hpl-tk-av{width:28px;height:28px;padding:0;border-radius:50%;border:1px solid rgba(127,127,127,.6);background:rgba(127,127,127,.15);color:inherit;
+font:600 13px/1 system-ui,sans-serif;cursor:pointer}
+.hpl-tk-menu{display:none;position:absolute;right:0;top:100%;margin-top:4px;min-width:190px;max-width:80vw;z-index:2147483002;flex-direction:column;
+align-items:flex-start;gap:6px;padding:10px;background:#1b1f1b;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#hpl-tk:hover .hpl-tk-menu,#hpl-tk:focus-within .hpl-tk-menu,#hpl-tk.mo .hpl-tk-menu{display:flex}
+.hpl-tk-menu::before{content:"";position:absolute;left:0;right:0;top:-6px;height:6px}
 @media(max-width:767px){html.hpl-dn #hpl-tk{display:none}}
+/* Thanh trên co giãn: không ô nào đè ô nào ở mọi độ rộng. Bên trái được co (cắt gọn), bên phải xếp từ phải sang trái và
+   ô tìm kiếm là ô co đầu tiên (chữ gợi ý cắt bằng dấu ba chấm, chỉ còn biểu tượng khi rất hẹp). */
+.header{min-width:0}
+.header-left{min-width:0;flex:0 1 auto}
+.header-right{min-width:0;flex:1 1 0;justify-content:flex-end;flex-wrap:nowrap}
+.header-right>*{flex:0 0 auto}
+.header-right>.search-btn{flex:0 1 auto;min-width:32px;overflow:hidden}
+.header-right>.search-btn .search-btn-placeholder{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #hpl-bao{position:fixed;left:50%;bottom:calc(var(--hpl-dai-h) + 16px);transform:translateX(-50%);z-index:2147483001;max-width:90vw;
 background:#1b1f1b;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:8px 12px;font:13px/1.4 system-ui,sans-serif;
 opacity:0;pointer-events:none;transition:opacity .2s}#hpl-bao.hien{opacity:1}"""
@@ -152,33 +177,81 @@ var vi=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('
 var EN={'co-ban':'Basic','ban':'Friend','than-thiet':'Close friend','chu':'Owner'},st=null,go=window.fetch&&window.fetch.bind(window);
 function bao(t){var b=document.getElementById('hpl-bao');if(!b){b=document.createElement('div');b.id='hpl-bao';b.setAttribute('role','status');document.body.appendChild(b)}
  b.textContent=t;b.classList.add('hien');clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('hien')},6000)}
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('.auth-signin-btn,#mobileAuthFallback,.panel-locked-cta,.tab-cap-notice-cta');
+document.addEventListener('click',function(e){var tk=document.getElementById('hpl-tk');
+ if(tk&&tk.contains&&!tk.contains(e.target))tk.classList.remove('mo');
+ var td=e.target&&e.target.closest&&e.target.closest('.hpl-td-cta');
+ if(td){e.preventDefault();e.stopImmediatePropagation();bam(td);return}
+ var t=e.target&&e.target.closest&&e.target.closest('.auth-signin-btn,#mobileAuthFallback,.panel-locked-cta,.tab-cap-notice-cta');
  if(!t)return;e.preventDefault();e.stopImmediatePropagation();
  if((t.classList.contains('panel-locked-cta')||t.classList.contains('tab-cap-notice-cta'))&&window.hplAnalyst){bao(vi?'Bảng này dành cho hạng Thân thiết trở lên.':'This panel needs the Close friend tier or higher.');return}
  location.href='/hpl/dang-nhap'},true);
 if(go)window.fetch=function(a,b){var u=typeof a==='string'?a:(a&&a.url)||String(a||''),p=go(a,b);
  if(u.indexOf('/api/chat-analyst')<0)return p;
  return p.then(function(r){if(r&&(r.status===429||r.status===401||r.status===503))r.clone().json().then(function(j){if(j&&j.loi)bao(vi?j.loi:(r.status===429?'Daily WM Analyst limit reached.':'Please sign in again.'))}).catch(function(){});return r})};
+var GC={'email':['Bản tin tuần gửi qua email','Weekly brief sent by email'],'telegram':['Bản tin tuần gửi qua Telegram','Weekly brief sent by Telegram'],
+ 'cho-bat-email':['Sẽ gửi khi bật email (hoặc nối Telegram ở trang Tài khoản)','Will be sent once email is enabled (or link Telegram in Account)'],
+ 'tat':['Thông báo đang tắt ở trang Tài khoản','Notifications are off in Account']};
+function ma(){var h=document.querySelector('.cdp-follow-btn-host[data-country]');return h&&h.dataset.country}
+function theo(c){return !!(st&&st.dang_nhap&&st.theo_doi&&st.theo_doi.indexOf(c)>=0)}
+function ghichu(c){var k=(st&&st.dang_nhap&&GC[st.kenh_tin])||null;return k?k[vi?0:1]:(vi?'Bản tin tuần qua email':'Weekly updates by email')}
+function bar(b){var c=ma();if(!c)return;var cta=b.querySelector('[data-soft-wall-action="cta"]'),me=b.querySelector('.wm-follow-prompt-meta'),tg=b.querySelector('.wm-follow-prompt-tag'),nm=b.querySelector('.wm-follow-prompt-name'),t=theo(c);
+ if(!cta)return;cta.classList.add('hpl-td-cta');
+ var n=t?(vi?'Bỏ theo dõi':'Unfollow'):(vi?'Theo dõi':'Follow');if(cta.textContent!==n)cta.textContent=n;
+ var ar=(vi?(t?'Bỏ theo dõi ':'Theo dõi '):(t?'Unfollow ':'Follow '))+(nm?nm.textContent:c);if(cta.getAttribute('aria-label')!==ar)cta.setAttribute('aria-label',ar);
+ if(me){var g=ghichu(c);if(t)g=(vi?'Đang theo dõi · ':'Following · ')+g;if(me.textContent!==g)me.textContent=g}
+ if(tg){var f=vi?'Miễn phí':'Free';if(tg.textContent!==f)tg.textContent=f}}
+function veTD(){document.querySelectorAll('.cdp-follow-capture-bar').forEach(bar)}
+function bam(b){var c=ma();if(!c||!go)return;
+ if(!(st&&st.dang_nhap)){try{sessionStorage.setItem('hpl-theo-doi-cho',c)}catch(x){}location.href='/hpl/dang-nhap';return}
+ doiTD(c,!theo(c),(b.parentNode&&b.parentNode.querySelector('.wm-follow-prompt-name')||{}).textContent||c)}
+function doiTD(c,t,ten){go('/hpl/theo-doi',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-HPL-CSRF':(st&&st.csrf)||''},body:JSON.stringify({nuoc:c,theo:t})})
+ .then(function(r){return r.json().then(function(j){return{r:r,j:j}})}).then(function(x){
+  if(x.r.ok&&x.j.ok){st.theo_doi=x.j.theo_doi;st.kenh_tin=x.j.kenh_tin;veTD();
+   bao((t?(vi?'Đã theo dõi ':'Following '):(vi?'Đã bỏ theo dõi ':'Unfollowed '))+ten+(t?'. '+ghichu(c):''))}
+  else bao((vi&&x.j&&x.j.loi)||(vi?'Chưa theo dõi được, thử lại sau.':'Could not update follow, try again later.'))}).catch(function(){bao(vi?'Chưa theo dõi được, thử lại sau.':'Could not update follow, try again later.')})}
+function chayTD(){var cho=null;try{cho=sessionStorage.getItem('hpl-theo-doi-cho')}catch(x){}
+ if(cho&&st&&st.dang_nhap){try{sessionStorage.removeItem('hpl-theo-doi-cho')}catch(x){}if(/^[A-Z]{2}$/.test(cho)&&!theo(cho))doiTD(cho,true,cho)}}
+var hen=0;function quet(){if(hen)return;hen=1;(window.requestAnimationFrame||setTimeout)(function(){hen=0;veTD()})}
+function theoDoi(){if(window.MutationObserver&&document.body)new MutationObserver(quet).observe(document.body,{childList:true,subtree:true});veTD()}
 function ra(){go('/hpl/dang-xuat',{method:'POST',credentials:'same-origin',headers:{'X-HPL-CSRF':(st&&st.csrf)||''}}).catch(function(){}).then(function(){location.reload()})}
-function o(s){var c=document.createElement('span'),a=document.createElement('span'),h=document.createElement('span'),x=document.createElement('button');
+function o(s,gon){var c=document.createElement('span'),a=document.createElement('span'),h=document.createElement('span'),x=document.createElement('button');
  var l=s.con_luot===null?(vi?'không giới hạn lượt':'unlimited'):(vi?'còn '+s.con_luot+'/'+s.luot_ngay+' lượt Analyst':s.con_luot+'/'+s.luot_ngay+' Analyst left');
  a.className='hpl-tk-ten';a.textContent=s.ten;h.className='hpl-tk-hang';h.textContent=(vi?s.ten_hang:(EN[s.hang]||s.hang))+' · '+l;
  x.type='button';x.className='hpl-tk-ra';x.textContent=vi?'Đăng xuất':'Sign out';x.addEventListener('click',ra);
- c.appendChild(a);c.appendChild(h);c.appendChild(x);return c}
+ if(!gon){c.appendChild(a);c.appendChild(h);c.appendChild(x);return c}
+ var v=document.createElement('button'),mn=document.createElement('span'),ch=Array.from(s.ten||'?')[0]||'?';
+ v.type='button';v.className='hpl-tk-av';v.textContent=ch.toUpperCase();v.setAttribute('aria-haspopup','true');v.setAttribute('aria-expanded','false');
+ v.setAttribute('aria-label',s.ten+', '+h.textContent);v.title=s.ten+' · '+h.textContent;
+ mn.className='hpl-tk-menu';mn.appendChild(a);mn.appendChild(h);mn.appendChild(x);
+ v.addEventListener('click',function(e){e.stopPropagation();var on=!c.classList.contains('mo');c.classList.toggle('mo',on);v.setAttribute('aria-expanded',on?'true':'false')});
+ c.addEventListener('keydown',function(e){if(e.key==='Escape'){c.classList.remove('mo');v.setAttribute('aria-expanded','false');v.focus()}});
+ c.appendChild(v);c.appendChild(mn);return c}
 function gan(s){var w=document.getElementById('authWidgetMount'),mb=document.querySelector('.mobile-menu-account');
- if(w&&!document.getElementById('hpl-tk')){var c=o(s);c.id='hpl-tk';w.parentNode.insertBefore(c,w.nextSibling)}
- if(mb&&!document.getElementById('hpl-tk-dt')){var c2=o(s);c2.id='hpl-tk-dt';mb.appendChild(c2)}
+ if(w&&!document.getElementById('hpl-tk')){var c=o(s,true);c.id='hpl-tk';w.parentNode.insertBefore(c,w.nextSibling)}
+ if(mb&&!document.getElementById('hpl-tk-dt')){var c2=o(s,false);c2.id='hpl-tk-dt';mb.appendChild(c2)}
  return !!(w&&mb)}
 function vao(){var w=document.getElementById('authWidgetMount'),mb=document.querySelector('.mobile-menu-account'),ten=vi?'Đăng nhập':'Sign in';
  if(w&&!document.getElementById('hpl-vao')){var b=document.createElement('button');b.id='hpl-vao';b.type='button';b.className='auth-signin-btn hpl-vao';b.textContent=ten;w.parentNode.insertBefore(b,w.nextSibling)}
  if(mb&&!document.getElementById('hpl-vao-dt')){var b2=document.createElement('button');b2.id='hpl-vao-dt';b2.type='button';b2.className='mobile-auth-fallback auth-signin-btn hpl-vao';b2.textContent=ten;mb.appendChild(b2)}
  return !!(w&&mb)}
 function can(f){if(!f()){var mo=new MutationObserver(function(){if(f())mo.disconnect()});mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect()},30000)}}
-function ve(s){st=s;if(!s||!s.dang_nhap){window.hplAnalyst=false;d.classList.remove('hpl-dn');d.classList.remove('hpl-pro');can(vao);return}
+function ve(s){st=s;veTD();chayTD();if(!s||!s.dang_nhap){window.hplAnalyst=false;d.classList.remove('hpl-dn');d.classList.remove('hpl-pro');can(vao);return}
  window.hplAnalyst=true;d.classList.add('hpl-dn');d.classList.toggle('hpl-pro',!!s.pro);
  can(function(){return gan(s)})}
-function bat(){if(!m){can(vao);return}if(!go)return;go('/hpl/toi',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(ve).catch(function(){})}
+function bat(){theoDoi();if(!m){can(vao);return}if(!go)return;go('/hpl/toi',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(ve).catch(function(){})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bat);else bat();
+}catch(e){}})();"""
+
+# Hai lời gọi ra ngoài của bản gốc mà trang này không có: (1) gói đo lượt xem của Vercel (/_vercel/insights/script.js, máy chủ trả
+# HTML nên trình duyệt báo "Unexpected token <"): chặn bằng cách đổi src của thẻ script đó thành rỗng; (2) tệp ghi đè ranh giới
+# nước ở maps.worldmonitor.app (chặn CORS, bản gốc rơi về dữ liệu có sẵn): đổi sang bản sao cùng tệp ở /data/ của trang này.
+CHAN_NGOAI = r"""(function(){try{
+var d=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');
+if(d&&d.set)Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:d.get,
+ set:function(v){d.set.call(this,String(v).indexOf('/_vercel/insights')>=0?'data:text/javascript,':v)}});
+var go=window.fetch&&window.fetch.bind(window);
+if(go)window.fetch=function(a,b){var u=typeof a==='string'?a:(a&&a.url)||'';
+ if(/^https:\/\/maps\.worldmonitor\.app\/country-boundary-overrides\.geojson/.test(u))return go('/data/country-boundary-overrides.geojson',b);return go(a,b)};
 }catch(e){}})();"""
 
 # Dải ghi nguồn ở đáy trang, nằm ngoài vùng app (không đè bản đồ hay bảng): #app thu bớt phía dưới đúng bằng chiều cao dải
@@ -238,6 +311,8 @@ DICH_THEM = {
     "No conservation data available": "Chưa có số liệu bảo tồn",
     "No renewable energy data available": "Chưa có số liệu năng lượng tái tạo",
     "US Installed Capacity (EIA)": "Công suất lắp đặt tại Mỹ (EIA)",
+    "Summary": "Tóm tắt", "Full brief": "Bản tin đầy đủ", "Overview": "Tổng quan", "All sections": "Tất cả mục",
+    "Create story": "Tạo bài kể chuyện", "Read the full brief and sources ↗": "Đọc bản tin đầy đủ và nguồn ↗",
 }
 DICH_THEM_SCRIPT = r"""(function(){try{
 var vi=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('wm-locale-explicit')||'vi').indexOf('vi')===0;
@@ -277,7 +352,7 @@ def tuy_bien(goc_html, commit):
     ghi_chu = (f"<!-- {TEN}: bản tự chạy của World Monitor ({GOC}, AGPL-3.0), commit gốc {html.escape(commit)}. "
                f"Phần sửa: {MA_NGUON} -->\n")
     mac_dinh = f'<script nonce="{NONCE}">{BIEN_THE}</script>\n<script nonce="{NONCE}">{MAC_DINH}</script>\n<script nonce="{NONCE}">{INSIGHTS_VI}</script>\n'
-    mac_dinh += f'<script nonce="{NONCE}">{DANG_NHAP}</script>\n'
+    mac_dinh += f'<script nonce="{NONCE}">{CHAN_NGOAI}</script>\n<script nonce="{NONCE}">{DANG_NHAP}</script>\n'
     out = thay_mot(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + ghi_chu + mac_dinh + AN_PRO + "\n", out)
     dai = DAI.format(trang_chu=TRANG_CHU, goc=GOC, ma_nguon=MA_NGUON)
     dai_script = DAI_SCRIPT.replace("GOC", GOC).replace("NGUON", MA_NGUON)

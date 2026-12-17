@@ -38,6 +38,7 @@ from flask import Response, jsonify, redirect, request
 
 from app import COOKIE_SECURE, SECRET_KEY, SITE_URL, THE_GIOI_URL, app, get_db, take_slot, transaction, utc_now, visitor_ip
 from gio import TIMEZONE
+import the_gioi_tuan
 import trang.latex as lx
 
 HOST = (urlsplit(THE_GIOI_URL).hostname or "the-gioi.hoangphucle.com").lower()
@@ -317,6 +318,7 @@ def toi():
         return response
     ma_bam, nguoi, hang = phien
     response = _json({
+        "theo_doi": the_gioi_tuan.danh_sach(get_db(), nguoi["id"]), "kenh_tin": the_gioi_tuan.kenh_cua(nguoi),
         "dang_nhap": True, "ten": nguoi["ten_hien"] or nguoi["ten_dang_nhap"], "hang": hang,
         "ten_hang": ten_hang(nguoi, hang), "pro": hang in HANG_PRO, "luot_ngay": HAN_MUC[hang],
         "con_luot": con_luot(nguoi["id"], hang), "luot_pro_ngay": HAN_MUC_PRO[hang],
@@ -342,6 +344,37 @@ def dang_xuat():
     response.delete_cookie(COOKIE, path="/")
     response.delete_cookie(COOKIE_DN, path="/")
     return response
+
+
+def theo_doi():
+    """Nút Follow ở bảng chi tiết một nước. POST JSON {nuoc: "MM", theo: true|false}, header X-HPL-CSRF như đăng xuất.
+    Danh sách lưu ở the_gioi_theo_doi gắn tài khoản; bản tin tuần do the_gioi_tuan.py gửi (README, mục Bảng tin thế giới)."""
+    phien = phien_hien_tai()
+    nguon = request.headers.get("Origin", "")
+    if nguon and nguon != f"https://{HOST}" and not (not COOKIE_SECURE and nguon == f"http://{HOST}"):
+        return _json({"loi": "Yêu cầu không hợp lệ."}, 403)
+    if not phien:
+        return _json({"loi": "Bạn cần đăng nhập bằng tài khoản hoangphucle.com để theo dõi."}, 401)
+    ma_bam, nguoi, _ = phien
+    if not hmac.compare_digest(request.headers.get("X-HPL-CSRF", "").encode(), csrf_dang_xuat(ma_bam).encode()):
+        return _json({"loi": "Yêu cầu không hợp lệ."}, 403)
+    if not take_slot("the-gioi-theo-doi", ((60, 600),)):
+        return _json({"loi": "Thao tác nhiều quá. Đợi vài phút rồi thử lại."}, 429)
+    du_lieu = request.get_json(silent=True)
+    if not isinstance(du_lieu, dict) or not the_gioi_tuan.ma_hop_le(du_lieu.get("nuoc")) or not isinstance(du_lieu.get("theo"), bool):
+        return _json({"loi": "Mã nước không hợp lệ."}, 400)
+    nuoc = du_lieu["nuoc"]
+    with transaction() as db:
+        if du_lieu["theo"]:
+            da_co = db.execute("SELECT 1 FROM the_gioi_theo_doi WHERE nguoi = ? AND nuoc = ?", (nguoi["id"], nuoc)).fetchone()
+            if not da_co:
+                if len(the_gioi_tuan.danh_sach(db, nguoi["id"])) >= the_gioi_tuan.THEO_TOI_DA:
+                    return _json({"loi": f"Bạn đang theo dõi tối đa {the_gioi_tuan.THEO_TOI_DA} nước. Bỏ theo dõi bớt rồi thêm."}, 409)
+                db.execute("INSERT INTO the_gioi_theo_doi (nguoi, nuoc, tao) VALUES (?, ?, ?)", (nguoi["id"], nuoc, utc_now()))
+        else:
+            db.execute("DELETE FROM the_gioi_theo_doi WHERE nguoi = ? AND nuoc = ?", (nguoi["id"], nuoc))
+        cac = the_gioi_tuan.danh_sach(db, nguoi["id"])
+    return _json({"ok": True, "theo_doi": cac, "kenh_tin": the_gioi_tuan.kenh_cua(nguoi)})
 
 
 def selfhost_key():
@@ -441,6 +474,7 @@ DUONG_HPL = {
     "/hpl/nhan": ("GET", nhan),
     "/hpl/toi": ("GET", toi),
     "/hpl/dang-xuat": ("POST", dang_xuat),
+    "/hpl/theo-doi": ("POST", theo_doi),
 }
 
 

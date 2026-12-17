@@ -32,6 +32,8 @@ python3 "$HERE/va_bien_the.py" "$TAM/assets" tuy-bien/assets
 # Đăng nhập bằng tài khoản hoangphucle.com (va_dang_nhap.py): mở WM Analyst cho hạng Cơ bản, Bạn bè. Vá tiếp lên chunk App
 # mà va_bien_the.py vừa ghi, nên phải chạy sau nó.
 python3 "$HERE/va_dang_nhap.py" "$TAM/assets" tuy-bien/assets
+# Đăng nhập Clerk và nâng cấp Pro trỏ về worldmonitor.app (va_khach.py): chuyển sang /hpl/dang-nhap hay bỏ. Vá tiếp lên cùng thư mục.
+python3 "$HERE/va_khach.py" "$TAM/assets" tuy-bien/assets
 # Cloudflare giữ asset cũ (immutable một năm) nên file đã sửa được chép thêm bản tên có hậu tố hash nội dung, và
 # dashboard.html có import map trỏ tên cũ sang tên mới (bam_ten.py). File tên cũ vẫn nằm trong image.
 python3 "$HERE/bam_ten.py" tuy-bien/dashboard.html tuy-bien/assets "$TAM/assets"

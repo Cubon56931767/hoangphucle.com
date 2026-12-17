@@ -70,7 +70,7 @@ class TuyBienTest(unittest.TestCase):
     def test_script_mac_dinh_chay_truoc_app_va_co_nonce(self):
         mac_dinh = self.out.index("hpl-mac-dinh-v2")
         self.assertLess(mac_dinh, self.out.index('src="/assets/main.js"'))
-        self.assertEqual(self.out.count('<script nonce="wm-static-bootstrap">'), 6)
+        self.assertEqual(self.out.count('<script nonce="wm-static-bootstrap">'), 7)
         self.assertIn("q.get('lang')==='en'", self.out)
 
     def test_an_quang_cao_pro_va_giu_ten_tab(self):
@@ -510,6 +510,7 @@ class VaBienTheTest(unittest.TestCase):
 
 
 import va_dang_nhap  # noqa: E402
+import va_khach  # noqa: E402
 
 APP_MAU = ('x;gateReasonFor(e,t,s){const a=WEB.has(e)||this.ctx.isDesktopApp&&e==="telegram-intel";let i=wy(t,a);'
            'return i===he.NONE&&dP.has(e)?1:0};y=new u({getVariant:()=>N,isPro:()=>te(Z()),getTier:()=>1});')
@@ -539,6 +540,40 @@ class VaDangNhapTest(unittest.TestCase):
             self.assertEqual(va_dang_nhap.main(["x", str(goc), str(ra)]), 1)
 
 
+class VaKhachTest(unittest.TestCase):
+    CLERK = 'function Ne(e){if(!i&&!h){typeof document<"u"&&j("Sign-in is not available in this build.",6e3);return}const t=1}'
+    INTEL = 'a.catch(()=>{window.open("https://worldmonitor.app/pro","_blank","noopener,noreferrer")});b.catch(()=>{window.open("https://worldmonitor.app/pro","_blank","noopener,noreferrer")})'
+    APP = 'typeof window<"u"?(window.open("https://www.worldmonitor.app/pro#pricing","_blank","noopener,noreferrer"),!0):!1'
+
+    def test_va_ba_mau(self):
+        moi, n = va_khach.va(self.CLERK)
+        self.assertEqual(n, 1)
+        self.assertIn('location.href="/hpl/dang-nhap";return}', moi)
+        self.assertNotIn("not available", moi)
+        moi, n = va_khach.va(self.INTEL)
+        self.assertEqual((n, "worldmonitor" in moi), (2, False))
+        moi, n = va_khach.va(self.APP)
+        self.assertEqual((n, "worldmonitor" in moi), (1, False))
+        self.assertEqual(va_khach.va(moi)[1], 0)  # vá rồi thì không vá nữa
+
+    def test_main_dem_cho_va_va_tiep_len_file_da_co(self):
+        with tempfile.TemporaryDirectory() as t:
+            goc, ra = Path(t) / "goc", Path(t) / "ra"
+            goc.mkdir()
+            ra.mkdir()
+            (goc / "clerk-a.js").write_text(self.CLERK, encoding="utf-8")
+            (goc / "panels-intel-a.js").write_text(self.INTEL, encoding="utf-8")
+            (goc / "App-a.js").write_text("x=1;" + self.APP, encoding="utf-8")
+            (ra / "App-a.js").write_text("/*bien the*/" + self.APP, encoding="utf-8")  # va_bien_the đã ghi trước
+            self.assertEqual(va_khach.main(["x", str(goc), str(ra)]), 0)
+            self.assertTrue((ra / "App-a.js").read_text(encoding="utf-8").startswith("/*bien the*/"))
+            self.assertNotIn("worldmonitor", (ra / "App-a.js").read_text(encoding="utf-8"))
+            self.assertIn("/hpl/dang-nhap", (ra / "clerk-a.js").read_text(encoding="utf-8"))
+            (goc / "clerk-a.js").write_text(self.CLERK.replace("Sign-in is not", "Sign-in may not"), encoding="utf-8")
+            (ra / "clerk-a.js").unlink()
+            self.assertEqual(va_khach.main(["x", str(goc), str(ra)]), 1)  # bản gốc đổi: dừng
+
+
 class DangNhapClientTest(unittest.TestCase):
     """Chạy script đăng nhập và script dịch thêm của tuy_bien.py trong node với DOM giả tối thiểu."""
 
@@ -547,8 +582,11 @@ class Cls{constructor(){this.s=new Set()}add(c){this.s.add(c)}remove(c){this.s.d
 class El{constructor(tag,id){this.tagName=tag;this.id=id||'';this.children=[];this.classList=new Cls();this.dataset={};this.textContent='';this.parentNode=null;this.ls={}}
  set className(v){String(v).split(' ').forEach(c=>this.classList.add(c))}get className(){return [...this.classList.s].join(' ')}
  appendChild(c){c.parentNode=this;this.children.push(c);return c}insertBefore(c,ref){c.parentNode=this;this.children.push(c);return c}
- setAttribute(){}addEventListener(k,f){this.ls[k]=f}closest(sel){let e=this;while(e){if(e.matches(sel))return e;e=e.parentNode}return null}
- matches(sel){return sel.split(',').some(s=>s.startsWith('#')?this.id===s.slice(1):s.startsWith('.')?this.classList.contains(s.slice(1)):false)}}
+ setAttribute(k,v){this.at=this.at||{};this.at[k]=v}getAttribute(k){return (this.at||{})[k]}querySelector(sel){const w=(e)=>{for(const c of e.children){if(c.matches(sel))return c;const r=w(c);if(r)return r}return null};return w(this)}
+ contains(t){let e=t;while(e){if(e===this)return true;e=e.parentNode}return false}
+ addEventListener(k,f){this.ls[k]=f}closest(sel){let e=this;while(e){if(e.matches(sel))return e;e=e.parentNode}return null}
+ matches(sel){return sel.split(',').some(s=>s.startsWith('#')?this.id===s.slice(1):s.startsWith('.')?this.classList.contains(s.slice(1)):s.startsWith('[')?this.dataset.softWallAction===s.split('"')[1]:false)}}
+const bars=[];
 const all={};const head=new El('DIV','hdr');
 const auth=new El('SPAN','authWidgetMount');head.appendChild(auth);const mb=new El('DIV','');mb.classList.add('mobile-menu-account');
 const body=new El('BODY');body.appendChild(head);body.appendChild(mb);
@@ -556,17 +594,34 @@ const listeners={};
 globalThis.document={cookie:COOKIE,readyState:'complete',documentElement:new El('HTML'),body,
  addEventListener:(k,f)=>{listeners[k]=f},
  getElementById:(id)=>{const walk=(e)=>{if(e.id===id)return e;for(const c of e.children){const r=walk(c);if(r)return r}return null};return walk(body)},
- querySelector:(s)=>s==='.mobile-menu-account'?mb:null,
+ querySelector:(s)=>s==='.mobile-menu-account'?mb:s.startsWith('.cdp-follow-btn-host')?(globalThis.host||null):null,
+ querySelectorAll:(s)=>s==='.cdp-follow-capture-bar'?bars:[],
  createElement:(t)=>new El(t.toUpperCase())};
 globalThis.MutationObserver=class{observe(){}disconnect(){}};
 globalThis.location={search:'',href:'/',reload(){}};
 globalThis.localStorage={getItem:()=>null};
 globalThis.window=globalThis;
-const calls=[];
+const calls=[];globalThis.sessionStorage={d:{},getItem(k){return this.d[k]||null},setItem(k,v){this.d[k]=String(v)},removeItem(k){delete this.d[k]}};
 globalThis.fetch=async(u,o)=>{calls.push([String(u),o&&o.method||'GET',o&&o.headers||{}]);
  if(u==='/hpl/toi')return new Response(JSON.stringify(TOI),{status:200});
+ if(u==='/hpl/theo-doi'){const b=JSON.parse(o.body);if(globalThis.TD_FAIL)return new Response(JSON.stringify({loi:'Bạn đang theo dõi tối đa 10 nước.'}),{status:409});
+  const l=globalThis.tdl=globalThis.tdl||(TOI.theo_doi||[]).slice();const i=l.indexOf(b.nuoc);if(b.theo&&i<0)l.push(b.nuoc);if(!b.theo&&i>=0)l.splice(i,1);
+  return new Response(JSON.stringify({ok:true,theo_doi:l,kenh_tin:TOI.kenh_tin}),{status:200})}
  if(u==='/api/chat-analyst')return new Response(JSON.stringify({error:'QUOTA',loi:'Bạn đã dùng hết 5 lượt'}),{status:429});
  return new Response('{}',{status:200})};
+"""
+
+    BAR = r"""
+globalThis.host=new El('SPAN');host.classList.add('cdp-follow-btn-host');host.dataset.country='MM';
+const bar=new El('DIV');bar.classList.add('cdp-follow-capture-bar');const copy=new El('DIV');
+const nm=new El('SPAN');nm.classList.add('wm-follow-prompt-name');nm.textContent='Myanmar';
+const tg=new El('SPAN');tg.classList.add('wm-follow-prompt-tag');tg.textContent='Free';
+const me=new El('DIV');me.classList.add('wm-follow-prompt-meta');me.textContent='Weekly updates by email';
+const cta=new El('BUTTON');cta.dataset.softWallAction='cta';cta.textContent='Follow';
+copy.appendChild(nm);copy.appendChild(tg);copy.appendChild(me);bar.appendChild(copy);bar.appendChild(cta);bars.push(bar);
+const nhan=()=>({cta:cta.textContent,meta:me.textContent,tag:tg.textContent,lbl:cta.getAttribute('aria-label')});
+const bam=()=>listeners.click({target:cta,preventDefault(){},stopImmediatePropagation(){}});
+const cho=(ms=30)=>new Promise(r=>setTimeout(r,ms));
 """
 
     def chay(self, cookie, toi, sau="", truoc=""):
@@ -629,15 +684,16 @@ setTimeout(async()=>{const tk=document.getElementById('hpl-tk');
  const bao=document.getElementById('hpl-bao');
  const cta=new El('BUTTON');cta.classList.add('panel-locked-cta');
  listeners.click({target:cta,preventDefault(){},stopImmediatePropagation(){}});
- tk.children[2].ls.click();await new Promise(s=>setTimeout(s,20));
- console.log(JSON.stringify({an:window.hplAnalyst,lop:[...document.documentElement.classList.s],ten:tk.children[0].textContent,
-  hang:tk.children[1].textContent,dt:!!document.getElementById('hpl-tk-dt'),status:r.status,bao:bao.textContent,
+ const mn=tk.children[1];mn.children[2].ls.click();await new Promise(s=>setTimeout(s,20));
+ console.log(JSON.stringify({an:window.hplAnalyst,lop:[...document.documentElement.classList.s],ten:mn.children[0].textContent,
+  hang:mn.children[1].textContent,chu:tk.children[0].textContent,dt:!!document.getElementById('hpl-tk-dt'),status:r.status,bao:bao.textContent,
   href:location.href,ra:calls.find(c=>c[0]==='/hpl/dang-xuat')}))},20);""")
         d = json.loads(ra)
         self.assertTrue(d["an"])
         self.assertEqual(d["lop"], ["hpl-dn"])
         self.assertEqual(d["ten"], "<b>An</b>")  # gán bằng textContent
         self.assertEqual(d["hang"], "Bạn bè · còn 7/20 lượt Analyst")
+        self.assertEqual(d["chu"], "<")  # ô trên thanh chỉ là chữ cái đầu, tên và hạng nằm trong menu nhỏ
         self.assertTrue(d["dt"])
         self.assertEqual(d["status"], 429)
         self.assertEqual(d["bao"], "Bảng này dành cho hạng Thân thiết trở lên.")  # thông báo mới nhất đè lên
@@ -648,10 +704,120 @@ setTimeout(async()=>{const tk=document.getElementById('hpl-tk');
         ra = self.chay("hpl_tg_dn=p", {"dang_nhap": True, "ten": "P", "hang": "chu", "ten_hang": "Chủ trang",
                                        "pro": True, "luot_ngay": None, "con_luot": None, "csrf": "c"}, r"""
 const truoc=[...document.documentElement.classList.s];
-setTimeout(()=>console.log(JSON.stringify({truoc,hang:document.getElementById('hpl-tk').children[1].textContent})),20);""")
+setTimeout(()=>console.log(JSON.stringify({truoc,hang:document.getElementById('hpl-tk').children[1].children[1].textContent})),20);""")
         d = json.loads(ra)
         self.assertEqual(sorted(d["truoc"]), ["hpl-dn", "hpl-pro"])
         self.assertEqual(d["hang"], "Chủ trang · không giới hạn lượt")
+
+    def test_follow_chua_dang_nhap_dan_toi_dang_nhap_va_nho_nuoc_dang_chon(self):
+        ra = self.chay("", {"dang_nhap": False}, r"""
+(async()=>{const truoc=nhan();bam();await cho();
+console.log(JSON.stringify({truoc,href:location.href,cho:sessionStorage.getItem('hpl-theo-doi-cho'),
+ post:calls.filter(c=>c[0]==='/hpl/theo-doi').length}))})();""", truoc=self.BAR)
+        d = json.loads(ra)
+        self.assertEqual((d["truoc"]["cta"], d["truoc"]["meta"], d["truoc"]["tag"]),
+                         ("Theo dõi", "Bản tin tuần qua email", "Miễn phí"))
+        self.assertEqual((d["href"], d["cho"], d["post"]), ("/hpl/dang-nhap", "MM", 0))
+
+    def test_follow_da_dang_nhap_theo_doi_roi_bo_theo_doi_co_csrf(self):
+        toi = {"dang_nhap": True, "ten": "A", "hang": "ban", "ten_hang": "Bạn bè", "pro": False, "luot_ngay": 20,
+               "con_luot": 7, "csrf": "tok", "theo_doi": [], "kenh_tin": "cho-bat-email"}
+        ra = self.chay("hpl_tg_dn=a", toi, r"""
+(async()=>{await cho();const a=nhan();bam();await cho();const b=nhan();const bao=document.getElementById('hpl-bao').textContent;
+bam();await cho();const c=nhan();
+console.log(JSON.stringify({a,b,c,bao,href:location.href,posts:calls.filter(x=>x[0]==='/hpl/theo-doi').map(x=>x[2]['X-HPL-CSRF'])}))})();""", truoc=self.BAR)
+        d = json.loads(ra)
+        self.assertEqual(d["a"]["cta"], "Theo dõi")
+        self.assertIn("Sẽ gửi khi bật email", d["a"]["meta"])
+        self.assertEqual(d["b"]["cta"], "Bỏ theo dõi")
+        self.assertTrue(d["b"]["meta"].startswith("Đang theo dõi · "))
+        self.assertEqual(d["b"]["lbl"], "Bỏ theo dõi Myanmar")
+        self.assertIn("Đã theo dõi Myanmar", d["bao"])
+        self.assertEqual(d["c"]["cta"], "Theo dõi")
+        self.assertEqual(d["posts"], ["tok", "tok"])
+        self.assertEqual(d["href"], "/")  # đã đăng nhập thì không bị đẩy đi đăng nhập lại
+
+    def test_follow_kenh_telegram_va_email_ghi_ro_trong_nut(self):
+        for kenh, mong in (("telegram", "Telegram"), ("email", "email")):
+            toi = {"dang_nhap": True, "ten": "A", "hang": "ban", "ten_hang": "Bạn bè", "pro": False, "luot_ngay": 20,
+                   "con_luot": 7, "csrf": "tok", "theo_doi": ["MM"], "kenh_tin": kenh}
+            ra = self.chay("hpl_tg_dn=a", toi, r"""
+(async()=>{await cho();console.log(JSON.stringify(nhan()))})();""", truoc=self.BAR)
+            d = json.loads(ra)
+            self.assertEqual(d["cta"], "Bỏ theo dõi")
+            self.assertIn(mong, d["meta"])
+
+    def test_follow_loi_tu_may_chu_hien_thanh_thong_bao(self):
+        toi = {"dang_nhap": True, "ten": "A", "hang": "ban", "ten_hang": "Bạn bè", "pro": False, "luot_ngay": 20,
+               "con_luot": 7, "csrf": "tok", "theo_doi": [], "kenh_tin": "tat"}
+        ra = self.chay("hpl_tg_dn=a", toi, r"""
+(async()=>{await cho();globalThis.TD_FAIL=1;bam();await cho();
+console.log(JSON.stringify({bao:document.getElementById('hpl-bao').textContent,cta:nhan().cta}))})();""", truoc=self.BAR)
+        d = json.loads(ra)
+        self.assertEqual(d, {"bao": "Bạn đang theo dõi tối đa 10 nước.", "cta": "Theo dõi"})
+
+    def test_follow_ghi_nho_tu_truoc_khi_dang_nhap_duoc_ap_sau_khi_vao(self):
+        toi = {"dang_nhap": True, "ten": "A", "hang": "ban", "ten_hang": "Bạn bè", "pro": False, "luot_ngay": 20,
+               "con_luot": 7, "csrf": "tok", "theo_doi": [], "kenh_tin": "email"}
+        ra = self.chay("hpl_tg_dn=a", toi, r"""
+(async()=>{await cho(60);console.log(JSON.stringify({cta:nhan().cta,left:sessionStorage.getItem('hpl-theo-doi-cho'),
+ body:calls.filter(x=>x[0]==='/hpl/theo-doi').length}))})();""", truoc=self.BAR + "sessionStorage.setItem('hpl-theo-doi-cho','MM');")
+        d = json.loads(ra)
+        self.assertEqual((d["cta"], d["left"], d["body"]), ("Bỏ theo dõi", None, 1))
+
+    def test_follow_tieng_anh(self):
+        ra = self.chay("", {"dang_nhap": False}, r"""
+console.log(JSON.stringify(nhan()))""", truoc="location.search='?lang=en';" + self.BAR)
+        d = json.loads(ra)
+        self.assertEqual((d["cta"], d["tag"], d["meta"]), ("Follow", "Free", "Weekly updates by email"))
+
+    def test_o_tai_khoan_gon_chu_cai_dau_va_menu(self):
+        toi = {"dang_nhap": True, "ten": "Hoàng Phúc", "hang": "chu", "ten_hang": "Không giới hạn", "pro": True,
+               "luot_ngay": None, "con_luot": None, "csrf": "c"}
+        ra = self.chay("hpl_tg_dn=p", toi, r"""
+setTimeout(()=>{const tk=document.getElementById('hpl-tk');const av=tk.children[0];
+ av.ls.click({stopPropagation(){}});const mo1=tk.classList.contains('mo');
+ listeners.click({target:{closest:()=>null},preventDefault(){}});const mo2=tk.classList.contains('mo');
+ console.log(JSON.stringify({chu:av.textContent,title:av.title,mo1,mo2,dt:document.getElementById('hpl-tk-dt').children.length}))},20);""")
+        d = json.loads(ra)
+        self.assertEqual(d["chu"], "H")
+        self.assertIn("Hoàng Phúc", d["title"])
+        self.assertIn("Không giới hạn", d["title"])
+        self.assertEqual((d["mo1"], d["mo2"]), (True, False))  # bấm mở menu, bấm ra ngoài thì đóng
+        self.assertEqual(d["dt"], 3)  # menu điện thoại vẫn hiện đủ tên, hạng, Đăng xuất
+
+    def test_thanh_tren_co_gian_va_an_nut_chet(self):
+        css = tuy_bien.TAI_KHOAN_CSS
+        for mau in (".header-right{min-width:0;flex:1 1 0;justify-content:flex-end;flex-wrap:nowrap}",
+                    ".header-right>*{flex:0 0 auto}", ".search-btn-placeholder{overflow:hidden;text-overflow:ellipsis",
+                    ".header-left{min-width:0"):
+            self.assertIn(mau, css)
+        an = tuy_bien.AN_DANG_NHAP
+        for mau in ('a[href*="worldmonitor.app"]', ".site-footer-download-link", '.layer-toggle[data-layer="outages"]',
+                    ".cdp-follow-btn-host", "html.hpl-dn .cdp-third-brief-banner"):
+            self.assertIn(mau, an)
+        self.assertNotIn("\u2014", tuy_bien.DANG_NHAP)
+
+    def test_chan_ngoai_vercel_va_ranh_gioi(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("không có node")
+        ma = r"""
+const gan={};globalThis.HTMLScriptElement=class{};
+Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,get(){return this._s},set(v){this._s=v}});
+const goi=[];globalThis.window=globalThis;globalThis.fetch=async(u)=>{goi.push(String(u));return 1};
+""" + tuy_bien.CHAN_NGOAI + r"""
+const a=new HTMLScriptElement(),b=new HTMLScriptElement();a.src='/_vercel/insights/script.js';b.src='/assets/x.js';
+await fetch('https://maps.worldmonitor.app/country-boundary-overrides.geojson');await fetch('/api/x');
+console.log(JSON.stringify({a:a.src,b:b.src,goi}));"""
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "t.mjs"
+            f.write_text(ma, encoding="utf-8")
+            d = json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual((d["a"], d["b"]), ("data:text/javascript,", "/assets/x.js"))
+        self.assertEqual(d["goi"], ["/data/country-boundary-overrides.geojson", "/api/x"])
 
     def test_css_an_dung_cho(self):
         an = tuy_bien.AN_DANG_NHAP

@@ -519,6 +519,22 @@ CREATE TABLE IF NOT EXISTS the_gioi_luot (
     pro INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (nguoi, ngay)
 );
+-- Nước người dùng theo dõi ở Bảng tin thế giới (nút Follow) và các tuần đã gửi bản tin tuần (the_gioi_tuan.py).
+CREATE TABLE IF NOT EXISTS the_gioi_theo_doi (
+    nguoi INTEGER NOT NULL,
+    nuoc TEXT NOT NULL,
+    tao TEXT NOT NULL,
+    PRIMARY KEY (nguoi, nuoc)
+);
+CREATE TABLE IF NOT EXISTS the_gioi_tin_tuan (
+    nguoi INTEGER NOT NULL,
+    tuan TEXT NOT NULL,
+    kenh TEXT NOT NULL DEFAULT '',
+    ok INTEGER NOT NULL DEFAULT 0,
+    lan INTEGER NOT NULL DEFAULT 0,
+    luc REAL NOT NULL DEFAULT 0,
+    PRIMARY KEY (nguoi, tuan)
+);
 -- Mã nhãn: lễ tân phát cho người Phúc đã gắn nhãn trong danh bạ trợ lý (than, tin-cay, gia-dinh). Nhập mã ở web
 -- thì web biết người đó có nhãn gì. Dùng chung cho mọi trang (đầu tiên là LaTeX Editor). dung_cho: nơi đã dùng mã,
 -- ví dụ "latex:12". Thu hồi ở /admin/latex thì nơi đã dùng mất quyền mở rộng.

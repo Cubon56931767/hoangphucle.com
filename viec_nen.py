@@ -23,6 +23,7 @@ import sao_luu
 import sao_luu_r2
 import server_status
 import telegram
+import the_gioi_tuan
 import thong_bao
 import tro_ly
 import vi_mo
@@ -600,6 +601,11 @@ def backup_loop():
     target = sao_luu.default_target(BASE_DIR)
     offsite = sao_luu_r2.offsite_step(BASE_DIR, DB_PATH, LIBRARY_DIR, target)
     sao_luu.loop(DB_PATH, LIBRARY_DIR, target, record, alert, offsite=offsite)
+
+
+def the_gioi_tuan_loop():
+    """Chạy ở luồng nền (serve.py): bản tin tuần cho người theo dõi nước ở Bảng tin thế giới (the_gioi_tuan.py)."""
+    the_gioi_tuan.loop(DB_PATH)
 
 
 def alert_loop():
