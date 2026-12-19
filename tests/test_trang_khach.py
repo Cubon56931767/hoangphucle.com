@@ -94,6 +94,70 @@ class TrangKhachCase(SiteTestCase):
         finally:
             ngoai.unlink()
 
+    # --- Trang có khoá .chi-cho ---
+
+    def _trang_khoa(self, ds="chu\nbanminh\n"):
+        thu_muc = site.TRANG_KHACH_DIR / "on-bai"
+        thu_muc.mkdir(parents=True)
+        (thu_muc / "index.html").write_text(
+            '<!DOCTYPE html><link rel="stylesheet" href="a.css"><script src="mau.js"></script><script src="trang.js"></script>',
+            "utf-8")
+        (thu_muc / "a.css").write_text("h1{}", "utf-8")
+        (thu_muc / "mau.js").write_text("1", "utf-8")
+        (thu_muc / "trang.js").write_text("var SACH = 'noi dung rieng';", "utf-8")
+        (thu_muc / ".chi-cho").write_text(ds, "utf-8")
+        return thu_muc
+
+    def _dang_ky(self, ten, client):
+        import re
+        html = client.get("/dang-nhap?da_kiem=1").get_data(as_text=True)
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', html).group(1)
+        r = client.post("/latex/dang-ky", data={"csrf_token": csrf, "ten_dang_nhap": ten, "ten_hien": ten,
+                                                 "mat_khau": "matkhau123"}, headers={"CF-Connecting-IP": "203.0.113.31"})
+        self.assertEqual(r.status_code, 302, r.get_data(as_text=True)[:300])
+
+    def test_trang_khoa_chua_dang_nhap_ve_trang_dang_nhap(self):
+        self._trang_khoa()
+        r = self.client.get("/trang-khach/on-bai/")
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("/dang-nhap?sau=/trang-khach/on-bai/", r.headers["Location"])
+        self.assertEqual(self.client.get("/trang-khach/on-bai/trang.js").status_code, 404)
+        self.assertEqual(self.client.get("/trang-khach/on-bai/.chi-cho").status_code, 404)
+        self.assertEqual(self.client.get("/trang-khach/on-bai/a.css").status_code, 200)
+
+    def test_trang_khoa_nguoi_khong_duoc_moi_bi_403(self):
+        self._trang_khoa()
+        self._dang_ky("nguoila", self.client)
+        r = self.client.get("/trang-khach/on-bai/")
+        self.assertEqual(r.status_code, 403)
+        self.assertNotIn("noi dung rieng", self.client.get("/trang-khach/on-bai/trang.js").get_data(as_text=True))
+
+    def test_trang_khoa_nguoi_duoc_moi_nhan_ve_cho_script(self):
+        import re
+        self._trang_khoa()
+        self._dang_ky("BanMinh", self.client)
+        r = self.client.get("/trang-khach/on-bai/")
+        self.assertEqual(r.status_code, 200)
+        html = r.get_data(as_text=True)
+        self.assertIn("sandbox allow-scripts", r.headers["Content-Security-Policy"])
+        self.assertIn('href="a.css"', html)
+        ve = re.search(r'src="trang\.js\?ve=([0-9]+\.[0-9a-f]{32})"', html).group(1)
+        self.assertIn(f'src="mau.js?ve={ve}"', html)
+        # Script tải từ nguồn gốc rỗng không có cookie: vé là đủ.
+        khach = site.app.test_client()
+        r2 = khach.get(f"/trang-khach/on-bai/trang.js?ve={ve}")
+        self.assertEqual(r2.status_code, 200)
+        self.assertIn("noi dung rieng", r2.get_data(as_text=True))
+        self.assertEqual(khach.get("/trang-khach/on-bai/trang.js?ve=1.abc").status_code, 404)
+        het, ky = ve.split(".")
+        self.assertEqual(khach.get(f"/trang-khach/on-bai/trang.js?ve={int(het) + 1}.{ky}").status_code, 404)
+        self.assertEqual(site.app.test_client().get(f"/trang-khach/on-bai/trang.js?ve=0.{ky}").status_code, 404)
+
+    def test_trang_khoa_admin_xem_duoc(self):
+        self._trang_khoa("banminh\n")
+        self.login()
+        self.assertEqual(self.client.get("/trang-khach/on-bai/").status_code, 200)
+
     def test_trang_khac_van_giu_csp_cu(self):
         r = self.client.get("/")
         self.assertNotIn("unsafe-inline", r.headers["Content-Security-Policy"])
