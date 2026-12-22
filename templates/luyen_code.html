@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1433">
+<title>Luyện code dữ liệu</title>
+<meta name="description" content="Tự viết code Python về Pandas, Matplotlib và làm sạch dữ liệu, chạy và chấm ngay trong trình duyệt.">
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='luyen-code/trang.css') }}">
+<script type="module" src="{{ url_for('static', filename='luyen-code/trang.js') }}"></script>
+</head>
+<body data-bai="{{ url_for('static', filename='luyen-code/bai.json') }}"
+      data-tho="{{ url_for('static', filename='luyen-code/tho.js') }}"
+      data-tro-giup="{{ url_for('static', filename='luyen-code/tro-giup.py') }}"
+      data-py="/trang-khach/luyen-code/py/{{ ban }}/">
+<header>
+  <div>
+    <h1>Luyện code dữ liệu</h1>
+    <p class="phu">Viết code Python, bấm Chạy để xem kết quả, bấm Chấm bài khi thấy đúng.</p>
+  </div>
+  <div class="tien-do">
+    <div><b id="dat">0</b> / <span id="tong">0</span> bài đã đạt</div>
+    <div class="thanh"><i id="thanh-dat"></i></div>
+  </div>
+</header>
+<div class="khung">
+  <nav id="ds" aria-label="Danh sách bài"></nav>
+  <main>
+    <select id="chon" aria-label="Chọn bài"></select>
+    <section class="de">
+      <div class="nhan" id="nhan"></div>
+      <h2 id="ten"></h2>
+      <p id="noi-dung"></p>
+      <details id="hop-goi-y"><summary>Gợi ý và mẹo nhớ</summary><p id="goi-y"></p></details>
+    </section>
+    <div class="lam">
+      <section class="soan">
+        <div class="hop">
+          <div class="dau"><span>bai_lam.py</span><span class="phim">Ctrl + Enter: chạy. Esc rồi Tab: rời ô code.</span></div>
+          <div id="code"></div>
+        </div>
+        <div class="nut">
+          <button id="chay" class="chinh" disabled>Chạy</button>
+          <button id="cham" class="cham" disabled>Chấm bài</button>
+          <button id="dung" class="dung" hidden>Dừng</button>
+        </div>
+        <div class="nut phu-nut">
+          <button id="lai">Làm lại từ đầu</button>
+          <button id="xem-dap-an" aria-expanded="false" aria-controls="dap-an">Xem đáp án</button>
+          <button id="ngau-nhien">Bài ngẫu nhiên</button>
+        </div>
+        <section id="dap-an" hidden>
+          <div class="dau"><span>Đáp án mẫu</span><button id="chep">Chép đáp án</button></div>
+          <pre id="ma-dap-an"></pre>
+        </section>
+      </section>
+      <section class="ket-qua" aria-label="Kết quả">
+        <div id="may" role="status"><span id="may-chu">Đang tải Python...</span><div class="thanh" id="may-thanh"><i id="may-i"></i></div></div>
+        <div id="kq" aria-live="polite"></div>
+      </section>
+    </div>
+    <p class="chan">Code chạy ngay trên máy của bạn, trong một hộp cát riêng không có mạng, và không được gửi đi đâu. Bài làm và tiến độ lưu trong trình duyệt này.</p>
+  </main>
+</div>
+<iframe id="hop-cat" sandbox="allow-scripts" title="Hộp cát chạy Python" tabindex="-1" aria-hidden="true"></iframe>
+<noscript>Trang này cần JavaScript để chạy Python.</noscript>
+</body>
+</html>

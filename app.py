@@ -1053,7 +1053,7 @@ def count_view(response):
         if (
             request.method == "GET" and response.status_code == 200 and response.mimetype == "text/html"
             and not request.path.startswith(("/admin", "/static", "/hen/", "/thu-vien/", "/offline",
-                                             "/hop-thu-thoi-gian/thu/"))
+                                             "/hop-thu-thoi-gian/thu/", "/trang-khach/luyen-code/hop-cat"))
             and not is_admin() and not request.cookies.get(OWNER_COOKIE)
         ):
             agent = request.headers.get("User-Agent", "") or ""
@@ -1090,7 +1090,8 @@ def add_security_headers(response):
     if g.get("noindex") or private_view:
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
+    # Chỉ khung hộp cát của /trang-khach/luyen-code/ được nhúng, và chỉ trong chính trang này.
+    response.headers["X-Frame-Options"] = "SAMEORIGIN" if g.get("khung_cung_nguon") else "DENY"
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(self)"
     if COOKIE_SECURE:

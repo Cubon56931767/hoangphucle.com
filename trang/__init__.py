@@ -18,6 +18,7 @@ KHU = (
     "latex",
     "quan_tri_latex",
     "lich_hen",
+    "luyen_code",
     "may_doc",
     "nhan_bai",
     "phan_tich_bai",

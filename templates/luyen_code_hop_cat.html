@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Hộp cát Python</title></head>
+<body>
+<script nonce="{{ nonce }}">
+// Khung này chỉ giữ file và chuyển tin giữa trang chính với worker. Không có mạng, không có quyền gì ở trang chính.
+"use strict";
+let tep = {}, ma = "", tho = null;
+const bao = (tin) => parent.postMessage(tin, "*");
+function moTho() {
+  const url = URL.createObjectURL(new Blob([ma], { type: "text/javascript" }));
+  const nay = tho = new Worker(url);
+  nay.onmessage = (e) => { if (nay === tho) bao(e.data); };
+  nay.onerror = (e) => { if (nay === tho) bao({ loai: "hong", loi: String(e.message || "Worker không mở được") }); };
+  nay.postMessage({ loai: "mo", tep });
+}
+addEventListener("message", (e) => {
+  if (e.source !== parent) return;
+  const t = e.data;
+  if (t.loai === "mo") { ma = t.ma; Object.assign(tep, t.tep); moTho(); }
+  else if (t.loai === "them") { Object.assign(tep, t.tep); tho.postMessage(t); }
+  else if (t.loai === "dung") { tho.terminate(); moTho(); }
+  else tho.postMessage(t);
+});
+bao({ loai: "khung-san-sang" });
+</script>
+</body></html>

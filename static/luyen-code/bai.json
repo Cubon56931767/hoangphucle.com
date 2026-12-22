@@ -1,0 +1,30 @@
+[
+ {
+  "ma": "loc-hang-dat",
+  "muc": "Bài mẫu",
+  "dang": "Pandas",
+  "ten": "Lọc hàng theo điều kiện",
+  "de": "Tạo DataFrame <code>df</code> từ <code>data</code>, giữ các hàng có <code>gia</code> lớn hơn 100, lưu vào <code>dat</code> và in ra.",
+  "goi_y": "Dùng <code>df[df['gia'] &gt; 100]</code>.",
+  "phai_co": [
+   "DataFrame("
+  ],
+  "kieu": "var:dat",
+  "bat_dau": "data = {'mon': ['A', 'B', 'C'], 'gia': [90, 120, 150]}\n\n# Viết tiếp code từ đây\n",
+  "dap_an": "import pandas as pd\n\ndata = {'mon': ['A', 'B', 'C'], 'gia': [90, 120, 150]}\ndf = pd.DataFrame(data)\ndat = df[df['gia'] > 100]\nprint(dat)\n"
+ },
+ {
+  "ma": "ve-duong",
+  "muc": "Bài mẫu",
+  "dang": "Matplotlib",
+  "ten": "Vẽ biểu đồ đường",
+  "de": "Vẽ biểu đồ đường của <code>y</code> theo <code>x</code>, có tiêu đề và nhãn hai trục.",
+  "goi_y": "<code>plt.plot(x, y)</code>, rồi <code>plt.title</code>, <code>plt.xlabel</code>, <code>plt.ylabel</code>.",
+  "phai_co": [
+   "plt.plot(|.plot("
+  ],
+  "kieu": "plot:line",
+  "bat_dau": "x = [1, 2, 3, 4]\ny = [2, 3, 5, 8]\n\n# Viết tiếp code từ đây\n",
+  "dap_an": "import matplotlib.pyplot as plt\n\nx = [1, 2, 3, 4]\ny = [2, 3, 5, 8]\nplt.plot(x, y)\nplt.title('Ví dụ')\nplt.xlabel('x')\nplt.ylabel('y')\nplt.show()\n"
+ }
+]

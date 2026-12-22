@@ -59,6 +59,23 @@ await build({
 copyFileSync(new URL("./node_modules/pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url),
   resolve(__dirname, "../static/latex/pdf.worker.min.mjs"));
 
+// Trang luyện code Python (/trang-khach/luyen-code/): ô soạn CodeMirror 6 và phần điều khiển hộp cát.
+await build({
+  entryPoints: ["src/luyen-code/trang.ts"],
+  outfile: "../static/luyen-code/trang.js",
+  bundle: true,
+  minify: true,
+  format: "esm",
+  target: ["es2022", "safari16"],
+  legalComments: "eof",
+  banner: {
+    js:
+      "/* hoangphucle.com: Luyện code dữ liệu. Mã nguồn ở frontend/src/luyen-code/.\n" +
+      " * Dùng CodeMirror (MIT, https://codemirror.net). */",
+  },
+  logLevel: "info",
+});
+
 // Ghép các lớp CSS từ frontend/styles/index.css sang ../static/style.css (cách ghép ở css.mjs).
 const { css: fullCss, rules: demRules, frames: demFrames } = buildCss(resolve(__dirname, "styles"));
 writeFileSync(resolve(__dirname, "../static/style.css"), fullCss, "utf8");
