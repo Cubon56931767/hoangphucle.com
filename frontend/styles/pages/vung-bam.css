@@ -359,7 +359,7 @@ html[data-theme="light"][data-sang] .site-footer a.footer-live-badge:focus-visib
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
-  margin: -0.25rem 0 1.5rem;
+  margin: 0.75rem 0 1.5rem;
 }
 
 .tt-xem-them-ten {

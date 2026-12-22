@@ -131,10 +131,15 @@ class WatchTests(unittest.TestCase):
     def beat(self, seconds_ago):
         may_du_phong.heartbeat(self.bucket, self.now - timedelta(seconds=seconds_ago))
 
-    def watch(self, sync=lambda: True):
+    def watch(self, sync=lambda: True, running=()):
+        def stop(label):
+            self.calls.append("stop " + label)
+            return label in running
+
         return may_du_phong.watch_once(
             self.now.timestamp(), self.bucket, KEY, self.mirror, down=lambda: self.down, sync=sync,
-            take=lambda: self.calls.append("take"), give=lambda: self.calls.append("give"))
+            take=lambda: self.calls.append("take"), give=lambda: self.calls.append("give"),
+            stop=stop, loaded=lambda label: label in running)
 
     def test_takes_over_after_two_failures_and_gives_back(self):
         self.beat(600)
@@ -148,6 +153,42 @@ class WatchTests(unittest.TestCase):
         self.watch()
         self.assertIn("give", self.calls)
 
+    def test_stray_site_and_tunnel_are_stopped_while_not_serving(self):
+        # 18/12/2026: plist trong ~/Library/LaunchAgents tự bật tunnel lúc đăng nhập dù Mac Mini vẫn chạy.
+        self.beat(20)
+        self.watch(running=(may_du_phong.LABEL_SITE, may_du_phong.LABEL_TUNNEL))
+        stops = [call for call in self.calls if call.startswith("stop")]
+        self.assertEqual(stops, ["stop " + may_du_phong.LABEL_TUNNEL, "stop " + may_du_phong.LABEL_SITE])
+        self.bucket.get = mock.Mock(side_effect=r2.R2Error("Không nối được tới R2: URLError."))
+        self.calls.clear()
+        self.watch()  # Kể cả khi không vào được R2.
+        self.assertIn("stop " + may_du_phong.LABEL_TUNNEL, self.calls)
+
+    def test_never_stops_its_own_agents_while_serving(self):
+        self.beat(600)
+        self.watch()
+        self.watch()
+        self.calls.clear()
+        running = (may_du_phong.LABEL_SITE, may_du_phong.LABEL_TUNNEL)
+        self.assertIn("đang nhận khách", self.watch(running=running))
+        self.assertEqual(self.calls, [])
+
+    def test_serving_but_tunnel_gone_starts_over(self):
+        # MacBook khởi động lại giữa lúc nhận khách: trang và tunnel không tự bật lại nữa, máy canh nhận lại từ đầu.
+        self.beat(600)
+        self.watch()
+        self.watch()
+        self.assertEqual(self.calls.count("take"), 1)
+        self.watch()  # Vừa nhận xong, tunnel chưa kịp nạp: chưa tính là mất.
+        self.assertEqual(self.calls.count("take"), 1)
+        self.now += timedelta(minutes=10)
+        self.beat(1200)
+        self.watch()
+        self.assertEqual(self.calls.count("take"), 1)
+        self.watch()
+        self.watch()
+        self.assertEqual(self.calls.count("take"), 2)
+
     def test_stale_heartbeat_but_site_up_does_nothing(self):
         self.beat(600)
         self.down = False
@@ -160,7 +201,8 @@ class WatchTests(unittest.TestCase):
         self.bucket.get = mock.Mock(side_effect=r2.R2Error("Không nối được tới R2: URLError."))
         for _ in range(3):
             self.assertIn("Giữ nguyên", self.watch())
-        self.assertEqual(self.calls, [])
+        self.assertNotIn("take", self.calls)
+        self.assertNotIn("give", self.calls)
 
     def test_syncs_every_15_minutes_while_mini_is_up(self):
         synced = []
@@ -193,14 +235,32 @@ class WatchTests(unittest.TestCase):
         self.assertIn("/.venv", seen["command"])
 
     def test_plists_only_watcher_runs_on_its_own(self):
-        with mock.patch.object(may_du_phong, "_plist_path", lambda label: self.mirror / f"{label}.plist"):
-            may_du_phong.write_plists(self.mirror)
+        # launchd nạp mọi plist trong ~/Library/LaunchAgents mỗi lần đăng nhập: ở đó chỉ được có máy canh.
         import plistlib
 
-        site_agent = plistlib.loads((self.mirror / f"{may_du_phong.LABEL_SITE}.plist").read_bytes())
-        self.assertEqual(site_agent["EnvironmentVariables"], {"CHE_DO_DU_PHONG": "1"})
-        watch = plistlib.loads((self.mirror / f"{may_du_phong.LABEL_WATCH}.plist").read_bytes())
+        home = self.mirror / "nha"
+        agents_dir = home / "Library" / "LaunchAgents"
+        agents_dir.mkdir(parents=True)
+        for label in (may_du_phong.LABEL_SITE, may_du_phong.LABEL_TUNNEL):  # Bản cài cũ để cả ba ở đây.
+            (agents_dir / f"{label}.plist").write_text("cũ")
+        (agents_dir / "com.khac.plist").write_text("của app khác")
+        with mock.patch("pathlib.Path.home", return_value=home):
+            may_du_phong.write_plists(self.mirror)
+            site_path = may_du_phong._plist_path(may_du_phong.LABEL_SITE, self.mirror)
+            seen = []
+            may_du_phong.start_agent(may_du_phong.LABEL_TUNNEL, self.mirror,
+                                     run=lambda command, **kwargs: seen.append(command))
+        self.assertEqual(sorted(p.name for p in agents_dir.iterdir()),
+                         ["com.hoangphucle.du-phong.canh.plist", "com.khac.plist"])
+        watch = plistlib.loads((agents_dir / f"{may_du_phong.LABEL_WATCH}.plist").read_bytes())
         self.assertEqual(watch["StartInterval"], 60)
+        self.assertTrue(site_path.is_relative_to(self.mirror))
+        site_agent = plistlib.loads(site_path.read_bytes())
+        self.assertEqual(site_agent["EnvironmentVariables"], {"CHE_DO_DU_PHONG": "1"})
+        tunnel_path = may_du_phong._plist_path(may_du_phong.LABEL_TUNNEL, self.mirror)
+        self.assertTrue(plistlib.loads(tunnel_path.read_bytes())["KeepAlive"])
+        self.assertEqual(seen[0][:2], ["launchctl", "bootstrap"])
+        self.assertEqual(seen[0][-1], str(tunnel_path))  # Nhận khách thì nạp từ thư mục bản sao.
 
 
 class StandbyModeTests(LatexHelpers):

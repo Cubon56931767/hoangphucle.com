@@ -146,8 +146,8 @@
   <h2>Vài điều về mình</h2>
   <ul class="facts facts-timeline">
     <li><span class="fact-key">Nghiên cứu</span><span>Là tác giả chính của một bài working paper về phát triển kinh tế xanh ở Hàn Quốc và bài học cho Việt Nam. {% if has_rows('papers') %}<a href="{{ url_for('research_page') }}">Xem bài</a>{% else %}<a href="{{ url_for('contact') }}">Hỏi mình về bài này</a>{% endif %}</span></li>
-    <li><span class="fact-key">07/2027</span><span>Dự kiến tốt nghiệp đại học.{% if countdown.graduate %} <span class="fact-count" data-count>{{ countdown.graduate }}</span>{% endif %}</span></li>
-    <li><span class="fact-key">09/2027</span><span>Đang chuẩn bị nhập học thạc sĩ Tài chính (MSc Finance) ở Anh.{% if has_rows('applications') %} <a href="{{ url_for('du_hoc_page') }}">Xem các trường đã nộp</a>.{% endif %}{% if countdown.enrol %} <span class="fact-count" data-count>{{ countdown.enrol }}</span>{% endif %}</span></li>
+    <li><span class="fact-key">07/2027</span><span>Dự kiến tốt nghiệp đại học.{% if countdown.graduate %} <span class="fact-count">{{ countdown.graduate }}</span>{% endif %}</span></li>
+    <li><span class="fact-key">09/2027</span><span>Đang chuẩn bị nhập học thạc sĩ Tài chính (MSc Finance) ở Anh.{% if has_rows('applications') %} <a href="{{ url_for('du_hoc_page') }}">Xem các trường đã nộp</a>.{% endif %}{% if countdown.enrol %} <span class="fact-count">{{ countdown.enrol }}</span>{% endif %}</span></li>
   </ul>
 </section>
 {# "Hôm nay bạn muốn xem gì?": mỗi phần chính của trang là một chữ lớn. Rê chuột hay dùng phím Tab tới một chữ thì

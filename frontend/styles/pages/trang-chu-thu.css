@@ -48,6 +48,12 @@
     box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Thẻ sau bị thẻ trước che 26 px bên trái (cộng chừng 8 px vì nghiêng): chừa lề trái rộng hơn để không mất chữ đầu dòng. */
+.home-pt .home-pt-list > .home-pt-the:not(:first-child) {
+  flex-basis: clamp(254px, 70vw, 290px);
+  padding-left: 42px;
+}
+
 .home-pt .home-pt-list > .home-pt-the:first-child {
   margin-left: 0;
 }

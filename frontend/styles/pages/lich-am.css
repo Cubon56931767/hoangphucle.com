@@ -62,7 +62,7 @@ html[data-theme="light"] {
   border: 1px solid var(--rule);
   border-radius: var(--radius-m);
   background: var(--panel);
-  scroll-margin-top: 4rem;
+  scroll-margin-top: 7.5rem;
 }
 
 .la-ngay h2 {
@@ -236,7 +236,7 @@ html[data-theme="light"] {
 
 .la-thang {
   margin: 2rem 0;
-  scroll-margin-top: 4rem;
+  scroll-margin-top: 7.5rem;
 }
 
 /* Điện thoại: tên tháng một hàng, hai nút tháng trước, tháng sau ở hàng dưới. Máy tính: cả ba trên một hàng. */
@@ -606,7 +606,7 @@ a.la-chuyen:focus-visible {
 .la-doi {
   max-width: 46rem;
   margin: 2rem 0;
-  scroll-margin-top: 4rem;
+  scroll-margin-top: 7.5rem;
 }
 
 .la-o-nhap {

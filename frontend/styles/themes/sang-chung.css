@@ -102,7 +102,7 @@ html[data-theme="light"][data-sang] h2::before {
   content: none;
 }
 
-html[data-theme="light"][data-sang] main p a,
+html[data-theme="light"][data-sang] main p a:where(:not(.btn)),
 html[data-theme="light"][data-sang] main li a:not(.btn),
 html[data-theme="light"][data-sang] main dd a {
   color: inherit;
@@ -113,7 +113,7 @@ html[data-theme="light"][data-sang] main dd a {
   transition: text-decoration-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
-html[data-theme="light"][data-sang] main p a:hover,
+html[data-theme="light"][data-sang] main p a:where(:not(.btn)):hover,
 html[data-theme="light"][data-sang] main li a:not(.btn):hover,
 html[data-theme="light"][data-sang] main dd a:hover {
   background: none;
@@ -556,6 +556,7 @@ html[data-theme="light"][data-sang] fieldset.field legend {
 
 html[data-theme="light"][data-sang] .field input,
 html[data-theme="light"][data-sang] .field textarea,
+html[data-theme="light"][data-sang] .tro-ly-o textarea,
 html[data-theme="light"][data-sang] .field select,
 html[data-theme="light"][data-sang] .search-form input,
 html[data-theme="light"][data-sang] .score-input,
@@ -570,6 +571,7 @@ html[data-theme="light"][data-sang] .palette-input {
 
 html[data-theme="light"][data-sang] .field input:focus,
 html[data-theme="light"][data-sang] .field textarea:focus,
+html[data-theme="light"][data-sang] .tro-ly-o textarea:focus,
 html[data-theme="light"][data-sang] .field select:focus,
 html[data-theme="light"][data-sang] .search-form input:focus {
   outline: none;

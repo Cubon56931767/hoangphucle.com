@@ -73,7 +73,7 @@ html[data-theme="light"] {
   border-radius: var(--radius-pill);
   font-size: var(--fs-sm);
 }
-.bt-phan { margin-top: 2.5rem; scroll-margin-top: 5rem; }
+.bt-phan { margin-top: 2.5rem; scroll-margin-top: 7.5rem; }
 .bt-vi-tri { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0 0 1rem; }
 .bt-vi-tri .meta { flex: 1 1 18rem; margin: 0; }
 .bt-nut-vi-tri {

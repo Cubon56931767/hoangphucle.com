@@ -503,7 +503,7 @@ function weightChart(){
         <span class="rng${t.isNew?' new':''}" data-l="${pos(t.w[0])}" data-w="calc(${pos(t.w[1]-t.w[0])})"></span></div>
       <span class="val num">${t.w[0]}-${t.w[1]}%</span></div>`;
   const axis = `<div class="axis"><span></span><div class="ticks">${ticks.map(x=>`<span data-l="${pos(x)}">${x}%</span>`).join("")}</div><span></span></div>`;
-  return `<div class="chart" role="img" aria-label="Tỷ trọng các môn CFA Level I 2027">
+  return `<div class="chart" role="group" aria-label="Tỷ trọng các môn CFA Level I 2027">
     <div class="sess">${L("Buổi 1 · 90 câu · 135 phút","Session 1 · 90 questions · 135 min")}</div>${TOPICS.filter(t=>t.s===1).map(row).join("")}
     <div class="sess">${L("Buổi 2 · 90 câu · 135 phút","Session 2 · 90 questions · 135 min")}</div>${TOPICS.filter(t=>t.s===2).map(row).join("")}
     ${axis}

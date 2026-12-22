@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}{{ post.title }} · Phân tích · Hoàng Phúc{% endblock %}
+{% block title %}{{ post.title }} · Hoàng Phúc{% endblock %}
 {# Ảnh xem trước khi chia sẻ: ảnh số liệu khổ ngang của bài (the_so_lieu.py). Thiếu Pillow thì dùng ảnh chung. #}
-{% block description %}{{ post.summary }}{% endblock %}
+{% block description %}{{ post.summary|truncate(160, killwords=False, end="…") }}{% endblock %}
 {% block og_image %}{% set card = the_so_lieu_links(post) %}{% if card %}<meta property="og:image" content="{{ card.og }}">
   <meta property="og:image:width" content="{{ card.og_size[0] }}">
   <meta property="og:image:height" content="{{ card.og_size[1] }}">

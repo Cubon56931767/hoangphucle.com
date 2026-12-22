@@ -59,6 +59,7 @@ LATEX_SECONDS = 30 * 60
 STALE_SECONDS = 180  # Nhịp cũ hơn mức này mới tính là Mac Mini có thể đã tắt.
 FRESH_SECONDS = 120  # Nhịp mới hơn mức này thì Mac Mini đã chạy lại.
 FAILS_TO_TAKE_OVER = 2
+TAKE_OVER_GRACE = 300  # Vừa nhận khách: chờ chừng này cho trang và tunnel lên rồi mới coi tunnel tắt là mất.
 SYNC_SECONDS = 15 * 60
 
 PUBLIC_URL = "https://hoangphucle.com/"
@@ -318,8 +319,16 @@ def restore_db(client, key, mirror):
     os.replace(fresh, folder / "site.db")
 
 
-def _plist_path(label):
-    return Path.home() / "Library" / "LaunchAgents" / f"{label}.plist"
+def _launch_agents_dir():
+    return Path.home() / "Library" / "LaunchAgents"
+
+
+def _plist_path(label, mirror=None):
+    """launchd nạp mọi plist trong ~/Library/LaunchAgents mỗi lần đăng nhập, nên ở đó chỉ có máy canh. Trang và
+    tunnel nằm trong thư mục bản sao và chỉ được nạp (bootstrap) lúc nhận khách."""
+    if label == LABEL_WATCH:
+        return _launch_agents_dir() / f"{label}.plist"
+    return (mirror or mirror_dir()) / "launchd-du-phong" / f"{label}.plist"
 
 
 def write_plists(mirror):
@@ -340,21 +349,29 @@ def write_plists(mirror):
                        "StandardOutPath": str(logs / "tunnel.log"), "StandardErrorPath": str(logs / "tunnel.log")},
     }
     for label, body in agents.items():
-        path = _plist_path(label)
+        path = _plist_path(label, mirror)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(plistlib.dumps({"Label": label, "WorkingDirectory": str(mirror), **body}))
+    for label in (LABEL_SITE, LABEL_TUNNEL):
+        # Bản cài trước 18/12/2026 để trang và tunnel ở đây, nên chúng tự chạy mỗi lần đăng nhập MacBook.
+        (_launch_agents_dir() / f"{label}.plist").unlink(missing_ok=True)
 
 
 def _launchctl(*args, run=subprocess.run):
     return run(["launchctl", *args], capture_output=True, text=True)
 
 
-def start_agent(label, run=subprocess.run):
-    _launchctl("bootstrap", f"gui/{os.getuid()}", str(_plist_path(label)), run=run)
+def start_agent(label, mirror=None, run=subprocess.run):
+    _launchctl("bootstrap", f"gui/{os.getuid()}", str(_plist_path(label, mirror)), run=run)
 
 
 def stop_agent(label, run=subprocess.run):
-    _launchctl("bootout", f"gui/{os.getuid()}/{label}", run=run)
+    """Trả True nếu việc đó đang chạy và vừa bị tắt."""
+    return _launchctl("bootout", f"gui/{os.getuid()}/{label}", run=run).returncode == 0
+
+
+def agent_loaded(label, run=subprocess.run):
+    return _launchctl("print", f"gui/{os.getuid()}/{label}", run=run).returncode == 0
 
 
 def _wait_for_site(seconds=90):
@@ -391,11 +408,11 @@ def take_over(client, key, mirror):
         raise RuntimeError("Cổng 8090 trên MacBook đang bận (có thể là bản đang thử). Tắt nó rồi để máy tự thử lại.")
     restore_db(client, key, mirror)
     tunnel_config(mirror)
-    start_agent(LABEL_SITE)
+    start_agent(LABEL_SITE, mirror)
     if not _wait_for_site():
         stop_agent(LABEL_SITE)
         raise RuntimeError("Trang chỉ đọc trên MacBook không lên. Xem logs/site.log trong thư mục bản sao.")
-    start_agent(LABEL_TUNNEL)
+    start_agent(LABEL_TUNNEL, mirror)
 
 
 def give_back():
@@ -404,7 +421,8 @@ def give_back():
     stop_agent(LABEL_SITE)
 
 
-def watch_once(now_ts=None, client=None, key=None, mirror=None, down=None, sync=None, take=None, give=None):
+def watch_once(now_ts=None, client=None, key=None, mirror=None, down=None, sync=None, take=None, give=None,
+               stop=None, loaded=None):
     """Một lần canh (LaunchAgent gọi mỗi phút). Các tham số sau now_ts chỉ để kiểm thử. Trả câu mô tả việc đã làm."""
     import sao_luu_r2
 
@@ -413,6 +431,12 @@ def watch_once(now_ts=None, client=None, key=None, mirror=None, down=None, sync=
     state_path = mirror / "data" / "may-du-phong.json"
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state = _read_json(state_path)
+    stop = stop or stop_agent
+    loaded = loaded or agent_loaded
+    # Chưa nhận khách thì trang và tunnel của MacBook phải tắt, ai bật cũng vậy. Tunnel thừa làm Cloudflare chia khách
+    # sang MacBook (18/12/2026): anh. và the-gioi. ra lỗi 502, hoangphucle.com ra bản chỉ đọc.
+    if not state.get("dang-nhan") and any([stop(LABEL_TUNNEL), stop(LABEL_SITE)]):
+        log.warning("Trang hay tunnel của MacBook đang chạy khi chưa nhận khách. Đã tắt.")
     client = client or r2.Client.from_env()
     key = key if key is not None else sao_luu_r2.load_key()
     down = down or public_site_down
@@ -430,6 +454,10 @@ def watch_once(now_ts=None, client=None, key=None, mirror=None, down=None, sync=
             state.update({"dang-nhan": False, "lan-hong": 0, "tra-luc": now_ts})
             note = "Mac Mini đã chạy lại. MacBook đã trả khách."
             _tell_owner("Mac Mini đã chạy lại. Máy dự phòng (MacBook) đã tắt tunnel và trang chỉ đọc.")
+        elif not loaded(LABEL_TUNNEL) and now_ts - state.get("nhan-luc", 0) > TAKE_OVER_GRACE:
+            # Thường là MacBook vừa khởi động lại: launchd không tự bật lại trang và tunnel. Canh lại từ đầu.
+            state.update({"dang-nhan": False, "lan-hong": 0})
+            note = "Đang nhận khách mà tunnel không chạy (MacBook vừa khởi động lại?). Canh lại từ đầu."
         else:
             note = "MacBook đang nhận khách thay Mac Mini."
     elif age is None or age > STALE_SECONDS:
@@ -548,9 +576,14 @@ def main(argv):
     if command == "dong-bo":
         return 0 if sync_from_mini(mirror_dir()) else 1
     if command == "nhan-khach":
-        take_over(r2.Client.from_env(), sao_luu_r2.load_key(), mirror_dir())
-        _write_json(mirror_dir() / "data" / "may-du-phong.json",
-                    {**_read_json(mirror_dir() / "data" / "may-du-phong.json"), "dang-nhan": True})
+        state_path = mirror_dir() / "data" / "may-du-phong.json"
+        # Ghi trước: máy canh thấy "chưa nhận khách" thì tắt trang và tunnel đang bật dở.
+        _write_json(state_path, {**_read_json(state_path), "dang-nhan": True, "nhan-luc": time.time()})
+        try:
+            take_over(r2.Client.from_env(), sao_luu_r2.load_key(), mirror_dir())
+        except Exception:
+            _write_json(state_path, {**_read_json(state_path), "dang-nhan": False})
+            raise
         print("MacBook đã nhận khách (chỉ đọc).")
         return 0
     if command == "tra-khach":

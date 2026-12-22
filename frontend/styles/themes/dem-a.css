@@ -498,3 +498,8 @@ html[data-dem]:not([data-theme="light"])[data-sang] {
   --fed-chu-tang-25: #0b0b10;
   --fed-chu-tang-50: #0b0b10;
 }
+
+/* Biểu tượng mạng xã hội vốn sáng màu: luật đảo sang tối của nền sáng không được theo sang đây. */
+html[data-dem]:not([data-theme="light"]) :is(.social-btn, .corner-social, .cv-social) img {
+  filter: none;
+}

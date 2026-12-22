@@ -858,3 +858,10 @@ def foreign_view(data):
 
 def foreign(code):
     return foreign_view(_cached(("foreign", code), lambda: _fetch_foreign(code)))
+
+
+def start_foreign(code):
+    """Bắt đầu lấy khối ngoại ở nền, trả về hàm để nhận kết quả sau. Chờ tối đa PAGE_WAIT_SECONDS như load()."""
+    deadline = time.monotonic() + PAGE_WAIT_SECONDS
+    job = {"foreign": _pool.submit(foreign, code)}
+    return lambda: _collect(job, deadline)["foreign"]

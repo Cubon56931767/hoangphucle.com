@@ -87,6 +87,8 @@
 .tro-ly-o textarea {
   flex: 1;
   min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
   resize: vertical;
 }
 

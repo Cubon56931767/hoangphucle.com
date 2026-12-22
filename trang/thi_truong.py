@@ -271,10 +271,12 @@ def stock_page(code):
     info = co_phieu.company(code, fallback_codes=set(vn30_codes()) | set(extra_codes(get_db())))
     if info is None:
         abort(404)
+    # Khối ngoại lấy cùng lúc với phần còn lại, không đợi xong mới bắt đầu: mã chưa có sẵn mở nhanh hơn.
+    foreign = co_phieu.start_foreign(code)
     stocks = dich_vu.price_board.stocks.current() or {}
     live = next((row for row in stocks.get("data") or [] if row.get("code") == code), None)
     stock = co_phieu.view(code, info, request.args.get("khung", ""), request.args.get("ky", ""), live)
-    return render_template("stock.html", stock=stock, foreign=co_phieu.foreign(code))
+    return render_template("stock.html", stock=stock, foreign=foreign())
 
 
 # --- Thẻ nhúng (the_nhung.py) ---

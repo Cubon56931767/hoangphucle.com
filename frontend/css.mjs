@@ -51,8 +51,8 @@ export function stripComments(css) {
     out += c;
     i++;
   }
-  // Dòng chỉ còn khoảng trắng thành dòng trống, rồi gộp nhiều dòng trống liền nhau.
-  return out.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n");
+  // Bỏ khoảng trắng cuối dòng và mọi dòng trống: file build không ai đọc tay, nhẹ hơn một chút khi nén.
+  return out.replace(/[ \t]+$/gm, "").replace(/\n{2,}/g, "\n");
 }
 
 export function buildCss(stylesDir = resolve(here, "styles")) {

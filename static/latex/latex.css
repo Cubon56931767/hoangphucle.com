@@ -64,3 +64,19 @@
 @media (max-width: 600px) {
   .lx-viec { justify-content: flex-start; }
 }
+
+/* Ô nhập (22/12/2026): trước đây là ô trắng mặc định của trình duyệt, chói trên nền tối. Mượn màu ô nhập chung của trang. */
+:is(.lx-o, .lx-tao, .lx-loc-mau, .lx-loc-du-an) :is(input:not([type="radio"], [type="checkbox"], [type="file"], [type="hidden"]), select) {
+  padding: .55rem .75rem;
+  border: 1px solid var(--s-field-border, var(--line));
+  border-radius: var(--s-radius-s, 10px);
+  background: var(--s-field-bg, var(--bg));
+  color: var(--ink, inherit);
+  font: inherit;
+  font-size: 1rem;
+}
+:is(.lx-o, .lx-tao, .lx-loc-mau, .lx-loc-du-an) :is(input:not([type="radio"], [type="checkbox"], [type="file"]), select):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}

@@ -345,6 +345,7 @@ main {
   margin: 1.25rem 0 0;
   padding: 0.6rem 0.9rem;
   border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
   background: var(--panel);
 }
 
@@ -353,11 +354,11 @@ main {
 }
 
 .market-up {
-  color: var(--accent);
+  color: var(--board-up);
 }
 
 .market-down {
-  color: var(--error-ink);
+  color: var(--board-down);
 }
 
 .market-line .meta {
@@ -376,6 +377,7 @@ main {
 .chips a {
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
   background: var(--panel);
   color: var(--ink);
   text-decoration: none;
@@ -943,7 +945,7 @@ p {
   min-height: 2.25rem;
   padding: 0.25rem 0.8rem;
   border: 1px solid var(--accent);
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--accent);
   font: inherit;
@@ -1926,6 +1928,7 @@ html.co-js [data-fire-out][hidden] {
   margin: 0 0 1rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
   background: var(--panel);
   color: var(--soft);
   font-size: var(--fs-xs);
@@ -3470,7 +3473,7 @@ html[data-theme="light"] .palette-open {
 }
 
 .garden-body h2 {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 7.5rem;
 }
 
 .anchor {

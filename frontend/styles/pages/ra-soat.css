@@ -1,0 +1,15 @@
+/* Đợt rà soát 22/12/2026. */
+
+/* Nút đứng sát khung ngay bên dưới. */
+.hero + .about,
+.fresh + .con-tro { margin-top: 1.75rem; }
+.cv-head .cv-actions { margin-bottom: 1.5rem; }
+.dc-form + .dc-bao,
+.db-nut + .meta { margin-top: 0.75rem; }
+
+/* Thanh trên cùng hai hàng cao khoảng 103 px: thanh mục của /thi-truong từng trượt vào phía sau nó,
+   và bấm link #mục thì tiêu đề bị che. */
+@media (min-width: 860px) {
+  .board-tabs { top: 104px; }
+  .board-section { scroll-margin-top: 10rem; }
+}

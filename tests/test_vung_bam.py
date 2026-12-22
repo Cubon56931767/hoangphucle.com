@@ -218,7 +218,7 @@ class UnderlineTests(unittest.TestCase):
 
     def test_running_text_links_keep_underline(self):
         studio = (STYLES / "themes" / "sang-chung.css").read_text(encoding="utf-8")
-        body = rule_body(studio, f"{STUDIO_LIGHT} main p a,\n{STUDIO_LIGHT} main li a:not(.btn),\n{STUDIO_LIGHT} main dd a")
+        body = rule_body(studio, f"{STUDIO_LIGHT} main p a:where(:not(.btn)),\n{STUDIO_LIGHT} main li a:not(.btn),\n{STUDIO_LIGHT} main dd a")
         self.assertIn("text-decoration-line: underline", body)
         self.assertNotIn(".pt-noi-dung p a", own_css())
 
