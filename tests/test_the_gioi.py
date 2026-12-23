@@ -46,6 +46,12 @@ class DichViTest(unittest.TestCase):
         parse = "JSON.parse('" + json.dumps({"a": 'Nói "a"'}, ensure_ascii=False).replace("\\", "\\\\") + "')"
         self.assertIn('Nói \\\\"b\\\\"', dich_vi.sua(parse, cap)[0])
 
+    def test_thay_literal_nhay_don(self):
+        goc = """x={t:'"{{term}}" Xu hướng',u:'khác'}"""
+        moi, trung = dich_vi.sua(goc, {'"{{term}}" Xu hướng': '"{{term}}" đang nổi lên'})
+        self.assertEqual(trung, 1)
+        self.assertEqual(moi, """x={t:'"{{term}}" đang nổi lên',u:'khác'}""")
+
     def test_file_sua_hop_le(self):
         cap = json.loads((ROOT / "the-gioi" / "vi-sua.json").read_text(encoding="utf-8"))
         self.assertGreater(len(cap), 100)
@@ -560,6 +566,15 @@ class VaKhachTest(unittest.TestCase):
         self.assertEqual((n, "worldmonitor" in moi), (1, False))
         self.assertEqual(va_khach.va(moi)[1], 0)  # vá rồi thì không vá nữa
 
+    def test_nang_tran_theo_doi_va_lien_ket_chia_se(self):
+        sao = 'x={},Ds=3,Gn="wm-followed-countries-v1",y=3'
+        moi, n = va_khach.va(sao)
+        self.assertEqual((n, moi), (1, 'x={},Ds=1000,Gn="wm-followed-countries-v1",y=3'))
+        self.assertEqual(va_khach.va(moi)[1], 0)
+        chia = 'return i,`${M()}/api/story?${l.toString()}`}'
+        moi, n = va_khach.va(chia)
+        self.assertEqual((n, moi), (1, 'return i,location.origin+"/?country="+l.get("c")}'))
+
     def test_main_dem_cho_va_va_tiep_len_file_da_co(self):
         with tempfile.TemporaryDirectory() as t:
             goc, ra = Path(t) / "goc", Path(t) / "ra"
@@ -642,6 +657,24 @@ const cho=(ms=30)=>new Promise(r=>setTimeout(r,ms));
             f = Path(t) / "t.mjs"
             f.write_text(ma, encoding="utf-8")
             return subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout
+
+    NHO_CHO = r"""
+const nghe={};globalThis.addEventListener=(k,f)=>{nghe[k]=f};let thay=null;
+location.pathname='/';location.replace=(u)=>{thay=u};
+"""
+
+    def test_nho_cho_dang_xem_khi_roi_trang_luc_chua_dang_nhap(self):
+        ra = self.chay("", {"dang_nhap": False}, r"""
+location.search='?variant=finance&country=VN';nghe.pagehide();
+console.log(JSON.stringify({luu:JSON.parse(sessionStorage.getItem('hpl-ve')).u,thay}));""", truoc=self.NHO_CHO)
+        self.assertEqual(json.loads(ra), {"luu": "?variant=finance&country=VN", "thay": None})
+
+    def test_dang_nhap_xong_mo_lai_cho_cu_mot_lan(self):
+        for u, mong in (("?country=VN", "/?country=VN"), ("?x=<script>", None)):
+            truoc = self.NHO_CHO + f"sessionStorage.setItem('hpl-ve',JSON.stringify({{u:{json.dumps(u)},t:Date.now()}}));\n"
+            ra = self.chay("hpl_tg_dn=a", {"dang_nhap": False}, r"""
+console.log(JSON.stringify({thay,con:sessionStorage.getItem('hpl-ve')}));""", truoc=truoc)
+            self.assertEqual(json.loads(ra), {"thay": mong, "con": None})
 
     def test_chua_dang_nhap_nut_sign_in_dan_toi_hpl(self):
         ra = self.chay("", {"dang_nhap": False}, r"""
@@ -857,9 +890,11 @@ console.log(JSON.stringify({ra,goi}));"""
 
     def test_css_an_o_internet_va_hang_cai_dat_cua_ban_goc(self):
         an = tuy_bien.AN_DANG_NHAP
-        for o in ("internet-disruptions", "aaii-sentiment", "cot-positioning", "consumer-prices", "airline-intel", "climate"):  # không có nguồn dữ liệu trên bản tự chạy
+        for o in ("internet-disruptions", "aaii-sentiment", "cot-positioning", "consumer-prices", "airline-intel", "climate", "fuel-prices", "reservoir-levels"):  # không có nguồn dữ liệu trên bản tự chạy
             self.assertIn(f'[data-panel="{o}"]', an)
         self.assertIn('.us-group:has(.us-row[data-settings-nav="mcp-clients"])', an)
+        self.assertIn('.us-row[data-settings-nav="notifications"]', an)
+        self.assertIn('.layer-toggle[data-layer="reservoirLevels"]', an)
         for the in ("factors", "activity"):  # chỉ ẩn khi đang lỗi (unavailable)
             self.assertIn(f'#cdp-section-{the}[data-load-state="unavailable"]', an)
         self.assertIn("#cdp-section-history:has(.cdp-action-btn)", an)
@@ -880,6 +915,10 @@ console.log(JSON.stringify({ra,goi}));"""
 
 
 class DichThemTest(unittest.TestCase):
+    def test_dong_co_so_va_loi_moi_dang_nhap(self):
+        ra = self.chay("", ["Sign in free", "52 events \u00b7 32 ongoing", "Critical headlines in scope: 2"])
+        self.assertEqual(ra, ["Đăng nhập miễn phí", "52 sự kiện \u00b7 32 đang diễn ra", "Tin nghiêm trọng liên quan: 2"])
+
     def chay(self, query, chu, thuoc_tinh=None):
         """chu: danh sách chữ của các nút văn bản; thuoc_tinh: danh sách {thuộc tính: giá trị} của các phần tử (trả về sau khi dịch)."""
         import shutil

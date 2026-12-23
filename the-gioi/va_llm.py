@@ -38,7 +38,7 @@ import re
 import sys
 from pathlib import Path
 
-DU_KIEN = 22  # temperature: news 2 (callLlm, tóm tắt), chat-analyst 2, intelligence 1, market 1, brief-why-matters 1; trần token tóm tắt: news 1; ngôn ngữ: tóm tắt 1, bản tin quốc gia 1, khoá cache bản tin quốc gia 2, tắt suy nghĩ của bản tóm tắt 1, chế độ analysis thiếu lang 2, phiên bản khoá cache tóm tắt 1, trần token bản tin quốc gia 1, tắt suy nghĩ của bản tin quốc gia 5 (mỗi file một callLlm)
+DU_KIEN = 31  # 22 chỗ cũ cộng 9 chỗ của news/v1/list-feed-digest.js (bản 4d48782c gói lại mã tóm tắt của news). 22 chỗ cũ: temperature: news 2 (callLlm, tóm tắt), chat-analyst 2, intelligence 1, market 1, brief-why-matters 1; trần token tóm tắt: news 1; ngôn ngữ: tóm tắt 1, bản tin quốc gia 1, khoá cache bản tin quốc gia 2, tắt suy nghĩ của bản tóm tắt 1, chế độ analysis thiếu lang 2, phiên bản khoá cache tóm tắt 1, trần token bản tin quốc gia 1, tắt suy nghĩ của bản tin quốc gia 5 (mỗi file một callLlm)
 HAM = (
     "\nfunction hplBoNhiet(b){if(b&&typeof b===\"object\"&&"
     "String(b.model||\"\").toLowerCase().startsWith(\"claude\")){"

@@ -16,10 +16,12 @@ DAU_HIEU = ("Tin tức Trực tiếp", "Bất ổn Quốc gia")
 
 
 def bien_the(text):
-    """Chuỗi JSON có thể nằm trong JS dưới hai dạng: "..." thường, hay bên trong JSON.parse('...') (gạch chéo nhân đôi)."""
+    """Chuỗi JSON có thể nằm trong JS dưới ba dạng: "..." thường, bên trong JSON.parse('...') (gạch chéo nhân đôi), hay literal
+    nháy đơn '...' (bộ nén dùng khi chuỗi có dấu ngoặc kép). Luôn trả đủ ba dạng để cặp chữ cũ, mới khớp theo vị trí."""
     thuong = json.dumps(text, ensure_ascii=False)
     trong_parse = thuong.replace("\\", "\\\\").replace("'", "\\'")
-    return [thuong] if trong_parse == thuong else [thuong, trong_parse]
+    nhay_don = "'" + thuong[1:-1].replace('\\"', '"').replace("'", "\\'") + "'"
+    return [thuong, trong_parse, nhay_don]
 
 
 def sua(noi_dung, cap):

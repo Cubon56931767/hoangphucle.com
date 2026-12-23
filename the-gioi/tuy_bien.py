@@ -128,7 +128,7 @@ window.fetch=function(a,b){
 # Lớp bản đồ không có dữ liệu trên bản tự chạy (nguồn cần khoá API hay dịch vụ trả phí mà trang chưa có; xem log seed-*.mjs:
 # CLOUDFLARE_API_TOKEN cho gián đoạn internet, CDSE_* cho hoạt động công nghiệp NO2, WINDY_API_KEY cho webcam; khí hậu, gây nhiễu
 # GPS, sự cố an ninh mạng và căn cứ quân sự nạp không được). Ẩn nút bật lớp để không có nút chết.
-LOP_AN = ("outages", "climate", "gpsJamming", "cyberIncidents", "no2Activity", "webcams", "bases")
+LOP_AN = ("outages", "climate", "gpsJamming", "cyberIncidents", "no2Activity", "webcams", "bases", "reservoirLevels")
 AN_DANG_NHAP = (".pro-banner,.pro-banner-slot,.mobile-panel-nav-chip-pro,.widget-pro-badge,.ai-widget-block-pro,"
                 ".mcp-panel-block,.layer-toggle-locked,.framework-settings-btn--locked,a[href*=\"/pro#\"],a[href$=\"/pro\"],"
                 "[data-panel=\"latest-brief\"],a[href*=\"worldmonitor.app\"],.site-footer-download-link,.mobile-menu-footer-links,"
@@ -138,6 +138,7 @@ AN_DANG_NHAP = (".pro-banner,.pro-banner-slot,.mobile-panel-nav-chip-pro,.widget
                 "html:not(.hpl-pro) .export-panel-container,"
                 "[data-panel=\"internet-disruptions\"],[data-panel=\"aaii-sentiment\"],[data-panel=\"cot-positioning\"],"
                 "[data-panel=\"consumer-prices\"],[data-panel=\"airline-intel\"],[data-panel=\"climate\"],"
+                "[data-panel=\"fuel-prices\"],[data-panel=\"reservoir-levels\"],.us-row[data-settings-nav=\"notifications\"],"
                 "#cdp-section-factors[data-load-state=\"unavailable\"],#cdp-section-activity[data-load-state=\"unavailable\"],"
                 "html.hpl-dn .auth-widget-mount,html.hpl-dn #mobileAuthFallback,html.hpl-dn #mobileAuthWidgetMount,html.hpl-dn .hpl-vao"
                 "{display:none!important}\n"
@@ -180,6 +181,12 @@ opacity:0;pointer-events:none;transition:opacity .2s}#hpl-bao.hien{opacity:1}"""
 DANG_NHAP = r"""(function(){try{
 var d=document.documentElement,m=document.cookie.match(/(?:^|;\s*)hpl_tg_dn=([ap])/);
 window.hplAnalyst=!!m;if(m){d.classList.add('hpl-dn');if(m[1]==='p')d.classList.add('hpl-pro')}
+/* Đăng nhập xong /hpl/nhan luôn về "/": mở lại đúng chỗ đang xem (biến thể, bảng quốc gia) lúc rời trang khi chưa đăng nhập. */
+try{var cu=JSON.parse(sessionStorage.getItem('hpl-ve')||'null');
+ if(cu&&m){sessionStorage.removeItem('hpl-ve');
+  if(location.pathname==='/'&&!location.search&&Date.now()-cu.t<6e5&&/^\?[\w%&=.,+:-]+$/.test(cu.u))location.replace('/'+cu.u)}
+ window.addEventListener('pagehide',function(){if(!/(?:^|;\s*)hpl_tg_dn=/.test(document.cookie)&&location.search)
+  sessionStorage.setItem('hpl-ve',JSON.stringify({u:location.search,t:Date.now()}))})}catch(x){}
 var vi=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('wm-locale-explicit')||'vi').indexOf('vi')===0;
 var EN={'co-ban':'Basic','ban':'Friend','than-thiet':'Close friend','chu':'Owner'},st=null,go=window.fetch&&window.fetch.bind(window);
 function bao(t){var b=document.getElementById('hpl-bao');if(!b){b=document.createElement('div');b.id='hpl-bao';b.setAttribute('role','status');document.body.appendChild(b)}
@@ -254,6 +261,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 # aaii-sentiment (aaii.com trả 403 cho IP của nhà mạng Việt Nam) và cot-positioning (CFTC publicreporting trả 403 như vậy).
 # consumer-prices (cần dịch vụ consumer-prices-core riêng, seeder đòi --force), airline-intel (cần khoá AviationStack, ICAO; tab Ô vận hành
 # chờ mãi) và climate (bất thường khí hậu: thiếu nền climate:zone-normals vì Open-Meteo trả 429; ô lại báo "không có bất thường").
+# fuel-prices (seeder loại cả lượt khi thiếu EIA_API_KEY nên ô chờ mãi; nhập khoá xong thì bỏ khỏi danh sách ẩn) và
+# reservoir-levels cùng lớp Mực nước (SlideRule của NASA trả 403). Tab Thông báo trong Cài đặt cần tài khoản Clerk của bản gốc.
 # Thẻ bản tin quốc gia hỏng vì thiếu khoá (xem nhap-khoa.sh): điểm 5 yếu tố (cần USDA_FAS_PSD_API_KEY cho trụ cột lương thực),
 # Hoạt động công nghiệp (CDSE_*), Lịch sử hằng ngày (cùng nguồn điểm phục hồi). Chỉ ẩn khi đang lỗi, có khoá rồi thì tự hiện lại.
 # Hai lời gọi ra ngoài của bản gốc mà trang này không có: (1) gói đo lượt xem của Vercel (/_vercel/insights/script.js, máy chủ trả
@@ -333,6 +342,38 @@ DICH_THEM = {
     "US Installed Capacity (EIA)": "Công suất lắp đặt tại Mỹ (EIA)",
     "Summary": "Tóm tắt", "Full brief": "Bản tin đầy đủ", "Overview": "Tổng quan", "All sections": "Tất cả mục",
     "Create story": "Tạo bài kể chuyện", "Read the full brief and sources ↗": "Đọc bản tin đầy đủ và nguồn ↗",
+    # Lời mời đăng nhập ở lần mở bản tin quốc gia thứ ba, và phần Tín hiệu theo quốc gia.
+    "Sign In": "Đăng nhập", "Sign in free": "Đăng nhập miễn phí", "Sign in free to save your watched countries.": "Đăng nhập miễn phí để lưu các nước đang theo dõi.",
+    "Source coverage unavailable. Source observations unavailable.": "Nguồn chưa phủ, chưa có quan sát.",
+    "Live AIS observations unavailable. Current source coverage excludes AIS.": "Chưa có dữ liệu AIS trực tiếp. Nguồn hiện tại không gồm AIS.",
+    "USNI fleet roster unavailable.": "Chưa có danh sách hạm đội của USNI.",
+    # Cài đặt
+    "Panel text size": "Cỡ chữ trong ô", "Sets panel text globally. A panel-specific value replaces this setting.":
+        "Cỡ chữ chung cho mọi ô. Ô nào đặt riêng thì dùng giá trị của ô đó.",
+    # Vĩ mô, độ rộng thị trường, tương quan, tồn kho dầu
+    "Macro indicators": "Chỉ báo vĩ mô", "Consumer price inflation (annual)": "Lạm phát giá tiêu dùng (theo năm)",
+    "Unemployment": "Thất nghiệp", "Economic output (billions)": "Sản lượng kinh tế (tỷ)", "Fed Funds Rate": "Lãi suất Fed",
+    "Stocks above 20-day moving average (%)": "Cổ phiếu trên trung bình 20 ngày (%)",
+    "Stocks above 50-day moving average (%)": "Cổ phiếu trên trung bình 50 ngày (%)",
+    "Stocks above 200-day moving average (%)": "Cổ phiếu trên trung bình 200 ngày (%)",
+    "Percentage of S&P 500 stocks trading above their 20, 50, and 200-day simple moving averages. A measure of market participation and internal strength.":
+        "Tỷ lệ cổ phiếu S&P 500 đang trên đường trung bình 20, 50 và 200 ngày. Đo độ lan toả và sức mạnh bên trong của thị trường.",
+    "Exploratory Pearson correlation between persisted GDELT topic volume and hourly market returns. The chart shows news volume and price on separate axes. Correlation and lead/lag do not establish causation.":
+        "Tương quan Pearson thăm dò giữa lượng tin theo chủ đề (GDELT) và lợi suất thị trường theo giờ. Biểu đồ vẽ lượng tin và giá trên hai trục riêng. Tương quan hay độ sớm muộn không chứng minh được nhân quả.",
+    "EU Gas Storage Fill": "Mức đầy kho khí EU",
+    # Biến thể Năng lượng
+    "All events": "Mọi sự kiện", "Ongoing only": "Chỉ việc đang diễn ra",
+    "Oil Leaving the Gulf (mb/d)": "Dầu rời Vịnh (triệu thùng/ngày)", "Through Strait": "Qua eo biển", "vs pre-war": "so trước chiến sự",
+    "Curated log of disruption events affecting oil & gas pipelines and storage facilities \u2014 sabotage, sanctions, maintenance, mechanical, weather, war, commercial. Each event ties back to a seeded asset; click a row to jump to the pipeline / storage panel with that event highlighted. See /docs/methodology/disruptions for the schema.":
+        "Nhật ký chọn lọc các sự cố ảnh hưởng đường ống và kho dầu khí: phá hoại, trừng phạt, bảo trì, hỏng hóc, thời tiết, chiến sự, thương mại. Bấm một dòng để mở đường ống hay kho liên quan.",
+    "Global fuel-shortage alert registry (petrol, diesel, jet, heating oil). Severity (confirmed / watch) is hand-curated against a documented evidence contract, with 7-day demotion and 14-day expiry applied by the daily seeder \u2014 see /docs/methodology/shortages for the methodology.":
+        "Sổ cảnh báo thiếu nhiên liệu toàn cầu (xăng, dầu diesel, nhiên liệu bay, dầu sưởi). Mức độ (đã xác nhận, đang theo dõi) được chọn lọc thủ công theo bằng chứng; sau 7 ngày thì hạ mức, sau 14 ngày thì hết hạn.",
+    "Consolidated executive view: Strait of Hormuz vessel status, EU gas storage fill, Brent crude price + 1-day change, active disruption count, data freshness, and a configurable crisis-day counter. Each tile renders independently; one source failing does not block the others.":
+        "Tổng quan nhanh: tàu qua eo Hormuz, mức đầy kho khí EU, giá dầu Brent và thay đổi 1 ngày, số gián đoạn đang diễn ra, độ mới của dữ liệu và số ngày khủng hoảng. Mỗi ô hiện độc lập, một nguồn lỗi không ảnh hưởng ô khác.",
+    "Curated registry of critical oil and gas pipelines. Public badge is derived from evidence (operator statements, sanction refs, commercial state, physical signals) \u2014 see /docs/methodology/pipelines for the classifier spec.":
+        "Danh mục chọn lọc các đường ống dầu khí quan trọng. Nhãn trạng thái suy ra từ bằng chứng: công bố của đơn vị vận hành, trừng phạt, tình trạng thương mại, tín hiệu thực địa.",
+    "Curated registry of strategic storage assets \u2014 underground gas storage, strategic petroleum reserves, LNG terminals, crude tank farms. Public badge is derived from evidence (operator statements, sanction refs, commercial state, physical signals) \u2014 see /docs/methodology/storage for the classifier spec.":
+        "Danh mục chọn lọc các kho chiến lược: kho khí ngầm, dự trữ dầu chiến lược, cảng LNG, bồn chứa dầu thô. Nhãn trạng thái suy ra từ bằng chứng: công bố của đơn vị vận hành, trừng phạt, tình trạng thương mại, tín hiệu thực địa.",
 }
 # Tên ô (bảng) viết thẳng trong mã gốc (tiêu đề đặt trong từng lớp Panel, hay tên cấu hình biến thể không có khoá trong gói
 # tiếng Việt): bản gốc hiện nguyên tiếng Anh. Khoá là chữ gốc, so trọn chuỗi như DICH_THEM. Chữ có sẵn bản dịch ở gói tiếng
@@ -530,6 +571,9 @@ MAU_DICH = [
      ". Mọi nhóm đã cấu hình đều được phủ; $1 nguồn cấp chưa hoàn tất."],
     [r"^Updated (.+)$", "Cập nhật $1"],
     [r"^Read all (\d+) headlines \u2197$", "Đọc cả $1 tin \u2197"],
+    [r"^Critical headlines in scope: (\d+)$", "Tin nghiêm trọng liên quan: $1"],
+    [r"^(\d+) events \u00b7 (\d+) ongoing$", "$1 sự kiện \u00b7 $2 đang diễn ra"],
+    [r"^No confirmed shortages as of (\S+)$", "Tính đến $1 chưa có vụ thiếu nhiên liệu nào được xác nhận"],
     [r"^Mission: (.+)$", "Góc nhìn: $1"],
     [r"^Mission preset applied: (.+)$", "Đã áp dụng góc nhìn: $1"],
 ]

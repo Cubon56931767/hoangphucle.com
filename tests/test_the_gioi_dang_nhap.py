@@ -189,6 +189,19 @@ class DangNhapTest(TheGioiCoSo):
         self.assertFalse(self.goi("/hpl/toi").get_json()["dang_nhap"])
 
 
+class PhienHetTest(TheGioiCoSo):
+    def test_phien_het_han_hay_bi_thu_hoi_thi_chua_dang_nhap_va_xoa_cookie(self):
+        for i, lenh in enumerate(("UPDATE the_gioi_phien SET het_han = 0", "DELETE FROM the_gioi_phien")):
+            self.dang_nhap("than-thiet", ten=f"nguoi{i}")
+            self.assertTrue(self.goi("/hpl/toi").get_json()["dang_nhap"])
+            run_sql(lenh)
+            r = self.goi("/hpl/toi")
+            self.assertEqual(r.get_json(), {"dang_nhap": False})
+            xoa = [c for c in r.headers.getlist("Set-Cookie") if c.startswith(("hpl_tg=;", "hpl_tg_dn=;"))]
+            self.assertEqual(len(xoa), 2, lenh)  # xoá cookie dấu nên nút Đăng nhập hiện lại
+            self.assertEqual(self.goi("/api/market/v1/analyze-stock?symbol=AAPL").status_code, 401)
+
+
 class QuyenTest(TheGioiCoSo):
     def test_khong_cookie_thi_401(self):
         for path, method in (("/api/chat-analyst", "POST"), ("/api/market/v1/analyze-stock", "GET")):
