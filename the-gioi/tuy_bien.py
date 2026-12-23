@@ -126,8 +126,8 @@ window.fetch=function(a,b){
 # DANG_NHAP); cửa sổ hỏi đáp (.analyst-floating-*) thì ẩn vì chưa đăng nhập không hỏi được. Ẩn khi chưa ở hạng Pro (lớp hpl-pro): nút
 # xuất dữ liệu. Đã đăng nhập thì nút Sign in gốc nhường chỗ cho ô tài khoản #hpl-tk (tên, hạng, lượt còn lại, Đăng xuất).
 # Bảng còn khoá vẫn hiện, nút "Đăng nhập để mở khoá" của chúng dẫn tới /hpl/dang-nhap.
-# .panel-summarize-btn (nút \u2728 "Tóm tắt bảng này") ẩn: bản gốc gọi /api/news/v1/summarize-article cần khoá Pro của họ (401) và
-# đường này chưa đi qua Flask, nên bấm chỉ ra "Không tạo được bản tóm tắt".
+# Nút \u2728 "Tóm tắt bảng này" (.panel-summarize-btn) để hiện: hạng Pro bấm thì lời gọi đi qua Flask (xem DANG_NHAP), khách thì
+# dẫn tới đăng nhập, hạng thấp hơn thì báo cần hạng Thân thiết.
 # Lớp ais, liveTankers cần AISSTREAM_API_KEY; ucdpEvents cần UCDP_ACCESS_TOKEN; canadaRoads nạp không được dữ liệu.
 # Lớp bản đồ không có dữ liệu trên bản tự chạy (nguồn cần khoá API hay dịch vụ trả phí mà trang chưa có; xem log seed-*.mjs:
 # CLOUDFLARE_API_TOKEN cho gián đoạn internet, CDSE_* cho hoạt động công nghiệp NO2, WINDY_API_KEY cho webcam; khí hậu, gây nhiễu
@@ -142,7 +142,7 @@ AN_DANG_NHAP = (".pro-banner,.pro-banner-slot,.mobile-panel-nav-chip-pro,.widget
                 "html:not(.hpl-pro) .export-panel-container,"
                 "[data-panel=\"internet-disruptions\"],[data-panel=\"aaii-sentiment\"],[data-panel=\"cot-positioning\"],"
                 "[data-panel=\"consumer-prices\"],[data-panel=\"airline-intel\"],[data-panel=\"climate\"],"
-                "[data-panel=\"fuel-prices\"],[data-panel=\"reservoir-levels\"],.us-row[data-settings-nav=\"notifications\"],.panel-summarize-btn,"
+                "[data-panel=\"fuel-prices\"],[data-panel=\"reservoir-levels\"],.us-row[data-settings-nav=\"notifications\"],"
                 "#cdp-section-factors[data-load-state=\"unavailable\"],#cdp-section-activity[data-load-state=\"unavailable\"],"
                 "html.hpl-dn .auth-widget-mount,html.hpl-dn #mobileAuthFallback,html.hpl-dn #mobileAuthWidgetMount,html.hpl-dn .hpl-vao"
                 "{display:none!important}\n"
@@ -201,11 +201,22 @@ document.addEventListener('click',function(e){var tk=document.getElementById('hp
  if(td){e.preventDefault();e.stopImmediatePropagation();bam(td);return}
  var wa=!window.hplAnalyst&&e.target&&e.target.closest&&e.target.closest('.analyst-hud-dock,.analyst-mobile-strip');
  if(wa&&!e.target.closest('.analyst-hud-tuck')){e.preventDefault();e.stopImmediatePropagation();location.href='/hpl/dang-nhap';return}
+ var tt=e.target&&e.target.closest&&e.target.closest('.panel-summarize-btn');
+ if(tt){if(d.classList.contains('hpl-pro')){nutTT=Date.now();return}
+  e.preventDefault();e.stopImmediatePropagation();
+  if(window.hplAnalyst)bao(vi?'Tóm tắt bằng AI dành cho hạng Thân thiết trở lên.':'AI summaries need the Close friend tier or higher.');
+  else location.href='/hpl/dang-nhap';return}
  var t=e.target&&e.target.closest&&e.target.closest('.auth-signin-btn,#mobileAuthFallback,.panel-locked-cta,.tab-cap-notice-cta');
  if(!t)return;e.preventDefault();e.stopImmediatePropagation();
  if((t.classList.contains('panel-locked-cta')||t.classList.contains('tab-cap-notice-cta'))&&window.hplAnalyst){bao(vi?'Bảng này dành cho hạng Thân thiết trở lên.':'This panel needs the Close friend tier or higher.');return}
  location.href='/hpl/dang-nhap'},true);
-if(go)window.fetch=function(a,b){var u=typeof a==='string'?a:(a&&a.url)||String(a||''),p=go(a,b);
+/* Chỉ lời gọi tóm tắt ngay sau khi bấm nút mới gắn X-HPL-Tom-Tat (Flask mới tính lượt và gọi mô hình). */
+var nutTT=0;
+if(go)window.fetch=function(a,b){var u=typeof a==='string'?a:(a&&a.url)||String(a||'');
+ if(nutTT&&/\/api\/news\/v1\/summarize-article(\?|$)/.test(u)&&Date.now()-nutTT<8000&&/"mode":"(brief|analysis)"/.test(String(b&&b.body))){
+  nutTT=0;var h=new Headers(b.headers||{});h.set('X-HPL-Tom-Tat','1');
+  return go(a,Object.assign({},b,{headers:h})).then(function(r){if(r&&!r.ok)r.clone().json().then(function(j){if(j&&j.loi)bao(vi?j.loi:'Summary unavailable ('+r.status+').')}).catch(function(){});return r})}
+ var p=go(a,b);
  if(u.indexOf('/api/chat-analyst')<0)return p;
  return p.then(function(r){if(r&&(r.status===429||r.status===401||r.status===503))r.clone().json().then(function(j){if(j&&j.loi)bao(vi?j.loi:(r.status===429?'Daily WM Analyst limit reached.':'Please sign in again.'))}).catch(function(){});return r})};
 var GC={'email':['Bản tin tuần gửi qua email','Weekly brief sent by email'],'telegram':['Bản tin tuần gửi qua Telegram','Weekly brief sent by Telegram'],
@@ -360,6 +371,19 @@ DICH_THEM = {
     "Built-in catalog": "Danh mục có sẵn", "US Markets": "Thị trường Mỹ", "India": "Ấn Độ", "GCC / Middle East": "Vùng Vịnh / Trung Đông",
     "Americas (ex-US)": "Châu Mỹ (trừ Mỹ)", "Search built-in market catalog": "Tìm trong danh mục có sẵn",
     "Stock Index": "Chỉ số chứng khoán", "Weekly Momentum": "Đà trong tuần", "Market Service": "Dịch vụ thị trường",
+    "observed": "có quan sát", "partial": "một phần", "imputed": "ước tính", "no data": "không có dữ liệu",
+    "Fresh (within 1.5x cadence)": "Mới (trong 1,5 lần chu kỳ)", "Aging (1.5 to 3x cadence)": "Đang cũ (1,5 đến 3 lần chu kỳ)",
+    "Stale (beyond 3x cadence)": "Đã cũ (quá 3 lần chu kỳ)",
+    "Stable absence: country is not in source because the phenomenon is not happening": "Vắng ổn định: quốc gia không có trong nguồn vì hiện tượng không xảy ra",
+    "Unmonitored: source is curated and absence is ambiguous": "Không theo dõi: nguồn chọn lọc nên việc vắng mặt chưa nói lên điều gì",
+    "Composite resilience score from 21 active dimensions across 6 domains (economic, infrastructure, energy, social & governance, health & food, recovery). The current methodology groups scores into 3 pillars (structural readiness, live shock exposure, recovery capacity); pillar detail appears when the data response includes it. Weights sum to 1.00; recovery carries the largest single-domain weight (0.25).":
+        "Điểm phục hồi tổng hợp từ 21 chiều thuộc 6 lĩnh vực (kinh tế, hạ tầng, năng lượng, xã hội và quản trị, y tế và lương thực, phục hồi). Cách tính hiện tại gom thành 3 trụ cột (sẵn sàng về cơ cấu, phơi nhiễm cú sốc, khả năng phục hồi); chi tiết trụ cột hiện khi dữ liệu có. Tổng trọng số là 1,00; phục hồi nặng nhất (0,25).",
+    "Per-dimension data coverage. Hover a cell for the coverage percentage and observation provenance.":
+        "Độ phủ dữ liệu theo từng chiều. Rê chuột vào ô để xem phần trăm phủ và nguồn gốc quan sát.",
+    "Article severity: how serious the event is. Independent of source tier.": "Mức nghiêm trọng của bài: sự việc nặng tới đâu. Không phụ thuộc hạng nguồn.",
+    "Provenance not yet reviewed \u2014 do not treat as independent journalism": "Chưa duyệt nguồn gốc, đừng coi là báo chí độc lập",
+    "Move map to the right side": "Đưa bản đồ sang bên phải", "Move map to the left side": "Đưa bản đồ sang bên trái",
+    "Fullscreen": "Toàn màn hình", "Exit fullscreen": "Thoát toàn màn hình",
     "Panel text size": "Cỡ chữ trong ô", "Sets panel text globally. A panel-specific value replaces this setting.":
         "Cỡ chữ chung cho mọi ô. Ô nào đặt riêng thì dùng giá trị của ô đó.",
     # Vĩ mô, độ rộng thị trường, tương quan, tồn kho dầu
@@ -808,6 +832,14 @@ MAU_DICH = [
     [r"^(\d+/100) \(low\)$", "$1 (thấp)"], [r"^(\d+/100) \(high\)$", "$1 (cao)"], [r"^(\d+/100) \(elevated\)$", "$1 (tăng cao)"],
     [r"^IMF WEO \u00b7 Year (\d+) \u00b7 IMF published (\S+)$", "IMF WEO \u00b7 Năm $1 \u00b7 IMF công bố $2"],
     [r"^Source: (IEA \u00b7 \S+)$", "Nguồn: $1"],
+    [r"^Reported level: high$", "Mức được báo: cao"], [r"^Reported level: medium$", "Mức được báo: trung bình"],
+    [r"^Reported level: low$", "Mức được báo: thấp"], [r"^Reported level: critical$", "Mức được báo: nghiêm trọng"],
+    [r"^(\d+) near \u00b7 (\d+) inside borders$", "$1 ở gần \u00b7 $2 trong biên giới"],
+    [r"^Source type not yet reviewed\. Source tier (\d); independent of article severity\.$", "Chưa duyệt loại nguồn. Nguồn hạng $1, không phụ thuộc mức nghiêm trọng của bài."],
+    [r"^Major news outlet\. Source tier (\d); independent of article severity\.$", "Báo lớn. Nguồn hạng $1, không phụ thuộc mức nghiêm trọng của bài."],
+    [r"^Market / financial outlet\. Source tier (\d); independent of article severity\.$", "Báo tài chính, thị trường. Nguồn hạng $1, không phụ thuộc mức nghiêm trọng của bài."],
+    [r"^Specialist / intel outlet\. Source tier (\d); independent of article severity\.$", "Trang chuyên ngành, tình báo. Nguồn hạng $1, không phụ thuộc mức nghiêm trọng của bài."],
+    [r"^(.+): no data$", "$1: không có dữ liệu"],
     [r"^Mission: (.+)$", "Góc nhìn: $1"],
     [r"^Mission preset applied: (.+)$", "Đã áp dụng góc nhìn: $1"],
 ]
@@ -818,6 +850,8 @@ if(!vi||!window.MutationObserver)return;var D=__D__,M=__M__,cho=[],hen=0,AT=['ti
 M=M.map(function(x){return[new RegExp(x[0]),x[1]]});
 var TT=[[/^(\d+) sections ready$/,'$1 mục sẵn sàng'],[/^(\d+) loading$/,'$1 đang tải'],[/^(\d+) unavailable$/,'$1 chưa có dữ liệu'],[/^(\d+) Pro$/,'$1 cần Pro']];
 function dich(k){var v=Object.prototype.hasOwnProperty.call(D,k)?D[k]:'';if(v)return v;
+ var c=/^(.+?): (\d+)% coverage, (.+)$/.exec(k);
+ if(c)return (D[c[1]]||c[1])+': phủ '+c[2]+'%, '+c[3].split(' | ').map(function(p){return D[p]||p}).join(' | ');
  if(/^\d+ sections ready/.test(k)){return k.split(' \u00b7 ').map(function(p){for(var i=0;i<TT.length;i++)if(TT[i][0].test(p))return p.replace(TT[i][0],TT[i][1]);return p}).join(' \u00b7 ')}var m=/^Data from (\d{4})$/.exec(k);if(m)return 'Số liệu năm '+m[1];
  for(var i=0;i<M.length;i++){m=M[i][0].exec(k);if(m){v=M[i][1].replace(/\$(\d)/g,function(a,j){return D[m[j]]||m[j]});return v}}}
 function at(e){if(!e.getAttribute)return;AT.forEach(function(a){var k=e.getAttribute(a);if(k){var v=dich(k.trim());if(v&&v!==k)e.setAttribute(a,v)}})}

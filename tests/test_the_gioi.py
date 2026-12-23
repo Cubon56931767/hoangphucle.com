@@ -691,6 +691,31 @@ console.log(JSON.stringify([thu('analyst-hud-dock'),thu('analyst-mobile-strip'),
 window.hplAnalyst=true;console.log(JSON.stringify(thu('analyst-hud-dock')));""")
         self.assertEqual(json.loads(ra), ["/", False])
 
+    TOM_TAT = r"""
+const nut=new El('BUTTON');nut.classList.add('panel-summarize-btn');let chan=false;
+const bamTT=()=>listeners.click({target:nut,preventDefault(){},stopImmediatePropagation(){chan=true}});
+const goiTT=(mode,u='/api/news/v1/summarize-article')=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode})});
+const dau=()=>calls.filter(c=>c[0].includes('summarize')).map(c=>c[2].get?c[2].get('x-hpl-tom-tat'):null);
+"""
+
+    def test_nut_tom_tat_khach_thi_toi_dang_nhap(self):
+        ra = self.chay("", {"dang_nhap": False}, self.TOM_TAT + r"""
+bamTT();console.log(JSON.stringify([location.href,chan]));""")
+        self.assertEqual(json.loads(ra), ["/hpl/dang-nhap", True])
+
+    def test_nut_tom_tat_hang_thap_thi_bao(self):
+        ra = self.chay("hpl_tg_dn=a", {"dang_nhap": False}, self.TOM_TAT + r"""
+window.hplAnalyst=true;bamTT();console.log(JSON.stringify([location.href,chan,document.getElementById('hpl-bao').textContent]));""")
+        d = json.loads(ra)
+        self.assertEqual(d[:2], ["/", True])
+        self.assertIn("Thân thiết", d[2])
+
+    def test_chi_loi_goi_sau_khi_bam_nut_mang_dau(self):
+        ra = self.chay("hpl_tg_dn=p", {"dang_nhap": False}, self.TOM_TAT + r"""
+(async()=>{await goiTT('brief');bamTT();await goiTT('article');await goiTT('brief','/api/news/v1/summarize-article-cache?k=1');
+await goiTT('brief');await goiTT('brief');console.log(JSON.stringify([chan,dau()]))})();""")
+        self.assertEqual(json.loads(ra), [False, [None, None, None, "1", None]])
+
     def test_chua_dang_nhap_nut_sign_in_dan_toi_hpl(self):
         ra = self.chay("", {"dang_nhap": False}, r"""
 const b=new El('BUTTON');b.classList.add('auth-signin-btn');let chan=false;
@@ -912,7 +937,7 @@ console.log(JSON.stringify({ra,goi}));"""
         self.assertIn('.layer-toggle[data-layer="reservoirLevels"]', an)
         for lop in ("ais", "liveTankers", "ucdpEvents", "canadaRoads"):
             self.assertIn(f'.layer-toggle[data-layer="{lop}"]', an)
-        self.assertIn(".panel-summarize-btn", an)
+        self.assertNotIn(".panel-summarize-btn", an)  # nút tóm tắt hiện, xem test ở DangNhapClientTest
         for the in ("factors", "activity"):  # chỉ ẩn khi đang lỗi (unavailable)
             self.assertIn(f'#cdp-section-{the}[data-load-state="unavailable"]', an)
         self.assertIn("#cdp-section-history:has(.cdp-action-btn)", an)
@@ -935,6 +960,10 @@ console.log(JSON.stringify({ra,goi}));"""
 
 
 class DichThemTest(unittest.TestCase):
+    def test_chu_thich_do_phu(self):
+        ra = self.chay("", ["Macro: 95% coverage, observed | Fresh (within 1.5x cadence)", "Fuel: no data"])
+        self.assertEqual(ra, ["Vĩ mô: phủ 95%, có quan sát | Mới (trong 1,5 lần chu kỳ)", "Nhiên liệu: không có dữ liệu"])
+
     def test_dong_co_so_va_loi_moi_dang_nhap(self):
         ra = self.chay("", ["Sign in free", "52 events \u00b7 32 ongoing", "\U0001F6A8 Critical headlines in scope: 2"])
         self.assertEqual(ra, ["Đăng nhập miễn phí", "52 sự kiện \u00b7 32 đang diễn ra", "\U0001F6A8 Tin nghiêm trọng liên quan: 2"])

@@ -26,6 +26,7 @@ http://127.0.0.1:3000).
 import hashlib
 import hmac
 import http.client
+import json
 import os
 import re
 import secrets
@@ -77,7 +78,7 @@ API_PRO = {
                      "get-sector-dependency", "get-mineral-production", "get-country-vulnerabilities",
                      "get-chokepoint-dependencies", "list-vulnerability-rankings"),
     "economic": ("list-global-tenders",),
-    "news": ("list-media-perspective", "list-news-pool", "search-headline-archive", "list-sent-alerts"),
+    "news": ("list-media-perspective", "list-news-pool", "search-headline-archive", "list-sent-alerts", "summarize-article"),
     "trade": ("list-comtrade-flows", "get-tariff-trends", "get-bilateral-tariff", "get-monthly-sitc-trade",
               "get-us-import-duty"),
     "scenario": ("run-scenario", "get-scenario-status"),
@@ -87,14 +88,20 @@ API_PRO = {
 }
 DUONG_PRO = frozenset(f"/api/{nhom}/v1/{ten}" for nhom, cac in API_PRO.items() for ten in cac)
 # Trong API_PRO, những API tốn lượt gọi mô hình AI (kiểm trong mã bản gốc: callLlm ở analyze-stock, classify-event,
-# deduct-situation; run-scenario và trigger-simulation xếp việc cho worker chạy mô phỏng bằng AI). Mỗi lượt tính 1.
+# deduct-situation, summarize-article; run-scenario và trigger-simulation xếp việc cho worker chạy mô phỏng bằng AI). Mỗi lượt tính 1.
 DUONG_PRO_AI = frozenset(f"/api/{n}/v1/{t}" for n, t in (
     ("market", "analyze-stock"), ("intelligence", "classify-event"), ("intelligence", "deduct-situation"),
-    ("intelligence", "get-country-intel-brief"), ("scenario", "run-scenario"), ("forecast", "trigger-simulation")))
+    ("intelligence", "get-country-intel-brief"), ("scenario", "run-scenario"), ("forecast", "trigger-simulation"),
+    ("news", "summarize-article")))
 assert DUONG_PRO_AI <= DUONG_PRO
 # Ô "Bản tin tình báo" của bảng quốc gia (CountryDeepDivePanel). Khách chưa đăng nhập vẫn được chuyển tiếp không kèm khoá
 # như trước (bản gốc trả 401 "API key required", client hiện nút đăng nhập, nút đó dẫn tới /hpl/dang-nhap).
 DUONG_BAN_TIN = "/api/intelligence/v1/get-country-intel-brief"
+# Nút \u2728 "Tóm tắt bảng này". Nhiều nơi khác trong bảng tin cũng tự gọi đường này (tóm tắt từng thẻ tin, bản tin thị trường hằng
+# ngày), nên chỉ lời gọi do người bấm nút (tuy_bien.py gắn header DAU_NUT) mới đi tới mô hình và tính lượt; lời gọi khác của hạng Pro
+# được trả "bỏ qua" (client coi như không có nhà cung cấp, như trước đây), không tốn lượt, không tốn tiền.
+DUONG_TOM_TAT = "/api/news/v1/summarize-article"
+DAU_NUT = "X-HPL-Tom-Tat"
 # Header của trình duyệt được chuyển tiếp. Cookie (cả hpl_tg) và Authorization không bao giờ đi tiếp.
 HEADER_DI = ("Content-Type", "Accept", "Accept-Language", "User-Agent")
 HEADER_VE = ("Content-Type", "Cache-Control", "Retry-After", "X-Billing-Verification", "Content-Language")
@@ -395,8 +402,27 @@ def _loi(status, ma, loi, **them):
     return response
 
 
-def chuyen_tiep(nguoi_id=None, cot="so", kem_khoa=True):
-    """Gửi yêu cầu tới bảng tin kèm khoá vận hành (trừ khi kem_khoa là False), trả luồng trả lời ra từng đoạn (giữ SSE)."""
+def _than_tom_tat():
+    """Thân yêu cầu tóm tắt đã đổi nhà cung cấp, hay None nếu không phải tóm tắt nhiều tin. Client bản gốc chỉ gửi ollama,
+    openrouter; bản tự chạy chỉ có đường LLM "generic" (Claude, xem the-gioi/va_llm.py)."""
+    du_lieu = request.get_json(force=True, silent=True)
+    if not isinstance(du_lieu, dict) or du_lieu.get("mode", "brief") not in ("brief", "analysis") or not du_lieu.get("headlines"):
+        return None
+    du_lieu["provider"] = "generic"
+    return json.dumps(du_lieu).encode()
+
+
+def _co_tom_tat(than):
+    """Bản gốc báo lỗi mô hình bằng HTTP 200 với summary rỗng: không có chữ thì không tính lượt."""
+    try:
+        return bool(json.loads(than).get("summary"))
+    except (ValueError, AttributeError):
+        return False
+
+
+def chuyen_tiep(nguoi_id=None, cot="so", kem_khoa=True, than=None, dung_duoc=None):
+    """Gửi yêu cầu tới bảng tin kèm khoá vận hành (trừ khi kem_khoa là False), trả luồng trả lời ra từng đoạn (giữ SSE).
+    than thay cho thân của trình duyệt. dung_duoc(nội dung) có thì đọc trọn câu trả lời và trả lại lượt nếu nó trả False."""
     khoa = os.environ.get("THE_GIOI_KHOA_VAN_HANH", "").strip() if kem_khoa else ""
     if kem_khoa and not khoa:
         if nguoi_id:
@@ -409,7 +435,8 @@ def chuyen_tiep(nguoi_id=None, cot="so", kem_khoa=True):
     })
     if khoa:
         header["X-WorldMonitor-Key"] = khoa
-    than = request.get_data() if request.method == "POST" else None
+    if than is None and request.method == "POST":
+        than = request.get_data()
     duong = request.full_path if request.query_string else request.path
     try:
         ket_noi = http.client.HTTPConnection(goc.hostname, goc.port or 80, timeout=120)
@@ -419,7 +446,18 @@ def chuyen_tiep(nguoi_id=None, cot="so", kem_khoa=True):
         if nguoi_id:
             tra_luot(nguoi_id, cot)
         return _loi(502, "UPSTREAM", "Bảng tin đang bận. Thử lại sau ít phút.")
-    if nguoi_id and tra.status >= 400:
+    if dung_duoc:
+        try:
+            noi_dung = tra.read()
+        except (OSError, http.client.HTTPException):
+            if nguoi_id:
+                tra_luot(nguoi_id, cot)
+            return _loi(502, "UPSTREAM", "Bảng tin đang bận. Thử lại sau ít phút.")
+        finally:
+            ket_noi.close()
+        if nguoi_id and (tra.status >= 400 or not dung_duoc(noi_dung)):
+            tra_luot(nguoi_id, cot)
+    elif nguoi_id and tra.status >= 400:
         tra_luot(nguoi_id, cot)  # Lỗi thì không tính lượt.
 
     def tung_doan():
@@ -432,7 +470,7 @@ def chuyen_tiep(nguoi_id=None, cot="so", kem_khoa=True):
         finally:
             ket_noi.close()
 
-    response = Response(tung_doan(), status=tra.status)
+    response = Response(noi_dung if dung_duoc else tung_doan(), status=tra.status)
     for k in HEADER_VE:
         v = tra.getheader(k)
         if v:
@@ -460,12 +498,21 @@ def api_pro():
         return chuyen_tiep(nguoi["id"])
     if hang not in HANG_PRO:
         return _loi(403, "Pro subscription required", "Tính năng này dành cho hạng Thân thiết trở lên.")
+    them = {}
+    if request.path == DUONG_TOM_TAT:
+        if request.method != "POST":
+            return _loi(405, "METHOD", "Không hỗ trợ.")
+        than = _than_tom_tat() if request.headers.get(DAU_NUT) else None
+        if than is None:
+            return _json({"summary": "", "model": "", "provider": "", "tokens": 0, "fallback": True, "error": "",
+                          "errorType": "", "status": "SUMMARIZE_STATUS_SKIPPED", "statusDetail": ""})
+        them = {"than": than, "dung_duoc": _co_tom_tat}
     if request.path in DUONG_PRO_AI:
         if not lay_luot(nguoi["id"], hang, "pro"):
-            return _loi(429, "QUOTA", f"Bạn đã dùng hết {HAN_MUC_PRO[hang]} lượt phân tích AI (cổ phiếu, kịch bản, suy luận "
-                                      "tình huống) hôm nay. Lượt mới mở lại lúc 0 giờ (giờ Việt Nam).",
+            return _loi(429, "QUOTA", f"Bạn đã dùng hết {HAN_MUC_PRO[hang]} lượt phân tích AI (tóm tắt bảng, cổ phiếu, kịch bản, suy "
+                                      "luận tình huống) hôm nay. Lượt mới mở lại lúc 0 giờ (giờ Việt Nam).",
                         **{"Retry-After": str(_giay_toi_mai())})
-        return chuyen_tiep(nguoi["id"], "pro")
+        return chuyen_tiep(nguoi["id"], "pro", **them)
     return chuyen_tiep()
 
 

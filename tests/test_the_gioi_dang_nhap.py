@@ -19,6 +19,7 @@ class WmGia(http.server.BaseHTTPRequestHandler):
     """Bảng tin giả: ghi lại yêu cầu nhận được, trả SSE cho chat-analyst, JSON cho đường khác."""
     nhan = []
     ma_tra = 200
+    than_tra = b'{"ok": true}'
     cho = 0.4  # Giây nghỉ giữa các đoạn khi đường có cham=1.
 
     def _tra(self):
@@ -39,7 +40,7 @@ class WmGia(http.server.BaseHTTPRequestHandler):
         self.send_response(WmGia.ma_tra)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        self.wfile.write(b'{"ok": true}')
+        self.wfile.write(WmGia.than_tra)
 
     do_GET = do_POST = _tra
 
@@ -62,7 +63,7 @@ class TheGioiCoSo(SiteTestCase):
         super().setUp()
         for bang in ("latex_nguoi", "latex_phien", "ma_nhan", "the_gioi_phien", "the_gioi_ve", "the_gioi_luot"):
             run_sql(f"DELETE FROM {bang}")
-        WmGia.nhan, WmGia.ma_tra = [], 200
+        WmGia.nhan, WmGia.ma_tra, WmGia.than_tra = [], 200, b'{"ok": true}'
         self.env = mock.patch.dict(os.environ, {"THE_GIOI_KHOA_VAN_HANH": KHOA,
                                                 "THE_GIOI_WM_GOC": f"http://127.0.0.1:{self.may.server_port}"})
         self.env.start()
@@ -318,13 +319,15 @@ class QuyenTest(TheGioiCoSo):
         self.assertEqual(tg.DUONG_PRO_AI, {"/api/market/v1/analyze-stock", "/api/intelligence/v1/classify-event",
                                            "/api/intelligence/v1/deduct-situation", "/api/scenario/v1/run-scenario",
                                            "/api/intelligence/v1/get-country-intel-brief",
-                                           "/api/forecast/v1/trigger-simulation"})
+                                           "/api/forecast/v1/trigger-simulation", "/api/news/v1/summarize-article"})
+        WmGia.than_tra = b'{"summary": "xong"}'
         for i, path in enumerate(sorted(tg.DUONG_PRO_AI), 1):
-            self.assertEqual(self.goi(path, "POST", json={}).status_code, 200, path)
+            r = self.goi(path, "POST", json={"headlines": ["a"]}, headers={"X-HPL-Tom-Tat": "1"})
+            self.assertEqual(r.status_code, 200, path)
             self.assertEqual(con(), 50 - i, path)
         self.goi("/api/scenario/v1/get-scenario-status?jobId=1")
         self.goi("/api/market/v1/get-stock-analysis-history?symbol=AAPL")
-        self.assertEqual(con(), 44)
+        self.assertEqual(con(), 43)
 
     def test_chu_khong_gioi_han_api_ai(self):
         self.dang_nhap("chu")
@@ -357,6 +360,75 @@ class QuyenTest(TheGioiCoSo):
             self.assertEqual(self.goi("/api/market/v1/analyze-stock").status_code, 503)
             self.assertEqual(self.goi("/api/chat-analyst", "POST", json={"query": "x"}).status_code, 503)
         self.assertEqual(self.goi("/hpl/toi").get_json()["con_luot"], 50)
+
+
+class TomTatTest(TheGioiCoSo):
+    """Nút Tóm tắt bảng này: /api/news/v1/summarize-article qua Flask."""
+    DUONG = "/api/news/v1/summarize-article"
+    THAN = {"provider": "ollama", "mode": "brief", "headlines": ["Tin một", "Tin hai"], "lang": "vi"}
+
+    def bam(self, than=None, **headers):
+        return self.goi(self.DUONG, "POST", json=self.THAN if than is None else than,
+                        headers={"X-HPL-Tom-Tat": "1", **headers})
+
+    def con(self):
+        return self.goi("/hpl/toi").get_json()["con_luot_pro"]
+
+    def test_khach_401_hang_thap_403(self):
+        self.assertEqual(self.bam().status_code, 401)
+        for i, muc in enumerate(("co-ban", "ban")):
+            self.tg = site.app.test_client()
+            self.dang_nhap(muc, ten=f"nguoi{i}")
+            self.assertEqual(self.bam().status_code, 403, muc)
+        self.assertEqual(WmGia.nhan, [])
+
+    def test_than_thiet_tru_mot_luot_doi_sang_generic_kem_khoa(self):
+        self.dang_nhap("than-thiet")
+        WmGia.than_tra = b'{"summary": "Hai cau.", "fallback": false}'
+        r = self.bam()
+        self.assertEqual((r.status_code, r.get_json()["summary"]), (200, "Hai cau."))
+        gui = WmGia.nhan[-1]
+        self.assertEqual(json.loads(gui["body"]), {**self.THAN, "provider": "generic"})
+        self.assertEqual(gui["headers"].get("X-WorldMonitor-Key"), KHOA)
+        self.assertNotIn("X-Hpl-Tom-Tat", gui["headers"])
+        self.assertEqual(int(gui["headers"]["Content-Length"]), len(gui["body"]))
+        self.assertEqual(self.con(), 49)
+
+    def test_het_50_luot_thi_429_con_chu_khong_gioi_han(self):
+        self.dang_nhap("than-thiet")
+        WmGia.than_tra = b'{"summary": "x"}'
+        self.bam()
+        run_sql("UPDATE the_gioi_luot SET pro = 50")
+        r = self.bam()
+        self.assertEqual(r.status_code, 429)
+        self.assertIn("tóm tắt bảng", r.get_json()["loi"])
+        self.assertEqual(len(WmGia.nhan), 1)
+        for i, muc in enumerate(("chu", "khong-gioi-han")):
+            self.tg = site.app.test_client()
+            self.dang_nhap(muc, ten=f"chu{i}")
+            self.assertEqual(self.bam().status_code, 200, muc)
+            self.assertIsNone(self.con())
+
+    def test_loi_phia_sau_thi_tra_luot(self):
+        self.dang_nhap("than-thiet")
+        for ma, than in ((500, b"{}"), (200, b'{"summary": "", "fallback": true}'), (200, b"khong phai json"), (200, b"[]")):
+            WmGia.ma_tra, WmGia.than_tra = ma, than
+            self.assertEqual(self.bam().status_code, ma)
+            self.assertEqual(self.con(), 50, than)
+        with mock.patch.dict(os.environ, {"THE_GIOI_WM_GOC": "http://127.0.0.1:1"}):
+            self.assertEqual(self.bam().status_code, 502)
+        with mock.patch.dict(os.environ, {"THE_GIOI_KHOA_VAN_HANH": ""}):
+            self.assertEqual(self.bam().status_code, 503)
+        self.assertEqual(self.con(), 50)
+
+    def test_loi_goi_tu_dong_khong_toi_mo_hinh_khong_tru_luot(self):
+        self.dang_nhap("than-thiet")
+        tu_dong = self.goi(self.DUONG, "POST", json=self.THAN)
+        for r in (tu_dong, self.bam({**self.THAN, "mode": "translate"}), self.bam({**self.THAN, "headlines": []}),
+                  self.bam([1])):
+            self.assertEqual((r.status_code, r.get_json()["status"]), (200, "SUMMARIZE_STATUS_SKIPPED"))
+        self.assertEqual(WmGia.nhan, [])
+        self.assertEqual(self.con(), 50)
 
 
 class ChuyenTiepTest(TheGioiCoSo):
