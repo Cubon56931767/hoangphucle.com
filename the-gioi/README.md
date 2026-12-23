@@ -8,7 +8,7 @@ Tên "World Monitor" là nhãn hiệu của dự án gốc; trang này không ph
 - `docker-compose.override.yml`: đặt cạnh `docker-compose.yml` gốc; bind cổng về 127.0.0.1 và dựng image nhỏ `worldmonitor-tuy-bien:local` từ image gốc, chép `dashboard.html` đã tùy biến vào (máy ảo colima không gắn thư mục home của Mac nên không bind mount file được).
 - Nạp dữ liệu định kỳ: `com.hoangphucle.the-gioi-seed.plist` (mẫu LaunchAgent chạy `scripts/run-seeders.sh` mỗi giờ), chép vào `~/Library/LaunchAgents/` rồi `launchctl bootstrap gui/$(id -u)`.
 - Ô "Căng thẳng địa chính trị": cần `seed-gdelt-bulk-materializer.mjs` chạy mỗi 15 phút. Nó nạp mỗi lượt chạy tối đa 2 ngày lịch sử và cần đủ 90 ngày (96 mốc mỗi ngày) mới chấm điểm; điểm cũng chỉ hiện khi dữ liệu mới hơn 45 phút. Chạy mỗi giờ thì lâu đầy và có lúc quá hạn, nên có thêm `com.hoangphucle.the-gioi-gdelt.plist` (mỗi 15 phút chạy seeder này và `seed-tension-evidence.mjs`, log `~/the-gioi/gdelt.log`). Cài như LaunchAgent seeder; sau khi cài khoảng 10 giờ là đủ 90 ngày. Không cần khoá API.
-- Khoá API (Claude cho phân tích AI, FRED, Finnhub, NASA FIRMS): chạy `bash the-gioi/nhap-khoa.sh` trên MacBook; khoá đi qua SSH vào `.env` trên Mac mini, không hiện ra màn hình.
+- Khoá API: chạy `bash the-gioi/nhap-khoa.sh` trên MacBook (xem mục "Đăng ký khoá miễn phí" bên dưới); khoá đi qua SSH vào `.env` trên Mac mini, không hiện ra màn hình.
 - Chữ tiếng Việt: `vi-sua.json` (480 chuỗi viết lại cho tự nhiên, đúng thuật ngữ báo tài chính) được `dich_vi.py` áp vào gói tiếng Việt của bản gốc lúc dựng image.
 - Cập nhật bản gốc: `sh ~/personal-site/the-gioi/cap-nhat.sh` trên Mac mini.
 - Mã nguồn tương ứng (AGPL mục 13): mã gốc ở commit ghi trong chú thích đầu `dashboard.html`, cộng các file trong thư mục này.
@@ -27,4 +27,68 @@ Tên "World Monitor" là nhãn hiệu của dự án gốc; trang này không ph
 - Chữ tiếng Anh viết thẳng trong mã gốc (không qua gói ngôn ngữ nên `vi-sua.json` không sửa được): thanh tab dưới cùng trên điện thoại, nút Light Mode/Dark Mode, tên bảng và nút lọc của biến thể Tin vui. `DICH_THEM` trong `tuy_bien.py` thay đúng các nút chữ trùng trọn một khoá, chỉ khi giao diện là tiếng Việt.
 - Dải ghi công nằm ở đáy trang, ngoài vùng app: `#app` thu bớt đúng chiều cao dải (biến `--hpl-dai-h`), thanh tab điện thoại nhích lên trên dải.
 - Rà soát 17/12/2026: `va_khach.py` (chạy sau `va_dang_nhap.py`) đổi hộp đăng nhập Clerk, thông báo "Sign-in is not available in this build." của `openClerkSurface`, thành chuyển sang `/hpl/dang-nhap`, và bỏ ba lời mở `worldmonitor.app/pro`. Nút Follow (thanh "Weekly updates by email" của bảng nước) do `DANG_NHAP` trong `tuy_bien.py` điều khiển: chưa đăng nhập thì ghi nước đang xem vào sessionStorage rồi chuyển tới `/hpl/dang-nhap` (vào xong tự theo dõi), đã đăng nhập thì POST `/hpl/theo-doi` (đường nằm trong `hpl/.*` nên tunnel không đổi); ngôi sao Follow và nút thông báo của bản gốc bị ẩn vì chỉ lưu trong trình duyệt. `CHAN_NGOAI` chặn `/_vercel/insights/script.js` (trả HTML) và đổi tệp ranh giới ở `maps.worldmonitor.app` sang `/data/`. `AN_DANG_NHAP` ẩn liên kết về `worldmonitor.app`, nút tải ứng dụng và lớp bản đồ không có dữ liệu (`LOP_AN`). Ô tài khoản là chữ cái đầu có menu nhỏ; thanh trên co giãn (`TAI_KHOAN_CSS`).
-- Rà soát lần 2 (17/12/2026), mọi thứ nằm trong `tuy_bien.py` (chạy ở trình duyệt, không đụng chunk): `TEN_O`, `NHAN_O`, `KHUNG_CHO`, `MISSION`, `MAU_DICH` dịch tên ô, nhãn nhỏ, khung chờ, cửa sổ Mission (cả title, aria-label), dòng trạng thái bản tin quốc gia và dòng "News coverage"; `KHOA_THO` sửa chú thích lộ khoá của ô Theo dõi ngân hàng trung ương (mã gốc gọi `t()` lúc nạp module, trước khi có gói ngôn ngữ). `CHAN_NGOAI` trả rỗng đúng dạng cho năm API của lớp đã ẩn (gián đoạn internet, bất thường lưu lượng, DDoS, khí hậu, gây nhiễu GPS) nên không còn 503. Ẩn bằng CSS: ô `internet-disruptions`, `aaii-sentiment` (aaii.com trả 403), `cot-positioning` (CFTC trả 403), `consumer-prices` (cần dịch vụ consumer-prices-core riêng), `airline-intel` (cần AviationStack trả phí), `climate` (thiếu nền Open-Meteo, hay bị 429), nhóm Nhà phát triển và link trang tĩnh trong Cài đặt, và ba thẻ bản tin quốc gia khi đang lỗi (điểm 5 yếu tố, Hoạt động công nghiệp, Lịch sử hằng ngày). Khoá miễn phí còn thiếu và nơi đăng ký ghi ở đầu `nhap-khoa.sh`.
+- Rà soát lần 2 (17/12/2026), mọi thứ nằm trong `tuy_bien.py` (chạy ở trình duyệt, không đụng chunk): `TEN_O`, `NHAN_O`, `KHUNG_CHO`, `MISSION`, `MAU_DICH` dịch tên ô, nhãn nhỏ, khung chờ, cửa sổ Mission (cả title, aria-label), dòng trạng thái bản tin quốc gia và dòng "News coverage"; `KHOA_THO` sửa chú thích lộ khoá của ô Theo dõi ngân hàng trung ương (mã gốc gọi `t()` lúc nạp module, trước khi có gói ngôn ngữ). `CHAN_NGOAI` trả rỗng đúng dạng cho năm API của lớp đã ẩn (gián đoạn internet, bất thường lưu lượng, DDoS, khí hậu, gây nhiễu GPS) nên không còn 503. Ẩn bằng CSS: ô `internet-disruptions`, `aaii-sentiment` (aaii.com trả 403), `cot-positioning` (CFTC trả 403), `consumer-prices` (cần dịch vụ consumer-prices-core riêng), `airline-intel` (cần AviationStack trả phí), `climate` (thiếu nền Open-Meteo, hay bị 429), nhóm Nhà phát triển và link trang tĩnh trong Cài đặt, và ba thẻ bản tin quốc gia khi đang lỗi (điểm 5 yếu tố, Hoạt động công nghiệp, Lịch sử hằng ngày). Khoá miễn phí còn thiếu và nơi đăng ký: mục "Đăng ký khoá miễn phí".
+
+## Đăng ký khoá miễn phí
+
+Nhập khoá xong, ô và lớp tương ứng **tự hiện** khi dữ liệu đã nạp, không phải sửa mã hay dựng lại bảng tin. Mỗi khoá làm riêng được: có khoá nào nhập khoá đó, chạy lại lúc nào cũng được.
+
+### Cách nhập
+
+Trên MacBook, ở thư mục repo (bản mới nhất phải đã có trên Mac mini):
+
+```bash
+bash the-gioi/nhap-khoa.sh
+```
+
+Script hỏi từng khoá, ghi "đang có" hay "chưa có". Dán khoá (không hiện ra) rồi Enter; Enter trống thì giữ nguyên. Muốn nhập vài khoá thôi: `bash the-gioi/nhap-khoa.sh EIA_API_KEY AISSTREAM_API_KEY`. Sau đó nó sao lưu `.env` (`.env.truoc-khoa-<giờ>`), ghi khoá, khởi động lại container, gọi thử từng dịch vụ và báo HỢP LỆ hay BỊ TỪ CHỐI, rồi nạp dữ liệu ở nền (xem `~/the-gioi/khoa-nap.log` trên Mac mini). Vài phút sau tải lại bảng tin (ô tự hiện sau lần tải thứ nhất hay thứ hai).
+
+### Nên làm trước (mở phần đang ẩn)
+
+| Dịch vụ | Biến | Đăng ký ở | Cần gì, mất bao lâu | Mở |
+|---|---|---|---|---|
+| AISStream | `AISSTREAM_API_KEY` | https://aisstream.io/apikeys | Đăng nhập bằng GitHub, lấy ngay | Lớp AIS, tàu chở dầu trực tiếp |
+| EIA | `EIA_API_KEY` | https://www.eia.gov/opendata/register.php | Email, khoá gửi qua thư sau vài phút | Ô Giá nhiên liệu, tồn kho dầu khí |
+| Cloudflare Radar | `CLOUDFLARE_API_TOKEN` | https://dash.cloudflare.com/profile/api-tokens | Tài khoản Cloudflare sẵn có; Create Token, Custom token, quyền Account > Radar > Read | Ô và lớp Gián đoạn internet |
+| Copernicus Data Space | `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET` | https://dataspace.copernicus.eu | Đăng ký, xác nhận email, vào Dashboard tạo OAuth client, khoảng 10 phút | Lớp và thẻ Hoạt động công nghiệp |
+| Windy Webcams | `WINDY_API_KEY` | https://api.windy.com/keys | Tài khoản Windy, chọn Webcams API (gói miễn phí), ngay | Lớp Webcam |
+| UCDP | `UCDP_ACCESS_TOKEN` | https://ucdp.uu.se/apidocs/ | Gửi email cho người quản API (địa chỉ ghi ở trang đó), nói mục đích dùng; 3 đến 5 ngày làm việc | Lớp Xung đột vũ trang |
+| USDA FAS | `USDA_FAS_PSD_API_KEY` | https://api.data.gov/signup/ | Email, lấy ngay | Dự trữ lương thực, Bảng điểm 5 yếu tố |
+
+### Làm thêm khi rảnh
+
+| Dịch vụ | Biến | Đăng ký ở | Cần gì | Mở |
+|---|---|---|---|---|
+| OpenAQ | `OPENAQ_API_KEY` | https://explore.openaq.org/register | Email | Chất lượng không khí |
+| WAQI | `WAQI_API_KEY` | https://aqicn.org/data-platform/token/ | Email xác nhận | Chất lượng không khí |
+| IOM DTM | `DTM_API_KEY` | https://dtm.iom.int/data-and-analysis/dtm-api | Tài khoản, đăng ký gói API | Di dời dân |
+| ENTSO-E | `ENTSO_E_TOKEN` | https://transparency.entsoe.eu/ | Đăng ký, gửi email xin quyền RESTful API, vài ngày | Giá điện châu Âu |
+| ACLED | `ACLED_EMAIL`, `ACLED_PASSWORD` | https://acleddata.com/user/register | Tài khoản myACLED (email cơ quan được quyền rộng hơn); đặt mật khẩu riêng cho dịch vụ này | Biểu tình, xung đột chi tiết |
+| GIE AGSI | `GIE_API_KEY` | https://agsi.gie.eu/account | Email | Kho khí đốt châu Âu |
+| WTO | `WTO_API_KEY` | https://apiportal.wto.org/ | Tài khoản, đăng ký gói Timeseries | Thương mại |
+| UN Comtrade | `COMTRADE_API_KEYS` | https://comtradedeveloper.un.org/ | Tài khoản, gói miễn phí | Thương mại song phương |
+| SAM.gov | `SAM_GOV_API_KEY` | https://open.gsa.gov/api/get-opportunities-public-api/ | Tài khoản SAM.gov | Mua sắm công (ô Pro) |
+| Manitoba 511 | `MANITOBA_511_KEY` | https://www.manitoba511.ca/developers/doc | Tài khoản My 511 | Đường bộ Canada |
+| e-Stat | `ESTAT_APPID` | https://www.e-stat.go.jp/api/ | Tài khoản (trang tiếng Nhật, Anh) | CPI Nhật |
+| IMF | `IMF_API_KEY` | https://portal.api.imf.org/ | Tài khoản | Số liệu IMF |
+| Alpha Vantage | `ALPHA_VANTAGE_API_KEY` | https://www.alphavantage.co/support/#api-key | Email; 25 lượt/ngày | Giá dự phòng |
+| CoinGecko Demo | `COINGECKO_DEMO_API_KEY` | https://www.coingecko.com/en/api/pricing | Tài khoản | Giá tiền mã hoá |
+| OpenSky | `OPENSKY_CLIENT_ID`, `OPENSKY_CLIENT_SECRET` | https://opensky-network.org/ | Tài khoản, tạo API client | Chuyến bay |
+| ReliefWeb | `RELIEFWEB_APPNAME` | https://apidoc.reliefweb.int/ | Xin duyệt tên ứng dụng | Tin thảm hoạ |
+| NVD | `NVD_API_KEY` | https://nvd.nist.gov/developers/request-an-api-key | Email | Lỗ hổng CVE |
+| AlienVault OTX | `OTX_API_KEY` | https://otx.alienvault.com/api | Tài khoản | Mối đe doạ mạng |
+| AbuseIPDB | `ABUSEIPDB_API_KEY` | https://www.abuseipdb.com/account/api | Tài khoản | Mối đe doạ mạng |
+| URLhaus | `URLHAUS_AUTH_KEY` | https://auth.abuse.ch/ | Đăng nhập tài khoản ngoài | Mối đe doạ mạng |
+| FAA NOTAM | `NOTAM_KEY`, `NOTAM_SECRET` | https://api.faa.gov/ | Phải được FAA duyệt, có thể vài tuần | Đóng không phận |
+
+FRED, Finnhub, NASA FIRMS đã có (Enter để giữ).
+
+### Trả phí, script không hỏi
+
+Claude (`ANTHROPIC_API_KEY`, đang dùng; đổi khoá bằng `nhap-khoa.sh --claude`), AviationStack (`AVIATIONSTACK_API`, gói miễn phí chỉ 100 lượt/tháng nên không đủ cho ô Ô vận hành), ICAO (`ICAO_API_KEY`), Wingbits (`WINGBITS_API_KEY`, gây nhiễu GPS), X (`X_BEARER_TOKEN`), OpenRouter, Exa, Brave, Firecrawl. Phần cần các khoá này vẫn ẩn.
+
+Không mở được bằng khoá: AAII và COT (nguồn chặn địa chỉ mạng Việt Nam), mực nước hồ chứa (nguồn NASA trả 403), căn cứ quân sự (cần kho R2 riêng của bản gốc), consumer-prices (cần dịch vụ riêng), Latest Brief và Thông báo (cần tài khoản Clerk).
+
+### Ẩn có điều kiện
+
+`tuy_bien.py` (`CO_DIEU_KIEN`) ẩn sẵn bằng CSS. Trên trình duyệt, sau khi trang tải xong, script hỏi `/api/health?compact=1` (công khai, liệt kê khoá dữ liệu đang có vấn đề) và riêng AIS hỏi trạng thái nối AISStream; phần nào đã có dữ liệu thì gắn lớp `hpl-co-<cờ>` để hiện, và nhớ trong trình duyệt cho lần sau.

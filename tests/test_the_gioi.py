@@ -888,7 +888,7 @@ setTimeout(()=>{const tk=document.getElementById('hpl-tk');const av=tk.children[
 const gan={};globalThis.HTMLScriptElement=class{};
 Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,get(){return this._s},set(v){this._s=v}});
 const goi=[];globalThis.window=globalThis;globalThis.fetch=async(u)=>{goi.push(String(u));return 1};
-""" + tuy_bien.CHAN_NGOAI + r"""
+""" + tuy_bien.chan_ngoai() + r"""
 const a=new HTMLScriptElement(),b=new HTMLScriptElement();a.src='/_vercel/insights/script.js';b.src='/assets/x.js';
 await fetch('https://maps.worldmonitor.app/country-boundary-overrides.geojson');await fetch('/api/x');
 console.log(JSON.stringify({a:a.src,b:b.src,goi}));"""
@@ -908,7 +908,7 @@ console.log(JSON.stringify({a:a.src,b:b.src,goi}));"""
         ma = r"""
 globalThis.HTMLScriptElement=class{};Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,get(){return this._s},set(v){this._s=v}});
 const goi=[];globalThis.window=globalThis;globalThis.fetch=async(u)=>{goi.push(String(u));return new Response('{"that":1}')};
-""" + tuy_bien.CHAN_NGOAI + r"""
+""" + tuy_bien.chan_ngoai() + r"""
 const ra={};
 for(const u of ['/api/infrastructure/v1/list-internet-outages?page=1','/api/infrastructure/v1/list-internet-traffic-anomalies',
  '/api/infrastructure/v1/list-internet-ddos-attacks?x=1','/api/climate/v1/list-climate-anomalies','/api/gpsjam','/api/market/v1/list-x']){
@@ -957,6 +957,64 @@ console.log(JSON.stringify({ra,goi}));"""
         self.assertNotIn(".panel-is-locked", an)  # bảng còn khoá hiện nút mở khoá
         out = tuy_bien.tuy_bien(GOC, "abc")
         self.assertLess(out.index("hpl_tg_dn"), out.index('src="/assets/main.js"'))
+
+
+class AnCoDieuKienTest(unittest.TestCase):
+    """Ô và lớp thiếu nguồn mặc định ẩn, tự hiện khi dữ liệu có (tuy_bien.CO_DIEU_KIEN)."""
+
+    def chay(self, health, vessel=None, nho=None):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("không có node")
+        truoc = f'kho["hpl-co"]={json.dumps(json.dumps(nho))};' if nho is not None else ""
+        ma = f"""
+const lop=new Set(),kho={{}};{truoc}
+globalThis.window=globalThis;globalThis.HTMLScriptElement=class{{}};
+globalThis.document={{documentElement:{{classList:{{add:(c)=>lop.add(c),toggle:(c,v)=>v?lop.add(c):lop.delete(c)}}}}}};
+Object.defineProperty(globalThis,'localStorage',{{value:{{getItem:(k)=>kho[k]||null,setItem:(k,v)=>{{kho[k]=v}}}}}});
+let tai=null;globalThis.addEventListener=(k,f)=>{{tai=f}};
+globalThis.fetch=async(u)=>{{if(u.startsWith('/api/health'))return new Response({json.dumps(health)},{{status:503}});
+ if(u.includes('vessel'))return new Response({json.dumps(json.dumps(vessel or {}))},{{status:200}});return new Response('{{"that":1}}')}};
+const st=setTimeout;globalThis.setTimeout=(f)=>st(f,0);
+{tuy_bien.chan_ngoai()}
+(async()=>{{const truoc=[...lop].sort();tai();await new Promise(r=>st(r,50));
+const out=await (await fetch('/api/infrastructure/v1/list-internet-outages')).json();
+console.log(JSON.stringify({{truoc,sau:[...lop].sort(),outages:out,nho:JSON.parse(kho['hpl-co']||'null')}}))}})();
+"""
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "t.mjs"
+            f.write_text(ma, encoding="utf-8")
+            return json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+
+    def test_thieu_du_lieu_thi_van_an(self):
+        health = json.dumps({"status": "UNHEALTHY", "problems": {k: {"status": "EMPTY", "records": 0}
+                             for khoa, _, _ in tuy_bien.CO_DIEU_KIEN.values() for k in khoa}})
+        d = self.chay(health, {"snapshot": {"status": {"connected": False, "vessels": 0}}})
+        self.assertEqual((d["truoc"], d["sau"]), ([], []))
+        self.assertEqual(d["outages"], {"outages": [], "fetchedAt": 0})
+
+    def test_co_du_lieu_thi_hien_va_het_tra_rong(self):
+        health = json.dumps({"status": "WARNING", "problems": {"webcams": {"status": "EMPTY", "records": 0},
+                                                               "fuelPrices": {"status": "STALE_SEED", "records": 46}}})
+        d = self.chay(health, {"snapshot": {"status": {"connected": True, "vessels": 12}}})
+        for co in ("internet", "no2", "ucdp", "xang", "ais"):
+            self.assertIn(f"hpl-co-{co}", d["sau"])
+        self.assertNotIn("hpl-co-webcam", d["sau"])
+        self.assertEqual(d["outages"], {"that": 1})
+        self.assertTrue(d["nho"]["ais"])
+
+    def test_nho_lan_truoc_va_health_hong_thi_giu_nguyen(self):
+        d = self.chay("khong phai json", nho={"internet": True, "xang": False})
+        self.assertEqual((d["truoc"], d["sau"]), (["hpl-co-internet"], ["hpl-co-internet"]))
+
+    def test_moi_co_co_luat_an_va_khong_trung(self):
+        an = tuy_bien.AN_DANG_NHAP
+        for co, (_, lop, o) in tuy_bien.CO_DIEU_KIEN.items():
+            for x in [f'.layer-toggle[data-layer="{l}"]' for l in lop] + [f'[data-panel="{y}"]' for y in o]:
+                self.assertIn(f"html:not(.hpl-co-{co}) {x}", an)
+                self.assertEqual(an.count(x), 1, x)
 
 
 class DichThemTest(unittest.TestCase):

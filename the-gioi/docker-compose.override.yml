@@ -22,3 +22,8 @@ services:
       LLM_REASONING_PROVIDER: "${LLM_REASONING_PROVIDER:-anthropic}"
       LLM_TOOL_PROVIDER: "${LLM_TOOL_PROVIDER:-anthropic}"
       LLM_TOOL_MODEL: "${LLM_TOOL_MODEL:-claude-haiku-5-5}"
+      # Khoá miễn phí mà máy chủ đọc nhưng compose gốc không chuyển vào container (ảnh webcam, giá tiền mã hoá).
+      # Đừng thêm ở đây các tên run-seeders.sh lọc từ file này (EIA, AISSTREAM, UCDP...): compose gốc đã chuyển, và chuỗi ${...}
+      # sẽ đè giá trị thật khi nạp seeder.
+      WINDY_API_KEY: "${WINDY_API_KEY:-}"
+      COINGECKO_DEMO_API_KEY: "${COINGECKO_DEMO_API_KEY:-}"

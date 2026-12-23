@@ -132,17 +132,37 @@ window.fetch=function(a,b){
 # Lớp bản đồ không có dữ liệu trên bản tự chạy (nguồn cần khoá API hay dịch vụ trả phí mà trang chưa có; xem log seed-*.mjs:
 # CLOUDFLARE_API_TOKEN cho gián đoạn internet, CDSE_* cho hoạt động công nghiệp NO2, WINDY_API_KEY cho webcam; khí hậu, gây nhiễu
 # GPS, sự cố an ninh mạng và căn cứ quân sự nạp không được). Ẩn nút bật lớp để không có nút chết.
-LOP_AN = ("outages", "climate", "gpsJamming", "cyberIncidents", "no2Activity", "webcams", "bases", "reservoirLevels",
-          "ais", "liveTankers", "ucdpEvents", "canadaRoads")
+LOP_AN = ("bases",)  # ẩn hẳn: cần kho R2 riêng của bản gốc, không có khoá nào mở được
+# Ẩn CÓ ĐIỀU KIỆN: mặc định ẩn, tự hiện khi dữ liệu đã có (nhập khoá bằng nhap-khoa.sh xong, không phải sửa mã). CHAN_NGOAI hỏi
+# /api/health?compact=1 (công khai, liệt kê các khoá dữ liệu có vấn đề) và gắn lớp hpl-co-<cờ> lên <html>; cờ "ais" hỏi trạng thái
+# nối AISStream. Mỗi cờ: (khoá health phải có dữ liệu, lớp bản đồ, ô).
+CO_DIEU_KIEN = {
+    "internet": (("outages",), ("outages",), ("internet-disruptions",)),           # CLOUDFLARE_API_TOKEN
+    "khi-hau": (("climateAnomalies",), ("climate",), ("climate",)),                # Open-Meteo (không cần khoá, hay bị 429)
+    "gps": (("gpsjam",), ("gpsJamming",), ()),                                     # Wingbits (trả phí)
+    "an-ninh-mang": (("cyberIncidents",), ("cyberIncidents",), ()),
+    "no2": (("no2Activity",), ("no2Activity",), ()),                               # CDSE_CLIENT_ID, CDSE_CLIENT_SECRET
+    "webcam": (("webcams",), ("webcams",), ()),                                    # WINDY_API_KEY
+    "ho-chua": (("reservoirLevels",), ("reservoirLevels",), ("reservoir-levels",)),  # nguồn NASA trả 403
+    "xang": (("fuelPrices",), (), ("fuel-prices",)),                               # EIA_API_KEY
+    "ucdp": (("ucdpEvents",), ("ucdpEvents",), ()),                                # UCDP_ACCESS_TOKEN
+    "canada": (("canadaRoads",), ("canadaRoads",), ()),
+    "aaii": (("aaiiSentiment",), (), ("aaii-sentiment",)),                         # aaii.com chặn IP
+    "cot": (("cotPositioning",), (), ("cot-positioning",)),                        # CFTC chặn IP
+    "ais": ((), ("ais", "liveTankers"), ()),                                       # AISSTREAM_API_KEY
+}
+CSS_DIEU_KIEN = ",".join(
+    f"html:not(.hpl-co-{co}) " + bo_chon
+    for co, (_, lop, o) in CO_DIEU_KIEN.items()
+    for bo_chon in [f'.layer-toggle[data-layer="{l}"]' for l in lop] + [f'[data-panel="{x}"]' for x in o])
 AN_DANG_NHAP = (".pro-banner,.pro-banner-slot,.mobile-panel-nav-chip-pro,.widget-pro-badge,.ai-widget-block-pro,"
                 ".mcp-panel-block,.layer-toggle-locked,.framework-settings-btn--locked,a[href*=\"/pro#\"],a[href$=\"/pro\"],"
                 "[data-panel=\"latest-brief\"],a[href*=\"worldmonitor.app\"],.site-footer-download-link,.mobile-menu-footer-links,"
                 + ",".join(f'.layer-toggle[data-layer="{l}"]' for l in LOP_AN) + ",.cdp-follow-btn-host,.cdp-notify-link-host,html.hpl-dn .cdp-third-brief-banner,"
                 "html:not(.hpl-dn) .analyst-floating-backdrop,html:not(.hpl-dn) .analyst-floating-window,"
                 "html:not(.hpl-pro) .export-panel-container,"
-                "[data-panel=\"internet-disruptions\"],[data-panel=\"aaii-sentiment\"],[data-panel=\"cot-positioning\"],"
-                "[data-panel=\"consumer-prices\"],[data-panel=\"airline-intel\"],[data-panel=\"climate\"],"
-                "[data-panel=\"fuel-prices\"],[data-panel=\"reservoir-levels\"],.us-row[data-settings-nav=\"notifications\"],"
+                "[data-panel=\"consumer-prices\"],[data-panel=\"airline-intel\"],.us-row[data-settings-nav=\"notifications\"],"
+                + CSS_DIEU_KIEN + ","
                 "#cdp-section-factors[data-load-state=\"unavailable\"],#cdp-section-activity[data-load-state=\"unavailable\"],"
                 "html.hpl-dn .auth-widget-mount,html.hpl-dn #mobileAuthFallback,html.hpl-dn #mobileAuthWidgetMount,html.hpl-dn .hpl-vao"
                 "{display:none!important}\n"
@@ -274,12 +294,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }catch(e){}})();"""
 
 # Ba việc với lời gọi ra ngoài (3: lớp bản đồ đã ẩn trả rỗng ngay trong trình duyệt, khỏi gọi API chưa có nguồn: RONG bên dưới).
-# Ô ẩn vì không có nguồn dữ liệu: internet-disruptions (cần CLOUDFLARE_API_TOKEN, ô lại báo "không có sự cố" là sai),
-# aaii-sentiment (aaii.com trả 403 cho IP của nhà mạng Việt Nam) và cot-positioning (CFTC publicreporting trả 403 như vậy).
-# consumer-prices (cần dịch vụ consumer-prices-core riêng, seeder đòi --force), airline-intel (cần khoá AviationStack, ICAO; tab Ô vận hành
-# chờ mãi) và climate (bất thường khí hậu: thiếu nền climate:zone-normals vì Open-Meteo trả 429; ô lại báo "không có bất thường").
-# fuel-prices (seeder loại cả lượt khi thiếu EIA_API_KEY nên ô chờ mãi; nhập khoá xong thì bỏ khỏi danh sách ẩn) và
-# reservoir-levels cùng lớp Mực nước (SlideRule của NASA trả 403). Tab Thông báo trong Cài đặt cần tài khoản Clerk của bản gốc.
+# Ô và lớp thiếu nguồn: ẩn hẳn (consumer-prices cần dịch vụ consumer-prices-core riêng; airline-intel cần AviationStack, ICAO trả phí;
+# tab Thông báo cần tài khoản Clerk) hoặc ẩn có điều kiện (CO_DIEU_KIEN ở trên). Lời gọi của lớp đang ẩn được trả rỗng.
 # Thẻ bản tin quốc gia hỏng vì thiếu khoá (xem nhap-khoa.sh): điểm 5 yếu tố (cần USDA_FAS_PSD_API_KEY cho trụ cột lương thực),
 # Hoạt động công nghiệp (CDSE_*), Lịch sử hằng ngày (cùng nguồn điểm phục hồi). Chỉ ẩn khi đang lỗi, có khoá rồi thì tự hiện lại.
 # Hai lời gọi ra ngoài của bản gốc mà trang này không có: (1) gói đo lượt xem của Vercel (/_vercel/insights/script.js, máy chủ trả
@@ -290,15 +306,30 @@ var d=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');
 if(d&&d.set)Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:d.get,
  set:function(v){d.set.call(this,String(v).indexOf('/_vercel/insights')>=0?'data:text/javascript,':v)}});
 var go=window.fetch&&window.fetch.bind(window);
-var RONG=[[/\/api\/infrastructure\/v1\/list-internet-outages(\?|$)/,{outages:[],fetchedAt:0}],
- [/\/api\/infrastructure\/v1\/list-internet-traffic-anomalies(\?|$)/,{anomalies:[],totalCount:0}],
- [/\/api\/infrastructure\/v1\/list-internet-ddos-attacks(\?|$)/,{protocol:[],vector:[],dateRangeStart:'',dateRangeEnd:'',topTargetLocations:[],topLayer7TargetLocations:[]}],
- [/\/api\/climate\/v1\/list-climate-anomalies(\?|$)/,{anomalies:[]}],
- [/\/api\/gpsjam(\?|$)/,{fetchedAt:'',source:'',stats:{totalHexes:0,highCount:0,mediumCount:0},hexes:[]}]];
+/* Ẩn có điều kiện: áp cờ của lần trước ngay (khỏi nháy), rồi hỏi lại trong nền và nhớ cho lần sau. */
+var CO=__CO__,co={};try{co=JSON.parse(localStorage.getItem('hpl-co'))||{}}catch(x){}
+function dat(f,v){co[f]=v;var d=document.documentElement;if(d)d.classList.toggle('hpl-co-'+f,v);try{localStorage.setItem('hpl-co',JSON.stringify(co))}catch(x){}}
+for(var f in co)if(co[f]&&document.documentElement)document.documentElement.classList.add('hpl-co-'+f);
+function hoi(){
+ go('/api/health?compact=1').then(function(r){return r.json()}).then(function(j){if(!j||typeof j.status!=='string')return;var p=j.problems||{};
+  for(var f in CO)if(CO[f].length)dat(f,CO[f].every(function(k){return !p[k]||p[k].records>0}))}).catch(function(){});
+ /* Đường này cần phiên khách mà app gắn vào window.fetch, nên gọi window.fetch lúc này chứ không dùng bản gốc. */
+ window.fetch('/api/maritime/v1/get-vessel-snapshot').then(function(r){return r.ok?r.json():null}).then(function(j){
+  var t=j&&j.snapshot&&j.snapshot.status;if(t)dat('ais',!!(t.connected||t.vessels>0))}).catch(function(){})}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',function(){setTimeout(hoi,4000)});
+var RONG=[[/\/api\/infrastructure\/v1\/list-internet-outages(\?|$)/,{outages:[],fetchedAt:0},'internet'],
+ [/\/api\/infrastructure\/v1\/list-internet-traffic-anomalies(\?|$)/,{anomalies:[],totalCount:0},'internet'],
+ [/\/api\/infrastructure\/v1\/list-internet-ddos-attacks(\?|$)/,{protocol:[],vector:[],dateRangeStart:'',dateRangeEnd:'',topTargetLocations:[],topLayer7TargetLocations:[]},'internet'],
+ [/\/api\/climate\/v1\/list-climate-anomalies(\?|$)/,{anomalies:[]},'khi-hau'],
+ [/\/api\/gpsjam(\?|$)/,{fetchedAt:'',source:'',stats:{totalHexes:0,highCount:0,mediumCount:0},hexes:[]},'gps']];
 if(go)window.fetch=function(a,b){var u=typeof a==='string'?a:(a&&a.url)||'';
- for(var i=0;i<RONG.length;i++)if(RONG[i][0].test(u))return Promise.resolve(new Response(JSON.stringify(RONG[i][1]),{status:200,headers:{'Content-Type':'application/json'}}));
+ for(var i=0;i<RONG.length;i++)if(!co[RONG[i][2]]&&RONG[i][0].test(u))return Promise.resolve(new Response(JSON.stringify(RONG[i][1]),{status:200,headers:{'Content-Type':'application/json'}}));
  if(/^https:\/\/maps\.worldmonitor\.app\/country-boundary-overrides\.geojson/.test(u))return go('/data/country-boundary-overrides.geojson',b);return go(a,b)};
 }catch(e){}})();"""
+
+def chan_ngoai():
+    return CHAN_NGOAI.replace("__CO__", json.dumps({co: list(khoa) for co, (khoa, _, _) in CO_DIEU_KIEN.items()}))
+
 
 # Dải ghi nguồn ở đáy trang, nằm ngoài vùng app (không đè bản đồ hay bảng): #app thu bớt phía dưới đúng bằng chiều cao dải
 # (biến --hpl-dai-h do script bên dưới đo), thanh tab điện thoại nhích lên trên dải.
@@ -891,7 +922,7 @@ def tuy_bien(goc_html, commit):
     ghi_chu = (f"<!-- {TEN}: bản tự chạy của World Monitor ({GOC}, AGPL-3.0), commit gốc {html.escape(commit)}. "
                f"Phần sửa: {MA_NGUON} -->\n")
     mac_dinh = f'<script nonce="{NONCE}">{BIEN_THE}</script>\n<script nonce="{NONCE}">{MAC_DINH}</script>\n<script nonce="{NONCE}">{INSIGHTS_VI}</script>\n'
-    mac_dinh += f'<script nonce="{NONCE}">{CHAN_NGOAI}</script>\n<script nonce="{NONCE}">{DANG_NHAP}</script>\n'
+    mac_dinh += f'<script nonce="{NONCE}">{chan_ngoai()}</script>\n<script nonce="{NONCE}">{DANG_NHAP}</script>\n'
     out = thay_mot(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + ghi_chu + mac_dinh + AN_PRO + "\n", out)
     dai = DAI.format(trang_chu=TRANG_CHU, goc=GOC, ma_nguon=MA_NGUON)
     dai_script = DAI_SCRIPT.replace("GOC", GOC).replace("NGUON", MA_NGUON)
