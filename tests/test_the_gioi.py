@@ -962,26 +962,26 @@ console.log(JSON.stringify({ra,goi}));"""
 class AnCoDieuKienTest(unittest.TestCase):
     """Ô và lớp thiếu nguồn mặc định ẩn, tự hiện khi dữ liệu có (tuy_bien.CO_DIEU_KIEN)."""
 
-    def chay(self, health, vessel=None, nho=None):
+    def chay(self, health, vessel=None, nho=None, ma_health=200):
         import shutil
         import subprocess
         node = shutil.which("node")
         if not node:
             self.skipTest("không có node")
-        truoc = f'kho["hpl-co"]={json.dumps(json.dumps(nho))};' if nho is not None else ""
+        truoc = f'kho["hpl-co2"]={json.dumps(json.dumps(nho))};' if nho is not None else ""
         ma = f"""
 const lop=new Set(),kho={{}};{truoc}
 globalThis.window=globalThis;globalThis.HTMLScriptElement=class{{}};
 globalThis.document={{documentElement:{{classList:{{add:(c)=>lop.add(c),toggle:(c,v)=>v?lop.add(c):lop.delete(c)}}}}}};
 Object.defineProperty(globalThis,'localStorage',{{value:{{getItem:(k)=>kho[k]||null,setItem:(k,v)=>{{kho[k]=v}}}}}});
 let tai=null;globalThis.addEventListener=(k,f)=>{{tai=f}};
-globalThis.fetch=async(u)=>{{if(u.startsWith('/api/health'))return new Response({json.dumps(health)},{{status:503}});
+globalThis.fetch=async(u)=>{{if(u.startsWith('/api/health'))return new Response({json.dumps(health)},{{status:{ma_health}}});
  if(u.includes('vessel'))return new Response({json.dumps(json.dumps(vessel or {}))},{{status:200}});return new Response('{{"that":1}}')}};
 const st=setTimeout;globalThis.setTimeout=(f)=>st(f,0);
 {tuy_bien.chan_ngoai()}
 (async()=>{{const truoc=[...lop].sort();tai();await new Promise(r=>st(r,50));
 const out=await (await fetch('/api/infrastructure/v1/list-internet-outages')).json();
-console.log(JSON.stringify({{truoc,sau:[...lop].sort(),outages:out,nho:JSON.parse(kho['hpl-co']||'null')}}))}})();
+console.log(JSON.stringify({{truoc,sau:[...lop].sort(),outages:out,nho:JSON.parse(kho['hpl-co2']||'null')}}))}})();
 """
         with tempfile.TemporaryDirectory() as t:
             f = Path(t) / "t.mjs"
@@ -1008,6 +1008,12 @@ console.log(JSON.stringify({{truoc,sau:[...lop].sort(),outages:out,nho:JSON.pars
     def test_nho_lan_truoc_va_health_hong_thi_giu_nguyen(self):
         d = self.chay("khong phai json", nho={"internet": True, "xang": False})
         self.assertEqual((d["truoc"], d["sau"]), (["hpl-co-internet"], ["hpl-co-internet"]))
+
+    def test_health_dang_tinh_lai_thi_khong_hien_gi(self):
+        health = json.dumps({"status": "REFRESH_PENDING", "error": "Health refresh is pending.", "retryAfterSeconds": 3})
+        d = self.chay(health, ma_health=503)
+        self.assertEqual((d["truoc"], d["sau"]), ([], []))
+        self.assertEqual(d["outages"], {"outages": [], "fetchedAt": 0})
 
     def test_moi_co_co_luat_an_va_khong_trung(self):
         an = tuy_bien.AN_DANG_NHAP

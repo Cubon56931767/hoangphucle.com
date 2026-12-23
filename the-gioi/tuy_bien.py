@@ -307,12 +307,15 @@ if(d&&d.set)Object.defineProperty(HTMLScriptElement.prototype,'src',{configurabl
  set:function(v){d.set.call(this,String(v).indexOf('/_vercel/insights')>=0?'data:text/javascript,':v)}});
 var go=window.fetch&&window.fetch.bind(window);
 /* Ẩn có điều kiện: áp cờ của lần trước ngay (khỏi nháy), rồi hỏi lại trong nền và nhớ cho lần sau. */
-var CO=__CO__,co={};try{co=JSON.parse(localStorage.getItem('hpl-co'))||{}}catch(x){}
-function dat(f,v){co[f]=v;var d=document.documentElement;if(d)d.classList.toggle('hpl-co-'+f,v);try{localStorage.setItem('hpl-co',JSON.stringify(co))}catch(x){}}
+var CO=__CO__,co={};try{co=JSON.parse(localStorage.getItem('hpl-co2'))||{}}catch(x){}
+function dat(f,v){co[f]=v;var d=document.documentElement;if(d)d.classList.toggle('hpl-co-'+f,v);try{localStorage.setItem('hpl-co2',JSON.stringify(co))}catch(x){}}
 for(var f in co)if(co[f]&&document.documentElement)document.documentElement.classList.add('hpl-co-'+f);
+/* 503 "REFRESH_PENDING" (đang tính lại) không có danh sách lỗi: không được hiểu là mọi nguồn đều tốt. Hỏi lại tối đa 3 lần. */
+function khoe(lan){go('/api/health?compact=1').then(function(r){return r.json().then(function(j){
+  if(!j||typeof j.status!=='string')return;if(!r.ok||j.status==='REFRESH_PENDING'){if(lan<3)setTimeout(function(){khoe(lan+1)},5000);return}
+  var p=j.problems||{};for(var f in CO)if(CO[f].length)dat(f,CO[f].every(function(k){return !p[k]||p[k].records>0}))})}).catch(function(){})}
 function hoi(){
- go('/api/health?compact=1').then(function(r){return r.json()}).then(function(j){if(!j||typeof j.status!=='string')return;var p=j.problems||{};
-  for(var f in CO)if(CO[f].length)dat(f,CO[f].every(function(k){return !p[k]||p[k].records>0}))}).catch(function(){});
+ khoe(0);
  /* Đường này cần phiên khách mà app gắn vào window.fetch, nên gọi window.fetch lúc này chứ không dùng bản gốc. */
  window.fetch('/api/maritime/v1/get-vessel-snapshot').then(function(r){return r.ok?r.json():null}).then(function(j){
   var t=j&&j.snapshot&&j.snapshot.status;if(t)dat('ais',!!(t.connected||t.vessels>0))}).catch(function(){})}
