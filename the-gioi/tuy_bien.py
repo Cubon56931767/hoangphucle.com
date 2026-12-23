@@ -122,23 +122,27 @@ window.fetch=function(a,b){
 #   .cdp-follow-btn-host, .cdp-notify-link-host   ngôi sao Follow và nút thông báo của bản gốc: chỉ lưu trong trình duyệt (và
 #                                       vướng trần 3 nước rồi đòi Clerk); thay bằng nút Theo dõi lưu theo tài khoản (DANG_NHAP)
 #   html.hpl-dn .cdp-third-brief-banner  lời mời "Sign in free" ở lần mở bản tin thứ ba, thừa khi đã đăng nhập
-# Ẩn khi chưa đăng nhập (lớp hpl-dn trên <html>): ô WM Analyst (.analyst-*). Ẩn khi chưa ở hạng Pro (lớp hpl-pro): nút
+# Khách chưa đăng nhập vẫn thấy nút WM Analyst (.analyst-hud-dock, .analyst-mobile-strip), bấm vào thì tới /hpl/dang-nhap (xem
+# DANG_NHAP); cửa sổ hỏi đáp (.analyst-floating-*) thì ẩn vì chưa đăng nhập không hỏi được. Ẩn khi chưa ở hạng Pro (lớp hpl-pro): nút
 # xuất dữ liệu. Đã đăng nhập thì nút Sign in gốc nhường chỗ cho ô tài khoản #hpl-tk (tên, hạng, lượt còn lại, Đăng xuất).
 # Bảng còn khoá vẫn hiện, nút "Đăng nhập để mở khoá" của chúng dẫn tới /hpl/dang-nhap.
+# .panel-summarize-btn (nút \u2728 "Tóm tắt bảng này") ẩn: bản gốc gọi /api/news/v1/summarize-article cần khoá Pro của họ (401) và
+# đường này chưa đi qua Flask, nên bấm chỉ ra "Không tạo được bản tóm tắt".
+# Lớp ais, liveTankers cần AISSTREAM_API_KEY; ucdpEvents cần UCDP_ACCESS_TOKEN; canadaRoads nạp không được dữ liệu.
 # Lớp bản đồ không có dữ liệu trên bản tự chạy (nguồn cần khoá API hay dịch vụ trả phí mà trang chưa có; xem log seed-*.mjs:
 # CLOUDFLARE_API_TOKEN cho gián đoạn internet, CDSE_* cho hoạt động công nghiệp NO2, WINDY_API_KEY cho webcam; khí hậu, gây nhiễu
 # GPS, sự cố an ninh mạng và căn cứ quân sự nạp không được). Ẩn nút bật lớp để không có nút chết.
-LOP_AN = ("outages", "climate", "gpsJamming", "cyberIncidents", "no2Activity", "webcams", "bases", "reservoirLevels")
+LOP_AN = ("outages", "climate", "gpsJamming", "cyberIncidents", "no2Activity", "webcams", "bases", "reservoirLevels",
+          "ais", "liveTankers", "ucdpEvents", "canadaRoads")
 AN_DANG_NHAP = (".pro-banner,.pro-banner-slot,.mobile-panel-nav-chip-pro,.widget-pro-badge,.ai-widget-block-pro,"
                 ".mcp-panel-block,.layer-toggle-locked,.framework-settings-btn--locked,a[href*=\"/pro#\"],a[href$=\"/pro\"],"
                 "[data-panel=\"latest-brief\"],a[href*=\"worldmonitor.app\"],.site-footer-download-link,.mobile-menu-footer-links,"
                 + ",".join(f'.layer-toggle[data-layer="{l}"]' for l in LOP_AN) + ",.cdp-follow-btn-host,.cdp-notify-link-host,html.hpl-dn .cdp-third-brief-banner,"
-                "html:not(.hpl-dn) .analyst-mobile-strip,html:not(.hpl-dn) .analyst-hud-dock,"
                 "html:not(.hpl-dn) .analyst-floating-backdrop,html:not(.hpl-dn) .analyst-floating-window,"
                 "html:not(.hpl-pro) .export-panel-container,"
                 "[data-panel=\"internet-disruptions\"],[data-panel=\"aaii-sentiment\"],[data-panel=\"cot-positioning\"],"
                 "[data-panel=\"consumer-prices\"],[data-panel=\"airline-intel\"],[data-panel=\"climate\"],"
-                "[data-panel=\"fuel-prices\"],[data-panel=\"reservoir-levels\"],.us-row[data-settings-nav=\"notifications\"],"
+                "[data-panel=\"fuel-prices\"],[data-panel=\"reservoir-levels\"],.us-row[data-settings-nav=\"notifications\"],.panel-summarize-btn,"
                 "#cdp-section-factors[data-load-state=\"unavailable\"],#cdp-section-activity[data-load-state=\"unavailable\"],"
                 "html.hpl-dn .auth-widget-mount,html.hpl-dn #mobileAuthFallback,html.hpl-dn #mobileAuthWidgetMount,html.hpl-dn .hpl-vao"
                 "{display:none!important}\n"
@@ -195,6 +199,8 @@ document.addEventListener('click',function(e){var tk=document.getElementById('hp
  if(tk&&tk.contains&&!tk.contains(e.target))tk.classList.remove('mo');
  var td=e.target&&e.target.closest&&e.target.closest('.hpl-td-cta');
  if(td){e.preventDefault();e.stopImmediatePropagation();bam(td);return}
+ var wa=!window.hplAnalyst&&e.target&&e.target.closest&&e.target.closest('.analyst-hud-dock,.analyst-mobile-strip');
+ if(wa&&!e.target.closest('.analyst-hud-tuck')){e.preventDefault();e.stopImmediatePropagation();location.href='/hpl/dang-nhap';return}
  var t=e.target&&e.target.closest&&e.target.closest('.auth-signin-btn,#mobileAuthFallback,.panel-locked-cta,.tab-cap-notice-cta');
  if(!t)return;e.preventDefault();e.stopImmediatePropagation();
  if((t.classList.contains('panel-locked-cta')||t.classList.contains('tab-cap-notice-cta'))&&window.hplAnalyst){bao(vi?'Bảng này dành cho hạng Thân thiết trở lên.':'This panel needs the Close friend tier or higher.');return}
@@ -348,6 +354,12 @@ DICH_THEM = {
     "Live AIS observations unavailable. Current source coverage excludes AIS.": "Chưa có dữ liệu AIS trực tiếp. Nguồn hiện tại không gồm AIS.",
     "USNI fleet roster unavailable.": "Chưa có danh sách hạm đội của USNI.",
     # Cài đặt
+    "Market watchlist": "Danh sách theo dõi thị trường", "Customize market watchlist": "Tuỳ chỉnh danh sách theo dõi thị trường",
+    "Choose the built-in market universe by region, then add searchable\n        company tickers below. Searchable additions stay visible and removable,\n        and lead Premium Stock Analysis, Backtesting and Daily Market Brief.":
+        "Chọn nhóm mã có sẵn theo khu vực, rồi thêm mã công ty ở dưới. Mã tự thêm luôn hiện, xoá được, và được ưu tiên trong Phân tích cổ phiếu, Kiểm thử ngược và Bản tin thị trường.",
+    "Built-in catalog": "Danh mục có sẵn", "US Markets": "Thị trường Mỹ", "India": "Ấn Độ", "GCC / Middle East": "Vùng Vịnh / Trung Đông",
+    "Americas (ex-US)": "Châu Mỹ (trừ Mỹ)", "Search built-in market catalog": "Tìm trong danh mục có sẵn",
+    "Stock Index": "Chỉ số chứng khoán", "Weekly Momentum": "Đà trong tuần", "Market Service": "Dịch vụ thị trường",
     "Panel text size": "Cỡ chữ trong ô", "Sets panel text globally. A panel-specific value replaces this setting.":
         "Cỡ chữ chung cho mọi ô. Ô nào đặt riêng thì dùng giá trị của ô đó.",
     # Vĩ mô, độ rộng thị trường, tương quan, tồn kho dầu
@@ -557,6 +569,185 @@ KHOA_THO = {
     "components.centralBankWatch.infoTooltip": "Theo dõi ngân hàng trung ương: tuyên bố, quyết định lãi suất và thông cáo mới nhất "
     "của Cục Dự trữ Liên bang, Ngân hàng Trung ương Châu Âu, Ngân hàng Anh và các ngân hàng trung ương lớn khác.",
 }
+# Nhãn nhỏ và chẩn đoán nguồn ở bảng quốc gia, bảng của biến thể Năng lượng, khung phân tích AI. Tên riêng và nội dung tin giữ nguyên.
+NHAN_NHO = {
+    "Export report ↗": "Xuất báo cáo ↗",
+    "low · → stable": "thấp · → ổn định",
+    "↑ rising": "↑ đang tăng",
+    "↓ falling": "↓ đang giảm",
+    "→ stable": "→ ổn định",
+    "Visual band: HIGH": "Mức: CAO",
+    "Visual band: MEDIUM": "Mức: TRUNG BÌNH",
+    "Visual band: LOW": "Mức: THẤP",
+    "Economic": "Kinh tế",
+    "Infra & Supply": "Hạ tầng và nguồn cung",
+    "Social & Gov": "Xã hội và quản trị",
+    "Health & Food": "Y tế và lương thực",
+    "Recovery": "Phục hồi",
+    "Macro": "Vĩ mô",
+    "Currency": "Tiền tệ",
+    "Trade": "Thương mại",
+    "Fin. Exposure": "Rủi ro tài chính",
+    "Cyber": "An ninh mạng",
+    "Logistics": "Hậu cần",
+    "Infra": "Hạ tầng",
+    "Gov": "Quản trị",
+    "Social": "Xã hội",
+    "Conflict": "Xung đột",
+    "Info": "Thông tin",
+    "Edu": "Giáo dục",
+    "Health": "Y tế",
+    "Food": "Lương thực",
+    "Fiscal": "Tài khoá",
+    "Reserves": "Dự trữ",
+    "Ext Debt": "Nợ nước ngoài",
+    "Imports": "Nhập khẩu",
+    "Continuity": "Tính liên tục",
+    "Fuel": "Nhiên liệu",
+    "Liquid Reserves": "Dự trữ thanh khoản",
+    "Sovereign Wealth": "Quỹ đầu tư quốc gia",
+    "Configured structured facts source: Wikidata.": "Nguồn số liệu có cấu trúc: Wikidata.",
+    "Description: Wikipedia.": "Mô tả: Wikipedia.",
+    "Reference years are not supplied.": "Nguồn không ghi năm tham chiếu.",
+    "president": "Tổng thống",
+    "MILITARY": "QUÂN SỰ",
+    "PROTEST": "BIỂU TÌNH",
+    "HIGH": "CAO",
+    "Source time unknown": "Không rõ giờ của nguồn",
+    "Flight counts include observations licensed for redistribution through this connection.": "Số chuyến bay gồm các quan sát được phép phân phối lại qua kết nối này.",
+    "outages": "mất kết nối",
+    "unrest": "bất ổn",
+    "fires": "cháy",
+    "radiation": "phóng xạ",
+    "sanctions": "trừng phạt",
+    "conflict": "xung đột",
+    "posture": "thế trận",
+    "imagery": "ảnh vệ tinh",
+    "water": "nguồn nước",
+    "military": "quân sự",
+    "observed": "có quan sát",
+    "observed · partial": "có quan sát · một phần",
+    "unavailable · partial": "chưa có · một phần",
+    "Fetched: unknown": "Lấy lúc: không rõ",
+    "Computed: unknown": "Tính lúc: không rõ",
+    "GDELT; media-location signals are unverified": "GDELT; vị trí suy từ báo chí chưa được kiểm chứng",
+    "Redistributable flight providers; AIS / USNI": "Nhà cung cấp chuyến bay được phép phân phối lại; AIS / USNI",
+    "Fixed country activity viewport and existing geographic projection": "Khung địa lý cố định của quốc gia",
+    "Conflict source is disabled or its snapshot is unavailable.": "Nguồn xung đột đang tắt hoặc chưa có bản chụp.",
+    "Source coverage unavailable. Conflict source is disabled or its snapshot is unavailable.": "Nguồn chưa phủ. Nguồn xung đột đang tắt hoặc chưa có bản chụp.",
+    "Source coverage unavailable. No existing posture target applies to this country.": "Nguồn chưa phủ. Chưa có mục tiêu thế trận nào cho quốc gia này.",
+    "Source coverage unavailable. Change scoring is not yet published for this country's watched sites.": "Nguồn chưa phủ. Chưa công bố điểm thay đổi cho các địa điểm theo dõi của quốc gia này.",
+    "Source coverage unavailable. Source fallback cannot confirm empty country observations.": "Nguồn chưa phủ. Nguồn dự phòng không xác nhận được là không có quan sát.",
+    "? Unreviewed": "? Chưa duyệt",
+    "! Caution": "! Thận trọng",
+    "Sanctioned entities, vessels, and aircraft linked to this country.": "Tổ chức, tàu và máy bay bị trừng phạt có liên quan tới quốc gia này.",
+    "Real GDP Growth": "Tăng trưởng GDP thực",
+    "CPI Inflation": "Lạm phát CPI",
+    "Primary Balance": "Cán cân cơ bản",
+    "GDP / Capita": "GDP bình quân đầu người",
+    "Direction of Sentinel-5P tropospheric NO2 over the latest 56-day window against the same dates in prior years, after a 10% dead band. Contains modified Copernicus Sentinel data.": "Hướng thay đổi NO2 tầng đối lưu (vệ tinh Sentinel-5P) trong 56 ngày gần nhất so cùng kỳ các năm trước, bỏ qua dao động dưới 10%. Có dùng dữ liệu Copernicus Sentinel đã xử lý.",
+    "This section could not be loaded. Retry to refresh it.": "Không tải được mục này. Thử lại để làm mới.",
+    "BIS quarterly real residential and commercial property price indices plus household debt service ratio \u2014 early-warning signals for credit / property cycle turns.": "Chỉ số giá nhà ở và thương mại thực theo quý của BIS cùng tỷ lệ trả nợ của hộ gia đình: tín hiệu sớm về khúc ngoặt chu kỳ tín dụng, bất động sản.",
+    "Residential property": "Nhà ở",
+    "Real price index": "Chỉ số giá thực",
+    "year over year": "so cùng kỳ năm trước",
+    "quarter over quarter": "so quý trước",
+    "Commercial property": "Bất động sản thương mại",
+    "Household debt service": "Trả nợ của hộ gia đình",
+    "% of income": "% thu nhập",
+    "Real prices are adjusted for inflation. Debt service measures household payments relative to income.": "Giá thực đã trừ lạm phát. Tỷ lệ trả nợ là tiền hộ gia đình trả so với thu nhập.",
+    "Government debt-to-GDP ratio, total debt, and year-over-year change in the ratio.": "Nợ chính phủ trên GDP, tổng nợ và thay đổi của tỷ lệ so năm trước.",
+    "Top Comtrade trade flows sorted by value, with partner and commodity.": "Các dòng thương mại lớn nhất theo Comtrade, kèm đối tác và mặt hàng.",
+    "Effective tariff rate and historical trend direction.": "Thuế quan thực tế và xu hướng theo thời gian.",
+    "Chokepoints most critical to this country's imports by sector": "Điểm nghẽn quan trọng nhất với hàng nhập khẩu của quốc gia theo ngành",
+    "Top imported products by HS4 code with supplier breakdown and concentration risk.": "Sản phẩm nhập khẩu lớn nhất theo mã HS4, kèm nhà cung cấp và rủi ro tập trung.",
+    "Oil import dependency, chokepoint exposure, and energy shock data from JODI, IEA, and PortWatch.": "Phụ thuộc nhập khẩu dầu, phơi nhiễm điểm nghẽn và cú sốc năng lượng từ JODI, IEA, PortWatch.",
+    "Upgrade to PRO for sanctions data": "Cần hạng Thân thiết để xem dữ liệu trừng phạt",
+    "Upgrade to PRO for national debt data": "Cần hạng Thân thiết để xem nợ quốc gia",
+    "Upgrade to PRO for trade flow data": "Cần hạng Thân thiết để xem dòng thương mại",
+    "Upgrade to PRO for tariff trend data": "Cần hạng Thân thiết để xem xu hướng thuế quan",
+    "Upgrade to PRO for trade exposure": "Cần hạng Thân thiết để xem phơi nhiễm thương mại",
+    "Upgrade to PRO for multi-sector cost shock modelling": "Cần hạng Thân thiết để xem mô phỏng cú sốc chi phí",
+    "Upgrade to PRO for product import data": "Cần hạng Thân thiết để xem dữ liệu nhập khẩu",
+    "Upgrade to PRO for energy shock scenarios": "Cần hạng Thân thiết để xem kịch bản cú sốc năng lượng",
+    "Open": "Mở", "Open →": "Mở →", "Synthesize today’s situation & risks…": "Tổng hợp tình hình và rủi ro hôm nay…",
+    "Minimize WM Analyst dock": "Thu nhỏ WM Analyst",
+    "Shock Scenario": "Kịch bản cú sốc",
+    "Import dependency:": "Phụ thuộc nhập khẩu:",
+    "Net exporter": "Xuất khẩu ròng",
+    "Product": "Sản phẩm",
+    "Demand": "Nhu cầu",
+    "Gasoline": "Xăng",
+    "Diesel": "Dầu diesel",
+    "Jet fuel": "Nhiên liệu bay",
+    "Liquefied petroleum gas": "Khí dầu mỏ hoá lỏng (LPG)",
+    "Crude": "Dầu thô",
+    "Source: JODI": "Nguồn: JODI",
+    "IEA oil stocks: Net Exporter": "Dự trữ dầu IEA: xuất khẩu ròng",
+    "Electricity\nMix": "Cơ cấu\nđiện",
+    "Monthly\nMix": "Cơ cấu\ntháng",
+    "Monthly Generation Mix (observation month not supplied)": "Cơ cấu phát điện theo tháng (nguồn không ghi tháng)",
+    "Source: Ember Climate (monthly)": "Nguồn: Ember Climate (theo tháng)",
+    "Port-level tanker call volume and estimated import/export cargo weight over 30 days. Source: IMF PortWatch.": "Lượt tàu chở dầu cập từng cảng và khối lượng hàng nhập, xuất ước tính trong 30 ngày. Nguồn: IMF PortWatch.",
+    "Port": "Cảng",
+    "Tanker Calls (30d)": "Lượt tàu dầu (30 ngày)",
+    "Trend": "Xu hướng",
+    "Import cargo (tonnes)": "Hàng nhập (tấn)",
+    "Export cargo (tonnes)": "Hàng xuất (tấn)",
+    "Export evidence bundle as Markdown (PRO)": "Xuất bộ bằng chứng dạng Markdown (cần hạng Thân thiết)",
+    "Preview only": "Chỉ xem trước",
+    "Asset": "Công trình",
+    "From → To": "Từ → Đến",
+    "Capacity": "Công suất",
+    "Status": "Trạng thái",
+    "Disputed": "Tranh chấp",
+    "Facility": "Cơ sở",
+    "Country · Type": "Quốc gia · Loại",
+    "Evidence": "Bằng chứng",
+    "· stale": "· cũ",
+    "Crude hub": "Trung tâm dầu thô",
+    "LNG export": "Xuất LNG",
+    "LNG import": "Nhập LNG",
+    "Sabotage": "Phá hoại",
+    "Sanction": "Trừng phạt",
+    "Mechanical": "Hỏng hóc",
+    "Maintenance": "Bảo trì",
+    "Weather": "Thời tiết",
+    "Commercial": "Thương mại",
+    "Other": "Khác",
+    "War": "Chiến sự",
+    "Event": "Sự kiện",
+    "Window": "Thời gian",
+    "Offline": "Ngừng",
+    "Resolved": "Đã khắc phục",
+    "Ongoing": "Đang diễn ra",
+    "ongoing": "đang diễn ra",
+    "pipeline": "đường ống",
+    "Disrupted": "Gián đoạn",
+    "EU Gas": "Khí EU",
+    "Active disruptions": "Gián đoạn đang diễn ra",
+    "Updated": "Cập nhật",
+    "just now": "vừa xong",
+    "Hormuz crisis": "Khủng hoảng Hormuz",
+    "Pipelines & Chokepoints": "Đường ống và điểm nghẽn",
+    "Strategic Chokepoints": "Điểm nghẽn chiến lược",
+    "Natural Gas & LNG": "Khí đốt và LNG",
+    "Country Brief": "Bản tin quốc gia",
+    "Market Brief": "Bản tin thị trường",
+    "Deduction": "Suy luận",
+    "Insights": "Phân tích",
+    "built-in": "có sẵn",
+    "Ray Dalio Macroeconomic Cycles": "Chu kỳ kinh tế vĩ mô của Ray Dalio",
+    "Debt cycles, wealth gaps, reserve currency dynamics": "Chu kỳ nợ, chênh lệch giàu nghèo, đồng tiền dự trữ",
+    "Warren Buffett Value & Risk": "Giá trị và rủi ro theo Warren Buffett",
+    "Durable moat, management quality, margin of safety": "Lợi thế bền vững, chất lượng quản trị, biên an toàn",
+    "Adversarial Geopolitical Equilibrium": "Cân bằng địa chính trị đối đầu",
+    "Game theory, actor payoffs, power balance, credible commitments": "Lý thuyết trò chơi, lợi ích các bên, cân bằng quyền lực, cam kết đáng tin",
+    "PMESII-PT Analysis": "Phân tích PMESII-PT",
+    "Political, Military, Economic, Social, Infrastructure, Information, Physical, Time": "Chính trị, quân sự, kinh tế, xã hội, hạ tầng, thông tin, địa lý, thời gian",
+    "Red Team Devil's Advocate": "Phản biện kiểu đội đỏ",
+    "Challenge consensus, steelman contrarian, surface hidden assumptions": "Thách thức ý kiến số đông, dựng phản biện mạnh nhất, lộ giả định ẩn",
+}
 # Mẫu có số hay tên đi kèm (chuỗi ngắn trong cửa sổ Mission, thông báo).
 MAU_DICH = [
     [r"^More views \((\d+)\)$", "Thêm góc nhìn ($1)"],
@@ -571,13 +762,56 @@ MAU_DICH = [
      ". Mọi nhóm đã cấu hình đều được phủ; $1 nguồn cấp chưa hoàn tất."],
     [r"^Updated (.+)$", "Cập nhật $1"],
     [r"^Read all (\d+) headlines \u2197$", "Đọc cả $1 tin \u2197"],
-    [r"^Critical headlines in scope: (\d+)$", "Tin nghiêm trọng liên quan: $1"],
+    [r"^(\W*)Critical headlines in scope: (\d+)$", "$1Tin nghiêm trọng liên quan: $2"],
     [r"^(\d+) events \u00b7 (\d+) ongoing$", "$1 sự kiện \u00b7 $2 đang diễn ra"],
     [r"^No confirmed shortages as of (\S+)$", "Tính đến $1 chưa có vụ thiếu nhiên liệu nào được xác nhận"],
+    [r"^Baseline: (\d+) \| Stress: (\d+)$", "Nền: $1 | Căng thẳng: $2"],
+    [r"^Coverage (\d+%.*)$", "Độ phủ $1"],
+    [r"^(\d+) eligible military flight observations$", "$1 quan sát chuyến bay quân sự hợp lệ"],
+    [r"^(\d+) unrest observations in the returned source profile$", "$1 quan sát bất ổn từ nguồn"],
+    [r"^Fetched (\d{4}-\d\d-\d\d \d\d:\d\d UTC)$", "Lấy lúc $1"],
+    [r"^Country-coded observations in the existing source profile\. Included source rows: (\d+); omitted by local bounds: (\d+)$", "Quan sát gắn mã quốc gia từ nguồn. Số dòng tính: $1; bỏ do ngoài khung: $2"],
+    [r"^Country-coded observations in the existing source profile\. Included source rows: (\d+); omitted by local bounds: (\d+)\. The upstream sample was selected before country filtering$", "Quan sát gắn mã quốc gia từ nguồn. Số dòng tính: $1; bỏ do ngoài khung: $2. Mẫu của nguồn được chọn trước khi lọc theo quốc gia"],
+    [r"^Coordinate-only records within the fixed country activity viewport; not national territory\. Included source rows: (\d+); omitted by local bounds: (\d+)\. The upstream sample was selected before country filtering$", "Bản ghi chỉ có toạ độ nằm trong khung địa lý của quốc gia, không phải lãnh thổ. Số dòng tính: $1; bỏ do ngoài khung: $2. Mẫu của nguồn được chọn trước khi lọc"],
+    [r"^\u2693 T\u00e0u chi\u1ebfn unavailable$", "⚓ Tàu chiến: chưa có"],
+    [r"^Probability: (\d+%)$", "Xác suất: $1"],
+    [r"^Volume: (.+)$", "Khối lượng: $1"],
+    [r"^Contract: (\S+)$", "Hợp đồng: $1"],
+    [r"^Ends (.+)$", "Kết thúc $1"],
+    [r"^Data: (\d{4}) \(OWID\)$", "Số liệu: $1 (OWID)"],
+    [r"^Oil Product Supply \((\S+)\)$", "Cung sản phẩm dầu ($1)"],
+    [r"^Gas demand \((\S+)\): (.+)$", "Nhu cầu khí ($1): $2"],
+    [r"^Fossil  (\d+%)$", "Hoá thạch $1"],
+    [r"^Renewable  (\d+%)$", "Tái tạo $1"],
+    [r"^Nuclear  (\d+%)$", "Hạt nhân $1"],
+    [r"^Coal  (\d+%)$", "Than $1"],
+    [r"^Oil  (\d+%)$", "Dầu $1"],
+    [r"^Gas  (\d+%)$", "Khí $1"],
+    [r"^Hydro  (\d+%)$", "Thuỷ điện $1"],
+    [r"^Wind  (\d+%)$", "Gió $1"],
+    [r"^Solar  (\d+%)$", "Mặt trời $1"],
+    [r"^Other renew  (\d+%)$", "Tái tạo khác $1"],
+    [r"^Fossil breakdown: Coal (\d+%), Gas (\d+%)$", "Trong hoá thạch: than $1, khí $2"],
+    [r"^Liquefied natural gas (\d+%)$", "Khí hoá lỏng (LNG) $1"],
+    [r"^Pipeline (\d+%)$", "Đường ống $1"],
+    [r"^Total demand: (.+)$", "Tổng nhu cầu: $1"],
+    [r"^Energy disruptions in (\w+)$", "Gián đoạn năng lượng tại $1"],
+    [r"^(\d+) resolved$", "$1 đã khắc phục"],
+    [r"^Pipelines touching (\w+)$", "Đường ống đi qua $1"],
+    [r"^(\d+) pipelines$", "$1 đường ống"],
+    [r"^Storage in (\w+)$", "Kho chứa tại $1"],
+    [r"^(\d+) facilities$", "$1 cơ sở"],
+    [r"^\+(\d+) more$", "+$1 nữa"],
+    [r"^Market data snapshot: (\S+)\. This time applies to the list\. Quote times are not supplied\.$", "Dữ liệu thị trường chụp lúc $1, áp dụng cho cả danh sách. Nguồn không ghi giờ từng giá."],
+    [r"^Day (\d+)$", "Ngày $1"],
+    [r"^(.+ \u00b7 \u2191) Rising$", "$1 Đang tăng"], [r"^(.+ \u00b7 \u2193) Falling$", "$1 Đang giảm"],
+    [r"^(\d+/100) \(low\)$", "$1 (thấp)"], [r"^(\d+/100) \(high\)$", "$1 (cao)"], [r"^(\d+/100) \(elevated\)$", "$1 (tăng cao)"],
+    [r"^IMF WEO \u00b7 Year (\d+) \u00b7 IMF published (\S+)$", "IMF WEO \u00b7 Năm $1 \u00b7 IMF công bố $2"],
+    [r"^Source: (IEA \u00b7 \S+)$", "Nguồn: $1"],
     [r"^Mission: (.+)$", "Góc nhìn: $1"],
     [r"^Mission preset applied: (.+)$", "Đã áp dụng góc nhìn: $1"],
 ]
-TU_DIEN = {**DICH_THEM, **TEN_O, **KHUNG_CHO, **NHAN_O, **MISSION, **KHOA_THO}
+TU_DIEN = {**DICH_THEM, **TEN_O, **KHUNG_CHO, **NHAN_O, **MISSION, **KHOA_THO, **NHAN_NHO}
 DICH_THEM_SCRIPT = r"""(function(){try{
 var vi=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('wm-locale-explicit')||'vi').indexOf('vi')===0;
 if(!vi||!window.MutationObserver)return;var D=__D__,M=__M__,cho=[],hen=0,AT=['title','aria-label','placeholder'];
@@ -594,7 +828,7 @@ function sua(n){if(n.nodeType===3){var t=n.nodeValue,k=t.trim(),v=dich(k);
  while((x=w.nextNode())){if(x.nodeType===3)sua(x);else if(x.tagName!=='SCRIPT'&&x.tagName!=='STYLE')at(x)}}
 function chay(){hen=0;var a=cho;cho=[];a.forEach(sua)}
 function bat(){sua(document.body);new MutationObserver(function(ds){ds.forEach(function(d){d.addedNodes.forEach(function(n){cho.push(n)})});
- if(!hen)hen=requestAnimationFrame(chay)}).observe(document.body,{childList:true,subtree:true})}
+ if(!hen)hen=setTimeout(chay,30)}).observe(document.body,{childList:true,subtree:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bat);else bat();
 }catch(e){}})();"""
 

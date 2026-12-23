@@ -1,4 +1,5 @@
 [
+  {"date": "2026-12-23", "text": "Bảng tin thế giới được rà lại: theo dõi nước bằng ngôi sao không còn bị chặn ở 3 nước, liên kết chia sẻ mở đúng bảng nước, đăng nhập xong quay về đúng chỗ đang xem, khách chưa đăng nhập thấy nút WM Analyst, thêm nhiều chữ tiếng Việt, và ẩn các ô, lớp bản đồ, nút chưa có nguồn dữ liệu."},
   {"date": "2026-12-22", "text": "Khu trang khách có thêm trang Luyện code dữ liệu: 22 bài Pandas, Matplotlib và làm sạch dữ liệu, tự viết code Python rồi chạy và chấm ngay trên trang, kèm một ô nháp tự do. Code chạy trong hộp cát trên máy người xem, không gửi về máy chủ."},
   {"date": "2026-12-22", "text": "Rà soát cả trang: thẻ Phân tích ở trang chủ không còn bị che chữ đầu, ô nhập ở LaTeX Editor và Hỏi trợ lý AI hết trắng chói trên nền tối, thanh mục ở trang Thị trường luôn thấy khi cuộn, biểu tượng mạng xã hội hiện rõ, trang từng mã cổ phiếu mở nhanh hơn."},
   {"date": "2026-12-19", "text": "Trang khách nhiều file giờ khoá được: chỉ người đăng nhập đúng tài khoản được mời mới mở ra, người khác được đưa tới trang đăng nhập."},

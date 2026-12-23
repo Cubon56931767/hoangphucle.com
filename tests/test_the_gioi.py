@@ -676,6 +676,21 @@ console.log(JSON.stringify({luu:JSON.parse(sessionStorage.getItem('hpl-ve')).u,t
 console.log(JSON.stringify({thay,con:sessionStorage.getItem('hpl-ve')}));""", truoc=truoc)
             self.assertEqual(json.loads(ra), {"thay": mong, "con": None})
 
+    ANALYST = r"""
+const thu=(lop,con)=>{const d=new El('DIV');d.classList.add(lop);const b=new El('BUTTON');if(con)b.classList.add(con);d.appendChild(b);
+location.href='/';let chan=false;listeners.click({target:b,preventDefault(){},stopImmediatePropagation(){chan=true}});return [location.href,chan]};
+"""
+
+    def test_nut_analyst_khi_chua_dang_nhap_dan_toi_dang_nhap(self):
+        ra = self.chay("", {"dang_nhap": False}, self.ANALYST + r"""
+console.log(JSON.stringify([thu('analyst-hud-dock'),thu('analyst-mobile-strip'),thu('analyst-hud-dock','analyst-hud-tuck')]));""")
+        self.assertEqual(json.loads(ra), [["/hpl/dang-nhap", True], ["/hpl/dang-nhap", True], ["/", False]])
+
+    def test_nut_analyst_khi_da_dang_nhap_giu_nhu_cu(self):
+        ra = self.chay("hpl_tg_dn=a", {"dang_nhap": False}, self.ANALYST + r"""
+window.hplAnalyst=true;console.log(JSON.stringify(thu('analyst-hud-dock')));""")
+        self.assertEqual(json.loads(ra), ["/", False])
+
     def test_chua_dang_nhap_nut_sign_in_dan_toi_hpl(self):
         ra = self.chay("", {"dang_nhap": False}, r"""
 const b=new El('BUTTON');b.classList.add('auth-signin-btn');let chan=false;
@@ -895,6 +910,9 @@ console.log(JSON.stringify({ra,goi}));"""
         self.assertIn('.us-group:has(.us-row[data-settings-nav="mcp-clients"])', an)
         self.assertIn('.us-row[data-settings-nav="notifications"]', an)
         self.assertIn('.layer-toggle[data-layer="reservoirLevels"]', an)
+        for lop in ("ais", "liveTankers", "ucdpEvents", "canadaRoads"):
+            self.assertIn(f'.layer-toggle[data-layer="{lop}"]', an)
+        self.assertIn(".panel-summarize-btn", an)
         for the in ("factors", "activity"):  # chỉ ẩn khi đang lỗi (unavailable)
             self.assertIn(f'#cdp-section-{the}[data-load-state="unavailable"]', an)
         self.assertIn("#cdp-section-history:has(.cdp-action-btn)", an)
@@ -906,7 +924,9 @@ console.log(JSON.stringify({ra,goi}));"""
         self.assertNotIn(".auth-widget-mount,", an.split("html.hpl-dn")[0])  # khách chưa đăng nhập thấy nút Sign in
         self.assertIn("html.hpl-dn .auth-widget-mount", an)
         self.assertIn("html.hpl-dn .hpl-vao", an)  # đã đăng nhập thì nút Đăng nhập tự vẽ nhường chỗ cho ô tài khoản
-        self.assertIn("html:not(.hpl-dn) .analyst-hud-dock", an)
+        self.assertNotIn(".analyst-hud-dock", an)  # khách chưa đăng nhập cũng thấy nút WM Analyst
+        self.assertNotIn(".analyst-mobile-strip", an)
+        self.assertIn("html:not(.hpl-dn) .analyst-floating-window", an)
         self.assertIn("html:not(.hpl-pro) .export-panel-container", an)
         self.assertIn('[data-panel="latest-brief"]', an)
         self.assertNotIn(".panel-is-locked", an)  # bảng còn khoá hiện nút mở khoá
@@ -916,8 +936,8 @@ console.log(JSON.stringify({ra,goi}));"""
 
 class DichThemTest(unittest.TestCase):
     def test_dong_co_so_va_loi_moi_dang_nhap(self):
-        ra = self.chay("", ["Sign in free", "52 events \u00b7 32 ongoing", "Critical headlines in scope: 2"])
-        self.assertEqual(ra, ["Đăng nhập miễn phí", "52 sự kiện \u00b7 32 đang diễn ra", "Tin nghiêm trọng liên quan: 2"])
+        ra = self.chay("", ["Sign in free", "52 events \u00b7 32 ongoing", "\U0001F6A8 Critical headlines in scope: 2"])
+        self.assertEqual(ra, ["Đăng nhập miễn phí", "52 sự kiện \u00b7 32 đang diễn ra", "\U0001F6A8 Tin nghiêm trọng liên quan: 2"])
 
     def chay(self, query, chu, thuoc_tinh=None):
         """chu: danh sách chữ của các nút văn bản; thuoc_tinh: danh sách {thuộc tính: giá trị} của các phần tử (trả về sau khi dịch)."""
